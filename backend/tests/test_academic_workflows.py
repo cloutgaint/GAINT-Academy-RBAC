@@ -13,7 +13,7 @@ PASSWORD="AcademicTest@12345"
 @pytest.fixture
 def scenario():
     tag=uuid4().hex[:12]
-    tenant=int(tag[:9],16)+100
+    tenant=int(tag[:7],16)*2+100  # Positive int32; adjacent outsider ID is reserved.
     users={}
     with SessionLocal() as db:
         for key,role,t in [
