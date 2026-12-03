@@ -19,7 +19,7 @@ npm init -y >/dev/null
 # Resolve a common major and record exact versions in this isolated lockfile.
 npm install --save-exact @capacitor/core@8 @capacitor/android@8
 npm install --save-dev --save-exact @capacitor/cli@8
-npm install --save-exact @capacitor/geolocation@8
+npm install --save-exact @capacitor/geolocation@8 @capacitor/camera@8 @capacitor/push-notifications@8
 cat > capacitor.config.json <<'JSON'
 {
   "appId": "com.gaint.academy.poc",
@@ -37,7 +37,7 @@ python3 - <<'PY'
 from pathlib import Path
 p=Path("android/app/src/main/AndroidManifest.xml")
 s=p.read_text()
-for permission in ("ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION"):
+for permission in ("ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","POST_NOTIFICATIONS"):
     name="android.permission."+permission
     if name not in s:
         s=s.replace("</manifest>",f'    <uses-permission android:name="{name}" />\n</manifest>')

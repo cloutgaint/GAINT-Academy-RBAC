@@ -7,6 +7,7 @@ import ParentTracking from "./ParentTracking";
 import LiveSafetyMap from "./LiveSafetyMap";
 import Audit from "./Audit";
 import StudentSafety from "./StudentSafety";
+import NativeTools from "./NativeTools";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
@@ -114,7 +115,7 @@ export default function Shell({ user, onLogout }) {
           </div>
         </header>
 
-        <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}</main>
+        <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}{active === "Dashboard" && <NativeTools />}</main>
       </div>
     </div>
   );
