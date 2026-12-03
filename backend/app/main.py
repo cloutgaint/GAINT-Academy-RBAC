@@ -1,7 +1,8 @@
 from typing import Optional
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select, desc
+from sqlalchemy import select, desc, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from .config import settings
@@ -10,11 +11,12 @@ from .models import User, Record, ParentStudentLink, StudentLocation, SosEvent, 
 from .schemas import LoginRequest, RecordIn, LocationUpdate, SosIn, AIChatRequest
 from .security import verify_password, create_token, current_user, require_roles
 from .rbac import ROLE_MENUS, dashboard_for, module_access_for, can
-from .seed import seed, DEMO_PASSWORD, DEMO_USERS
+from .seed import seed, DEMO_USERS
 
 Base.metadata.create_all(bind=engine)
-with SessionLocal() as db:
-    seed(db)
+if settings.ENABLE_DEMO_SEED:
+    with SessionLocal() as db:
+        seed(db)
 
 app = FastAPI(
     title="GAINT Academy API",
@@ -51,12 +53,18 @@ def root():
 
 @app.get("/health")
 def health():
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(503, "Database unavailable")
     return {"status":"ok","service":"GAINT Academy API"}
 
 @app.get("/api/v1/demo-accounts")
 def demo_accounts():
+    if not settings.ENABLE_DEMO_SEED:
+        raise HTTPException(404, "Not found")
     return {
-        "password": DEMO_PASSWORD,
         "accounts":[{"email":e,"name":n,"role":r} for e,n,r in DEMO_USERS],
     }
 

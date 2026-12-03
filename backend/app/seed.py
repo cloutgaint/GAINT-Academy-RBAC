@@ -25,9 +25,6 @@ def seed(db: Session):
                 password_hash=hash_password(DEMO_PASSWORD),
                 tenant_id=1,campus_id=1,is_active=True
             ))
-        else:
-            user.name=name
-            user.role=role
     db.commit()
 
     parent = db.scalar(select(User).where(User.email=="parent@gaintacademy.com"))

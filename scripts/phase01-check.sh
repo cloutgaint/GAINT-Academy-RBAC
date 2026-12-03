@@ -16,6 +16,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 (
  cd backend
+ export ENABLE_DEMO_SEED=true
  export DATABASE_URL="sqlite:///$TMP/test.db"
  export SECRET_KEY="$("$ROOT/.venv/bin/python" -c 'import secrets; print(secrets.token_hex(32))')"
  "$ROOT/.venv/bin/python" -m pytest -q
