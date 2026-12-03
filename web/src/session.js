@@ -23,4 +23,16 @@ export function createSession({native, storage}) {
   };
 }
 const native = import.meta.env?.VITE_NATIVE_POC === "true" || globalThis.Capacitor?.isNativePlatform?.() === true;
-export const session = typeof window !== "undefined" ? createSession({native, storage: window.localStorage}) : null;
+export function withSecurePersistence(base, plugin) {
+  let queue=Promise.resolve();
+  const run=fn=>{const next=queue.then(fn);queue=next.catch(()=>{});return next;};
+  return {
+    getToken:base.getToken,
+    restore:()=>run(async()=>{const result=await plugin.restore();if(result.token)base.setToken(result.token);return base.getToken();}),
+    setToken:value=>run(async()=>{await plugin.save({token:value});base.setToken(value);}),
+    clearToken:expected=>run(async()=>{if(!base.clearToken(expected))return false;await plugin.clear();return true;})
+  };
+}
+const base=typeof window !== "undefined" ? createSession({native,storage:window.localStorage}) : null;
+const plugin=globalThis.Capacitor?.Plugins?.AcademySession;
+export const session=base && native && plugin ? withSecurePersistence(base,plugin) : base;

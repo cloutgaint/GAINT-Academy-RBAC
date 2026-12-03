@@ -40,7 +40,7 @@ export default function Login({ onLogin }) {
         password,
       });
 
-      session.setToken(data.access_token);
+      await session.setToken(data.access_token);
       onLogin(data.user);
     } catch (err) {
       const detail = err?.response?.data?.detail;

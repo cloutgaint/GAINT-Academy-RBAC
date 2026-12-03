@@ -31,7 +31,8 @@ cat > capacitor.config.json <<'JSON'
 }
 JSON
 npx cap add android
+cp "$ROOT/native-poc/android/"*.java android/app/src/main/java/com/gaint/academy/poc/
 npx cap sync android
 echo "Prototype generated at $POC"
 echo "No APK has been built. HTTP API access may require debug-only native configuration."
-echo "Use synthetic test data only: native prototype uses memory-only tokens; persistent secure storage is pending."
+echo "Use synthetic test data only: Android Keystore plugin requires native runtime validation."
