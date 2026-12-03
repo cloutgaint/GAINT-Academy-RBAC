@@ -255,3 +255,25 @@ def add_slot(gid:int,p:SlotIn,user:User=Depends(admin),db:Session=Depends(get_db
     start=p.start_time.strftime("%H:%M");end=p.end_time.strftime("%H:%M")
     if db.scalar(select(TimetableSlot).where(TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.day==p.day,or_(TimetableSlot.group_id==gid,TimetableSlot.teacher_id==p.teacher_id),TimetableSlot.start_time<end,TimetableSlot.end_time>start)):raise HTTPException(409,"Timetable conflict")
     x=TimetableSlot(tenant_id=user.tenant_id,group_id=gid,subject_id=p.subject_id,teacher_id=p.teacher_id,day=p.day,start_time=start,end_time=end);db.add(x);log(db,user,"TIMETABLE_CREATE",str(gid));commit(db);return {"id":x.id}
+
+def report_summary(rows):
+    total=sum(r["marks"] for r in rows)
+    maximum=100*len(rows)
+    percentage=round(total*100/maximum,2) if maximum else None
+    grade=None if percentage is None else next(g for cutoff,g in [(90,"A+"),(80,"A"),(70,"B"),(60,"C"),(50,"D"),(0,"E")] if percentage>=cutoff)
+    return {"total":total,"maximum":maximum,"percentage":percentage,"grade":grade}
+
+@router.get("/groups/{gid}/report-cards")
+def report_cards(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    from .models import Institution
+    g=group(db,user,gid)
+    st=select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Student",User.is_active.is_(True))
+    if user.role=="Student":st=st.where(User.id==user.id)
+    elif user.role=="Parent / Guardian":st=st.where(User.id.in_(linked_students(user)))
+    institution=db.get(Institution,user.tenant_id)
+    cards=[]
+    for student in db.scalars(st.order_by(User.name,User.id)).all():
+        entries=db.execute(select(AcademicSubmission,AcademicItem).join(AcademicItem,AcademicItem.id==AcademicSubmission.item_id).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.student_id==student.id,AcademicSubmission.published.is_(True),AcademicSubmission.marks.is_not(None),AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind=="Exams").order_by(AcademicItem.subject,AcademicItem.day,AcademicItem.id)).all()
+        rows=[{"subject":i.subject,"exam":i.title,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in entries]
+        if rows:cards.append({"student_id":student.id,"student_name":student.name,"institution":institution.name if institution else "GAINT Academy","group":g.name,"academic_year":g.academic_year,"rows":rows,**report_summary(rows)})
+    return cards
