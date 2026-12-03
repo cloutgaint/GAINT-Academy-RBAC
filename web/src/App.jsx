@@ -16,6 +16,12 @@ export default function App(){
       .finally(()=>setLoading(false));
   },[]);
 
+  useEffect(()=>{
+    const expired=()=>setUser(null);
+    window.addEventListener("gaint:session-expired",expired);
+    return ()=>window.removeEventListener("gaint:session-expired",expired);
+  },[]);
+
   if(loading) return <div className="center">Loading GAINT Academy...</div>;
   if(!user) return <Login onLogin={setUser}/>;
   return <Shell user={user} onLogout={()=>{

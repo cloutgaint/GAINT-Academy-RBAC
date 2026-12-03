@@ -3,6 +3,7 @@ import {ActivityIndicator,StyleSheet,View} from "react-native";
 import {NavigationContainer} from "@react-navigation/native";
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import api from "./src/api";
 import LoginScreen from "./src/screens/LoginScreen";
 import DashboardScreen from "./src/screens/DashboardScreen";
 import StudentSafetyScreen from "./src/screens/StudentSafetyScreen";
@@ -20,7 +21,10 @@ export default function App(){
           AsyncStorage.getItem("gaint_token"),
           AsyncStorage.getItem("gaint_user"),
         ]);
-        setSession(token&&storedUser?JSON.parse(storedUser):null);
+        if(!token){setSession(null);return;}
+        const {data}=await api.get("/api/v1/auth/me");
+        await AsyncStorage.setItem("gaint_user",JSON.stringify(data));
+        setSession(data);
       }catch{
         await AsyncStorage.multiRemove(["gaint_token","gaint_user"]);
         setSession(null);

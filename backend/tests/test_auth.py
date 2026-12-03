@@ -26,3 +26,12 @@ def test_parent_cannot_fetch_random_student():
     token=r.json()["access_token"]
     d=client.get("/api/v1/parents/children/999999/location",headers={"Authorization":f"Bearer {token}"})
     assert d.status_code==403
+
+
+def test_protected_endpoints_require_authentication():
+    for path in ("/api/v1/auth/me", "/api/v1/dashboard", "/api/v1/records", "/api/v1/audit"):
+        assert client.get(path).status_code == 401
+
+
+def test_invalid_token_rejected():
+    assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer invalid"}).status_code == 401

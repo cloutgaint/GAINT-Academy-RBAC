@@ -64,7 +64,7 @@ def demo_accounts():
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
     user = db.scalar(select(User).where(User.email==email))
-    if not user or not verify_password(payload.password, user.password_hash):
+    if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(401, "Invalid email or password")
     return {
         "access_token":create_token(user),
@@ -163,6 +163,8 @@ def update_record(
         raise HTTPException(404,"Record not found")
     if user.role=="Campus Admin" and r.campus_id!=user.campus_id:
         raise HTTPException(403,"Outside campus scope")
+    if r.module != payload.module:
+        raise HTTPException(400, "Record module cannot be changed")
     for k,v in payload.model_dump().items():
         setattr(r,k,v)
     audit(db,user,"UPDATE",f"{payload.module}:{rid}",payload.name)
@@ -198,7 +200,7 @@ def parent_children(
     result=[]
     for link in links:
         student=db.get(User,link.student_user_id)
-        if student:
+        if student and student.tenant_id==user.tenant_id and student.role=="Student":
             result.append({
                 "id":student.id,"name":student.name,"email":student.email,
                 "relationship":link.relationship,
@@ -268,6 +270,8 @@ def parent_child_location(
     if not link:
         raise HTTPException(403,"This student is not linked to your account")
     student=db.get(User,student_id)
+    if not student or student.tenant_id!=user.tenant_id or student.role!="Student":
+        raise HTTPException(403,"This student is not linked to your account")
     row=_latest_location(db,student_id,user.tenant_id)
     audit(db,user,"LOCATION_VIEW",f"student:{student_id}","parent_link_verified")
     db.commit()

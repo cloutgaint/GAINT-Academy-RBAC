@@ -1,0 +1,3 @@
+# Phase 01 local validation
+
+Run `bash scripts/phase01-check.sh` from the repository. It installs local dependencies, tests against a temporary SQLite database, builds the web app, and checks Expo dependencies. It does not deploy or use the existing database. Node 22.13+ is required. Android SDK command-line tools, platform/build tools and a connected device or emulator must be configured separately. Use an explicit local API URL for physical devices. Existing demo seeding and default backend signing key are legacy development behavior; do not expose this backend publicly without disabling demo access and configuring a strong signing key. Secure mobile token storage and complete role/device testing remain pending.

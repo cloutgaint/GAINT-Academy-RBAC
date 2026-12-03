@@ -19,9 +19,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.response?.status === 401) {
+    if (error?.response?.status === 401 && localStorage.getItem("gaint_token") && error.config?.headers?.Authorization === `Bearer ${localStorage.getItem("gaint_token")}`) {
       localStorage.removeItem("gaint_token");
       localStorage.removeItem("gaint_user");
+      window.dispatchEvent(new Event("gaint:session-expired"));
     }
     return Promise.reject(error);
   }
