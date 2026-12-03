@@ -1,3 +1,5 @@
+import hmac
+import hashlib
 import datetime as dt
 from typing import Optional, Iterable
 from fastapi import Depends, Header, HTTPException
@@ -16,6 +18,9 @@ def hash_password(value: str) -> str:
 def verify_password(value: str, hashed: str) -> bool:
     return pwd.verify(value, hashed)
 
+def credential_version(user: User) -> str:
+    return hmac.new(settings.SECRET_KEY.encode(), user.password_hash.encode(), hashlib.sha256).hexdigest()
+
 def create_token(user: User) -> str:
     exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=settings.ACCESS_TOKEN_EXPIRE_HOURS)
     return jwt.encode(
@@ -26,6 +31,7 @@ def create_token(user: User) -> str:
             "role": user.role,
             "email": user.email,
             "exp": exp,
+            "cv": credential_version(user),
         },
         settings.SECRET_KEY,
         algorithm=settings.ALGORITHM,
@@ -50,6 +56,8 @@ def current_user(
         raise HTTPException(401, "User not found or inactive")
     if (payload.get("tenant"),payload.get("campus"),payload.get("role")) != (user.tenant_id,user.campus_id,user.role):
         raise HTTPException(401,"Account scope changed; sign in again")
+    if not hmac.compare_digest(str(payload.get("cv","")), credential_version(user)):
+        raise HTTPException(401,"Credentials changed; sign in again")
     from .rbac import ROLE_MENUS
     if user.role not in ROLE_MENUS:
         raise HTTPException(403,"Unknown role")

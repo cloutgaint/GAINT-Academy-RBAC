@@ -60,6 +60,9 @@ def account_status(account_id:int,payload:AccountStatusIn,user:User=Depends(admi
     row=db.scalar(select(User).where(User.id==account_id,User.tenant_id==user.tenant_id,User.role!="Institution Admin"))
     if not row:
         raise HTTPException(404,"Account not found")
+    if row.is_active and not payload.is_active:
+        import secrets
+        row.password_hash=hash_password(secrets.token_urlsafe(32))
     row.is_active=payload.is_active
     db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="ACCOUNT_STATUS",resource=f"user:{row.id}",details=str(payload.is_active)))
     db.commit()
@@ -74,3 +77,22 @@ def unlink_guardian(parent_id:int,student_id:int,user:User=Depends(admin),db:Ses
     db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="GUARDIAN_UNLINK",resource=f"user:{student_id}",details=str(parent_id)))
     db.commit()
     return {"ok":True}
+
+class PasswordResetIn(BaseModel):
+    password:str=Field(min_length=12,max_length=72)
+
+@router.put("/accounts/{account_id}/password")
+def reset_password(account_id:int,payload:PasswordResetIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    if len(payload.password.encode())>72:
+        raise HTTPException(422,"Password exceeds 72 bytes")
+    row=db.scalar(select(User).where(User.id==account_id,User.tenant_id==user.tenant_id,User.role!="Institution Admin"))
+    if not row:
+        raise HTTPException(404,"Account not found")
+    row.password_hash=hash_password(payload.password)
+    db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="PASSWORD_RESET",resource=f"user:{row.id}",details="Credentials replaced"))
+    db.commit()
+    return {"ok":True}
+
+@router.get("/guardian-links")
+def list_guardian_links(user:User=Depends(admin),db:Session=Depends(get_db)):
+    return [{"parent_id":x.parent_user_id,"student_id":x.student_user_id,"relationship":x.relationship} for x in db.scalars(select(ParentStudentLink).where(ParentStudentLink.tenant_id==user.tenant_id)).all()]
