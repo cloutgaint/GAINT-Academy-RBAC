@@ -277,3 +277,48 @@ def report_cards(gid:int,user:User=Depends(current_user),db:Session=Depends(get_
         rows=[{"subject":i.subject,"exam":i.title,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in entries]
         if rows:cards.append({"student_id":student.id,"student_name":student.name,"institution":institution.name if institution else "GAINT Academy","group":g.name,"academic_year":g.academic_year,"rows":rows,**report_summary(rows)})
     return cards
+
+from .models import SemesterSubject
+from .security import hash_password
+
+class SemesterSubjectIn(BaseModel):
+    course_id:int
+    semester:int=Field(ge=1)
+    subject_id:int
+
+@router.get("/semester-subjects")
+def semester_subjects(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    return [{"id":x.id,"course_id":x.course_id,"semester":x.semester,"subject_id":x.subject_id} for x in db.scalars(select(SemesterSubject).where(SemesterSubject.tenant_id==user.tenant_id)).all()]
+
+@router.post("/semester-subjects",status_code=201)
+def assign_subject(p:SemesterSubjectIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    course=db.scalar(select(AcademicCourse).where(AcademicCourse.id==p.course_id,AcademicCourse.tenant_id==user.tenant_id))
+    subject=db.scalar(select(AcademicSubject).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id))
+    if not course or not subject:raise HTTPException(404,"Course or subject not found")
+    if p.semester>course.semesters:raise HTTPException(422,"Semester exceeds course duration")
+    x=SemesterSubject(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"SEMESTER_SUBJECT_ASSIGN",str(p.course_id));commit(db);return {"id":x.id}
+
+class EnrollmentIn(BaseModel):
+    password:str=Field(min_length=12,max_length=72)
+
+@router.post("/admissions/{aid}/enroll",status_code=201)
+def enroll_admission(aid:int,p:EnrollmentIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    if len(p.password.encode())>72:raise HTTPException(422,"Password exceeds 72 bytes")
+    application=db.scalar(select(AdmissionApplication).where(AdmissionApplication.id==aid,AdmissionApplication.tenant_id==user.tenant_id).with_for_update())
+    if not application or application.status!="Approved":raise HTTPException(409,"Approved application required")
+    g=group(db,user,application.group_id)
+    student=User(name=application.name,email=application.email.strip().lower(),role="Student",tenant_id=user.tenant_id,campus_id=g.campus_id,password_hash=hash_password(p.password),is_active=True)
+    db.add(student)
+    try:
+        db.flush()
+        db.add(AcademicAllocation(group_id=g.id,user_id=student.id,tenant_id=user.tenant_id))
+        application.status="Enrolled"
+        log(db,user,"ADMISSION_ENROLL",str(aid))
+        commit(db)
+    except IntegrityError:
+        db.rollback();raise HTTPException(409,"Student email already exists")
+    return {"student_id":student.id}
+
+@router.get("/linked-students")
+def leave_children(user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
+    return [{"id":x.id,"name":x.name} for x in db.scalars(select(User).where(User.id.in_(linked_students(user)))).all()]

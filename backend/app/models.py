@@ -258,3 +258,12 @@ class TimetableSlot(Base):
     day: Mapped[int]=mapped_column()
     start_time: Mapped[str]=mapped_column(String(5))
     end_time: Mapped[str]=mapped_column(String(5))
+
+class SemesterSubject(Base):
+    __tablename__="semester_subjects"
+    __table_args__=(UniqueConstraint("course_id","semester","subject_id",name="uq_semester_subject"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    course_id: Mapped[int]=mapped_column(ForeignKey("academic_courses.id"))
+    semester: Mapped[int]=mapped_column()
+    subject_id: Mapped[int]=mapped_column(ForeignKey("academic_subjects.id"))

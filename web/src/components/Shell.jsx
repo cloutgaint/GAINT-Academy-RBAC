@@ -1,3 +1,4 @@
+import AcademicWorkflows from "./AcademicWorkflows";
 import AcademicResults from "./AcademicResults";
 import React, { useEffect, useState } from "react";
 import { Menu, X, ArrowLeft, Home, LayoutGrid, LogOut, Search } from "lucide-react";
@@ -52,7 +53,7 @@ export default function Shell({ user, onLogout }) {
 
   let content;
 
-  if (active === "Results" && ["Teacher","Student","Parent / Guardian"].includes(user.role)) { content = <AcademicResults />; } else if (active === "Dashboard") {
+  if (active==="Admissions"&&user.role==="Institution Admin") { content=<AcademicWorkflows key={active} user={user} mode="admissions"/>; } else if (active==="Timetable"&&["Institution Admin","Teacher","Student"].includes(user.role)) { content=<AcademicWorkflows key={active} user={user} mode="timetable"/>; } else if (active==="Courses"&&user.role==="Student") { content=<AcademicWorkflows key={active} user={user} mode="masters"/>; } else if (active==="Leave Request"&&user.role==="Parent / Guardian") { content=<AcademicWorkflows key={active} user={user} mode="leave"/>; } else if (active === "Results" && ["Teacher","Student","Parent / Guardian"].includes(user.role)) { content = <AcademicResults />; } else if (active === "Dashboard") {
     content = <Dashboard user={user} onNavigate={page=>{if(menu.includes(page))setActive(page)}} />;
   } else if ((active==="Library"&&["Institution Admin","Student"].includes(user.role))||(active==="Leave"&&["Teacher","HR"].includes(user.role))) {
     content=<Operations key={active} user={user} title={active}/>;
@@ -61,7 +62,7 @@ export default function Shell({ user, onLogout }) {
   } else if (["Timetable","Homework","Assignments","Exams","Exams & Results"].includes(active) && ["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)) {
     content=<AcademicItems key={active} user={user} title={active}/>;
   } else if ((active==="Attendance" && ["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)) || (user.role==="Institution Admin" && active==="Academics") || (user.role==="Teacher" && ["My Classes","My Students"].includes(active))) {
-    content=<Academic key={active} user={user} title={active}/>;
+    content=<><Academic key={active} user={user} title={active}/>{user.role==="Institution Admin"&&active==="Academics"&&<><AcademicWorkflows user={user} mode="masters"/><AcademicWorkflows user={user} mode="leave"/></>}</>;
   } else if (user.role === "Institution Admin" && active === "Users & Roles") {
     content = <AccountAdmin user={user}/>;
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
