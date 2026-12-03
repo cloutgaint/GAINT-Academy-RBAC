@@ -110,7 +110,7 @@ def dashboard(user: User = Depends(current_user), db:Session=Depends(get_db)):
     pages=[p for p in ROLE_MENUS[user.role] if p!="Dashboard"]
     st=scoped_records(user).where(Record.module.in_(pages)).subquery()
     counts=db.execute(select(st.c.module,func.count()).group_by(st.c.module)).all()
-    return {"title":dashboard_for(user.role)["title"],"cards":[{"label":p,"value":n,"hint":"Accessible records"} for p,n in counts],"quick_actions":pages,"subtitle":"Live accessible records"}
+    return {"type":dashboard_for(user.role)["type"],"title":dashboard_for(user.role)["title"],"cards":[{"label":p,"value":n,"hint":"Accessible records"} for p,n in counts],"quick_actions":pages,"subtitle":"Live accessible records"}
 
 @app.get("/api/v1/users")
 def users(
