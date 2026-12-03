@@ -51,3 +51,26 @@ def link_guardian(payload:LinkIn,user:User=Depends(admin),db:Session=Depends(get
     except IntegrityError:
         db.rollback();raise HTTPException(409,"Link already exists")
     return {"ok":True}
+
+class AccountStatusIn(BaseModel):
+    is_active:bool
+
+@router.patch("/accounts/{account_id}/status")
+def account_status(account_id:int,payload:AccountStatusIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    row=db.scalar(select(User).where(User.id==account_id,User.tenant_id==user.tenant_id,User.role!="Institution Admin"))
+    if not row:
+        raise HTTPException(404,"Account not found")
+    row.is_active=payload.is_active
+    db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="ACCOUNT_STATUS",resource=f"user:{row.id}",details=str(payload.is_active)))
+    db.commit()
+    return {"id":row.id,"is_active":row.is_active}
+
+@router.delete("/guardian-links/{parent_id}/{student_id}")
+def unlink_guardian(parent_id:int,student_id:int,user:User=Depends(admin),db:Session=Depends(get_db)):
+    row=db.scalar(select(ParentStudentLink).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.parent_user_id==parent_id,ParentStudentLink.student_user_id==student_id))
+    if not row:
+        raise HTTPException(404,"Link not found")
+    db.delete(row)
+    db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="GUARDIAN_UNLINK",resource=f"user:{student_id}",details=str(parent_id)))
+    db.commit()
+    return {"ok":True}
