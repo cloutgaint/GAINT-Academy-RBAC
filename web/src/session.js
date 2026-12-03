@@ -28,11 +28,12 @@ export function withSecurePersistence(base, plugin) {
   const run=fn=>{const next=queue.then(fn);queue=next.catch(()=>{});return next;};
   return {
     getToken:base.getToken,
-    restore:()=>run(async()=>{const result=await plugin.restore();if(result.token)base.setToken(result.token);return base.getToken();}),
-    setToken:value=>run(async()=>{await plugin.save({token:value});base.setToken(value);}),
+    restore:()=>run(async()=>{const result=await plugin.restore();if(result.token)base.setToken(result.token);else base.clearToken();return base.getToken();}),
+    setToken:value=>run(async()=>{if(typeof value!=="string"||!value)throw new Error("Invalid access token");await plugin.save({token:value});base.setToken(value);}),
     clearToken:expected=>run(async()=>{if(!base.clearToken(expected))return false;await plugin.clear();return true;})
   };
 }
 const base=typeof window !== "undefined" ? createSession({native,storage:window.localStorage}) : null;
 const plugin=globalThis.Capacitor?.Plugins?.AcademySession;
-export const session=base && native && plugin ? withSecurePersistence(base,plugin) : base;
+const unavailable=()=>Promise.reject(new Error("Native secure storage unavailable"));
+export const session=base && native ? withSecurePersistence(base,plugin||{restore:unavailable,save:unavailable,clear:unavailable}) : base;

@@ -21,7 +21,9 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error?.response?.status === 401 && session.getToken() && error.config?.headers?.Authorization === `Bearer ${session.getToken()}`) {
-      try { await session.clearToken(session.getToken()); } finally { window.dispatchEvent(new Event("gaint:session-expired")); }
+      const expected=session.getToken();
+      try { if(await session.clearToken(expected)) window.dispatchEvent(new Event("gaint:session-expired")); }
+      catch { window.dispatchEvent(new Event("gaint:session-storage-error")); }
     }
     return Promise.reject(error);
   }

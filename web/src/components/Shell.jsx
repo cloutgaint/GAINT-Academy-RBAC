@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Menu, X, ArrowLeft } from "lucide-react";
+import { Menu, X, ArrowLeft, Home, LayoutGrid, LogOut, Search } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
 import RoleModule from "./RoleModule";
@@ -14,6 +14,8 @@ export default function Shell({ user, onLogout }) {
   const [active, setActive] = useState("Dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
+  const [query,setQuery]=useState("");
+  const [revision,setRevision]=useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -36,7 +38,7 @@ export default function Shell({ user, onLogout }) {
     return () => {
       cancelled = true;
     };
-  }, [user.role]);
+  }, [user.role,revision]);
 
   let content;
 
@@ -82,10 +84,11 @@ export default function Shell({ user, onLogout }) {
           <small>Academic Year 2026-27</small>
         </div>
 
-        {menuError && <div className="sidebar-error">{menuError}</div>}
+        {menuError && <div className="sidebar-error" role="alert">{menuError}<button onClick={()=>setRevision(v=>v+1)}>Retry</button></div>}
+        <label className="nav-search"><Search size={16}/><input aria-label="Filter modules" placeholder="Find a module" value={query} onChange={e=>setQuery(e.target.value)}/></label>
 
         <nav className="menu" aria-label="Role navigation">
-          {menu.map((item) => (
+          {menu.filter(item=>item.toLowerCase().includes(query.toLowerCase())).map((item) => (
             <button
               key={item}
               type="button"
@@ -102,7 +105,7 @@ export default function Shell({ user, onLogout }) {
       <div className="main">
         <header className="topbar">
           <button type="button" className="mobile-nav-toggle" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenu} aria-controls="academy-navigation" onClick={() => setMobileMenu(v => !v)}>{mobileMenu ? <X size={22}/> : <Menu size={22}/>}</button>
-          <input placeholder="Search students, classes, reports..." />
+          <div className="workspace-heading"><b>GAINT Academy</b><small>{active}</small></div>
           <div className="topuser">
             <div className="avatar">{initials}</div>
             <div>
@@ -116,6 +119,7 @@ export default function Shell({ user, onLogout }) {
         </header>
 
         <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}{active === "Dashboard" && <NativeTools />}</main>
+        <nav className="mobile-tabbar" aria-label="Mobile shortcuts"><button aria-current={active==="Dashboard"?"page":undefined} onClick={()=>{setActive("Dashboard");setMobileMenu(false)}}><Home size={20}/>Home</button><button aria-expanded={mobileMenu} onClick={()=>setMobileMenu(v=>!v)}><LayoutGrid size={20}/>Modules</button><button onClick={onLogout}><LogOut size={20}/>Logout</button></nav>
       </div>
     </div>
   );

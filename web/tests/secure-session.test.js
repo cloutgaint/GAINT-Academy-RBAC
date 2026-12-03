@@ -1,0 +1,5 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {createSession,withSecurePersistence} from "../src/session.js";
+const storage=()=>({getItem:()=>null,removeItem:()=>{}});
+test("secure persistence restores and clears token",async()=>{let saved;const p={save:async({token})=>{saved=token},restore:async()=>({token:saved}),clear:async()=>{saved=null}};const make=()=>withSecurePersistence(createSession({native:true,storage:storage()}),p);const a=make();await a.setToken("abc");const b=make();assert.equal(await b.restore(),"abc");await b.clearToken();assert.equal(await make().restore(),null)});
+test("failed secure save does not authenticate",async()=>{const a=withSecurePersistence(createSession({native:true,storage:storage()}),{save:async()=>{throw Error("failed")}});await assert.rejects(a.setToken("abc"));assert.equal(a.getToken(),null)});
+test("stale secure clear preserves newer token",async()=>{let cleared=false;const a=withSecurePersistence(createSession({native:true,storage:storage()}),{save:async()=>{},clear:async()=>{cleared=true}});await a.setToken("new");assert.equal(await a.clearToken("old"),false);assert.equal(cleared,false)});

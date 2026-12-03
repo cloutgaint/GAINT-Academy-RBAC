@@ -12,19 +12,21 @@ export default function App(){
     setLoading(true);setError("");
     try{
       const token=session.restore ? await session.restore() : session.getToken();
-      if(token){const r=await api.get("/api/v1/auth/me");setUser(r.data);}
+      if(token){const r=await api.get("/api/v1/auth/me");if(session.getToken()===token)setUser(r.data);}
     }catch(e){if(e?.response?.status!==401)setError("Unable to restore session. Retry or clear the saved session.");}
     finally{setLoading(false);}
   }
   async function logout(){
-    setUser(null);setError("");
-    try{await session.clearToken();}catch{setError("Secure session removal failed. Retry clearing the session.");}
+    setLoading(true);setUser(null);setError("");
+    try{await session.clearToken();}catch{setError("Secure session removal failed. Retry clearing the session.");}finally{setLoading(false);}
   }
   useEffect(()=>{
     const expired=()=>{setUser(null);};
+    const storageError=()=>{setUser(null);setError("Secure session removal failed. Clear the saved session before signing in.");};
     window.addEventListener("gaint:session-expired",expired);
+    window.addEventListener("gaint:session-storage-error",storageError);
     restore();
-    return ()=>window.removeEventListener("gaint:session-expired",expired);
+    return ()=>{window.removeEventListener("gaint:session-expired",expired);window.removeEventListener("gaint:session-storage-error",storageError);};
   },[]);
   if(loading)return <div className="center">Loading GAINT Academy...</div>;
   if(error)return <div className="center"><div role="alert">{error}<button onClick={restore}>Retry</button><button onClick={logout}>Clear saved session</button></div></div>;
