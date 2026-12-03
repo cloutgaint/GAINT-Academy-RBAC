@@ -1,10 +1,36 @@
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useState,useRef} from "react";
 import {api} from "../api";
+import {session} from "../session.js";
+import {currentLocation} from "../location.js";
 export default function StudentSafety(){
-  const [loc,setLoc]=useState(null),[error,setError]=useState("");
-  useEffect(()=>{api.get("/api/v1/location/me").then(r=>setLoc(r.data)).catch(e=>setError(e?.response?.data?.detail||e.message))},[]);
-  return <><div className="page-title"><div><h1>My Safety</h1><p>Your own approved safety/location status.</p></div></div>
-  {error&&<div className="error">{error}</div>}<section className="panel"><h3>Location Sharing</h3>
-  <p><b>Status:</b> {loc?.available?loc.status:"Unavailable"}</p>{loc?.available&&<><p><b>Context:</b> {loc.tracking_context}</p><p><b>Location:</b> {loc.latitude}, {loc.longitude}</p></>}
-  <div className="readonly-note">Use the mobile app to send real GPS updates with permission.</div></section></>
+  const [loc,setLoc]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[consent,setConsent]=useState(false),[context,setContext]=useState("SCHOOL_HOURS");
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;api.get("/api/v1/location/me").then(r=>{if(mounted.current)setLoc(r.data)}).catch(()=>{if(mounted.current)setError("Unable to load location status")});return()=>{mounted.current=false}},[]);
+  async function share(sos=false){
+    if(busy||!consent)return;
+    if(sos&&!window.confirm("Send an SOS with your current location to your institution?"))return;
+    const token=session.getToken();
+    setBusy(true);setError("");setNotice("");
+    try{
+      const position=await currentLocation();
+      if(!mounted.current||!token||session.getToken()!==token)return;
+      if(sos)await api.post("/api/v1/sos",{latitude:position.latitude,longitude:position.longitude,message:"Student requested assistance"});
+      else await api.post("/api/v1/location/update",{...position,source:"MOBILE",tracking_context:context,status:"ACTIVE"});
+      if(!mounted.current)return;
+      setNotice(sos?"SOS recorded. This does not guarantee emergency response.":"Location shared successfully.");
+      setConsent(false);
+      const r=await api.get("/api/v1/location/me");if(mounted.current)setLoc(r.data);
+    }catch(e){if(mounted.current)setError(typeof e?.response?.data?.detail==="string"?e.response.data.detail:e.message||"Location request failed")}
+    finally{if(mounted.current)setBusy(false)}
+  }
+  return <><div className="page-title"><div><h1>My Safety</h1><p>Share your current location only when needed.</p></div></div>
+  {error&&<div role="alert" className="error">{error}</div>}{notice&&<p role="status">{notice}</p>}
+  <section className="panel"><h3>Location Sharing</h3><p><b>Last reported status:</b> {loc?.available?loc.status:"Unavailable"}</p>
+  {loc?.available&&<><p>Context: {loc.tracking_context}</p><p>Recorded: {loc.recorded_at||"Unknown"}</p></>}
+  <p>One-time location sharing sends your coordinates to the institution and authorized linked guardians. No background tracking is enabled.</p>
+  <label>Tracking context <select disabled={busy} value={context} onChange={e=>setContext(e.target.value)}><option value="SCHOOL_HOURS">School hours</option><option value="TRANSPORT">Transport</option><option value="FIELD_TRIP">Field trip</option></select></label>
+  <p><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> I agree to share my current location for this request.</label></p>
+  <button type="button" disabled={!consent||busy} onClick={()=>share(false)}>Share current location</button>{" "}
+  <button type="button" disabled={!consent||busy} onClick={()=>share(true)}>Send SOS</button>
+  <p>For immediate danger, contact local emergency services directly.</p></section></>
 }
