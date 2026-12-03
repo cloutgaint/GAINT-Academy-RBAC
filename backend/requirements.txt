@@ -1,5 +1,5 @@
-fastapi==0.116.1
-starlette==0.47.3
+fastapi==0.119.1
+starlette==0.48.0
 uvicorn[standard]==0.34.0
 sqlalchemy==2.0.36
 pydantic==2.10.5

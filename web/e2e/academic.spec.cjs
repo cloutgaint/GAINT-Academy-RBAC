@@ -32,5 +32,34 @@ test("academic admission and published report download",async({page,request})=>{
  await login(page,"student");await nav(page,"Results");
  await page.getByLabel("Academic group").selectOption(String(group.id));
  await expect(page.locator("#academy-report-card")).toContainText("85%");
- const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download PDF"}).click();expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+ const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download PDF"}).click();const file=await download;expect(file.suggestedFilename()).toMatch(/\.pdf$/);await file.saveAs(process.env.ACADEMY_EVIDENCE+"/report-card.pdf");await page.locator("#academy-report-card").screenshot({path:process.env.ACADEMY_EVIDENCE+"/report-card-browser.png"});
+});
+
+test("parent leave request and admin approval",async({page})=>{
+ await login(page,"parent");await nav(page,"Leave Request");
+ const child=page.getByLabel("Child");await expect(child.locator("option")).toHaveCount(2);await child.selectOption({index:1});
+ const day=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+ await page.getByLabel("From",{exact:true}).fill(day);await page.getByLabel("To",{exact:true}).fill(day);
+ const reason="Browser leave "+Date.now();await page.getByLabel("Reason").fill(reason);
+ await page.getByRole("button",{name:"Request leave",exact:true}).click();
+ await expect(page.getByRole("row").filter({hasText:reason})).toContainText("Pending");
+ await page.locator(".topuser").getByRole("button",{name:"Logout"}).click();
+ await login(page,"admin");await nav(page,"Academics");
+ const row=page.getByRole("row").filter({hasText:reason});await row.getByRole("button",{name:"Approved",exact:true}).click();await expect(row).toContainText("Approved");
+});
+test("academic masters and timetable",async({page,request})=>{
+ const auth=async role=>({Authorization:"Bearer "+(await (await request.post(api+"/auth/login",{data:{email:role+"@gaintacademy.com",password}})).json()).access_token});
+ const headers=await auth("admin");
+ const teacher=await (await request.get(api+"/auth/me",{headers:await auth("teacher")})).json();
+ const tag=String(Date.now());
+ const g=await request.post(api+"/academic/groups",{headers,data:{code:"T-"+tag,name:"Timetable "+tag,academic_year:"2026-27",campus_id:1}});expect(g.ok()).toBeTruthy();const group=await g.json();
+ expect((await request.post(api+"/academic/groups/"+group.id+"/allocations",{headers,data:{user_id:teacher.id}})).ok()).toBeTruthy();
+ await login(page,"admin");await nav(page,"Academics");
+ const masters=page.locator("section").filter({has:page.getByRole("heading",{name:"Subjects, courses and semesters",exact:true})});
+ await masters.getByLabel("Code",{exact:true}).fill("S-"+tag);await masters.getByLabel("Name",{exact:true}).fill("Physics "+tag);await masters.getByRole("button",{name:"Add subject"}).click();await expect(masters.getByRole("row").filter({hasText:"S-"+tag})).toBeVisible();
+ await masters.getByLabel("Course code").fill("C-"+tag);await masters.getByLabel("Course name").fill("Science "+tag);await masters.getByLabel("Semester count").fill("2");await masters.getByRole("button",{name:"Add course"}).click();await expect(masters.getByRole("row").filter({hasText:"C-"+tag})).toBeVisible();
+ await masters.getByLabel("Course",{exact:true}).selectOption({label:"Science "+tag});await masters.getByLabel("Semester",{exact:true}).fill("1");await masters.getByLabel("Subject",{exact:true}).selectOption({label:"Physics "+tag});await masters.getByRole("button",{name:"Allocate subject"}).click();
+ await expect(masters.getByLabel("Semester",{exact:true})).toHaveValue("");
+ await nav(page,"Timetable");await page.getByLabel("Group",{exact:true}).selectOption(String(group.id));
+ await page.getByLabel("Subject",{exact:true}).selectOption({label:"Physics "+tag});await page.getByLabel("Teacher",{exact:true}).selectOption(String(teacher.id));await page.getByLabel("Weekday").selectOption("1");await page.getByLabel("Start",{exact:true}).fill("09:00");await page.getByLabel("End",{exact:true}).fill("10:00");await page.getByRole("button",{name:"Add period"}).click();await expect(page.getByRole("row").filter({hasText:"Physics "+tag})).toContainText("09:00");
 });

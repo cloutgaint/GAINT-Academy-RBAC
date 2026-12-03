@@ -3,7 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 TMP=$(mktemp -d)
-trap 'kill ${API_PID:-} ${WEB_PID:-} 2>/dev/null || true; rm -rf "$TMP"' EXIT
+export ACADEMY_EVIDENCE="$(mktemp -d "$HOME/gaint-academic-evidence.XXXXXXXX")"
+chmod 700 "$ACADEMY_EVIDENCE"
+echo "Evidence directory: $ACADEMY_EVIDENCE"
+trap 'kill ${API_PID:-} ${WEB_PID:-} 2>/dev/null || true; cp "$TMP/"*.log "$ACADEMY_EVIDENCE/" 2>/dev/null || true; rm -rf "$TMP"' EXIT
 source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
 export DATABASE_URL="sqlite:///$TMP/browser.db" ENABLE_DEMO_SEED=true SECRET_KEY="$(python -c 'import secrets;print(secrets.token_hex(32))')"
@@ -22,4 +25,6 @@ cd "$TMP"
 npm install --no-save @playwright/test@1.56.1
 npx playwright install chromium
 cp "$ROOT/web/e2e/academic.spec.cjs" .
-npx playwright test academic.spec.cjs --workers=1 --reporter=line
+npx playwright test academic.spec.cjs --workers=1 --reporter=line --output="$ACADEMY_EVIDENCE/playwright"
+python "$ROOT/scripts/verify-report-pdf.py" "$ACADEMY_EVIDENCE/report-card.pdf"
+echo "Review PDF and PNG in $ACADEMY_EVIDENCE"

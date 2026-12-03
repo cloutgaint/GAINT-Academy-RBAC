@@ -1,0 +1,4 @@
+# Academic acceptance
+Run scripts/academic-final-check.sh with ACADEMY_TEST_POSTGRES pointing to a dedicated local gaint_test_ database. Do not use production data.
+Review evidence saved under ~/gaint-academic-evidence.*: browser report screenshot, actual downloaded PDF and rendered pages if Poppler is installed. Confirm institution/student/group, readable marks, correct totals, no clipping, no overlapping text, repeated headers on multipage reports. Record reviewer, date, source commit and pass/fail. Reject on any failed check.
+Automated checks cover admission, enrollment, published report download, parent leave, academic masters and timetable. PostgreSQL race coverage is limited to timetable. Visual review is not automatically certified; multilingual and multipage visual cases need separate review. Final acceptance requires all automated checks and human visual approval.
