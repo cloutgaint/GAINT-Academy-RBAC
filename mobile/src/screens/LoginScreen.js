@@ -16,7 +16,6 @@ export default function LoginScreen({navigation,onLogin}){
       await AsyncStorage.setItem("gaint_token",data.access_token);
       await AsyncStorage.setItem("gaint_user",JSON.stringify(data.user));
       onLogin?.(data.user);
-      navigation.replace("Dashboard",{user:data.user});
     }catch(e){
       Alert.alert("Login failed",e?.response?.data?.detail||e.message||"Unable to reach the server.");
     }finally{

@@ -3,7 +3,7 @@ import {ActivityIndicator,StyleSheet,View} from "react-native";
 import {NavigationContainer} from "@react-navigation/native";
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import api from "./src/api";
+import api,{onSessionExpired} from "./src/api";
 import LoginScreen from "./src/screens/LoginScreen";
 import DashboardScreen from "./src/screens/DashboardScreen";
 import StudentSafetyScreen from "./src/screens/StudentSafetyScreen";
@@ -33,20 +33,23 @@ export default function App(){
     restoreSession();
   },[]);
 
+  useEffect(()=>onSessionExpired(()=>setSession(null)),[]);
+
   if(session===undefined){
     return <View style={styles.loading}><ActivityIndicator size="large" color="#3E63DD"/></View>;
   }
 
-  return <NavigationContainer>
+  return <NavigationContainer key={session?"authenticated":"anonymous"}>
     <Stack.Navigator initialRouteName={session?"Dashboard":"Login"}>
-      <Stack.Screen name="Login" options={{headerShown:false}}>
+      {!session ? <Stack.Screen name="Login" options={{headerShown:false}}>
         {props=><LoginScreen {...props} onLogin={setSession}/>}
-      </Stack.Screen>
+      </Stack.Screen> : <>
       <Stack.Screen name="Dashboard" options={{headerShown:false}} initialParams={{user:session}}>
         {props=><DashboardScreen {...props} onLogout={()=>setSession(null)}/>}
       </Stack.Screen>
       <Stack.Screen name="StudentSafety" component={StudentSafetyScreen} options={{title:"My Safety"}}/>
       <Stack.Screen name="ParentTracking" component={ParentTrackingScreen} options={{title:"Child Live Tracking"}}/>
+      </>}
     </Stack.Navigator>
   </NavigationContainer>
 }

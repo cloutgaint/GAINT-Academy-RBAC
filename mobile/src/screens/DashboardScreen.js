@@ -26,7 +26,6 @@ export default function DashboardScreen({navigation,route,onLogout}){
   async function logout(){
     await AsyncStorage.multiRemove(["gaint_token","gaint_user"]);
     onLogout?.();
-    navigation.reset({index:0,routes:[{name:"Login"}]});
   }
   if(error) return <View style={s.center}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={()=>setReload(x=>x+1)}><Text style={s.retryText}>Try again</Text></Pressable><Pressable onPress={logout}><Text style={s.logout}>Sign out</Text></Pressable></View>;
   if(!user||!data) return <View style={s.center}><Text>Loading...</Text></View>;
@@ -37,6 +36,7 @@ export default function DashboardScreen({navigation,route,onLogout}){
     <Text style={s.role}>{user.role}</Text>
     <Text style={s.title}>{data.title}</Text>
     <View style={s.grid}>{data.cards.map(c=><View style={s.card} key={c.label}><Text style={s.label}>{c.label}</Text><Text style={s.value}>{c.value}</Text><Text style={s.hint}>{c.hint}</Text></View>)}</View>
+    <Pressable onPress={logout}><Text style={s.logout}>Sign out</Text></Pressable>
     <Text style={s.section}>Quick actions</Text>
     {data.quick_actions.map(a=><Pressable key={a} style={s.action} onPress={a.toLowerCase().includes("safety")||a.toLowerCase().includes("location")||a.toLowerCase().includes("track")?safetyAction:undefined}><Text>{a}</Text><Text>›</Text></Pressable>)}
   </ScrollView>
