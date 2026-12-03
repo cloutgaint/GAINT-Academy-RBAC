@@ -181,3 +181,24 @@ class FeeReceipt(Base):
     reference: Mapped[str]=mapped_column(String(120))
     recorded_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
     created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class StaffLeave(Base):
+    __tablename__="staff_leaves"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    start_day: Mapped[str]=mapped_column(String(10))
+    end_day: Mapped[str]=mapped_column(String(10))
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+
+class LibraryCopy(Base):
+    __tablename__="library_copies"
+    __table_args__=(UniqueConstraint("tenant_id","accession",name="uq_library_accession"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    campus_id: Mapped[int]=mapped_column()
+    accession: Mapped[str]=mapped_column(String(80))
+    title: Mapped[str]=mapped_column(String(180))
+    borrower_id: Mapped[int | None]=mapped_column(ForeignKey("users.id"),nullable=True)
+    due_day: Mapped[str]=mapped_column(String(10),default="")

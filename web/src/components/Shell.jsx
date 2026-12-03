@@ -14,6 +14,7 @@ import Academic from "./Academic";
 import AcademicItems from "./AcademicItems";
 import Notices from "./Notices";
 import Finance from "./Finance";
+import Operations from "./Operations";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
@@ -52,6 +53,8 @@ export default function Shell({ user, onLogout }) {
 
   if (active === "Dashboard") {
     content = <Dashboard user={user} onNavigate={page=>{if(menu.includes(page))setActive(page)}} />;
+  } else if ((active==="Library"&&["Institution Admin","Student"].includes(user.role))||(active==="Leave"&&["Teacher","HR"].includes(user.role))) {
+    content=<Operations key={active} user={user} title={active}/>;
   } else if (["Fees","Fees & Payments","Payments","Receipts"].includes(active) && ["Institution Admin","Accounts","Student","Parent / Guardian"].includes(user.role)) {
     content=<Finance key={active} user={user} title={active}/>;
   } else if (["Timetable","Homework","Assignments","Exams","Exams & Results"].includes(active) && ["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)) {

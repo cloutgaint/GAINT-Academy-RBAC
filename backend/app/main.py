@@ -16,6 +16,7 @@ from .institutions import router as institution_router
 from .record_scope import scoped_records
 from .account_admin import router as account_router
 from .finance import router as finance_router
+from .operations import router as operations_router
 from .notices import router as notices_router
 
 Base.metadata.create_all(bind=engine)
@@ -32,6 +33,7 @@ app = FastAPI(
 app.include_router(institution_router)
 app.include_router(account_router)
 app.include_router(finance_router)
+app.include_router(operations_router)
 app.include_router(notices_router)
 from .academic import router as academic_router
 app.include_router(academic_router)
