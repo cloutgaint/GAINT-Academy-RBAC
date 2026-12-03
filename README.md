@@ -105,3 +105,4 @@ This build removes generic CRUD controls from read-only roles and enforces the s
 `/api/v1/module-access/{page}`
 
 and record mutation checks.
+

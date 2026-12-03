@@ -1,41 +1,190 @@
-import React,{useState} from "react";
-import {api} from "../api";
+import React, { useState } from "react";
+import {
+  GraduationCap,
+  BookOpen,
+  School,
+  Wallet,
+  Brain,
+  ShieldCheck,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  ArrowRight,
+} from "lucide-react";
+import { api } from "../api";
+const features = [
+  { icon: BookOpen, name: "Academics", color: "bg-blue-50" },
+  { icon: School, name: "Campus", color: "bg-violet-50" },
+  { icon: Wallet, name: "Finance", color: "bg-green-50" },
+  { icon: GraduationCap, name: "Learning", color: "bg-orange-50" },
+  { icon: Brain, name: "AI Tools", color: "bg-pink-50" },
+  { icon: ShieldCheck, name: "Safety", color: "bg-cyan-50" },
+];
 
-export default function Login({onLogin}){
-  const [email,setEmail]=useState("student@gaintacademy.com");
-  const [password,setPassword]=useState("Password@123");
-  const [error,setError]=useState("");
-  const [busy,setBusy]=useState(false);
+export default function Login({ onLogin }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
 
-  async function submit(e){
-    e.preventDefault(); setBusy(true); setError("");
-    try{
-      const {data}=await api.post("/api/v1/auth/login",{email,password});
-      localStorage.setItem("gaint_token",data.access_token);
+    try {
+      const { data } = await api.post("/api/v1/auth/login", {
+        email,
+        password,
+      });
+
+      localStorage.setItem("gaint_token", data.access_token);
       onLogin(data.user);
-    }catch(err){
-      setError(err?.response?.data?.detail || "Login failed");
-    }finally{setBusy(false)}
+    } catch (err) {
+      const detail = err?.response?.data?.detail;
+      setError(typeof detail === "string" ? detail : "Login failed");
+    } finally {
+      setBusy(false);
+    }
   }
+  return (
+    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4 text-black">
+      <div className="grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2">
+        {/* Branding section */}
+        <section className="relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8">
+          {/* Diagonal background design */}
+          <div className="pointer-events-none absolute -right-24 -top-20 -z-10 h-105 w-52 rotate-45 bg-violet-200/50" />
+          <div className="pointer-events-none absolute -right-36 -top-10 -z-10 h-112.5 w-52 rotate-45 bg-emerald-100/70" />
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm">
+            <GraduationCap size={28} className="text-orange-500" />
+          </div>
+          <h1 className="m-0 text-3xl font-bold tracking-tight text-black">
+            GAINT <span className="text-orange-500">Academy</span>
+          </h1>
+          <h3 className="mt-3 text-base font-semibold leading-relaxed text-black">
+            Intelligent education.
+            <br />
+            Connected campuses.
+          </h3>
+          <p className="mt-2 text-xs leading-relaxed text-gray-600">
+            AI-powered unified education and campus management platform for
+            schools, colleges and universities.
+          </p>
+          {/* Compact feature grid */}
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            {features.map(({ icon: Icon, name, color }) => (
+              <div
+                key={name}
+                className={`flex items-center gap-2 rounded-xl ${color} border border-white/80 px-3 py-3`}
+              >
+                <Icon
+                  size={18}
+                  strokeWidth={1.8}
+                  className="shrink-0 text-black"
+                />
+                <span className="text-xs font-medium text-black">{name}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 flex items-center gap-2 text-xs text-gray-600">
+            <ShieldCheck size={15} />
+            One platform. Every institution.
+          </div>
+        </section>
+        {/* Login section */}
+        <form
+          onSubmit={submit}
+          className="flex min-w-0 flex-col justify-center bg-white p-6 md:p-8"
+        >
+          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50">
+            <LockKeyhole size={22} className="text-orange-500" />
+          </div>
+          <h2 className="m-0 text-2xl font-bold tracking-tight text-black">
+            Welcome back
+          </h2>
+          <p className="mb-6 mt-1 text-xs text-gray-500">
+            Sign in to your institution workspace
+          </p>
+          {/* Email field */}
+          <div className="mb-4">
+            <label
+              htmlFor="login-email"
+              className="mb-1.5 block text-xs font-semibold text-black"
+            >
+              Email address
+            </label>
+            <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
+              <Mail size={17} className="shrink-0 text-gray-500" />
 
-  return <div className="login-page">
-    <div className="login-brand">
-      <div className="brand-mark">G</div>
-      <h1>GAINT <span>ACADEMY</span></h1>
-      <h3>AI-Powered Unified Education & Campus Management Platform</h3>
-      <div className="brand-strip"><b>One Platform</b><small>Academics • Campus • Finance • Learning • AI • Safety</small></div>
-    </div>
-    <form className="login-card" onSubmit={submit}>
-      <div className="login-icon">🏫</div>
-      <h2>Welcome back</h2>
-      <p>Sign in to your institution workspace</p>
-      <label>Work email</label>
-      <input value={email} onChange={e=>setEmail(e.target.value)} />
-      <label>Password</label>
-      <input type="password" value={password} onChange={e=>setPassword(e.target.value)} />
-      {error && <div className="error">{error}</div>}
-      <button disabled={busy}>{busy?"Signing in...":"Sign in"}</button>
-      <small>Demo password for all roles: <b>Password@123</b></small>
-    </form>
-  </div>
+              <input
+                id="login-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+                autoComplete="username"
+                required
+                className="min-w-0 w-full border-0 bg-transparent py-3 text-sm text-black outline-none"
+              />
+            </div>
+          </div>
+          {/* Password field */}
+          <div className="mb-4">
+            <label
+              htmlFor="login-password"
+              className="mb-1.5 block text-xs font-semibold text-black"
+            >
+              Password
+            </label>
+            <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
+              <LockKeyhole size={17} className="shrink-0 text-gray-500" />
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+                className="min-w-0 w-full border-0 bg-transparent py-3 text-sm text-black outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="shrink-0 border-0 bg-transparent p-0 text-gray-500 hover:text-black"
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
+          {/* Error message */}
+          {error && (
+            <div
+              role="alert"
+              className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600"
+            >
+              {error}
+            </div>
+          )}
+          {/* Sign-in button */}
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {busy ? "Signing in..." : "Sign in"}
+
+            {!busy && <ArrowRight size={17} />}
+          </button>
+
+          <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
+            <ShieldCheck size={14} />
+            Secure institution access
+          </div>
+        </form>
+      </div>
+    </main>
+  );
 }
