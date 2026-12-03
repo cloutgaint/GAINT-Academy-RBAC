@@ -1,5 +1,5 @@
 import axios from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import {getToken,clearToken} from "./session";
 import {NativeModules,Platform} from "react-native";
 
 const metroHost=NativeModules.SourceCode?.scriptURL?.match(/^https?:\/\/([^/:]+)/)?.[1];
@@ -13,14 +13,14 @@ export function onSessionExpired(handler){
 }
 const api=axios.create({baseURL:API_URL,timeout:15000});
 api.interceptors.request.use(async config=>{
-  const token=await AsyncStorage.getItem("gaint_token");
-  if(token) config.headers.Authorization=`Bearer ${token}`;
+  const token=getToken();
+  if(token && config.url!=="/api/v1/auth/login") config.headers.Authorization=`Bearer ${token}`;
   return config;
 });
 api.interceptors.response.use(response=>response,async error=>{
-  const token=await AsyncStorage.getItem("gaint_token");
+  const token=getToken();
   if(error.response?.status===401 && token && error.config?.headers?.Authorization===`Bearer ${token}`){
-    await AsyncStorage.multiRemove(["gaint_token","gaint_user"]);
+    clearToken();
     expiredHandler?.();
   }
   return Promise.reject(error);

@@ -1,18 +1,13 @@
 import React,{useEffect,useState} from "react";
 import {View,Text,Pressable,StyleSheet,ScrollView} from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import {clearToken} from "../session";
 import api from "../api";
 
 export default function DashboardScreen({navigation,route,onLogout}){
-  const [user,setUser]=useState(route.params?.user||null);
+  const user=route.params?.user||null;
   const [data,setData]=useState(null);
   const [error,setError]=useState("");
   const [reload,setReload]=useState(0);
-  useEffect(()=>{
-    if(!user) AsyncStorage.getItem("gaint_user")
-      .then(v=>v&&setUser(JSON.parse(v)))
-      .catch(()=>setError("Your saved session could not be restored."));
-  },[]);
   useEffect(()=>{
     let active=true;
     if(user){
@@ -24,7 +19,7 @@ export default function DashboardScreen({navigation,route,onLogout}){
     return ()=>{active=false};
   },[user,reload]);
   async function logout(){
-    await AsyncStorage.multiRemove(["gaint_token","gaint_user"]);
+    clearToken();
     onLogout?.();
   }
   if(error) return <View style={s.center}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={()=>setReload(x=>x+1)}><Text style={s.retryText}>Try again</Text></Pressable><Pressable onPress={logout}><Text style={s.logout}>Sign out</Text></Pressable></View>;

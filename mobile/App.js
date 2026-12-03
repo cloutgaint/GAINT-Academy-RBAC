@@ -3,7 +3,7 @@ import {ActivityIndicator,StyleSheet,View} from "react-native";
 import {NavigationContainer} from "@react-navigation/native";
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import api,{onSessionExpired} from "./src/api";
+import {onSessionExpired} from "./src/api";
 import LoginScreen from "./src/screens/LoginScreen";
 import DashboardScreen from "./src/screens/DashboardScreen";
 import StudentSafetyScreen from "./src/screens/StudentSafetyScreen";
@@ -17,16 +17,9 @@ export default function App(){
   useEffect(()=>{
     async function restoreSession(){
       try{
-        const [token,storedUser]=await Promise.all([
-          AsyncStorage.getItem("gaint_token"),
-          AsyncStorage.getItem("gaint_user"),
-        ]);
-        if(!token){setSession(null);return;}
-        const {data}=await api.get("/api/v1/auth/me");
-        await AsyncStorage.setItem("gaint_user",JSON.stringify(data));
-        setSession(data);
-      }catch{
         await AsyncStorage.multiRemove(["gaint_token","gaint_user"]);
+        setSession(null);
+      }catch{
         setSession(null);
       }
     }
@@ -47,8 +40,8 @@ export default function App(){
       <Stack.Screen name="Dashboard" options={{headerShown:false}} initialParams={{user:session}}>
         {props=><DashboardScreen {...props} onLogout={()=>setSession(null)}/>}
       </Stack.Screen>
-      <Stack.Screen name="StudentSafety" component={StudentSafetyScreen} options={{title:"My Safety"}}/>
-      <Stack.Screen name="ParentTracking" component={ParentTrackingScreen} options={{title:"Child Live Tracking"}}/>
+      {session.role==="Student" && <Stack.Screen name="StudentSafety" component={StudentSafetyScreen} options={{title:"My Safety"}}/>}
+      {session.role==="Parent / Guardian" && <Stack.Screen name="ParentTracking" component={ParentTrackingScreen} options={{title:"Child Live Tracking"}}/>}
       </>}
     </Stack.Navigator>
   </NavigationContainer>

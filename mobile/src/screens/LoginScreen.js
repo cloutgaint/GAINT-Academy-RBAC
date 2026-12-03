@@ -1,6 +1,6 @@
 import React,{useState} from "react";
 import {View,Text,TextInput,Pressable,StyleSheet,Alert} from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import {setToken} from "../session";
 import api from "../api";
 
 export default function LoginScreen({navigation,onLogin}){
@@ -13,8 +13,7 @@ export default function LoginScreen({navigation,onLogin}){
     setBusy(true);
     try{
       const {data}=await api.post("/api/v1/auth/login",{email:email.trim(),password});
-      await AsyncStorage.setItem("gaint_token",data.access_token);
-      await AsyncStorage.setItem("gaint_user",JSON.stringify(data.user));
+      setToken(data.access_token);
       onLogin?.(data.user);
     }catch(e){
       Alert.alert("Login failed",e?.response?.data?.detail||e.message||"Unable to reach the server.");
