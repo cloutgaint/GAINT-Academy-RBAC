@@ -115,6 +115,16 @@ def test_report_card_publication_and_scope(scenario):
         assert cards[0]["percentage"]==85
         assert cards[0]["grade"]=="A"
     assert len(call("GET",path+"/report-cards","teacher"))==2
+    from io import BytesIO
+    from pypdf import PdfReader
+    with TestClient(app) as c:
+        token=c.post("/api/v1/auth/login",json={"email":users["student"][1],"password":PASSWORD}).json()["access_token"]
+        headers={"Authorization":"Bearer "+token}
+        pdf=c.get(ROOT+path+f"/report-cards/{users['student'][0]}/pdf",headers=headers)
+        assert pdf.status_code==200 and pdf.headers["content-type"]=="application/pdf"
+        text=" ".join(p.extract_text() for p in PdfReader(BytesIO(pdf.content)).pages)
+        assert "85.0%" in text and "Math" in text
+        assert c.get(ROOT+path+f"/report-cards/{users['other'][0]}/pdf",headers=headers).status_code==404
     call("GET",path+"/report-cards","outsider",status=404)
     call("PUT",item+"/grade","teacher",{"student_id":users["student"][0],"marks":99},409)
 

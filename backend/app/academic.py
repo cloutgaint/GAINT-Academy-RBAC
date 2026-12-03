@@ -326,3 +326,24 @@ def enroll_admission(aid:int,p:EnrollmentIn,user:User=Depends(admin),db:Session=
 @router.get("/linked-students")
 def leave_children(user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
     return [{"id":x.id,"name":x.name} for x in db.scalars(select(User).where(User.id.in_(linked_students(user)))).all()]
+
+@router.get("/groups/{gid}/report-cards/{student_id}/pdf")
+def report_card_pdf(gid:int,student_id:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    from io import BytesIO
+    from xml.sax.saxutils import escape
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib import colors
+    from fastapi.responses import Response
+    card=next((c for c in report_cards(gid,user,db) if c["student_id"]==student_id),None)
+    if not card:raise HTTPException(404,"Published report card not found")
+    buf=BytesIO()
+    styles=getSampleStyleSheet()
+    def p(value):return Paragraph(escape(str(value)),styles["BodyText"])
+    rows=[[p(v) for v in ("Subject","Exam","Date","Marks / 100","Feedback")]]
+    rows.extend([p(r[k]) for k in ("subject","exam","day","marks","feedback")] for r in card["rows"])
+    table=Table(rows,colWidths=[90,100,65,65,150],repeatRows=1)
+    table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.lightgrey),("GRID",(0,0),(-1,-1),0.4,colors.grey),("VALIGN",(0,0),(-1,-1),"TOP")]))
+    story=[Paragraph(escape(card["institution"]),styles["Title"]),Paragraph("Academic report card",styles["Heading2"]),p(card["student_name"]+" | "+card["group"]+" | "+card["academic_year"]),Spacer(1,12),table,Spacer(1,12),p(f'Total: {card["total"]} / {card["maximum"]} | Percentage: {card["percentage"]}% | Grade: {card["grade"]}'),p("Published exams only; equal weighting.")]
+    SimpleDocTemplate(buf).build(story)
+    return Response(buf.getvalue(),media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="report-card-{student_id}.pdf"',"Cache-Control":"no-store"})
