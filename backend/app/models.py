@@ -210,3 +210,51 @@ class GatewayOrder(Base):
     invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
     amount_paise: Mapped[int]=mapped_column()
     created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class StudentLeave(Base):
+    __tablename__="student_leave_requests"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    parent_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    start_day: Mapped[str]=mapped_column(String(10))
+    end_day: Mapped[str]=mapped_column(String(10))
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+
+class AcademicSubject(Base):
+    __tablename__="academic_subjects"
+    __table_args__=(UniqueConstraint("tenant_id","code",name="uq_subject_code"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    code: Mapped[str]=mapped_column(String(80))
+    name: Mapped[str]=mapped_column(String(180))
+
+class AcademicCourse(Base):
+    __tablename__="academic_courses"
+    __table_args__=(UniqueConstraint("tenant_id","code",name="uq_course_code"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    code: Mapped[str]=mapped_column(String(80))
+    name: Mapped[str]=mapped_column(String(180))
+    semesters: Mapped[int]=mapped_column()
+
+class AdmissionApplication(Base):
+    __tablename__="admission_applications"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    name: Mapped[str]=mapped_column(String(180))
+    email: Mapped[str]=mapped_column(String(180))
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+
+class TimetableSlot(Base):
+    __tablename__="timetable_slots"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    subject_id: Mapped[int]=mapped_column(ForeignKey("academic_subjects.id"))
+    teacher_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    day: Mapped[int]=mapped_column()
+    start_time: Mapped[str]=mapped_column(String(5))
+    end_time: Mapped[str]=mapped_column(String(5))

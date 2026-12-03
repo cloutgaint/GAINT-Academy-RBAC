@@ -169,3 +169,89 @@ def results(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
     elif user.role=="Parent / Guardian":
         st=st.where(AcademicSubmission.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
     return [{"student_id":r.student_id,"title":i.title,"subject":i.subject,"kind":i.kind,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in db.execute(st.order_by(AcademicItem.day.desc()).limit(500)).all()]
+
+from .models import StudentLeave, AcademicSubject, AcademicCourse, AdmissionApplication, TimetableSlot
+from sqlalchemy import update, or_
+from datetime import time
+
+class MasterIn(BaseModel):
+    code:str=Field(min_length=1,max_length=80)
+    name:str=Field(min_length=1,max_length=180)
+class CourseIn(MasterIn):
+    semesters:int=Field(ge=1,le=20)
+@router.get("/subjects")
+def subjects(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    return [{"id":x.id,"code":x.code,"name":x.name} for x in db.scalars(select(AcademicSubject).where(AcademicSubject.tenant_id==user.tenant_id)).all()]
+@router.post("/subjects",status_code=201)
+def add_subject(p:MasterIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    x=AcademicSubject(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"SUBJECT_CREATE",p.code);commit(db);return {"id":x.id}
+@router.get("/courses")
+def courses(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    return [{"id":x.id,"code":x.code,"name":x.name,"semesters":x.semesters} for x in db.scalars(select(AcademicCourse).where(AcademicCourse.tenant_id==user.tenant_id)).all()]
+@router.post("/courses",status_code=201)
+def add_course(p:CourseIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    x=AcademicCourse(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"COURSE_CREATE",p.code);commit(db);return {"id":x.id}
+
+class AdmissionIn(BaseModel):
+    name:str=Field(min_length=1,max_length=180)
+    email:str=Field(min_length=3,max_length=180)
+    group_id:int
+class DecisionIn(BaseModel):
+    status:Literal["Approved","Rejected"]
+@router.get("/admissions")
+def admissions(user:User=Depends(admin),db:Session=Depends(get_db)):
+    return [{"id":x.id,"name":x.name,"email":x.email,"group_id":x.group_id,"status":x.status} for x in db.scalars(select(AdmissionApplication).where(AdmissionApplication.tenant_id==user.tenant_id).order_by(AdmissionApplication.id.desc()).limit(500)).all()]
+@router.post("/admissions",status_code=201)
+def admission(p:AdmissionIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    group(db,user,p.group_id)
+    if "@" not in p.email:raise HTTPException(422,"Invalid email")
+    x=AdmissionApplication(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"ADMISSION_CREATE",p.email);commit(db);return {"id":x.id}
+@router.put("/admissions/{aid}")
+def decide_admission(aid:int,p:DecisionIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    result=db.execute(update(AdmissionApplication).where(AdmissionApplication.id==aid,AdmissionApplication.tenant_id==user.tenant_id,AdmissionApplication.status=="Pending").values(status=p.status))
+    if result.rowcount!=1:raise HTTPException(404,"Pending application not found")
+    log(db,user,"ADMISSION_DECISION",str(aid));commit(db);return {"ok":True}
+
+class LeaveIn(BaseModel):
+    student_id:int
+    start_day:date
+    end_day:date
+    reason:str=Field(min_length=1,max_length=2000)
+def linked_students(user):
+    return select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))
+@router.get("/student-leave")
+def student_leave(user:User=Depends(require_roles("Institution Admin","Parent / Guardian")),db:Session=Depends(get_db)):
+    st=select(StudentLeave).where(StudentLeave.tenant_id==user.tenant_id)
+    if user.role=="Parent / Guardian":st=st.where(StudentLeave.parent_id==user.id,StudentLeave.student_id.in_(linked_students(user)))
+    return [{"id":x.id,"student_id":x.student_id,"start_day":x.start_day,"end_day":x.end_day,"reason":x.reason,"status":x.status} for x in db.scalars(st.order_by(StudentLeave.id.desc()).limit(500)).all()]
+@router.post("/student-leave",status_code=201)
+def request_student_leave(p:LeaveIn,user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
+    if p.student_id not in db.scalars(linked_students(user)).all():raise HTTPException(404,"Student not linked")
+    if p.end_day<p.start_day or p.start_day<date.today():raise HTTPException(422,"Invalid leave dates")
+    x=StudentLeave(tenant_id=user.tenant_id,parent_id=user.id,student_id=p.student_id,start_day=p.start_day.isoformat(),end_day=p.end_day.isoformat(),reason=p.reason);db.add(x);log(db,user,"STUDENT_LEAVE_REQUEST",str(p.student_id));commit(db);return {"id":x.id}
+@router.put("/student-leave/{lid}")
+def decide_student_leave(lid:int,p:DecisionIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    result=db.execute(update(StudentLeave).where(StudentLeave.id==lid,StudentLeave.tenant_id==user.tenant_id,StudentLeave.status=="Pending").values(status=p.status))
+    if result.rowcount!=1:raise HTTPException(404,"Pending request not found")
+    log(db,user,"STUDENT_LEAVE_DECISION",str(lid));commit(db);return {"ok":True}
+
+class SlotIn(BaseModel):
+    subject_id:int
+    teacher_id:int
+    day:int=Field(ge=1,le=7)
+    start_time:time
+    end_time:time
+@router.get("/groups/{gid}/slots")
+def slots(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    group(db,user,gid)
+    return [{"id":x.id,"subject_id":x.subject_id,"teacher_id":x.teacher_id,"day":x.day,"start_time":x.start_time,"end_time":x.end_time} for x in db.scalars(select(TimetableSlot).where(TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.group_id==gid).order_by(TimetableSlot.day,TimetableSlot.start_time)).all()]
+@router.post("/groups/{gid}/slots",status_code=201)
+def add_slot(gid:int,p:SlotIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    g=group(db,user,gid)
+    if p.start_time.tzinfo or p.end_time.tzinfo or p.start_time.second or p.end_time.second or p.start_time.microsecond or p.end_time.microsecond or p.start_time>=p.end_time:raise HTTPException(422,"Invalid period")
+    if not db.scalar(select(AcademicSubject).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id)):raise HTTPException(404,"Subject not found")
+    teacher=db.scalar(select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(User.id==p.teacher_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Teacher",User.is_active.is_(True),AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id))
+    if not teacher:raise HTTPException(404,"Teacher not allocated")
+    start=p.start_time.strftime("%H:%M");end=p.end_time.strftime("%H:%M")
+    if db.scalar(select(TimetableSlot).where(TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.day==p.day,or_(TimetableSlot.group_id==gid,TimetableSlot.teacher_id==p.teacher_id),TimetableSlot.start_time<end,TimetableSlot.end_time>start)):raise HTTPException(409,"Timetable conflict")
+    x=TimetableSlot(tenant_id=user.tenant_id,group_id=gid,subject_id=p.subject_id,teacher_id=p.teacher_id,day=p.day,start_time=start,end_time=end);db.add(x);log(db,user,"TIMETABLE_CREATE",str(gid));commit(db);return {"id":x.id}
