@@ -252,6 +252,10 @@ def add_slot(gid:int,p:SlotIn,user:User=Depends(admin),db:Session=Depends(get_db
     if not db.scalar(select(AcademicSubject).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id)):raise HTTPException(404,"Subject not found")
     teacher=db.scalar(select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(User.id==p.teacher_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Teacher",User.is_active.is_(True),AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id))
     if not teacher:raise HTTPException(404,"Teacher not allocated")
+    # Serialize timetable writers per tenant in PostgreSQL until transaction commit.
+    if db.get_bind().dialect.name=="postgresql":
+        from sqlalchemy import text
+        db.execute(text("SELECT pg_advisory_xact_lock(74129, :tenant)"),{"tenant":user.tenant_id})
     start=p.start_time.strftime("%H:%M");end=p.end_time.strftime("%H:%M")
     if db.scalar(select(TimetableSlot).where(TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.day==p.day,or_(TimetableSlot.group_id==gid,TimetableSlot.teacher_id==p.teacher_id),TimetableSlot.start_time<end,TimetableSlot.end_time>start)):raise HTTPException(409,"Timetable conflict")
     x=TimetableSlot(tenant_id=user.tenant_id,group_id=gid,subject_id=p.subject_id,teacher_id=p.teacher_id,day=p.day,start_time=start,end_time=end);db.add(x);log(db,user,"TIMETABLE_CREATE",str(gid));commit(db);return {"id":x.id}

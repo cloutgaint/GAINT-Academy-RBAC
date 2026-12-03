@@ -117,3 +117,21 @@ def test_report_card_publication_and_scope(scenario):
     assert len(call("GET",path+"/report-cards","teacher"))==2
     call("GET",path+"/report-cards","outsider",status=404)
     call("PUT",item+"/grade","teacher",{"student_id":users["student"][0],"marks":99},409)
+
+def test_postgres_concurrent_timetable(scenario):
+    from app.database import engine
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    if engine.dialect.name!="postgresql":pytest.skip("Requires dedicated PostgreSQL test database")
+    call,gid,users,tag=scenario
+    sid=call("POST","/subjects",body={"code":tag,"name":"Concurrency"},status=201)["id"]
+    slot={"subject_id":sid,"teacher_id":users["teacher"][0],"day":1,"start_time":"09:00","end_time":"10:00"}
+    barrier=Barrier(2,timeout=15)
+    with TestClient(app) as c:
+        token=c.post("/api/v1/auth/login",json={"email":users["admin"][1],"password":PASSWORD}).json()["access_token"]
+        def worker():
+            barrier.wait()
+            return c.post(ROOT+f"/groups/{gid}/slots",json=slot,headers={"Authorization":"Bearer "+token}).status_code
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert sorted(pool.map(lambda _:worker(),range(2)))==[201,409]
+    assert len(call("GET",f"/groups/{gid}/slots"))==1
