@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
+import {session} from "./session.js";
 import Login from "./components/Login";
 import Shell from "./components/Shell";
 
@@ -8,11 +9,11 @@ export default function App(){
   const [loading,setLoading]=useState(true);
 
   useEffect(()=>{
-    const token=localStorage.getItem("gaint_token");
+    const token=session.getToken();
     if(!token){setLoading(false);return;}
     api.get("/api/v1/auth/me")
       .then(r=>setUser(r.data))
-      .catch(()=>localStorage.removeItem("gaint_token"))
+      .catch(()=>session.clearToken(token))
       .finally(()=>setLoading(false));
   },[]);
 
@@ -25,7 +26,7 @@ export default function App(){
   if(loading) return <div className="center">Loading GAINT Academy...</div>;
   if(!user) return <Login onLogin={setUser}/>;
   return <Shell user={user} onLogout={()=>{
-    localStorage.removeItem("gaint_token");
+    session.clearToken();
     setUser(null);
   }}/>;
 }

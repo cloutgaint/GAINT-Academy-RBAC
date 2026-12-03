@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { api } from "../api";
+import { session } from "../session.js";
 const features = [
   { icon: BookOpen, name: "Academics", color: "bg-blue-50" },
   { icon: School, name: "Campus", color: "bg-violet-50" },
@@ -39,7 +40,7 @@ export default function Login({ onLogin }) {
         password,
       });
 
-      localStorage.setItem("gaint_token", data.access_token);
+      session.setToken(data.access_token);
       onLogin(data.user);
     } catch (err) {
       const detail = err?.response?.data?.detail;

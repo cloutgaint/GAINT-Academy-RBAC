@@ -13,7 +13,7 @@ fi
 node -e 'const u=new URL(process.env.VITE_API_URL); if(!["http:","https:"].includes(u.protocol)||u.username||u.password||u.pathname!=="/"||u.search||u.hash) throw Error("Use an API origin only")'
 POC="$(mktemp -d "${TMPDIR:-/tmp}/gaint-capacitor.XXXXXXXX")"
 echo "Prototype directory: $POC"
-(cd web && npm ci && npm run build -- --outDir "$POC/dist")
+(cd web && npm ci && VITE_NATIVE_POC=true npm run build -- --outDir "$POC/dist")
 cd "$POC"
 npm init -y >/dev/null
 # Resolve a common major and record exact versions in this isolated lockfile.
@@ -34,4 +34,4 @@ npx cap add android
 npx cap sync android
 echo "Prototype generated at $POC"
 echo "No APK has been built. HTTP API access may require debug-only native configuration."
-echo "Use synthetic test data only: existing web authentication uses localStorage."
+echo "Use synthetic test data only: native prototype uses memory-only tokens; persistent secure storage is pending."

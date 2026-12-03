@@ -1,4 +1,5 @@
 import axios from "axios";
+import { session } from "./session.js";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000",
@@ -9,7 +10,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("gaint_token");
+  const token = session.getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -19,9 +20,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.response?.status === 401 && localStorage.getItem("gaint_token") && error.config?.headers?.Authorization === `Bearer ${localStorage.getItem("gaint_token")}`) {
-      localStorage.removeItem("gaint_token");
-      localStorage.removeItem("gaint_user");
+    if (error?.response?.status === 401 && session.getToken() && error.config?.headers?.Authorization === `Bearer ${session.getToken()}`) {
+      session.clearToken();
       window.dispatchEvent(new Event("gaint:session-expired"));
     }
     return Promise.reject(error);
