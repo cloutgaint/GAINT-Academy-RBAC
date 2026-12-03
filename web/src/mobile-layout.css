@@ -1,0 +1,31 @@
+.mobile-nav-toggle,.mobile-back{display:none}
+@media(max-width:720px){
+  .shell{display:flex;flex-direction:column;min-height:100dvh}
+  .main{display:contents}
+  .topbar{order:-2;min-height:66px;height:auto;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));gap:8px}
+  .mobile-nav-toggle,.mobile-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid #d6e0ea;border-radius:10px;background:#fff;color:#102a43;padding:8px 12px}
+  .mobile-nav-toggle{flex-shrink:0;width:44px;padding:0}
+  .mobile-back{margin-bottom:12px}
+  .sidebar{display:none;order:-1;max-height:55dvh;overflow:auto}
+  .sidebar.mobile-menu-open{display:block}
+  .sidebar .menu{display:grid;overflow:visible}
+  .sidebar .menu button{width:100%;white-space:normal;min-height:44px}
+  .topuser{min-width:0;flex:1;justify-content:flex-end;gap:8px}
+  .topuser>div:nth-child(2){min-width:0;overflow-wrap:anywhere;font-size:12px}
+  .topuser .avatar{flex-shrink:0;width:32px;height:32px}
+  .topuser .text-btn{min-height:44px;flex-shrink:0}
+  .content{min-width:0;padding:14px max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi,.panel{min-width:0;padding:12px;overflow-wrap:anywhere}
+  .panel{overflow-x:auto}
+  .kpi strong{font-size:22px}
+  .page-title h1{font-size:22px}
+  .dashboard-grid,.tracking-grid{grid-template-columns:minmax(0,1fr)}
+  .primary,.secondary,.purple,.actions button,.table-action,.child-card{min-height:44px}
+  .login-page{min-height:100dvh;padding:env(safe-area-inset-top,0px) 12px env(safe-area-inset-bottom,0px)}
+  .login-card{width:min(100%,390px);padding:24px}
+  .login-card input,.record-form input,.record-form select,.record-form textarea{font-size:16px}
+  .inline-form input{min-width:0;width:100%}
+  .table-scroll{max-width:100%;overflow-x:auto}
+}
+@media(max-width:340px){.cards{grid-template-columns:minmax(0,1fr)}}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Menu, X, ArrowLeft } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
 import RoleModule from "./RoleModule";
@@ -10,6 +11,7 @@ import StudentSafety from "./StudentSafety";
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
+  const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export default function Shell({ user, onLogout }) {
 
   return (
     <div className="shell">
-      <aside className="sidebar">
+      <aside id="academy-navigation" className={`sidebar ${mobileMenu ? "mobile-menu-open" : ""}`}>
         <div className="side-brand">
           <div className="mini-mark">G</div>
           <div>
@@ -75,28 +77,30 @@ export default function Shell({ user, onLogout }) {
         </div>
 
         <div className="institution">
-          <b>GAINT Demo University</b>
+          <b>GAINT Academy</b>
           <small>Academic Year 2026-27</small>
         </div>
 
         {menuError && <div className="sidebar-error">{menuError}</div>}
 
-        <div className="menu">
+        <nav className="menu" aria-label="Role navigation">
           {menu.map((item) => (
             <button
               key={item}
               type="button"
               className={active === item ? "active" : ""}
-              onClick={() => setActive(item)}
+              aria-current={active === item ? "page" : undefined}
+              onClick={() => { setActive(item); setMobileMenu(false); }}
             >
               {item}
             </button>
           ))}
-        </div>
+        </nav>
       </aside>
 
       <div className="main">
         <header className="topbar">
+          <button type="button" className="mobile-nav-toggle" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenu} aria-controls="academy-navigation" onClick={() => setMobileMenu(v => !v)}>{mobileMenu ? <X size={22}/> : <Menu size={22}/>}</button>
           <input placeholder="Search students, classes, reports..." />
           <div className="topuser">
             <div className="avatar">{initials}</div>
@@ -110,7 +114,7 @@ export default function Shell({ user, onLogout }) {
           </div>
         </header>
 
-        <main className="content">{content}</main>
+        <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}</main>
       </div>
     </div>
   );
