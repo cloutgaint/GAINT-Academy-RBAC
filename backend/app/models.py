@@ -202,3 +202,11 @@ class LibraryCopy(Base):
     title: Mapped[str]=mapped_column(String(180))
     borrower_id: Mapped[int | None]=mapped_column(ForeignKey("users.id"),nullable=True)
     due_day: Mapped[str]=mapped_column(String(10),default="")
+
+class GatewayOrder(Base):
+    __tablename__="gateway_orders"
+    id: Mapped[str]=mapped_column(String(100),primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    amount_paise: Mapped[int]=mapped_column()
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
