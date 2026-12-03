@@ -150,3 +150,15 @@ class NoticeRead(Base):
     __tablename__="notice_reads"
     notice_id: Mapped[int]=mapped_column(ForeignKey("notices.id"),primary_key=True)
     user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),primary_key=True)
+
+class AcademicSubmission(Base):
+    __tablename__="academic_submissions"
+    __table_args__=(UniqueConstraint("item_id","student_id",name="uq_item_submission"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    item_id: Mapped[int]=mapped_column(ForeignKey("academic_items.id"))
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    answer: Mapped[str]=mapped_column(Text,default="")
+    marks: Mapped[int | None]=mapped_column(nullable=True)
+    feedback: Mapped[str]=mapped_column(Text,default="")
+    published: Mapped[bool]=mapped_column(Boolean,default=False)

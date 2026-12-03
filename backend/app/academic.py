@@ -105,3 +105,56 @@ def create_item(gid:int,p:ItemIn,user:User=Depends(require_roles("Institution Ad
 def read_items(gid:int,kind:Literal["Timetable","Homework","Assignments","Exams"],user:User=Depends(current_user),db:Session=Depends(get_db)):
     group(db,user,gid)
     return [{"id":x.id,"title":x.title,"subject":x.subject,"day":x.day,"details":x.details} for x in db.scalars(select(AcademicItem).where(AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind==kind).order_by(AcademicItem.day.desc(),AcademicItem.id.desc()).limit(500)).all()]
+
+from .models import AcademicSubmission
+
+class SubmissionIn(BaseModel):
+    answer:str=Field(min_length=1,max_length=20000)
+
+class GradeIn(BaseModel):
+    student_id:int
+    marks:int=Field(ge=0,le=100)
+    feedback:str=Field(default="",max_length=4000)
+
+def academic_item(db,user,gid,iid):
+    group(db,user,gid)
+    row=db.scalar(select(AcademicItem).where(AcademicItem.id==iid,AcademicItem.group_id==gid,AcademicItem.tenant_id==user.tenant_id))
+    if not row:raise HTTPException(404,"Item not found")
+    return row
+
+@router.post("/groups/{gid}/items/{iid}/submission",status_code=201)
+def submit(gid:int,iid:int,p:SubmissionIn,user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
+    item=academic_item(db,user,gid,iid)
+    if item.kind not in {"Homework","Assignments"}:raise HTTPException(422,"Not a submission activity")
+    if date.today().isoformat()>item.day:raise HTTPException(422,"Submission deadline passed")
+    db.add(AcademicSubmission(tenant_id=user.tenant_id,item_id=iid,student_id=user.id,answer=p.answer))
+    log(db,user,"ACADEMIC_SUBMIT",str(iid));commit(db);return {"ok":True}
+
+@router.put("/groups/{gid}/items/{iid}/grade")
+def grade(gid:int,iid:int,p:GradeIn,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+    item=academic_item(db,user,gid,iid)
+    if item.kind not in {"Homework","Assignments","Exams"}:raise HTTPException(422,"Not a graded activity")
+    if p.student_id not in {s["id"] for s in students(gid,user,db)}:raise HTTPException(404,"Student not enrolled")
+    row=db.scalar(select(AcademicSubmission).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.item_id==iid,AcademicSubmission.student_id==p.student_id))
+    if not row:
+        if item.kind!="Exams":raise HTTPException(404,"Submission not found")
+        row=AcademicSubmission(tenant_id=user.tenant_id,item_id=iid,student_id=p.student_id);db.add(row)
+    if row.published:raise HTTPException(409,"Published grade cannot be changed")
+    row.marks=p.marks;row.feedback=p.feedback
+    log(db,user,"ACADEMIC_GRADE",str(iid));commit(db);return {"ok":True}
+
+@router.post("/groups/{gid}/items/{iid}/publish")
+def publish(gid:int,iid:int,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
+    academic_item(db,user,gid,iid)
+    rows=db.scalars(select(AcademicSubmission).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.item_id==iid,AcademicSubmission.marks.is_not(None))).all()
+    for row in rows:row.published=True
+    log(db,user,"ACADEMIC_PUBLISH",str(iid));commit(db);return {"published":len(rows)}
+
+@router.get("/groups/{gid}/items/{iid}/submissions")
+def submissions(gid:int,iid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    academic_item(db,user,gid,iid)
+    st=select(AcademicSubmission).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.item_id==iid)
+    staff=user.role in {"Institution Admin","Teacher"}
+    if user.role=="Student":st=st.where(AcademicSubmission.student_id==user.id)
+    elif user.role=="Parent / Guardian":st=st.where(AcademicSubmission.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
+    return [{"student_id":x.student_id,"answer":x.answer,"marks":x.marks if staff or x.published else None,"feedback":x.feedback if staff or x.published else "","published":x.published} for x in db.scalars(st.limit(500)).all()]
