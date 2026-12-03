@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from "react";
+import {ActivityIndicator,StyleSheet,View} from "react-native";
 import {NavigationContainer} from "@react-navigation/native";
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -10,12 +11,42 @@ import ParentTrackingScreen from "./src/screens/ParentTrackingScreen";
 const Stack=createNativeStackNavigator();
 
 export default function App(){
+  const [session,setSession]=useState(undefined);
+
+  useEffect(()=>{
+    async function restoreSession(){
+      try{
+        const [token,storedUser]=await Promise.all([
+          AsyncStorage.getItem("gaint_token"),
+          AsyncStorage.getItem("gaint_user"),
+        ]);
+        setSession(token&&storedUser?JSON.parse(storedUser):null);
+      }catch{
+        await AsyncStorage.multiRemove(["gaint_token","gaint_user"]);
+        setSession(null);
+      }
+    }
+    restoreSession();
+  },[]);
+
+  if(session===undefined){
+    return <View style={styles.loading}><ActivityIndicator size="large" color="#3E63DD"/></View>;
+  }
+
   return <NavigationContainer>
-    <Stack.Navigator>
-      <Stack.Screen name="Login" component={LoginScreen} options={{headerShown:false}}/>
-      <Stack.Screen name="Dashboard" component={DashboardScreen} options={{headerShown:false}}/>
+    <Stack.Navigator initialRouteName={session?"Dashboard":"Login"}>
+      <Stack.Screen name="Login" options={{headerShown:false}}>
+        {props=><LoginScreen {...props} onLogin={setSession}/>}
+      </Stack.Screen>
+      <Stack.Screen name="Dashboard" options={{headerShown:false}} initialParams={{user:session}}>
+        {props=><DashboardScreen {...props} onLogout={()=>setSession(null)}/>}
+      </Stack.Screen>
       <Stack.Screen name="StudentSafety" component={StudentSafetyScreen} options={{title:"My Safety"}}/>
       <Stack.Screen name="ParentTracking" component={ParentTrackingScreen} options={{title:"Child Live Tracking"}}/>
     </Stack.Navigator>
   </NavigationContainer>
 }
+
+const styles=StyleSheet.create({
+  loading:{flex:1,alignItems:"center",justifyContent:"center",backgroundColor:"#F4F7FB"},
+});
