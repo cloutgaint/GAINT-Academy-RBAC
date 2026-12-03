@@ -43,6 +43,7 @@ app.include_router(academic_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[x.strip() for x in settings.CORS_ORIGINS.split(",") if x.strip()],
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

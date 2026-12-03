@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     ENABLE_DEMO_SEED: bool = False
     ACCESS_TOKEN_EXPIRE_HOURS: int = 8
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGIN_REGEX: str = r"^http://(localhost|127\.0\.0\.1):517[3-9]$"
     ALGORITHM: str = "HS256"
 
     @model_validator(mode="after")
