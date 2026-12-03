@@ -1,0 +1,119 @@
+from datetime import date, timedelta
+from uuid import uuid4
+import pytest
+from fastapi.testclient import TestClient
+from app.main import app
+from app.database import SessionLocal
+from app.models import User, ParentStudentLink
+from app.security import hash_password
+
+ROOT="/api/v1/academic"
+PASSWORD="AcademicTest@12345"
+
+@pytest.fixture
+def scenario():
+    tag=uuid4().hex[:12]
+    tenant=int(tag[:9],16)+100
+    users={}
+    with SessionLocal() as db:
+        for key,role,t in [
+            ("admin","Institution Admin",tenant),("teacher","Teacher",tenant),
+            ("student","Student",tenant),("parent","Parent / Guardian",tenant),
+            ("other","Student",tenant),("outsider","Institution Admin",tenant+1),
+            ("accounts","Accounts",tenant)]:
+            u=User(email=f"{key}-{tag}@example.test",name=key,role=role,tenant_id=t,campus_id=1,password_hash=hash_password(PASSWORD),is_active=True)
+            db.add(u);db.flush();users[key]=(u.id,u.email)
+        db.add(ParentStudentLink(parent_user_id=users["parent"][0],student_user_id=users["student"][0],tenant_id=tenant))
+        db.commit()
+    with TestClient(app) as client:
+        headers={}
+        for key,(_,email) in users.items():
+            r=client.post("/api/v1/auth/login",json={"email":email,"password":PASSWORD})
+            assert r.status_code==200,r.text
+            headers[key]={"Authorization":"Bearer "+r.json()["access_token"]}
+        def call(method,path,role="admin",body=None,status=200):
+            r=client.request(method,ROOT+path,headers=headers[role],json=body)
+            assert r.status_code==status,r.text
+            return r.json()
+        gid=call("POST","/groups",body={"code":tag,"name":"Class A","academic_year":"2026-27","campus_id":1},status=201)["id"]
+        for key in ("teacher","student","other"):
+            call("POST",f"/groups/{gid}/allocations",body={"user_id":users[key][0]},status=201)
+        yield call,gid,users,tag
+
+def test_subject_course_semester(scenario):
+    call,gid,users,tag=scenario
+    subject={"code":tag,"name":"Mathematics"}
+    sid=call("POST","/subjects",body=subject,status=201)["id"]
+    call("POST","/subjects",body=subject,status=409)
+    call("POST","/subjects","student",subject,403)
+    cid=call("POST","/courses",body={"code":tag,"name":"Science","semesters":2},status=201)["id"]
+    allocation={"course_id":cid,"subject_id":sid,"semester":1}
+    call("POST","/semester-subjects",body=allocation,status=201)
+    call("POST","/semester-subjects",body=allocation,status=409)
+    call("POST","/semester-subjects",body={**allocation,"semester":3},status=422)
+    call("POST","/semester-subjects","outsider",allocation,404)
+    assert any(x["subject_id"]==sid for x in call("GET","/semester-subjects"))
+    assert not any(x["id"]==sid for x in call("GET","/subjects","outsider"))
+
+def test_timetable_conflicts_and_access(scenario):
+    call,gid,users,tag=scenario
+    sid=call("POST","/subjects",body={"code":tag,"name":"Math"},status=201)["id"]
+    path=f"/groups/{gid}/slots"
+    slot={"subject_id":sid,"teacher_id":users["teacher"][0],"day":1,"start_time":"09:00","end_time":"10:00"}
+    call("POST",path,body=slot,status=201)
+    call("POST",path,body={**slot,"start_time":"09:30","end_time":"10:30"},status=409)
+    call("POST",path,body={**slot,"start_time":"11:00","end_time":"10:00"},status=422)
+    call("POST",path,"teacher",slot,403)
+    call("POST",path,body={**slot,"start_time":"10:00","end_time":"11:00"},status=201)
+    assert len(call("GET",path,"student"))==2
+    call("GET",path,"outsider",status=404)
+    call("GET",path,"accounts",status=403)
+
+def test_admission_enrollment(scenario):
+    call,gid,users,tag=scenario
+    email=f"new-{tag}@example.test"
+    aid=call("POST","/admissions",body={"name":"New student","email":email,"group_id":gid},status=201)["id"]
+    path=f"/admissions/{aid}"
+    call("POST",path+"/enroll",body={"password":PASSWORD},status=409)
+    call("PUT",path,"outsider",{"status":"Approved"},404)
+    call("PUT",path,body={"status":"Approved"})
+    sid=call("POST",path+"/enroll",body={"password":PASSWORD},status=201)["student_id"]
+    call("POST",path+"/enroll",body={"password":PASSWORD},status=409)
+    assert any(x["id"]==sid for x in call("GET",f"/groups/{gid}/students"))
+    assert any(x["id"]==aid and x["status"]=="Enrolled" for x in call("GET","/admissions"))
+    with TestClient(app) as c:
+        assert c.post("/api/v1/auth/login",json={"email":email,"password":PASSWORD}).status_code==200
+
+def test_parent_leave(scenario):
+    call,gid,users,tag=scenario
+    day=(date.today()+timedelta(days=2)).isoformat()
+    body={"student_id":users["student"][0],"start_day":day,"end_day":day,"reason":"Family event"}
+    call("POST","/student-leave","parent",{**body,"student_id":users["other"][0]},404)
+    call("POST","/student-leave","parent",{**body,"end_day":"2000-01-01"},422)
+    lid=call("POST","/student-leave","parent",body,201)["id"]
+    path=f"/student-leave/{lid}"
+    call("PUT",path,"parent",{"status":"Approved"},403)
+    call("PUT",path,"outsider",{"status":"Approved"},404)
+    call("PUT",path,body={"status":"Approved"})
+    assert any(x["id"]==lid and x["status"]=="Approved" for x in call("GET","/student-leave","parent"))
+    call("PUT",path,body={"status":"Rejected"},status=404)
+
+def test_report_card_publication_and_scope(scenario):
+    call,gid,users,tag=scenario
+    path=f"/groups/{gid}"
+    iid=call("POST",path+"/items","teacher",{"kind":"Exams","title":"Exam","subject":"Math","day":date.today().isoformat()},201)["id"]
+    item=path+f"/items/{iid}"
+    for key,marks in [("student",85),("other",95)]:
+        call("PUT",item+"/grade","teacher",{"student_id":users[key][0],"marks":marks})
+    assert call("GET",path+"/report-cards","student")==[]
+    call("POST",item+"/publish","teacher",status=403)
+    call("POST",item+"/publish")
+    for role in ("student","parent"):
+        cards=call("GET",path+"/report-cards",role)
+        assert len(cards)==1
+        assert cards[0]["student_id"]==users["student"][0]
+        assert cards[0]["percentage"]==85
+        assert cards[0]["grade"]=="A"
+    assert len(call("GET",path+"/report-cards","teacher"))==2
+    call("GET",path+"/report-cards","outsider",status=404)
+    call("PUT",item+"/grade","teacher",{"student_id":users["student"][0],"marks":99},409)
