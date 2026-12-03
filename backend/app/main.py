@@ -1,18 +1,19 @@
 from typing import Optional
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select, desc, text
+from sqlalchemy import select, desc, text, func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import Base, engine, SessionLocal, get_db
-from .models import User, Record, ParentStudentLink, StudentLocation, SosEvent, Audit
+from .models import User, Record, ParentStudentLink, StudentLocation, SosEvent, Audit, RecordScope
 from .schemas import LoginRequest, RecordIn, LocationUpdate, SosIn, AIChatRequest
 from .security import verify_password, create_token, current_user, require_roles
 from .rbac import ROLE_MENUS, dashboard_for, module_access_for, can
 from .seed import seed, DEMO_USERS
 from .institutions import router as institution_router
+from .record_scope import scoped_records
 
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
@@ -105,8 +106,11 @@ def module_access(page: str, user: User = Depends(current_user)):
     return result
 
 @app.get("/api/v1/dashboard")
-def dashboard(user: User = Depends(current_user)):
-    return dashboard_for(user.role)
+def dashboard(user: User = Depends(current_user), db:Session=Depends(get_db)):
+    pages=[p for p in ROLE_MENUS[user.role] if p!="Dashboard"]
+    st=scoped_records(user).where(Record.module.in_(pages)).subquery()
+    counts=db.execute(select(st.c.module,func.count()).group_by(st.c.module)).all()
+    return {"title":dashboard_for(user.role)["title"],"cards":[{"label":p,"value":n,"hint":"Accessible records"} for p,n in counts],"quick_actions":pages,"subtitle":"Live accessible records"}
 
 @app.get("/api/v1/users")
 def users(
@@ -125,12 +129,11 @@ def users(
 def records(
     module: Optional[str]=None,
     q: Optional[str]=None,
+    offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),
     user: User=Depends(current_user),
     db: Session=Depends(get_db),
 ):
-    st = select(Record).where(Record.tenant_id==user.tenant_id)
-    if user.role=="Campus Admin":
-        st = st.where(Record.campus_id==user.campus_id)
+    st = scoped_records(user)
     if module:
         if not can(user.role, module, "view"):
             raise HTTPException(403, "This module is not available for your role")
@@ -139,7 +142,7 @@ def records(
         raise HTTPException(400, "module is required")
     if q:
         st=st.where(Record.name.ilike(f"%{q}%"))
-    rows=db.scalars(st.order_by(Record.id.desc())).all()
+    rows=db.scalars(st.order_by(Record.id.desc()).offset(offset).limit(limit)).all()
     return [
         {"id":r.id,"module":r.module,"name":r.name,"code":r.code,"category":r.category,
          "status":r.status,"notes":r.notes,"created_at":r.created_at}
@@ -159,6 +162,8 @@ def create_record(
         **payload.model_dump()
     )
     db.add(r)
+    db.flush()
+    db.add(RecordScope(record_id=r.id,owner_id=user.id,tenant_id=user.tenant_id))
     audit(db,user,"CREATE",payload.module,payload.name)
     db.commit(); db.refresh(r)
     return {"id":r.id,**payload.model_dump()}
@@ -171,7 +176,7 @@ def update_record(
 ):
     if not can(user.role, payload.module, "update"):
         raise HTTPException(403, "You do not have permission to update records in this module")
-    r=db.get(Record,rid)
+    r=db.scalar(scoped_records(user).where(Record.id==rid))
     if not r or r.tenant_id!=user.tenant_id:
         raise HTTPException(404,"Record not found")
     if user.role=="Campus Admin" and r.campus_id!=user.campus_id:
@@ -190,7 +195,7 @@ def delete_record(
     user:User=Depends(current_user),
     db:Session=Depends(get_db),
 ):
-    r=db.get(Record,rid)
+    r=db.scalar(scoped_records(user).where(Record.id==rid))
     if not r or r.tenant_id!=user.tenant_id:
         raise HTTPException(404,"Record not found")
     if not can(user.role, r.module, "delete"):
@@ -198,6 +203,8 @@ def delete_record(
     if user.role=="Campus Admin" and r.campus_id!=user.campus_id:
         raise HTTPException(403,"Outside campus scope")
     audit(db,user,"DELETE",f"{r.module}:{r.id}",r.name)
+    scope=db.get(RecordScope,r.id)
+    if scope:db.delete(scope);db.flush()
     db.delete(r); db.commit()
     return {"ok":True}
 
@@ -294,8 +301,7 @@ def parent_child_location(
         "available":True,"student_id":student_id,"name":student.name if student else "Student",
         "latitude":row.latitude,"longitude":row.longitude,"accuracy":row.accuracy,
         "source":row.source,"tracking_context":row.tracking_context,"status":row.status,
-        "recorded_at":row.recorded_at,
-        "bus":{"route":"Route A1","vehicle":"GAINT BUS 12","eta_minutes":12}
+        "recorded_at":row.recorded_at
     }
 
 @app.get("/api/v1/admin/live-locations")
@@ -383,9 +389,7 @@ def module_action(
         raise HTTPException(400, "Unsupported module action")
     if not can(user.role, page, action):
         raise HTTPException(403, "You do not have permission for this action")
-    details = str(payload.get("details", "")).strip()
-    audit(db, user, action.upper(), page, details)
-    db.commit()
+    raise HTTPException(501,"This workflow is not implemented yet")
     return {
         "ok": True,
         "page": page,

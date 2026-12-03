@@ -46,7 +46,7 @@ export default function Shell({ user, onLogout }) {
   let content;
 
   if (active === "Dashboard") {
-    content = <Dashboard user={user} />;
+    content = <Dashboard user={user} onNavigate={page=>{if(menu.includes(page))setActive(page)}} />;
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
     content = <ParentTracking />;
   } else if (user.role === "Campus Admin" && active === "Live Safety Map") {
@@ -59,7 +59,7 @@ export default function Shell({ user, onLogout }) {
   ) {
     content = <Audit />;
   } else {
-    content = <RoleModule title={active} user={user} />;
+    content = <RoleModule key={active} title={active} user={user} />;
   }
 
   const initials = user.name

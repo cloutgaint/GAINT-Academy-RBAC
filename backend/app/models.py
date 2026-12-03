@@ -90,3 +90,9 @@ class Campus(Base):
     tenant_id: Mapped[int] = mapped_column(index=True)
     campus_code: Mapped[int] = mapped_column()
     name: Mapped[str] = mapped_column(String(180))
+
+class RecordScope(Base):
+    __tablename__ = "record_scopes"
+    record_id: Mapped[int] = mapped_column(ForeignKey("records.id"),primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"),index=True)
+    tenant_id: Mapped[int] = mapped_column(index=True)
