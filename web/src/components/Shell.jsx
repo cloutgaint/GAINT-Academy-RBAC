@@ -9,6 +9,7 @@ import Audit from "./Audit";
 import StudentSafety from "./StudentSafety";
 import NativeTools from "./NativeTools";
 import InstitutionSettings from "./InstitutionSettings";
+import AccountAdmin from "./AccountAdmin";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
@@ -47,6 +48,8 @@ export default function Shell({ user, onLogout }) {
 
   if (active === "Dashboard") {
     content = <Dashboard user={user} onNavigate={page=>{if(menu.includes(page))setActive(page)}} />;
+  } else if (user.role === "Institution Admin" && active === "Users & Roles") {
+    content = <AccountAdmin user={user}/>;
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
     content = <ParentTracking />;
   } else if (user.role === "Campus Admin" && active === "Live Safety Map") {

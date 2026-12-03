@@ -14,6 +14,7 @@ from .rbac import ROLE_MENUS, dashboard_for, module_access_for, can
 from .seed import seed, DEMO_USERS
 from .institutions import router as institution_router
 from .record_scope import scoped_records
+from .account_admin import router as account_router
 
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
@@ -27,6 +28,7 @@ app = FastAPI(
 )
 
 app.include_router(institution_router)
+app.include_router(account_router)
 
 app.add_middleware(
     CORSMiddleware,
