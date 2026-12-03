@@ -29,6 +29,8 @@ app = FastAPI(
 
 app.include_router(institution_router)
 app.include_router(account_router)
+from .academic import router as academic_router
+app.include_router(academic_router)
 
 app.add_middleware(
     CORSMiddleware,

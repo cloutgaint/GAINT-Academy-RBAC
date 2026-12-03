@@ -1,0 +1,86 @@
+from datetime import date
+from typing import Literal
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+from .database import get_db
+from .models import AcademicGroup, AcademicAllocation, AttendanceEntry, User, ParentStudentLink, Audit, Campus
+from .security import current_user, require_roles
+
+router=APIRouter(prefix="/api/v1/academic")
+admin=require_roles("Institution Admin")
+class GroupIn(BaseModel):
+    code:str=Field(min_length=1,max_length=80)
+    name:str=Field(min_length=1,max_length=180)
+    academic_year:str=Field(min_length=1,max_length=20)
+    campus_id:int=Field(gt=0)
+class AllocationIn(BaseModel):
+    user_id:int
+class AttendanceIn(BaseModel):
+    student_id:int
+    day:date
+    status:Literal["Present","Absent","Late","Excused"]
+
+def commit(db):
+    try:db.commit()
+    except IntegrityError:
+        db.rollback();raise HTTPException(409,"Duplicate or conflicting record")
+
+def log(db,user,action,resource):
+    db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action=action,resource=resource,details=""))
+
+def group_query(user):
+    st=select(AcademicGroup).where(AcademicGroup.tenant_id==user.tenant_id)
+    if user.role=="Institution Admin":return st
+    if user.role not in {"Teacher","Student","Parent / Guardian"}:raise HTTPException(403,"Academic access denied")
+    ids=[user.id]
+    if user.role=="Parent / Guardian":
+        ids=select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))
+    return st.where(AcademicGroup.id.in_(select(AcademicAllocation.group_id).where(AcademicAllocation.tenant_id==user.tenant_id,AcademicAllocation.user_id.in_(ids))))
+
+def group(db,user,gid):
+    g=db.scalar(group_query(user).where(AcademicGroup.id==gid))
+    if not g:raise HTTPException(404,"Group not found")
+    return g
+
+@router.get("/groups")
+def groups(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    return [{"id":g.id,"name":g.name,"code":g.code,"academic_year":g.academic_year,"campus_id":g.campus_id} for g in db.scalars(group_query(user)).all()]
+
+@router.post("/groups",status_code=201)
+def create_group(p:GroupIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    if p.campus_id!=user.campus_id and not db.scalar(select(Campus).where(Campus.tenant_id==user.tenant_id,Campus.campus_code==p.campus_id)):raise HTTPException(422,"Unknown campus")
+    g=AcademicGroup(tenant_id=user.tenant_id,**p.model_dump());db.add(g);log(db,user,"GROUP_CREATE",p.code);commit(db);return {"id":g.id}
+
+@router.post("/groups/{gid}/allocations",status_code=201)
+def allocate(gid:int,p:AllocationIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+    g=group(db,user,gid);u=db.get(User,p.user_id)
+    if not u or u.tenant_id!=user.tenant_id or u.campus_id!=g.campus_id or u.role not in {"Teacher","Student"} or not u.is_active:raise HTTPException(404,"Eligible account not found")
+    db.add(AcademicAllocation(group_id=gid,user_id=u.id,tenant_id=user.tenant_id));log(db,user,"ACADEMIC_ALLOCATE",str(gid));commit(db);return {"ok":True}
+
+@router.get("/groups/{gid}/students")
+def students(gid:int,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+    g=group(db,user,gid)
+    return [{"id":u.id,"name":u.name} for u in db.scalars(select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Student",User.is_active.is_(True))).all()]
+
+@router.post("/groups/{gid}/attendance")
+def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+    g=group(db,user,gid)
+    if p.student_id not in {s["id"] for s in students(gid,user,db)}:raise HTTPException(404,"Student not enrolled")
+    if p.day>date.today():raise HTTPException(422,"Future attendance not allowed")
+    day=p.day.isoformat()
+    row=db.scalar(select(AttendanceEntry).where(AttendanceEntry.tenant_id==user.tenant_id,AttendanceEntry.group_id==gid,AttendanceEntry.student_id==p.student_id,AttendanceEntry.day==day))
+    if row:row.status=p.status
+    else:db.add(AttendanceEntry(tenant_id=user.tenant_id,group_id=gid,student_id=p.student_id,day=day,status=p.status))
+    log(db,user,"ATTENDANCE_SAVE",str(gid));commit(db);return {"ok":True}
+
+@router.get("/groups/{gid}/attendance")
+def read_attendance(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    group(db,user,gid)
+    st=select(AttendanceEntry).where(AttendanceEntry.tenant_id==user.tenant_id,AttendanceEntry.group_id==gid)
+    if user.role=="Student":st=st.where(AttendanceEntry.student_id==user.id)
+    elif user.role=="Parent / Guardian":
+        st=st.where(AttendanceEntry.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
+    return [{"student_id":a.student_id,"day":a.day,"status":a.status} for a in db.scalars(st.order_by(AttendanceEntry.day.desc()).limit(500)).all()]

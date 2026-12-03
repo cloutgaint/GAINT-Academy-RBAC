@@ -96,3 +96,31 @@ class RecordScope(Base):
     record_id: Mapped[int] = mapped_column(ForeignKey("records.id"),primary_key=True)
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"),index=True)
     tenant_id: Mapped[int] = mapped_column(index=True)
+
+class AcademicGroup(Base):
+    __tablename__="academic_groups"
+    __table_args__=(UniqueConstraint("tenant_id","campus_id","code",name="uq_academic_group"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    campus_id: Mapped[int]=mapped_column()
+    code: Mapped[str]=mapped_column(String(80))
+    name: Mapped[str]=mapped_column(String(180))
+    academic_year: Mapped[str]=mapped_column(String(20))
+
+class AcademicAllocation(Base):
+    __tablename__="academic_allocations"
+    __table_args__=(UniqueConstraint("group_id","user_id",name="uq_group_user"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    tenant_id: Mapped[int]=mapped_column(index=True)
+
+class AttendanceEntry(Base):
+    __tablename__="attendance_entries"
+    __table_args__=(UniqueConstraint("group_id","student_id","day",name="uq_daily_attendance"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    day: Mapped[str]=mapped_column(String(10))
+    status: Mapped[str]=mapped_column(String(20))

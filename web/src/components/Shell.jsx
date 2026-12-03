@@ -10,6 +10,7 @@ import StudentSafety from "./StudentSafety";
 import NativeTools from "./NativeTools";
 import InstitutionSettings from "./InstitutionSettings";
 import AccountAdmin from "./AccountAdmin";
+import Academic from "./Academic";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
@@ -48,6 +49,8 @@ export default function Shell({ user, onLogout }) {
 
   if (active === "Dashboard") {
     content = <Dashboard user={user} onNavigate={page=>{if(menu.includes(page))setActive(page)}} />;
+  } else if ((active==="Attendance" && ["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)) || (user.role==="Institution Admin" && active==="Academics") || (user.role==="Teacher" && ["My Classes","My Students"].includes(active))) {
+    content=<Academic key={active} user={user} title={active}/>;
   } else if (user.role === "Institution Admin" && active === "Users & Roles") {
     content = <AccountAdmin user={user}/>;
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
