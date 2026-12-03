@@ -19,7 +19,8 @@ export default function DashboardScreen({navigation,route,onLogout}){
     return ()=>{active=false};
   },[user,reload]);
   async function logout(){
-    clearToken();
+    try{await clearToken();}
+    catch{setError("Could not remove saved credentials. Please retry sign out.");return;}
     onLogout?.();
   }
   if(error) return <View style={s.center}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={()=>setReload(x=>x+1)}><Text style={s.retryText}>Try again</Text></Pressable><Pressable onPress={logout}><Text style={s.logout}>Sign out</Text></Pressable></View>;

@@ -13,7 +13,7 @@ export default function LoginScreen({navigation,onLogin}){
     setBusy(true);
     try{
       const {data}=await api.post("/api/v1/auth/login",{email:email.trim(),password});
-      setToken(data.access_token);
+      await setToken(data.access_token);
       onLogin?.(data.user);
     }catch(e){
       Alert.alert("Login failed",e?.response?.data?.detail||e.message||"Unable to reach the server.");

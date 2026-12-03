@@ -20,8 +20,11 @@ api.interceptors.request.use(async config=>{
 api.interceptors.response.use(response=>response,async error=>{
   const token=getToken();
   if(error.response?.status===401 && token && error.config?.headers?.Authorization===`Bearer ${token}`){
-    clearToken();
-    expiredHandler?.();
+    try{
+      if(await clearToken(token)) expiredHandler?.();
+    }catch{
+      expiredHandler?.();
+    }
   }
   return Promise.reject(error);
 });
