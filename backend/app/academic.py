@@ -84,3 +84,24 @@ def read_attendance(gid:int,user:User=Depends(current_user),db:Session=Depends(g
     elif user.role=="Parent / Guardian":
         st=st.where(AttendanceEntry.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
     return [{"student_id":a.student_id,"day":a.day,"status":a.status} for a in db.scalars(st.order_by(AttendanceEntry.day.desc()).limit(500)).all()]
+
+from .models import AcademicItem
+
+class ItemIn(BaseModel):
+    kind:Literal["Timetable","Homework","Assignments","Exams"]
+    title:str=Field(min_length=1,max_length=180)
+    subject:str=Field(min_length=1,max_length=100)
+    day:date
+    details:str=Field(default="",max_length=4000)
+
+@router.post("/groups/{gid}/items",status_code=201)
+def create_item(gid:int,p:ItemIn,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+    group(db,user,gid)
+    row=AcademicItem(tenant_id=user.tenant_id,group_id=gid,author_id=user.id,**p.model_dump(exclude={"day"}),day=p.day.isoformat())
+    db.add(row);log(db,user,"ACADEMIC_ITEM_CREATE",str(gid));commit(db)
+    return {"id":row.id}
+
+@router.get("/groups/{gid}/items")
+def read_items(gid:int,kind:Literal["Timetable","Homework","Assignments","Exams"],user:User=Depends(current_user),db:Session=Depends(get_db)):
+    group(db,user,gid)
+    return [{"id":x.id,"title":x.title,"subject":x.subject,"day":x.day,"details":x.details} for x in db.scalars(select(AcademicItem).where(AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind==kind).order_by(AcademicItem.day.desc(),AcademicItem.id.desc()).limit(500)).all()]

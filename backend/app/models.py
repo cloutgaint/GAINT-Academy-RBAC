@@ -124,3 +124,15 @@ class AttendanceEntry(Base):
     student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
     day: Mapped[str]=mapped_column(String(10))
     status: Mapped[str]=mapped_column(String(20))
+
+class AcademicItem(Base):
+    __tablename__="academic_items"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"),index=True)
+    author_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str]=mapped_column(String(30))
+    title: Mapped[str]=mapped_column(String(180))
+    subject: Mapped[str]=mapped_column(String(100))
+    day: Mapped[str]=mapped_column(String(10))
+    details: Mapped[str]=mapped_column(Text,default="")

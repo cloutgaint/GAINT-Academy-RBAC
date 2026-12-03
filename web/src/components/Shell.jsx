@@ -11,6 +11,7 @@ import NativeTools from "./NativeTools";
 import InstitutionSettings from "./InstitutionSettings";
 import AccountAdmin from "./AccountAdmin";
 import Academic from "./Academic";
+import AcademicItems from "./AcademicItems";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
@@ -49,6 +50,8 @@ export default function Shell({ user, onLogout }) {
 
   if (active === "Dashboard") {
     content = <Dashboard user={user} onNavigate={page=>{if(menu.includes(page))setActive(page)}} />;
+  } else if (["Timetable","Homework","Assignments","Exams","Exams & Results"].includes(active) && ["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)) {
+    content=<AcademicItems key={active} user={user} title={active}/>;
   } else if ((active==="Attendance" && ["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)) || (user.role==="Institution Admin" && active==="Academics") || (user.role==="Teacher" && ["My Classes","My Students"].includes(active))) {
     content=<Academic key={active} user={user} title={active}/>;
   } else if (user.role === "Institution Admin" && active === "Users & Roles") {
