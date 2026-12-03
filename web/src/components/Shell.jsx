@@ -1,3 +1,4 @@
+import AcademicResults from "./AcademicResults";
 import React, { useEffect, useState } from "react";
 import { Menu, X, ArrowLeft, Home, LayoutGrid, LogOut, Search } from "lucide-react";
 import { api } from "../api";
@@ -51,7 +52,7 @@ export default function Shell({ user, onLogout }) {
 
   let content;
 
-  if (active === "Dashboard") {
+  if (active === "Results" && ["Teacher","Student","Parent / Guardian"].includes(user.role)) { content = <AcademicResults />; } else if (active === "Dashboard") {
     content = <Dashboard user={user} onNavigate={page=>{if(menu.includes(page))setActive(page)}} />;
   } else if ((active==="Library"&&["Institution Admin","Student"].includes(user.role))||(active==="Leave"&&["Teacher","HR"].includes(user.role))) {
     content=<Operations key={active} user={user} title={active}/>;

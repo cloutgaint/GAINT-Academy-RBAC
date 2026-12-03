@@ -35,6 +35,7 @@ def group_query(user):
     st=select(AcademicGroup).where(AcademicGroup.tenant_id==user.tenant_id)
     if user.role=="Institution Admin":return st
     if user.role not in {"Teacher","Student","Parent / Guardian"}:raise HTTPException(403,"Academic access denied")
+    if user.role in {"Teacher","Student"}:st=st.where(AcademicGroup.campus_id==user.campus_id)
     ids=[user.id]
     if user.role=="Parent / Guardian":
         ids=select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))
@@ -97,6 +98,7 @@ class ItemIn(BaseModel):
 @router.post("/groups/{gid}/items",status_code=201)
 def create_item(gid:int,p:ItemIn,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
     group(db,user,gid)
+    if p.kind=="Timetable" and user.role!="Institution Admin":raise HTTPException(403,"Only administrators manage timetables")
     row=AcademicItem(tenant_id=user.tenant_id,group_id=gid,author_id=user.id,**p.model_dump(exclude={"day"}),day=p.day.isoformat())
     db.add(row);log(db,user,"ACADEMIC_ITEM_CREATE",str(gid));commit(db)
     return {"id":row.id}
@@ -158,3 +160,12 @@ def submissions(gid:int,iid:int,user:User=Depends(current_user),db:Session=Depen
     if user.role=="Student":st=st.where(AcademicSubmission.student_id==user.id)
     elif user.role=="Parent / Guardian":st=st.where(AcademicSubmission.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
     return [{"student_id":x.student_id,"answer":x.answer,"marks":x.marks if staff or x.published else None,"feedback":x.feedback if staff or x.published else "","published":x.published} for x in db.scalars(st.limit(500)).all()]
+
+@router.get("/groups/{gid}/results")
+def results(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    group(db,user,gid)
+    st=select(AcademicSubmission,AcademicItem).join(AcademicItem,AcademicItem.id==AcademicSubmission.item_id).where(AcademicItem.group_id==gid,AcademicItem.tenant_id==user.tenant_id,AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.published.is_(True))
+    if user.role=="Student":st=st.where(AcademicSubmission.student_id==user.id)
+    elif user.role=="Parent / Guardian":
+        st=st.where(AcademicSubmission.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
+    return [{"student_id":r.student_id,"title":i.title,"subject":i.subject,"kind":i.kind,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in db.execute(st.order_by(AcademicItem.day.desc()).limit(500)).all()]

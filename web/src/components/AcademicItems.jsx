@@ -2,7 +2,7 @@ import React,{useEffect,useState} from "react";
 import {api} from "../api";
 import AcademicAssessment from "./AcademicAssessment";
 export default function AcademicItems({user,title}){
- const kind=title==="Exams & Results"?"Exams":title,write=["Institution Admin","Teacher"].includes(user.role);
+ const kind=title==="Exams & Results"?"Exams":title,write=user.role==="Institution Admin"||(user.role==="Teacher"&&kind!=="Timetable");
  const [groups,setGroups]=useState([]),[gid,setGid]=useState(""),[rows,setRows]=useState([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),[form,setForm]=useState({title:"",subject:"",day:"",details:""});
  useEffect(()=>{let live=true;api.get("/api/v1/academic/groups").then(r=>{if(live)setGroups(r.data)}).catch(()=>{if(live)setError("Unable to load groups")});return()=>{live=false}},[]);
  useEffect(()=>{let live=true;setRows([]);if(gid)api.get("/api/v1/academic/groups/"+gid+"/items",{params:{kind}}).then(r=>{if(live)setRows(r.data)}).catch(()=>{if(live)setError("Unable to load records")});return()=>{live=false}},[gid,kind]);
