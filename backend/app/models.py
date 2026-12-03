@@ -162,3 +162,22 @@ class AcademicSubmission(Base):
     marks: Mapped[int | None]=mapped_column(nullable=True)
     feedback: Mapped[str]=mapped_column(Text,default="")
     published: Mapped[bool]=mapped_column(Boolean,default=False)
+
+class FeeInvoice(Base):
+    __tablename__="fee_invoices"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    title: Mapped[str]=mapped_column(String(180))
+    amount_paise: Mapped[int]=mapped_column()
+    due_date: Mapped[str]=mapped_column(String(10))
+
+class FeeReceipt(Base):
+    __tablename__="fee_receipts"
+    __table_args__=(UniqueConstraint("tenant_id","reference",name="uq_fee_reference"),UniqueConstraint("invoice_id",name="uq_invoice_receipt"))
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"))
+    reference: Mapped[str]=mapped_column(String(120))
+    recorded_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
