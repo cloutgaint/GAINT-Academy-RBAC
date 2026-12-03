@@ -74,3 +74,19 @@ class Audit(Base):
     resource: Mapped[str] = mapped_column(String(180))
     details: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+class Institution(Base):
+    __tablename__ = "institutions"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    name: Mapped[str] = mapped_column(String(180))
+    kind: Mapped[str] = mapped_column(String(20))
+    academic_year: Mapped[str] = mapped_column(String(20), default="")
+    address: Mapped[str] = mapped_column(String(250), default="")
+
+class Campus(Base):
+    __tablename__ = "campuses"
+    __table_args__ = (UniqueConstraint("tenant_id","campus_code",name="uq_campus_scope"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[int] = mapped_column(index=True)
+    campus_code: Mapped[int] = mapped_column()
+    name: Mapped[str] = mapped_column(String(180))

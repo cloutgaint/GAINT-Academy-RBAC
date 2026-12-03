@@ -48,6 +48,11 @@ def current_user(
         raise HTTPException(401, "Invalid or expired token")
     if not user or not user.is_active:
         raise HTTPException(401, "User not found or inactive")
+    if (payload.get("tenant"),payload.get("campus"),payload.get("role")) != (user.tenant_id,user.campus_id,user.role):
+        raise HTTPException(401,"Account scope changed; sign in again")
+    from .rbac import ROLE_MENUS
+    if user.role not in ROLE_MENUS:
+        raise HTTPException(403,"Unknown role")
     return user
 
 def require_roles(*roles: str):

@@ -12,6 +12,7 @@ from .schemas import LoginRequest, RecordIn, LocationUpdate, SosIn, AIChatReques
 from .security import verify_password, create_token, current_user, require_roles
 from .rbac import ROLE_MENUS, dashboard_for, module_access_for, can
 from .seed import seed, DEMO_USERS
+from .institutions import router as institution_router
 
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
@@ -23,6 +24,8 @@ app = FastAPI(
     version="2.0.0",
     description="GAINT Academy role-based education, campus and safety platform",
 )
+
+app.include_router(institution_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -110,7 +113,9 @@ def users(
     user: User = Depends(require_roles("Institution Admin","Campus Admin","Auditor")),
     db: Session = Depends(get_db),
 ):
-    rows = db.scalars(select(User).where(User.tenant_id==user.tenant_id).order_by(User.id)).all()
+    st=select(User).where(User.tenant_id==user.tenant_id)
+    if user.role=="Campus Admin":st=st.where(User.campus_id==user.campus_id)
+    rows=db.scalars(st.order_by(User.id)).all()
     return [
         {"id":x.id,"name":x.name,"email":x.email,"role":x.role,"campus_id":x.campus_id,"is_active":x.is_active}
         for x in rows
@@ -130,8 +135,8 @@ def records(
         if not can(user.role, module, "view"):
             raise HTTPException(403, "This module is not available for your role")
         st=st.where(Record.module==module)
-    elif user.role not in {"Institution Admin", "Campus Admin", "Auditor"}:
-        raise HTTPException(400, "module is required for this role")
+    else:
+        raise HTTPException(400, "module is required")
     if q:
         st=st.where(Record.name.ilike(f"%{q}%"))
     rows=db.scalars(st.order_by(Record.id.desc())).all()
@@ -341,7 +346,7 @@ def create_sos(
 
 @app.get("/api/v1/audit")
 def audits(
-    user:User=Depends(require_roles("Institution Admin","Campus Admin","Auditor")),
+    user:User=Depends(require_roles("Institution Admin","Auditor")),
     db:Session=Depends(get_db),
 ):
     rows=db.scalars(

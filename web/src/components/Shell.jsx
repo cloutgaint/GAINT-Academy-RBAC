@@ -8,6 +8,7 @@ import LiveSafetyMap from "./LiveSafetyMap";
 import Audit from "./Audit";
 import StudentSafety from "./StudentSafety";
 import NativeTools from "./NativeTools";
+import InstitutionSettings from "./InstitutionSettings";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
@@ -15,6 +16,8 @@ export default function Shell({ user, onLogout }) {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
   const [query,setQuery]=useState("");
+  const [institution,setInstitution]=useState(null);
+  useEffect(()=>{let live=true;api.get("/api/v1/institutions").then(r=>{if(live)setInstitution(r.data[0])}).catch(()=>{});return()=>{live=false}},[user.id,user.tenant_id]);
   const [revision,setRevision]=useState(0);
 
   useEffect(() => {
@@ -80,8 +83,8 @@ export default function Shell({ user, onLogout }) {
         </div>
 
         <div className="institution">
-          <b>GAINT Academy</b>
-          <small>Academic Year 2026-27</small>
+          <b>{institution?.name||"GAINT Academy"}</b>
+          <small>{institution?.kind||"Institution"} {institution?.academic_year||""}</small>
         </div>
 
         {menuError && <div className="sidebar-error" role="alert">{menuError}<button onClick={()=>setRevision(v=>v+1)}>Retry</button></div>}
@@ -118,7 +121,7 @@ export default function Shell({ user, onLogout }) {
           </div>
         </header>
 
-        <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}{active === "Dashboard" && <NativeTools />}</main>
+        <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}{active === "Dashboard" && user.role==="Institution Admin" && <InstitutionSettings institution={institution} onChange={setInstitution}/>}{active === "Dashboard" && <NativeTools />}</main>
         <nav className="mobile-tabbar" aria-label="Mobile shortcuts"><button aria-current={active==="Dashboard"?"page":undefined} onClick={()=>{setActive("Dashboard");setMobileMenu(false)}}><Home size={20}/>Home</button><button aria-expanded={mobileMenu} onClick={()=>setMobileMenu(v=>!v)}><LayoutGrid size={20}/>Modules</button><button onClick={onLogout}><LogOut size={20}/>Logout</button></nav>
       </div>
     </div>
