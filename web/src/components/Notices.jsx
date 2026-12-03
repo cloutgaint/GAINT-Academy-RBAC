@@ -1,0 +1,12 @@
+import React,{useEffect,useState} from "react";
+import {api} from "../api";
+export default function Notices({user}){
+ const [rows,setRows]=useState([]),[page,setPage]=useState(0),[title,setTitle]=useState(""),[body,setBody]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ async function load(p){setRows((await api.get("/api/v1/notices",{params:{offset:p*50,limit:50}})).data)}
+ useEffect(()=>{let live=true;api.get("/api/v1/notices",{params:{offset:page*50,limit:50}}).then(r=>{if(live)setRows(r.data)}).catch(()=>{if(live)setError("Unable to load notices")});return()=>{live=false}},[page]);
+ async function run(fn){setBusy(true);setError("");try{await fn();await load(page)}catch{setError("Request failed. Please retry.")}finally{setBusy(false)}}
+ return <section className="panel"><h3>Institution notices</h3><p>Visible to all authenticated users in this institution. Do not include private student information.</p>{error&&<p role="alert">{error}</p>}
+ {user.role==="Institution Admin"&&<form className="record-form" onSubmit={e=>{e.preventDefault();run(async()=>{await api.post("/api/v1/notices",{title,body});setTitle("");setBody("")})}}><label>Title<input required maxLength={180} value={title} onChange={e=>setTitle(e.target.value)}/></label><label>Notice<textarea required maxLength={4000} value={body} onChange={e=>setBody(e.target.value)}/></label><button disabled={busy}>Publish notice</button></form>}
+ {rows.map(n=><article key={n.id}><h4>{n.title}</h4><p>{n.body}</p>{!n.read&&<button disabled={busy} onClick={()=>run(()=>api.put("/api/v1/notices/"+n.id+"/read"))}>Mark as read</button>}</article>)}
+ {!rows.length&&<p>No notices available.</p>}<button disabled={busy||page===0} onClick={()=>setPage(p=>p-1)}>Previous</button><button disabled={busy||rows.length<50} onClick={()=>setPage(p=>p+1)}>Next</button></section>
+}

@@ -15,6 +15,7 @@ from .seed import seed, DEMO_USERS
 from .institutions import router as institution_router
 from .record_scope import scoped_records
 from .account_admin import router as account_router
+from .notices import router as notices_router
 
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
@@ -29,6 +30,7 @@ app = FastAPI(
 
 app.include_router(institution_router)
 app.include_router(account_router)
+app.include_router(notices_router)
 from .academic import router as academic_router
 app.include_router(academic_router)
 

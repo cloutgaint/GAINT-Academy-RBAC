@@ -12,6 +12,7 @@ import InstitutionSettings from "./InstitutionSettings";
 import AccountAdmin from "./AccountAdmin";
 import Academic from "./Academic";
 import AcademicItems from "./AcademicItems";
+import Notices from "./Notices";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
@@ -130,7 +131,7 @@ export default function Shell({ user, onLogout }) {
           </div>
         </header>
 
-        <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}{active === "Dashboard" && user.role==="Institution Admin" && <InstitutionSettings institution={institution} onChange={setInstitution}/>}{active === "Dashboard" && <NativeTools />}</main>
+        <main className="content">{active !== "Dashboard" && <button type="button" className="mobile-back" onClick={() => { setActive("Dashboard"); setMobileMenu(false); }}><ArrowLeft size={18}/> Dashboard</button>}{content}{active === "Dashboard" && user.role==="Institution Admin" && <InstitutionSettings institution={institution} onChange={setInstitution}/>}{active === "Dashboard" && <Notices user={user}/>}{active === "Dashboard" && <NativeTools />}</main>
         <nav className="mobile-tabbar" aria-label="Mobile shortcuts"><button aria-current={active==="Dashboard"?"page":undefined} onClick={()=>{setActive("Dashboard");setMobileMenu(false)}}><Home size={20}/>Home</button><button aria-expanded={mobileMenu} onClick={()=>setMobileMenu(v=>!v)}><LayoutGrid size={20}/>Modules</button><button onClick={onLogout}><LogOut size={20}/>Logout</button></nav>
       </div>
     </div>

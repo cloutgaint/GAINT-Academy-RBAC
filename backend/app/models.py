@@ -136,3 +136,17 @@ class AcademicItem(Base):
     subject: Mapped[str]=mapped_column(String(100))
     day: Mapped[str]=mapped_column(String(10))
     details: Mapped[str]=mapped_column(Text,default="")
+
+class Notice(Base):
+    __tablename__="notices"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    author_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    title: Mapped[str]=mapped_column(String(180))
+    body: Mapped[str]=mapped_column(Text)
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class NoticeRead(Base):
+    __tablename__="notice_reads"
+    notice_id: Mapped[int]=mapped_column(ForeignKey("notices.id"),primary_key=True)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),primary_key=True)
