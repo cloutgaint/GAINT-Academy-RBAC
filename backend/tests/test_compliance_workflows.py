@@ -65,3 +65,23 @@ def test_audit_seal_detects_changes():
         db.delete(x);db.commit()
         assert not integrity(db,u)["valid"]
     engine.dispose()
+
+
+def test_automatic_sealing_worker():
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from app.database import Base
+    from app.models import Audit
+    from app.audit_worker import run_once
+    engine=create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    factory=sessionmaker(bind=engine)
+    with factory() as db:
+        db.add(Audit(tenant_id=991,actor="test",action="CREATE",resource="test",details="test"));db.commit()
+    calls=[]
+    def archive(db,tenant,result):
+        calls.append(tenant);return True
+    assert run_once(factory,archive)[991]["sealed"]==1
+    assert run_once(factory,archive)[991]["unsealed"]==0
+    assert calls==[991,991]
+    engine.dispose()
