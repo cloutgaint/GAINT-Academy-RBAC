@@ -19,7 +19,8 @@ router=APIRouter(prefix="/api/v1/gateway")
 def credentials():
     key=os.getenv("RAZORPAY_KEY_ID","")
     secret=os.getenv("RAZORPAY_KEY_SECRET","")
-    if not key.startswith("rzp_test_") or not secret:raise HTTPException(503,"Sandbox payment gateway not configured")
+    mode=os.getenv("RAZORPAY_MODE","test")
+    if mode not in {"test","live"} or not key.startswith("rzp_"+mode+"_") or not secret or (mode=="live" and os.getenv("RAZORPAY_LIVE_APPROVAL")!="APPROVED"):raise HTTPException(503,"Payment gateway not configured or approved")
     return key,secret
 
 def gateway(path, payload=None):
@@ -97,7 +98,7 @@ def settle(db,o,p):
     paid,adjusted,refunded=invoice_totals(db,i.tenant_id,i.id)
     if o.amount_paise>i.amount_paise-paid-adjusted+refunded:raise HTTPException(409,"Ledger changed; manual reconciliation required")
     db.add(FeePayment(tenant_id=i.tenant_id,invoice_id=i.id,amount_paise=o.amount_paise,reference=p["id"],method="Gateway",recorded_by=i.student_id))
-    db.add(Audit(tenant_id=i.tenant_id,actor="razorpay-webhook",action="PAYMENT_CAPTURED",resource=f"invoice:{i.id}",details="Verified sandbox capture"))
+    db.add(Audit(tenant_id=i.tenant_id,actor="razorpay-webhook",action="PAYMENT_CAPTURED",resource=f"invoice:{i.id}",details="Verified provider capture"))
     try:db.commit()
     except IntegrityError:db.rollback();raise HTTPException(409,"Concurrent settlement; retry")
     return {"ok":True}

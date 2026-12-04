@@ -219,9 +219,11 @@ def finance_report(user:User=Depends(require_op("finance.report")),db:Session=De
     return {"invoice_count":len(invoices),"billed_paise":billed,"collected_paise":int(collected),"adjusted_paise":int(adjusted),"refunded_paise":int(refunded),"net_outstanding_paise":billed-int(adjusted)-int(collected)+int(refunded)}
 
 @router.get("/payments/{payment_id}/receipt.pdf")
-def official_receipt(payment_id:int,user:User=Depends(require_op("finance.report")),db:Session=Depends(get_db)):
+def official_receipt(payment_id:int,user:User=Depends(require_op("finance.invoices.read")),db:Session=Depends(get_db)):
     payment=db.scalar(select(FeePayment).where(FeePayment.id==payment_id,FeePayment.tenant_id==user.tenant_id));invoice=db.get(FeeInvoice,payment.invoice_id) if payment else None
-    if not payment or not invoice:raise HTTPException(404,"Payment not found")
+    if not payment or not invoice or invoice.tenant_id!=user.tenant_id:raise HTTPException(404,"Payment not found")
+    if user.role=="Student" and invoice.student_id!=user.id:raise HTTPException(404,"Payment not found")
+    if user.role=="Parent / Guardian" and not db.scalar(select(ParentStudentLink.id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.parent_user_id==user.id,ParentStudentLink.student_user_id==invoice.student_id,User.tenant_id==user.tenant_id,User.is_active.is_(True),User.role=="Student")):raise HTTPException(404,"Payment not found")
     from io import BytesIO
     from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer
     from reportlab.lib.styles import getSampleStyleSheet
