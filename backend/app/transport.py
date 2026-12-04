@@ -158,3 +158,82 @@ def resolve(id:int,p:SosState,u=Depends(current_user),db=Depends(get_db)):
     if not r:raise HTTPException(404,"SOS not found")
     if (r.status,p.status) not in {("OPEN","ACKNOWLEDGED"),("ACKNOWLEDGED","RESOLVED")}:raise HTTPException(409,"Invalid transition")
     r.status=p.status;audit(db,u,"SOS_"+p.status,id);db.commit();return {"status":r.status}
+
+
+class Driver(Base):
+    __tablename__="transport_drivers"
+    __table_args__=(UniqueConstraint("tenant_id","licence"),)
+    id:Mapped[int]=mapped_column(primary_key=True)
+    tenant_id:Mapped[int]=mapped_column(index=True)
+    campus_id:Mapped[int]
+    name:Mapped[str]=mapped_column(String(120))
+    licence:Mapped[str]=mapped_column(String(80))
+class Stop(Base):
+    __tablename__="transport_stops"
+    __table_args__=(UniqueConstraint("vehicle_id","sequence"),)
+    id:Mapped[int]=mapped_column(primary_key=True)
+    tenant_id:Mapped[int]=mapped_column(index=True)
+    vehicle_id:Mapped[int]
+    sequence:Mapped[int]
+    name:Mapped[str]=mapped_column(String(120))
+    latitude:Mapped[float]
+    longitude:Mapped[float]
+class DriverIn(BaseModel):
+    name:str=Field(min_length=1,max_length=120)
+    licence:str=Field(min_length=1,max_length=80)
+class StopIn(Point):
+    name:str=Field(min_length=1,max_length=120)
+    sequence:int=Field(ge=1,le=200)
+@router.post("/drivers",status_code=201)
+def add_driver(p:DriverIn,u=Depends(current_user),db=Depends(get_db)):
+    manage(db,u)
+    r=Driver(tenant_id=u.tenant_id,campus_id=u.campus_id,**p.model_dump());db.add(r)
+    from sqlalchemy.exc import IntegrityError
+    try:db.commit()
+    except IntegrityError:db.rollback();raise HTTPException(409,"Licence already registered")
+    return {"id":r.id}
+@router.get("/drivers")
+def list_drivers(u=Depends(current_user),db=Depends(get_db)):
+    manage(db,u)
+    q=select(Driver).where(Driver.tenant_id==u.tenant_id)
+    if u.role=="Campus Admin":q=q.where(Driver.campus_id==u.campus_id)
+    return [{"id":r.id,"name":r.name,"licence":r.licence} for r in db.scalars(q)]
+@router.put("/vehicles/{id}/driver/{driver_id}")
+def set_driver(id:int,driver_id:int,u=Depends(current_user),db=Depends(get_db)):
+    manage(db,u);v=vehicle(db,u,id)
+    r=db.scalar(select(Driver).where(Driver.id==driver_id,Driver.tenant_id==u.tenant_id,Driver.campus_id==v.campus_id))
+    if not r:raise HTTPException(404,"Driver not found")
+    v.driver=r.name;audit(db,u,"TRANSPORT_DRIVER_ASSIGN",id);db.commit();return data(v)
+@router.post("/vehicles/{id}/stops",status_code=201)
+def add_stop(id:int,p:StopIn,u=Depends(current_user),db=Depends(get_db)):
+    manage(db,u);vehicle(db,u,id)
+    r=Stop(tenant_id=u.tenant_id,vehicle_id=id,**p.model_dump(exclude={"accuracy"}));db.add(r)
+    from sqlalchemy.exc import IntegrityError
+    try:db.commit()
+    except IntegrityError:db.rollback();raise HTTPException(409,"Stop sequence already exists")
+    return {"id":r.id}
+@router.get("/vehicles/{id}/stops")
+def stops(id:int,u=Depends(current_user),db=Depends(get_db)):
+    vehicle(db,u,id)
+    points=list(db.scalars(select(Position).where(Position.tenant_id==u.tenant_id,Position.vehicle_id==id).order_by(Position.id.desc()).limit(2)))
+    speed=None
+    if len(points)==2:
+        a,b=points;seconds=(a.recorded_at-b.recorded_at).total_seconds()
+        if 0<seconds<=300 and a.recorded_at>=now()-timedelta(minutes=5):
+            measured=distance(a.latitude,a.longitude,b.latitude,b.longitude)/seconds
+            if 1<=measured<=35:speed=measured
+    return [{"id":r.id,"name":r.name,"sequence":r.sequence,"latitude":r.latitude,"longitude":r.longitude,"estimated_minutes":round(distance(points[0].latitude,points[0].longitude,r.latitude,r.longitude)/speed/60,1) if speed else None} for r in db.scalars(select(Stop).where(Stop.tenant_id==u.tenant_id,Stop.vehicle_id==id).order_by(Stop.sequence))]
+@router.get("/students/{id}/history")
+def student_history(id:int,u=Depends(current_user),db=Depends(get_db)):
+    if u.role=="Student":
+        ensure(db,u,("My Safety","view"))
+        if id!=u.id:raise HTTPException(404,"Student not found")
+    elif u.role=="Parent / Guardian":
+        ensure(db,u,("Live Location","view"))
+        if not db.scalar(select(ParentStudentLink).where(ParentStudentLink.tenant_id==u.tenant_id,ParentStudentLink.parent_user_id==u.id,ParentStudentLink.student_user_id==id)):raise HTTPException(404,"Student not found")
+    else:manage(db,u)
+    student=db.get(User,id)
+    if not student or not student.is_active or student.role!="Student" or student.tenant_id!=u.tenant_id or (u.role=="Campus Admin" and student.campus_id!=u.campus_id):raise HTTPException(404,"Student not found")
+    rows=db.scalars(select(StudentLocation).where(StudentLocation.tenant_id==u.tenant_id,StudentLocation.student_user_id==id,StudentLocation.recorded_at>=now()-timedelta(days=7)).order_by(StudentLocation.id.desc()).limit(200))
+    result=[{"latitude":r.latitude,"longitude":r.longitude,"recorded_at":r.recorded_at,"accuracy":r.accuracy} for r in rows]
+    audit(db,u,"STUDENT_HISTORY_VIEW",id);db.commit();return result
