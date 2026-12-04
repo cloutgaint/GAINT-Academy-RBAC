@@ -1,9 +1,10 @@
 """Single supervised delivery worker. No credentials are stored in source."""
 import os,time,smtplib,logging
+from datetime import timedelta
 from email.message import EmailMessage
-from sqlalchemy import select
+from sqlalchemy import select,or_
 from .database import SessionLocal
-from .communication import Message,Delivery,Preference,now
+from .communication import Message,Delivery,Preference,DeliveryRetry,now
 from .models import User,PushSubscription
 def deliver(db,d,m,u):
     if d.channel=="app":return
@@ -36,7 +37,7 @@ def deliver(db,d,m,u):
             if not 200<=r.status<300:raise RuntimeError("SMS rejected")
 def run_once(factory=SessionLocal,provider=deliver):
     with factory() as db:
-        ids=list(db.scalars(select(Delivery.id).join(Message,Message.id==Delivery.message_id).where(Delivery.status=="Pending",Message.due<=now()).order_by(Delivery.id).limit(100)))
+        ids=list(db.scalars(select(Delivery.id).join(Message,Message.id==Delivery.message_id).outerjoin(DeliveryRetry,DeliveryRetry.delivery_id==Delivery.id).where(Delivery.status=="Pending",Message.due<=now(),or_(DeliveryRetry.delivery_id.is_(None),DeliveryRetry.next_attempt<=now())).order_by(Delivery.id).limit(100)))
     for id in ids:
         with factory() as db:
             d=db.scalar(select(Delivery).where(Delivery.id==id,Delivery.status=="Pending").with_for_update(skip_locked=True))
@@ -44,8 +45,15 @@ def run_once(factory=SessionLocal,provider=deliver):
             m=db.get(Message,d.message_id);u=db.get(User,d.user_id)
             if not m or not u or m.tenant_id!=d.tenant_id or u.tenant_id!=d.tenant_id or not u.is_active:d.status="Skipped"
             else:
+                retry=db.get(DeliveryRetry,id)
+                if retry and retry.next_attempt>now():continue
                 try:d.status=provider(db,d,m,u) or "Sent"
-                except Exception:d.status="Failed"
+                except Exception:
+                    if not retry:
+                        retry=DeliveryRetry(delivery_id=id,attempts=0,next_attempt=now());db.add(retry)
+                    retry.attempts+=1
+                    retry.next_attempt=now()+timedelta(seconds=60*2**(retry.attempts-1))
+                    d.status="Failed" if retry.attempts>=3 else "Pending"
             db.commit()
 if __name__=="__main__":
     logging.basicConfig(level=logging.INFO)

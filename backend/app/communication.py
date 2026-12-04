@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import String, Text, DateTime, UniqueConstraint, select
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base,get_db
-from .models import User,Audit
+from .models import User,Audit,AcademicAllocation,ParentStudentLink,PushSubscription
 from .permissions import require_op,ensure
 from .rbac import ROLE_MENUS
 
@@ -28,6 +28,11 @@ class Delivery(Base):
     channel:Mapped[str]=mapped_column(String(12))
     status:Mapped[str]=mapped_column(String(20),default="Pending")
     read:Mapped[bool]=mapped_column(default=False)
+class DeliveryRetry(Base):
+    __tablename__="communication_delivery_retries"
+    delivery_id:Mapped[int]=mapped_column(primary_key=True)
+    attempts:Mapped[int]=mapped_column(default=0)
+    next_attempt:Mapped[datetime]=mapped_column(DateTime,index=True)
 class Preference(Base):
     __tablename__="communication_preferences"
     __table_args__=(UniqueConstraint("tenant_id","user_id"),)
@@ -44,7 +49,20 @@ def recipients(db,u):
     q=select(User).where(User.tenant_id==u.tenant_id,User.is_active.is_(True),User.id!=u.id)
     if u.role!="Institution Admin":
         roles={"Teacher":["Student","Parent / Guardian","Institution Admin"],"Parent / Guardian":["Teacher","Institution Admin"]}.get(u.role,[])
-        q=q.where(User.campus_id==u.campus_id,User.role.in_(roles))
+        from sqlalchemy import or_,and_
+        A=AcademicAllocation
+        L=ParentStudentLink
+        if u.role=="Teacher":
+            groups=select(A.group_id).where(A.tenant_id==u.tenant_id,A.user_id==u.id)
+            students=select(A.user_id).where(A.tenant_id==u.tenant_id,A.group_id.in_(groups))
+            parents=select(L.parent_user_id).where(L.tenant_id==u.tenant_id,L.student_user_id.in_(students))
+            permitted=or_(User.role=="Institution Admin",and_(User.role=="Student",User.id.in_(students)),and_(User.role=="Parent / Guardian",User.id.in_(parents)))
+        else:
+            children=select(L.student_user_id).where(L.tenant_id==u.tenant_id,L.parent_user_id==u.id)
+            groups=select(A.group_id).where(A.tenant_id==u.tenant_id,A.user_id.in_(children))
+            teachers=select(A.user_id).where(A.tenant_id==u.tenant_id,A.group_id.in_(groups))
+            permitted=or_(User.role=="Institution Admin",and_(User.role=="Teacher",User.id.in_(teachers)))
+        q=q.where(User.campus_id==u.campus_id,User.role.in_(roles),permitted)
     return q
 @router.get("/recipients")
 def directory(u=Depends(send),db=Depends(get_db)):

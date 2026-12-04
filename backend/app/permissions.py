@@ -55,7 +55,7 @@ def _op(audience, *permissions, summary=""):
 
 
 OPERATIONS = {
-    "communication.read": _op(ALL, DASH, summary="Personal communication inbox and preferences"),
+    "communication.read": _op(ALL, ("Notifications","view"), summary="Personal communication inbox and preferences"),
     "communication.send": _op({ADMIN,TEACHER,PARENT}, ("Communication","message"), ("Messages","message"), summary="Send scoped messages"),
     "compliance.read": _op({ADMIN,AUDITOR}, ("Audit","view"), ("Compliance","view"), ("Evidence","view"), ("Exception Reports","view"), ("Audit Trail","view"), summary="Read compliance records"),
     "compliance.manage": _op({ADMIN}, ("Audit","update"), summary="Manage compliance records"),

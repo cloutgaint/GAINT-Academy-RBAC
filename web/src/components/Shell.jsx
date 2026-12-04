@@ -206,7 +206,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
   ) {
     content = <AcademicResults />;
   } else if (["Communication","Messages","Notifications"].includes(active)) {
-    content = <><Communication key={active+user.tenant_id+user.campus_id} user={user}/><RoleWorkflows key={active} title={active} user={user}/></>;
+    content = <><Communication key={active+user.tenant_id+user.campus_id} user={user}/>{["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)&&<RoleWorkflows key={active} title={active} user={user}/>}</>;
   } else if (active === "Dashboard") {
     content = (
       <Dashboard

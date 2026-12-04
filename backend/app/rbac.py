@@ -39,6 +39,9 @@ ROLE_MENUS = {
     ],
 }
 
+for _menu in ROLE_MENUS.values():
+    if "Notifications" not in _menu:_menu.append("Notifications")
+
 PAGE_POLICY = {
     "Institution Admin": {
         "Students": {"create", "update", "delete", "approve"},
