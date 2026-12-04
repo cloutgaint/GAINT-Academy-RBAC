@@ -34,6 +34,8 @@ for permission in ("CAMERA","ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","POS
 s=s.replace("<application", "<application android:allowBackup=\"false\"",1) if "android:allowBackup=" not in s else s.replace('android:allowBackup="true"','android:allowBackup="false"')
 p.write_text(s)
 PY
+# Pin native payment SDK in the generated project.
+printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40" }\n' >> android/app/build.gradle
 npx cap sync android
 npx cap doctor
 if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
