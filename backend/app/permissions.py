@@ -55,6 +55,10 @@ def _op(audience, *permissions, summary=""):
 
 
 OPERATIONS = {
+    "transport.read": _op({ADMIN,CAMPUS,STUDENT,PARENT}, ("Transport","view"), summary="Read scoped vehicles and routes"),
+    "transport.manage": _op({ADMIN,CAMPUS}, ("Transport","update"), summary="Manage transport and SOS"),
+    "transport.history": _op({ADMIN,CAMPUS,STUDENT,PARENT}, ("Transport","update"), ("My Safety","view"), ("Live Location","view"), summary="Read authorized student history"),
+    "transport.consent": _op({STUDENT,PARENT}, ("My Safety","view"), ("Live Location","view"), summary="Manage own or linked child consent"),
     "communication.read": _op(ALL, ("Notifications","view"), summary="Personal communication inbox and preferences"),
     "communication.send": _op({ADMIN,TEACHER,PARENT}, ("Communication","message"), ("Messages","message"), summary="Send scoped messages"),
     "compliance.read": _op({ADMIN,AUDITOR}, ("Audit","view"), ("Compliance","view"), ("Evidence","view"), ("Exception Reports","view"), ("Audit Trail","view"), summary="Read compliance records"),

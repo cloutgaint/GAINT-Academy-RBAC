@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped,mapped_column
 from .database import Base,get_db
 from .models import User,ParentStudentLink,StudentLocation,SosEvent,Audit
 from .security import current_user
-from .permissions import ensure
+from .permissions import ensure, require_op
 
 router=APIRouter(prefix="/api/v1/transport")
 def now():return datetime.now(timezone.utc).replace(tzinfo=None)
@@ -91,10 +91,10 @@ def audit(db,u,action,id):
     db.add(Audit(tenant_id=u.tenant_id,actor=u.email,action=action,resource=str(id),details="Transport safety"))
 def data(v):return {k:getattr(v,k) for k in ("id","registration","driver","capacity","route")}
 @router.get("/vehicles")
-def listing(u=Depends(current_user),db=Depends(get_db)):
+def listing(u=Depends(require_op("transport.read")),db=Depends(get_db)):
     return [data(v) for v in db.scalars(vehicles(db,u))]
 @router.post("/vehicles",status_code=201)
-def create(p:VehicleIn,u=Depends(current_user),db=Depends(get_db)):
+def create(p:VehicleIn,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u)
     v=Vehicle(tenant_id=u.tenant_id,campus_id=u.campus_id,**p.model_dump());db.add(v)
     from sqlalchemy.exc import IntegrityError
@@ -102,7 +102,7 @@ def create(p:VehicleIn,u=Depends(current_user),db=Depends(get_db)):
     except IntegrityError:db.rollback();raise HTTPException(409,"Registration already exists")
     return data(v)
 @router.put("/allocation")
-def assign(p:Assign,u=Depends(current_user),db=Depends(get_db)):
+def assign(p:Assign,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u);v=vehicle(db,u,p.vehicle_id)
     v=db.scalar(select(Vehicle).where(Vehicle.id==v.id).with_for_update())
     s=db.get(User,p.student_id)
@@ -115,13 +115,13 @@ def assign(p:Assign,u=Depends(current_user),db=Depends(get_db)):
     else:db.add(Allocation(tenant_id=u.tenant_id,student_id=s.id,vehicle_id=v.id))
     audit(db,u,"TRANSPORT_ASSIGN",v.id);db.commit();return {"assigned":True}
 @router.post("/fences",status_code=201)
-def fence(p:FenceIn,u=Depends(current_user),db=Depends(get_db)):
+def fence(p:FenceIn,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u);f=Fence(tenant_id=u.tenant_id,campus_id=u.campus_id,**p.model_dump(exclude={"accuracy"}));db.add(f);db.commit();return {"id":f.id}
 def distance(a,b,c,d):
     x=radians(c-a);y=radians(d-b)
     return 12742000*asin(sqrt(min(1,sin(x/2)**2+cos(radians(a))*cos(radians(c))*sin(y/2)**2)))
 @router.post("/vehicles/{id}/position",status_code=201)
-def position(id:int,p:Point,u=Depends(current_user),db=Depends(get_db)):
+def position(id:int,p:Point,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u);v=vehicle(db,u,id)
     db.scalar(select(Vehicle).where(Vehicle.id==id).with_for_update())
     row=Position(tenant_id=u.tenant_id,vehicle_id=id,**p.model_dump());db.add(row)
@@ -137,16 +137,16 @@ def position(id:int,p:Point,u=Depends(current_user),db=Depends(get_db)):
                 safety_alert(db,u.tenant_id,u.id,"Transport boundary update",f"Vehicle {v.registration}: {state.lower()} {f.name}.",students+guardians(db,u.tenant_id,students))
     db.commit();return {"id":row.id}
 @router.get("/vehicles/{id}/history")
-def history(id:int,u=Depends(current_user),db=Depends(get_db)):
+def history(id:int,u=Depends(require_op("transport.read")),db=Depends(get_db)):
     vehicle(db,u,id)
     rows=db.scalars(select(Position).where(Position.tenant_id==u.tenant_id,Position.vehicle_id==id,Position.recorded_at>=now()-timedelta(days=7)).order_by(Position.id.desc()).limit(200))
     return [{"latitude":r.latitude,"longitude":r.longitude,"accuracy":r.accuracy,"recorded_at":r.recorded_at.isoformat()+"Z","stale":r.recorded_at<now()-timedelta(minutes=5)} for r in rows]
 @router.get("/vehicles/{id}/crossings")
-def crossings(id:int,u=Depends(current_user),db=Depends(get_db)):
+def crossings(id:int,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u);vehicle(db,u,id)
     return [{"fence_id":r.fence_id,"state":r.state,"recorded_at":r.recorded_at} for r in db.scalars(select(Crossing).where(Crossing.tenant_id==u.tenant_id,Crossing.vehicle_id==id).order_by(Crossing.id.desc()).limit(200))]
 @router.get("/sos")
-def sos(u=Depends(current_user),db=Depends(get_db)):
+def sos(u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u)
     q=select(SosEvent).join(User,User.id==SosEvent.student_user_id).where(SosEvent.tenant_id==u.tenant_id,User.tenant_id==u.tenant_id)
     if u.role=="Campus Admin":q=q.where(User.campus_id==u.campus_id)
@@ -154,7 +154,7 @@ def sos(u=Depends(current_user),db=Depends(get_db)):
 class SosState(BaseModel):
     status:Literal["ACKNOWLEDGED","RESOLVED"]
 @router.put("/sos/{id}")
-def resolve(id:int,p:SosState,u=Depends(current_user),db=Depends(get_db)):
+def resolve(id:int,p:SosState,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u)
     q=select(SosEvent).join(User,User.id==SosEvent.student_user_id).where(SosEvent.id==id,SosEvent.tenant_id==u.tenant_id,User.tenant_id==u.tenant_id)
     if u.role=="Campus Admin":q=q.where(User.campus_id==u.campus_id)
@@ -189,7 +189,7 @@ class StopIn(Point):
     name:str=Field(min_length=1,max_length=120)
     sequence:int=Field(ge=1,le=200)
 @router.post("/drivers",status_code=201)
-def add_driver(p:DriverIn,u=Depends(current_user),db=Depends(get_db)):
+def add_driver(p:DriverIn,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u)
     r=Driver(tenant_id=u.tenant_id,campus_id=u.campus_id,**p.model_dump());db.add(r)
     from sqlalchemy.exc import IntegrityError
@@ -197,19 +197,19 @@ def add_driver(p:DriverIn,u=Depends(current_user),db=Depends(get_db)):
     except IntegrityError:db.rollback();raise HTTPException(409,"Licence already registered")
     return {"id":r.id}
 @router.get("/drivers")
-def list_drivers(u=Depends(current_user),db=Depends(get_db)):
+def list_drivers(u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u)
     q=select(Driver).where(Driver.tenant_id==u.tenant_id)
     if u.role=="Campus Admin":q=q.where(Driver.campus_id==u.campus_id)
     return [{"id":r.id,"name":r.name,"licence":r.licence} for r in db.scalars(q)]
 @router.put("/vehicles/{id}/driver/{driver_id}")
-def set_driver(id:int,driver_id:int,u=Depends(current_user),db=Depends(get_db)):
+def set_driver(id:int,driver_id:int,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u);v=vehicle(db,u,id)
     r=db.scalar(select(Driver).where(Driver.id==driver_id,Driver.tenant_id==u.tenant_id,Driver.campus_id==v.campus_id))
     if not r:raise HTTPException(404,"Driver not found")
     v.driver=r.name;audit(db,u,"TRANSPORT_DRIVER_ASSIGN",id);db.commit();return data(v)
 @router.post("/vehicles/{id}/stops",status_code=201)
-def add_stop(id:int,p:StopIn,u=Depends(current_user),db=Depends(get_db)):
+def add_stop(id:int,p:StopIn,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u);vehicle(db,u,id)
     r=Stop(tenant_id=u.tenant_id,vehicle_id=id,**p.model_dump(exclude={"accuracy"}));db.add(r)
     from sqlalchemy.exc import IntegrityError
@@ -217,7 +217,7 @@ def add_stop(id:int,p:StopIn,u=Depends(current_user),db=Depends(get_db)):
     except IntegrityError:db.rollback();raise HTTPException(409,"Stop sequence already exists")
     return {"id":r.id}
 @router.get("/vehicles/{id}/stops")
-def stops(id:int,u=Depends(current_user),db=Depends(get_db)):
+def stops(id:int,u=Depends(require_op("transport.read")),db=Depends(get_db)):
     vehicle(db,u,id)
     points=list(db.scalars(select(Position).where(Position.tenant_id==u.tenant_id,Position.vehicle_id==id).order_by(Position.id.desc()).limit(2)))
     speed=None
@@ -232,7 +232,7 @@ def stops(id:int,u=Depends(current_user),db=Depends(get_db)):
         result.append({"id":r.id,"name":r.name,"sequence":r.sequence,"latitude":r.latitude,"longitude":r.longitude,"estimated_minutes":eta,"eta_source":"road" if eta is not None else None})
     return result
 @router.get("/students/{id}/history")
-def student_history(id:int,u=Depends(current_user),db=Depends(get_db)):
+def student_history(id:int,u=Depends(require_op("transport.history")),db=Depends(get_db)):
     if u.role=="Student":
         ensure(db,u,("My Safety","view"))
         if id!=u.id:raise HTTPException(404,"Student not found")
@@ -272,7 +272,7 @@ class TrackingConsent(Base):
 class ConsentIn(BaseModel):
     enabled:bool
 @router.put("/students/{id}/consent")
-def consent(id:int,p:ConsentIn,u=Depends(current_user),db=Depends(get_db)):
+def consent(id:int,p:ConsentIn,u=Depends(require_op("transport.consent")),db=Depends(get_db)):
     if u.role=="Student" and id==u.id:ensure(db,u,("My Safety","view"))
     elif u.role=="Parent / Guardian" and u.id in guardians(db,u.tenant_id,[id]):ensure(db,u,("Live Location","view"))
     else:raise HTTPException(403,"Consent owner required")

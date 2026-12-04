@@ -25,6 +25,10 @@ ALL = {ADMIN, TEACHER, STUDENT, PARENT, ACCOUNTS, HR, CAMPUS, AUDITOR}
 ACAD = {ADMIN, TEACHER, STUDENT, PARENT}
 
 EXPECTED = {
+    "transport.read": {ADMIN,CAMPUS,STUDENT,PARENT},
+    "transport.manage": {ADMIN,CAMPUS},
+    "transport.history": {ADMIN,CAMPUS,STUDENT,PARENT},
+    "transport.consent": {STUDENT,PARENT},
     "communication.read": ALL, "communication.send": {ADMIN,TEACHER,PARENT},
     "compliance.read": {ADMIN,AUDITOR}, "compliance.manage": {ADMIN}, "compliance.export": {ADMIN,AUDITOR},
     "hr.read": {ADMIN, HR}, "hr.write": {ADMIN, HR}, "hr.approve": {ADMIN},
@@ -54,7 +58,7 @@ EXPECTED = {
 }
 
 # No token needed (signature/credential flows) or authenticated self-service.
-PUBLIC = {"/", "/health", "/api/v1/demo-accounts", "/api/v1/gateway/webhook"}
+PUBLIC = {"/", "/health", "/api/v1/demo-accounts", "/api/v1/gateway/webhook", "/api/v1/communication/callbacks/{channel}"}
 AUTH_PREFIX = "/api/v1/auth/"
 
 
