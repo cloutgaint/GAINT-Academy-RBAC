@@ -27,6 +27,7 @@ import Notices from "./Notices";
 import Finance from "./Finance";
 import Operations from "./Operations";
 import AccessControl, { PermissionMatrix } from "./AccessControl";
+import RoleWorkflows from "./RoleWorkflows";
 import { session } from "../session.js";
 
 const BRAND_VARS = {
@@ -275,6 +276,14 @@ export default function Shell({ user, onLogout, onUserChange }) {
     (user.role === "Institution Admin" && active === "Audit")
   ) {
     content = <Audit />;
+  } else if (
+    [
+      "My Profile", "Online Exams", "Learning Materials", "Learning / LMS",
+      "Teacher Notes", "Communication", "Messages", "Parent-Teacher Meetings", "Notifications", "Events", "Grievance",
+      "Transport", "Hostel", "Inventory & Assets", "Visitors", "Health", "Reports",
+    ].includes(active) && ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(user.role)
+  ) {
+    content = <RoleWorkflows key={active} title={active} user={user} />;
   } else {
     content = <RoleModule key={active} title={active} user={user} />;
   }

@@ -1,6 +1,6 @@
 from datetime import date
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -77,10 +77,13 @@ def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.att
     if p.student_id not in {s["id"] for s in students(gid,user,db)}:raise HTTPException(404,"Student not enrolled")
     if p.day>date.today():raise HTTPException(422,"Future attendance not allowed")
     day=p.day.isoformat()
+    from .models import StudentLeave
+    approved_leave=db.scalar(select(StudentLeave.id).where(StudentLeave.tenant_id==user.tenant_id,StudentLeave.student_id==p.student_id,StudentLeave.status=="Approved",StudentLeave.start_day<=day,StudentLeave.end_day>=day))
+    status="Excused" if approved_leave else p.status
     row=db.scalar(select(AttendanceEntry).where(AttendanceEntry.tenant_id==user.tenant_id,AttendanceEntry.group_id==gid,AttendanceEntry.student_id==p.student_id,AttendanceEntry.day==day))
-    if row:row.status=p.status
-    else:db.add(AttendanceEntry(tenant_id=user.tenant_id,group_id=gid,student_id=p.student_id,day=day,status=p.status))
-    log(db,user,"ATTENDANCE_SAVE",str(gid));commit(db);return {"ok":True}
+    if row:row.status=status
+    else:db.add(AttendanceEntry(tenant_id=user.tenant_id,group_id=gid,student_id=p.student_id,day=day,status=status))
+    log(db,user,"ATTENDANCE_SAVE",str(gid));commit(db);return {"ok":True,"status":status,"approved_leave":bool(approved_leave)}
 
 @router.get("/groups/{gid}/attendance")
 def read_attendance(gid:int,user:User=Depends(require_op("academic.attendance.read")),db:Session=Depends(get_db)):
@@ -191,12 +194,40 @@ def subjects(user:User=Depends(require_op("academic.masters.read")),db:Session=D
 @router.post("/subjects",status_code=201)
 def add_subject(p:MasterIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
     x=AcademicSubject(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"SUBJECT_CREATE",p.code);commit(db);return {"id":x.id}
+@router.put("/subjects/{sid}")
+def edit_subject(sid:int,p:MasterIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    x=db.scalar(select(AcademicSubject).where(AcademicSubject.id==sid,AcademicSubject.tenant_id==user.tenant_id))
+    if not x:raise HTTPException(404,"Subject not found")
+    x.code=p.code;x.name=p.name;log(db,user,"SUBJECT_UPDATE",str(sid));commit(db);return {"ok":True}
+@router.delete("/subjects/{sid}")
+def delete_subject(sid:int,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    x=db.scalar(select(AcademicSubject).where(AcademicSubject.id==sid,AcademicSubject.tenant_id==user.tenant_id))
+    if not x:raise HTTPException(404,"Subject not found")
+    db.delete(x);log(db,user,"SUBJECT_DELETE",str(sid))
+    try:db.commit()
+    except IntegrityError:db.rollback();raise HTTPException(409,"Subject is in use")
+    return {"ok":True}
 @router.get("/courses")
 def courses(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
     return [{"id":x.id,"code":x.code,"name":x.name,"semesters":x.semesters} for x in db.scalars(select(AcademicCourse).where(AcademicCourse.tenant_id==user.tenant_id)).all()]
 @router.post("/courses",status_code=201)
 def add_course(p:CourseIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
     x=AcademicCourse(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"COURSE_CREATE",p.code);commit(db);return {"id":x.id}
+@router.put("/courses/{cid}")
+def edit_course(cid:int,p:CourseIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    x=db.scalar(select(AcademicCourse).where(AcademicCourse.id==cid,AcademicCourse.tenant_id==user.tenant_id))
+    if not x:raise HTTPException(404,"Course not found")
+    used=db.scalar(select(SemesterSubject.semester).where(SemesterSubject.tenant_id==user.tenant_id,SemesterSubject.course_id==cid).order_by(SemesterSubject.semester.desc()).limit(1))
+    if used and p.semesters<used:raise HTTPException(409,"Course has subjects in a later semester")
+    x.code=p.code;x.name=p.name;x.semesters=p.semesters;log(db,user,"COURSE_UPDATE",str(cid));commit(db);return {"ok":True}
+@router.delete("/courses/{cid}")
+def delete_course(cid:int,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    x=db.scalar(select(AcademicCourse).where(AcademicCourse.id==cid,AcademicCourse.tenant_id==user.tenant_id))
+    if not x:raise HTTPException(404,"Course not found")
+    db.delete(x);log(db,user,"COURSE_DELETE",str(cid))
+    try:db.commit()
+    except IntegrityError:db.rollback();raise HTTPException(409,"Course is in use")
+    return {"ok":True}
 
 class AdmissionIn(BaseModel):
     name:str=Field(min_length=1,max_length=180)
@@ -267,16 +298,37 @@ def add_slot(gid:int,p:SlotIn,user:User=Depends(require_op("academic.timetable.m
     if db.scalar(select(TimetableSlot).where(TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.day==p.day,or_(TimetableSlot.group_id==gid,TimetableSlot.teacher_id==p.teacher_id),TimetableSlot.start_time<end,TimetableSlot.end_time>start)):raise HTTPException(409,"Timetable conflict")
     x=TimetableSlot(tenant_id=user.tenant_id,group_id=gid,subject_id=p.subject_id,teacher_id=p.teacher_id,day=p.day,start_time=start,end_time=end);db.add(x);log(db,user,"TIMETABLE_CREATE",str(gid));commit(db);return {"id":x.id}
 
-def report_summary(rows):
+@router.put("/groups/{gid}/slots/{slot_id}")
+def edit_slot(gid:int,slot_id:int,p:SlotIn,user:User=Depends(require_op("academic.timetable.manage")),db:Session=Depends(get_db)):
+    g=group(db,user,gid);x=db.scalar(select(TimetableSlot).where(TimetableSlot.id==slot_id,TimetableSlot.group_id==gid,TimetableSlot.tenant_id==user.tenant_id))
+    if not x:raise HTTPException(404,"Timetable slot not found")
+    if p.start_time.tzinfo or p.end_time.tzinfo or p.start_time.second or p.end_time.second or p.start_time>=p.end_time:raise HTTPException(422,"Invalid period")
+    if not db.scalar(select(AcademicSubject.id).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id)):raise HTTPException(404,"Subject not found")
+    allocated=db.scalar(select(AcademicAllocation.id).where(AcademicAllocation.user_id==p.teacher_id,AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id))
+    if not allocated:raise HTTPException(404,"Teacher not allocated")
+    start=p.start_time.strftime("%H:%M");end=p.end_time.strftime("%H:%M")
+    conflict=db.scalar(select(TimetableSlot.id).where(TimetableSlot.id!=slot_id,TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.day==p.day,or_(TimetableSlot.group_id==gid,TimetableSlot.teacher_id==p.teacher_id),TimetableSlot.start_time<end,TimetableSlot.end_time>start))
+    if conflict:raise HTTPException(409,"Timetable conflict")
+    for key,value in {**p.model_dump(exclude={"start_time","end_time"}),"start_time":start,"end_time":end}.items():setattr(x,key,value)
+    log(db,user,"TIMETABLE_UPDATE",str(slot_id));commit(db);return {"ok":True}
+
+@router.delete("/groups/{gid}/slots/{slot_id}")
+def delete_slot(gid:int,slot_id:int,user:User=Depends(require_op("academic.timetable.manage")),db:Session=Depends(get_db)):
+    group(db,user,gid);x=db.scalar(select(TimetableSlot).where(TimetableSlot.id==slot_id,TimetableSlot.group_id==gid,TimetableSlot.tenant_id==user.tenant_id))
+    if not x:raise HTTPException(404,"Timetable slot not found")
+    db.delete(x);log(db,user,"TIMETABLE_DELETE",str(slot_id));commit(db);return {"ok":True}
+
+def report_summary(rows,bands=None):
     total=sum(r["marks"] for r in rows)
     maximum=100*len(rows)
     percentage=round(total*100/maximum,2) if maximum else None
-    grade=None if percentage is None else next(g for cutoff,g in [(90,"A+"),(80,"A"),(70,"B"),(60,"C"),(50,"D"),(0,"E")] if percentage>=cutoff)
+    scale=bands or [(90,"A+"),(80,"A"),(70,"B"),(60,"C"),(50,"D"),(0,"E")]
+    grade=None if percentage is None else next((label for cutoff,label in scale if percentage>=cutoff),scale[-1][1])
     return {"total":total,"maximum":maximum,"percentage":percentage,"grade":grade}
 
 @router.get("/groups/{gid}/report-cards")
-def report_cards(gid:int,user:User=Depends(require_op("academic.reports.read")),db:Session=Depends(get_db)):
-    from .models import Institution
+def report_cards(gid:int,user:User=Depends(require_op("academic.reports.read")),db:Session=Depends(get_db),term_id:int|None=None):
+    from .models import Institution,AcademicTerm,GradingBand
     g=group(db,user,gid)
     st=select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Student",User.is_active.is_(True))
     if user.role=="Student":st=st.where(User.id==user.id)
@@ -284,9 +336,16 @@ def report_cards(gid:int,user:User=Depends(require_op("academic.reports.read")),
     institution=db.get(Institution,user.tenant_id)
     cards=[]
     for student in db.scalars(st.order_by(User.name,User.id)).all():
-        entries=db.execute(select(AcademicSubmission,AcademicItem).join(AcademicItem,AcademicItem.id==AcademicSubmission.item_id).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.student_id==student.id,AcademicSubmission.published.is_(True),AcademicSubmission.marks.is_not(None),AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind=="Exams").order_by(AcademicItem.subject,AcademicItem.day,AcademicItem.id)).all()
+        entries_q=select(AcademicSubmission,AcademicItem).join(AcademicItem,AcademicItem.id==AcademicSubmission.item_id).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.student_id==student.id,AcademicSubmission.published.is_(True),AcademicSubmission.marks.is_not(None),AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind=="Exams")
+        term=None
+        if term_id:
+            term=db.scalar(select(AcademicTerm).where(AcademicTerm.id==term_id,AcademicTerm.tenant_id==user.tenant_id))
+            if not term:raise HTTPException(404,"Academic term not found")
+            entries_q=entries_q.where(AcademicItem.day>=term.start_day,AcademicItem.day<=term.end_day)
+        entries=db.execute(entries_q.order_by(AcademicItem.subject,AcademicItem.day,AcademicItem.id)).all()
         rows=[{"subject":i.subject,"exam":i.title,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in entries]
-        if rows:cards.append({"student_id":student.id,"student_name":student.name,"institution":institution.name if institution else "GAINT Academy","group":g.name,"academic_year":g.academic_year,"rows":rows,**report_summary(rows)})
+        bands=[(x.minimum_percent,x.label) for x in db.scalars(select(GradingBand).where(GradingBand.tenant_id==user.tenant_id).order_by(GradingBand.minimum_percent.desc())).all()]
+        if rows:cards.append({"student_id":student.id,"student_name":student.name,"institution":institution.name if institution else "GAINT Academy","group":g.name,"academic_year":g.academic_year,"term":term.name if term else "All terms","rows":rows,**report_summary(rows,bands)})
     return cards
 
 from .models import SemesterSubject
@@ -308,6 +367,102 @@ def assign_subject(p:SemesterSubjectIn,user:User=Depends(require_op("academic.ma
     if not course or not subject:raise HTTPException(404,"Course or subject not found")
     if p.semester>course.semesters:raise HTTPException(422,"Semester exceeds course duration")
     x=SemesterSubject(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"SEMESTER_SUBJECT_ASSIGN",str(p.course_id));commit(db);return {"id":x.id}
+
+@router.delete("/semester-subjects/{allocation_id}")
+def remove_semester_subject(allocation_id:int,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    x=db.scalar(select(SemesterSubject).where(SemesterSubject.id==allocation_id,SemesterSubject.tenant_id==user.tenant_id))
+    if not x:raise HTTPException(404,"Semester subject not found")
+    db.delete(x);log(db,user,"SEMESTER_SUBJECT_REMOVE",str(allocation_id));commit(db);return {"ok":True}
+
+from .models import CourseEnrollment,TeacherSubjectAllocation,AcademicTerm,GradingBand
+
+class CourseEnrollmentIn(BaseModel):
+    student_id:int
+    course_id:int
+    semester:int=Field(ge=1)
+
+@router.get("/course-enrollments")
+def course_enrollments(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
+    q=select(CourseEnrollment).where(CourseEnrollment.tenant_id==user.tenant_id)
+    if user.role=="Student":q=q.where(CourseEnrollment.student_id==user.id)
+    elif user.role=="Parent / Guardian":q=q.where(CourseEnrollment.student_id.in_(linked_students(user)))
+    elif user.role=="Teacher":
+        q=q.where(CourseEnrollment.student_id.in_(select(AcademicAllocation.user_id).where(AcademicAllocation.tenant_id==user.tenant_id,AcademicAllocation.group_id.in_(select(AcademicAllocation.group_id).where(AcademicAllocation.tenant_id==user.tenant_id,AcademicAllocation.user_id==user.id)))))
+    return [{"id":x.id,"student_id":x.student_id,"course_id":x.course_id,"semester":x.semester,"status":x.status} for x in db.scalars(q.order_by(CourseEnrollment.id.desc())).all()]
+
+@router.post("/course-enrollments",status_code=201)
+def create_course_enrollment(p:CourseEnrollmentIn,user:User=Depends(require_op("academic.groups.allocate")),db:Session=Depends(get_db)):
+    student=db.scalar(select(User).where(User.id==p.student_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True)))
+    course=db.scalar(select(AcademicCourse).where(AcademicCourse.id==p.course_id,AcademicCourse.tenant_id==user.tenant_id))
+    if not student or not course:raise HTTPException(404,"Student or course not found")
+    if p.semester>course.semesters:raise HTTPException(422,"Semester exceeds course duration")
+    row=CourseEnrollment(tenant_id=user.tenant_id,**p.model_dump());db.add(row);log(db,user,"COURSE_ENROLL",str(p.student_id));commit(db);return {"id":row.id}
+
+@router.put("/course-enrollments/{enrollment_id}")
+def update_course_enrollment(enrollment_id:int,p:CourseEnrollmentIn,user:User=Depends(require_op("academic.groups.allocate")),db:Session=Depends(get_db)):
+    row=db.scalar(select(CourseEnrollment).where(CourseEnrollment.id==enrollment_id,CourseEnrollment.tenant_id==user.tenant_id))
+    course=db.scalar(select(AcademicCourse).where(AcademicCourse.id==p.course_id,AcademicCourse.tenant_id==user.tenant_id))
+    if not row or not course:raise HTTPException(404,"Enrollment or course not found")
+    if p.semester>course.semesters:raise HTTPException(422,"Semester exceeds course duration")
+    row.student_id=p.student_id;row.course_id=p.course_id;row.semester=p.semester;log(db,user,"COURSE_ENROLL_UPDATE",str(enrollment_id));commit(db);return {"ok":True}
+
+class TeacherSubjectIn(BaseModel):
+    group_id:int
+    subject_id:int
+    teacher_id:int
+
+@router.get("/teacher-subjects")
+def teacher_subjects(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
+    q=select(TeacherSubjectAllocation).where(TeacherSubjectAllocation.tenant_id==user.tenant_id)
+    if user.role=="Teacher":q=q.where(TeacherSubjectAllocation.teacher_id==user.id)
+    return [{"id":x.id,"group_id":x.group_id,"subject_id":x.subject_id,"teacher_id":x.teacher_id} for x in db.scalars(q).all()]
+
+@router.post("/teacher-subjects",status_code=201)
+def assign_teacher_subject(p:TeacherSubjectIn,user:User=Depends(require_op("academic.groups.allocate")),db:Session=Depends(get_db)):
+    g=group(db,user,p.group_id)
+    subject=db.scalar(select(AcademicSubject.id).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id))
+    teacher=db.scalar(select(User).where(User.id==p.teacher_id,User.tenant_id==user.tenant_id,User.role=="Teacher",User.is_active.is_(True)))
+    member=db.scalar(select(AcademicAllocation.id).where(AcademicAllocation.group_id==g.id,AcademicAllocation.user_id==p.teacher_id,AcademicAllocation.tenant_id==user.tenant_id))
+    if not subject or not teacher or not member:raise HTTPException(404,"Allocated teacher or subject not found")
+    row=TeacherSubjectAllocation(tenant_id=user.tenant_id,**p.model_dump());db.add(row);log(db,user,"TEACHER_SUBJECT_ASSIGN",str(p.teacher_id));commit(db);return {"id":row.id}
+
+@router.delete("/teacher-subjects/{allocation_id}")
+def remove_teacher_subject(allocation_id:int,user:User=Depends(require_op("academic.groups.allocate")),db:Session=Depends(get_db)):
+    row=db.scalar(select(TeacherSubjectAllocation).where(TeacherSubjectAllocation.id==allocation_id,TeacherSubjectAllocation.tenant_id==user.tenant_id))
+    if not row:raise HTTPException(404,"Teacher subject allocation not found")
+    db.delete(row);log(db,user,"TEACHER_SUBJECT_REMOVE",str(allocation_id));commit(db);return {"ok":True}
+
+class TermIn(BaseModel):
+    name:str=Field(min_length=1,max_length=80)
+    start_day:date
+    end_day:date
+
+@router.get("/terms")
+def terms(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
+    return [{"id":x.id,"name":x.name,"start_day":x.start_day,"end_day":x.end_day} for x in db.scalars(select(AcademicTerm).where(AcademicTerm.tenant_id==user.tenant_id).order_by(AcademicTerm.start_day)).all()]
+
+@router.post("/terms",status_code=201)
+def add_term(p:TermIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    if p.end_day<p.start_day:raise HTTPException(422,"Invalid term dates")
+    row=AcademicTerm(tenant_id=user.tenant_id,name=p.name,start_day=p.start_day.isoformat(),end_day=p.end_day.isoformat());db.add(row);log(db,user,"TERM_CREATE",p.name);commit(db);return {"id":row.id}
+
+class GradingBandIn(BaseModel):
+    label:str=Field(min_length=1,max_length=20)
+    minimum_percent:float=Field(ge=0,le=100)
+
+@router.get("/grading-bands")
+def grading_bands(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
+    return [{"id":x.id,"label":x.label,"minimum_percent":x.minimum_percent} for x in db.scalars(select(GradingBand).where(GradingBand.tenant_id==user.tenant_id).order_by(GradingBand.minimum_percent.desc())).all()]
+
+@router.post("/grading-bands",status_code=201)
+def add_grading_band(p:GradingBandIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    row=GradingBand(tenant_id=user.tenant_id,**p.model_dump());db.add(row);log(db,user,"GRADING_BAND_CREATE",p.label);commit(db);return {"id":row.id}
+
+@router.delete("/grading-bands/{band_id}")
+def remove_grading_band(band_id:int,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
+    row=db.scalar(select(GradingBand).where(GradingBand.id==band_id,GradingBand.tenant_id==user.tenant_id))
+    if not row:raise HTTPException(404,"Grading band not found")
+    db.delete(row);log(db,user,"GRADING_BAND_DELETE",str(band_id));commit(db);return {"ok":True}
 
 class EnrollmentIn(BaseModel):
     password:str=Field(min_length=12,max_length=72)

@@ -1,0 +1,332 @@
+import json
+from datetime import date
+from typing import Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from .database import get_db
+from .models import (
+    AcademicAllocation,
+    AcademicGroup,
+    Audit,
+    ParentStudentLink,
+    PushSubscription,
+    RoleWorkflow,
+    StudentProfile,
+    User,
+    WorkflowAttachment,
+)
+from .permissions import require_op
+
+router = APIRouter(prefix="/api/v1", tags=["role workflows"])
+
+KINDS = {
+    "EVENT", "GRIEVANCE", "HOSTEL", "ASSET", "VISITOR", "HEALTH",
+    "REPORT", "MATERIAL", "TEACHER_NOTE", "MESSAGE", "PTM",
+    "TRANSPORT", "ONLINE_EXAM", "EXAM_ATTEMPT", "NOTIFICATION",
+}
+CREATABLE = {
+    "Institution Admin": KINDS - {"EXAM_ATTEMPT"},
+    "Teacher": {"MATERIAL", "TEACHER_NOTE", "MESSAGE", "PTM", "ONLINE_EXAM", "EVENT"},
+    "Student": {"GRIEVANCE", "EXAM_ATTEMPT"},
+    "Parent / Guardian": {"GRIEVANCE", "MESSAGE", "PTM"},
+}
+STATUSES = {"Draft", "Proposed", "Active", "Published", "Pending", "Approved", "Rejected", "Resolved", "Completed", "Cancelled", "Read", "Submitted"}
+
+
+class WorkflowIn(BaseModel):
+    title: str = Field(min_length=1, max_length=180)
+    details: str = Field(default="", max_length=20000)
+    assigned_to: int | None = None
+    subject_user_id: int | None = None
+    group_id: int | None = None
+    starts_at: str = Field(default="", max_length=30)
+    ends_at: str = Field(default="", max_length=30)
+    status: str = Field(default="Active", max_length=30)
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+class WorkflowUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=180)
+    details: str | None = Field(default=None, max_length=20000)
+    assigned_to: int | None = None
+    subject_user_id: int | None = None
+    group_id: int | None = None
+    starts_at: str | None = Field(default=None, max_length=30)
+    ends_at: str | None = Field(default=None, max_length=30)
+    status: str | None = Field(default=None, max_length=30)
+    data: dict[str, Any] | None = None
+
+
+class ProfileIn(BaseModel):
+    phone: str = Field(default="", max_length=30)
+    date_of_birth: str = Field(default="", max_length=10)
+    address: str = Field(default="", max_length=2000)
+    emergency_contact: str = Field(default="", max_length=180)
+    blood_group: str = Field(default="", max_length=10)
+
+
+class PushIn(BaseModel):
+    platform: Literal["android", "ios", "web"]
+    device_token: str = Field(min_length=16, max_length=255)
+
+
+def audit(db: Session, user: User, action: str, resource: str, details: str = ""):
+    db.add(Audit(tenant_id=user.tenant_id, actor=user.email, action=action, resource=resource, details=details))
+
+
+def linked_student_ids(db: Session, user: User):
+    return select(ParentStudentLink.student_user_id).where(
+        ParentStudentLink.parent_user_id == user.id,
+        ParentStudentLink.tenant_id == user.tenant_id,
+    )
+
+
+def allocated_group_ids(user: User):
+    return select(AcademicAllocation.group_id).where(
+        AcademicAllocation.tenant_id == user.tenant_id,
+        AcademicAllocation.user_id == user.id,
+    )
+
+
+def scoped_query(db: Session, user: User, kind: str):
+    q = select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id, RoleWorkflow.kind == kind)
+    if user.role == "Institution Admin":
+        return q
+    if user.role == "Teacher":
+        if kind in {"EVENT", "TRANSPORT"}:
+            return q.where(RoleWorkflow.campus_id == user.campus_id)
+        if kind in {"MATERIAL", "ONLINE_EXAM"}:
+            return q.where(or_(RoleWorkflow.created_by == user.id, RoleWorkflow.group_id.in_(allocated_group_ids(user))))
+        return q.where(or_(RoleWorkflow.created_by == user.id, RoleWorkflow.assigned_to == user.id))
+    if user.role == "Student":
+        if kind in {"EVENT", "TRANSPORT"}:
+            return q.where(RoleWorkflow.campus_id == user.campus_id, RoleWorkflow.status.in_(["Active", "Approved", "Published", "Completed"]))
+        if kind in {"MATERIAL", "ONLINE_EXAM"}:
+            return q.where(RoleWorkflow.group_id.in_(allocated_group_ids(user)), RoleWorkflow.status == "Published")
+        return q.where(or_(RoleWorkflow.created_by == user.id, RoleWorkflow.assigned_to == user.id, RoleWorkflow.subject_user_id == user.id))
+    if user.role == "Parent / Guardian":
+        if kind in {"EVENT", "TRANSPORT"}:
+            return q.where(RoleWorkflow.campus_id == user.campus_id, RoleWorkflow.status.in_(["Active", "Approved", "Published", "Completed"]))
+        return q.where(or_(RoleWorkflow.created_by == user.id, RoleWorkflow.assigned_to == user.id, RoleWorkflow.subject_user_id.in_(linked_student_ids(db, user))))
+    raise HTTPException(403, "Role workflow access denied")
+
+
+def decode(row: RoleWorkflow, user: User):
+    data = json.loads(row.data_json or "{}")
+    if row.kind == "ONLINE_EXAM" and user.role in {"Student", "Parent / Guardian"}:
+        data["questions"] = [{k: v for k, v in q.items() if k != "correct_answer"} for q in data.get("questions", [])]
+    return {
+        "id": row.id, "kind": row.kind, "title": row.title, "details": row.details,
+        "status": row.status, "created_by": row.created_by, "assigned_to": row.assigned_to,
+        "subject_user_id": row.subject_user_id, "group_id": row.group_id,
+        "starts_at": row.starts_at, "ends_at": row.ends_at, "data": data,
+        "created_at": row.created_at, "updated_at": row.updated_at,
+    }
+
+
+def validate_refs(db: Session, user: User, payload: WorkflowIn | WorkflowUpdate):
+    for uid in (payload.assigned_to, payload.subject_user_id):
+        if uid is not None:
+            account = db.get(User, uid)
+            if not account or account.tenant_id != user.tenant_id or not account.is_active:
+                raise HTTPException(404, "Referenced account not found")
+    if payload.group_id is not None:
+        group = db.get(AcademicGroup, payload.group_id)
+        if not group or group.tenant_id != user.tenant_id:
+            raise HTTPException(404, "Academic group not found")
+
+
+def validate_exam(data: dict):
+    questions = data.get("questions")
+    if not isinstance(questions, list) or not questions:
+        raise HTTPException(422, "Online exam requires questions")
+    for question in questions:
+        if not isinstance(question, dict) or not str(question.get("prompt", "")).strip() or not isinstance(question.get("choices"), list) or len(question["choices"]) < 2 or question.get("correct_answer") not in question["choices"]:
+            raise HTTPException(422, "Each question requires a prompt, choices, and valid correct answer")
+
+
+@router.get("/workflow-recipients")
+def workflow_recipients(user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
+    q = select(User).where(User.tenant_id == user.tenant_id, User.is_active.is_(True), User.id != user.id)
+    if user.role == "Parent / Guardian": q = q.where(User.role == "Teacher")
+    elif user.role == "Teacher": q = q.where(User.role.in_(["Student", "Parent / Guardian"]))
+    elif user.role == "Student": q = q.where(User.role == "Teacher")
+    return [{"id": x.id, "name": x.name, "role": x.role} for x in db.scalars(q.order_by(User.name).limit(500)).all()]
+
+
+@router.get("/workflows/{kind}")
+def list_workflows(kind: str, offset: int = Query(0, ge=0), limit: int = Query(100, ge=1, le=200), user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
+    kind = kind.upper()
+    if kind not in KINDS:
+        raise HTTPException(404, "Unknown workflow")
+    rows = db.scalars(scoped_query(db, user, kind).order_by(RoleWorkflow.id.desc()).offset(offset).limit(limit)).all()
+    return [decode(row, user) for row in rows]
+
+
+@router.post("/workflows/{kind}", status_code=201)
+def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
+    kind = kind.upper()
+    if kind not in CREATABLE.get(user.role, set()):
+        raise HTTPException(403, "This role cannot create this workflow")
+    if payload.status not in STATUSES:
+        raise HTTPException(422, "Invalid workflow status")
+    validate_refs(db, user, payload)
+    if kind in {"MESSAGE", "PTM"}:
+        if not payload.assigned_to:
+            raise HTTPException(422, "Recipient is required")
+        recipient = db.get(User, payload.assigned_to)
+        allowed_recipient_roles = {"Teacher": {"Student", "Parent / Guardian"}, "Parent / Guardian": {"Teacher"}, "Institution Admin": set(r.role for r in db.scalars(select(User).where(User.tenant_id == user.tenant_id)).all())}
+        if recipient.role not in allowed_recipient_roles.get(user.role, set()):
+            raise HTTPException(403, "Recipient is not available for this workflow")
+    if kind == "ONLINE_EXAM":
+        validate_exam(payload.data)
+        if not payload.group_id:
+            raise HTTPException(422, "Online exam requires an academic group")
+    if kind == "EXAM_ATTEMPT":
+        exam_id = payload.data.get("exam_id")
+        answers = payload.data.get("answers")
+        exam = db.scalar(scoped_query(db, user, "ONLINE_EXAM").where(RoleWorkflow.id == exam_id, RoleWorkflow.status == "Published"))
+        if not exam or not isinstance(answers, list):
+            raise HTTPException(404, "Published online exam not found")
+        if db.scalar(select(RoleWorkflow.id).where(RoleWorkflow.kind == "EXAM_ATTEMPT", RoleWorkflow.created_by == user.id, RoleWorkflow.data_json.like(f'%"exam_id": {exam.id}%'))):
+            raise HTTPException(409, "Online exam already submitted")
+        questions = json.loads(exam.data_json).get("questions", [])
+        score = sum(1 for i, q in enumerate(questions) if i < len(answers) and answers[i] == q.get("correct_answer"))
+        payload = WorkflowIn(title=exam.title, details="Online exam submission", group_id=exam.group_id, subject_user_id=user.id, status="Submitted", data={"exam_id": exam.id, "answers": answers, "score": score, "total": len(questions)})
+    if kind == "GRIEVANCE":
+        payload.status = "Pending"
+    if kind == "EVENT" and user.role == "Teacher":
+        payload.status = "Proposed"
+    row = RoleWorkflow(tenant_id=user.tenant_id, campus_id=user.campus_id, kind=kind, created_by=user.id,
+        assigned_to=payload.assigned_to, subject_user_id=payload.subject_user_id, group_id=payload.group_id,
+        title=payload.title.strip(), details=payload.details.strip(), status=payload.status,
+        starts_at=payload.starts_at, ends_at=payload.ends_at, data_json=json.dumps(payload.data, sort_keys=True))
+    db.add(row); db.flush()
+    if kind == "NOTIFICATION":
+        from .push_delivery import deliver_push
+        delivery = deliver_push(db, user.tenant_id, payload.assigned_to, payload.title, payload.details, {"workflow_id": row.id, **payload.data})
+        row.data_json = json.dumps({**payload.data, "delivery": delivery}, sort_keys=True)
+    audit(db, user, f"{kind}_CREATE", f"workflow:{row.id}"); db.commit()
+    return decode(row, user)
+
+
+@router.put("/workflows/{kind}/{workflow_id}")
+def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
+    kind = kind.upper()
+    row = db.scalar(scoped_query(db, user, kind).where(RoleWorkflow.id == workflow_id)) if kind in KINDS else None
+    if not row:
+        raise HTTPException(404, "Workflow not found")
+    creator_edit = row.created_by == user.id and row.status in {"Draft", "Pending", "Proposed", "Active"}
+    recipient_action = row.assigned_to == user.id and (
+        (payload.status == "Read" and row.kind in {"MESSAGE", "NOTIFICATION"}) or
+        (payload.status in {"Approved", "Rejected"} and row.kind == "PTM")
+    )
+    if user.role != "Institution Admin" and not creator_edit and not recipient_action:
+        raise HTTPException(403, "Workflow cannot be changed")
+    validate_refs(db, user, payload)
+    changes = payload.model_dump(exclude_unset=True)
+    if changes.get("status") and changes["status"] not in STATUSES:
+        raise HTTPException(422, "Invalid workflow status")
+    if row.kind == "ONLINE_EXAM" and changes.get("data") is not None:
+        validate_exam(changes["data"])
+    for key, value in changes.items():
+        setattr(row, "data_json" if key == "data" else key, json.dumps(value, sort_keys=True) if key == "data" else value)
+    audit(db, user, f"{kind}_UPDATE", f"workflow:{row.id}", row.status); db.commit(); db.refresh(row)
+    return decode(row, user)
+
+
+@router.delete("/workflows/{kind}/{workflow_id}")
+def delete_workflow(kind: str, workflow_id: int, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
+    kind = kind.upper()
+    row = db.scalar(scoped_query(db, user, kind).where(RoleWorkflow.id == workflow_id)) if kind in KINDS else None
+    if not row:
+        raise HTTPException(404, "Workflow not found")
+    if user.role != "Institution Admin" and not (row.created_by == user.id and row.status in {"Draft", "Pending", "Proposed"}):
+        raise HTTPException(403, "Workflow cannot be deleted")
+    db.delete(row); audit(db, user, f"{kind}_DELETE", f"workflow:{workflow_id}"); db.commit()
+    return {"ok": True}
+
+
+@router.post("/workflows/MATERIAL/{workflow_id}/attachment", status_code=201)
+async def upload_material(workflow_id: int, upload: UploadFile = File(...), user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
+    row = db.scalar(scoped_query(db, user, "MATERIAL").where(RoleWorkflow.id == workflow_id))
+    if not row or (user.role != "Institution Admin" and row.created_by != user.id):
+        raise HTTPException(404, "Learning material not found")
+    content = await upload.read(10_000_001)
+    if not content or len(content) > 10_000_000:
+        raise HTTPException(422, "Material file must be between 1 byte and 10 MB")
+    allowed = {"application/pdf", "video/mp4", "audio/mpeg", "image/png", "image/jpeg", "text/plain"}
+    if upload.content_type not in allowed:
+        raise HTTPException(422, "Unsupported learning material file type")
+    attachment = WorkflowAttachment(workflow_id=row.id, tenant_id=user.tenant_id, filename=(upload.filename or "material")[:180], content_type=upload.content_type, content=content)
+    db.add(attachment); db.flush()
+    metadata=json.loads(row.data_json or "{}");metadata.setdefault("attachments",[]).append({"id":attachment.id,"filename":attachment.filename,"content_type":attachment.content_type,"size":len(content)});row.data_json=json.dumps(metadata,sort_keys=True)
+    audit(db, user, "MATERIAL_UPLOAD", f"workflow:{row.id}", attachment.filename); db.commit()
+    return {"id": attachment.id, "filename": attachment.filename, "content_type": attachment.content_type, "size": len(content)}
+
+
+@router.get("/workflows/MATERIAL/{workflow_id}/attachment/{attachment_id}")
+def download_material(workflow_id: int, attachment_id: int, user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
+    row = db.scalar(scoped_query(db, user, "MATERIAL").where(RoleWorkflow.id == workflow_id))
+    attachment = db.scalar(select(WorkflowAttachment).where(WorkflowAttachment.id == attachment_id, WorkflowAttachment.workflow_id == workflow_id, WorkflowAttachment.tenant_id == user.tenant_id))
+    if not row or not attachment: raise HTTPException(404, "Learning material attachment not found")
+    safe = attachment.filename.replace('"', "")
+    return Response(attachment.content, media_type=attachment.content_type, headers={"Content-Disposition": f'attachment; filename="{safe}"', "Cache-Control": "private, no-store"})
+
+
+@router.get("/profile/me")
+def my_profile(user: User = Depends(require_op("workflow.profile")), db: Session = Depends(get_db)):
+    profile = db.get(StudentProfile, user.id)
+    return {"user_id": user.id, "name": user.name, "email": user.email, "role": user.role,
+        "phone": profile.phone if profile else "", "date_of_birth": profile.date_of_birth if profile else "",
+        "address": profile.address if profile else "", "emergency_contact": profile.emergency_contact if profile else "",
+        "blood_group": profile.blood_group if profile else ""}
+
+
+@router.put("/profile/me")
+def update_profile(payload: ProfileIn, user: User = Depends(require_op("workflow.profile")), db: Session = Depends(get_db)):
+    if user.role != "Student":
+        raise HTTPException(403, "Only students can update their own profile")
+    if payload.date_of_birth:
+        try: date.fromisoformat(payload.date_of_birth)
+        except ValueError: raise HTTPException(422, "Invalid date of birth")
+    profile = db.get(StudentProfile, user.id) or StudentProfile(user_id=user.id, tenant_id=user.tenant_id)
+    for key, value in payload.model_dump().items(): setattr(profile, key, value.strip())
+    db.add(profile); audit(db, user, "PROFILE_UPDATE", f"user:{user.id}"); db.commit()
+    return my_profile(user, db)
+
+
+@router.post("/push-subscriptions", status_code=201)
+def register_push(payload: PushIn, user: User = Depends(require_op("workflow.push")), db: Session = Depends(get_db)):
+    row = db.scalar(select(PushSubscription).where(PushSubscription.tenant_id == user.tenant_id, PushSubscription.user_id == user.id, PushSubscription.device_token == payload.device_token))
+    if row: row.active = True; row.platform = payload.platform
+    else: row = PushSubscription(tenant_id=user.tenant_id, user_id=user.id, **payload.model_dump()); db.add(row)
+    try: db.commit()
+    except IntegrityError: db.rollback(); raise HTTPException(409, "Device is already registered")
+    return {"id": row.id, "active": row.active}
+
+
+@router.delete("/push-subscriptions/{subscription_id}")
+def unregister_push(subscription_id: int, user: User = Depends(require_op("workflow.push")), db: Session = Depends(get_db)):
+    row = db.scalar(select(PushSubscription).where(PushSubscription.id == subscription_id, PushSubscription.tenant_id == user.tenant_id, PushSubscription.user_id == user.id))
+    if not row: raise HTTPException(404, "Subscription not found")
+    row.active = False; db.commit(); return {"active": False}
+
+
+@router.get("/institution-reports/summary")
+def institution_summary(user: User = Depends(require_op("workflow.admin")), db: Session = Depends(get_db)):
+    users = db.scalars(select(User).where(User.tenant_id == user.tenant_id)).all()
+    workflows = db.scalars(select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id)).all()
+    by_role, by_kind, by_status = {}, {}, {}
+    for account in users: by_role[account.role] = by_role.get(account.role, 0) + 1
+    for row in workflows:
+        by_kind[row.kind] = by_kind.get(row.kind, 0) + 1
+        by_status[row.status] = by_status.get(row.status, 0) + 1
+    audit(db, user, "INSTITUTION_REPORT", "workflow-summary"); db.commit()
+    return {"users_by_role": by_role, "workflows_by_kind": by_kind, "workflows_by_status": by_status}

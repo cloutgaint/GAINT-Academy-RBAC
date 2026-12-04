@@ -1,5 +1,5 @@
 import datetime as dt
-from sqlalchemy import String, Text, DateTime, Float, Boolean, ForeignKey, UniqueConstraint
+from sqlalchemy import String, Text, DateTime, Float, Boolean, ForeignKey, UniqueConstraint, LargeBinary
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 
@@ -381,4 +381,14 @@ class PushSubscription(Base):
     platform: Mapped[str]=mapped_column(String(20))
     device_token: Mapped[str]=mapped_column(String(255))
     active: Mapped[bool]=mapped_column(Boolean,default=True)
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class WorkflowAttachment(Base):
+    __tablename__="workflow_attachments"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    workflow_id: Mapped[int]=mapped_column(ForeignKey("role_workflows.id"),index=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    filename: Mapped[str]=mapped_column(String(180))
+    content_type: Mapped[str]=mapped_column(String(100))
+    content: Mapped[bytes]=mapped_column(LargeBinary)
     created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)

@@ -24,6 +24,7 @@ from .gateway import router as gateway_router
 from .operations import router as operations_router
 from .notices import router as notices_router
 from .auth import router as auth_router
+from .role_workflows import router as role_workflows_router
 
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
@@ -43,6 +44,7 @@ app.include_router(gateway_router)
 app.include_router(operations_router)
 app.include_router(notices_router)
 app.include_router(auth_router)
+app.include_router(role_workflows_router)
 app.include_router(tenancy_router)
 app.include_router(permissions_router)
 from .academic import router as academic_router

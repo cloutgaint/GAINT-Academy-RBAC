@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     SMTP_STARTTLS: bool = True
     SMTP_FROM: str = "no-reply@gaintacademy.com"
     PASSWORD_RESET_URL: str = "http://localhost:5173/reset-password"
+    PUSH_DELIVERY_ENABLED: bool = False
+    PUSH_PROVIDER_URL: Optional[str] = None
+    PUSH_PROVIDER_TOKEN: Optional[str] = None
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
     CORS_ORIGIN_REGEX: str = r"^http://(localhost|127\.0\.0\.1):517[3-9]$"
     ALGORITHM: str = "HS256"
@@ -30,6 +33,8 @@ class Settings(BaseSettings):
             raise ValueError("SECRET_KEY must be a strong secret of at least 32 characters")
         if self.ACCESS_TOKEN_EXPIRE_MINUTES < 1 or self.REFRESH_TOKEN_EXPIRE_DAYS < 1:
             raise ValueError("Authentication expiry values must be positive")
+        if self.PUSH_DELIVERY_ENABLED and not self.PUSH_PROVIDER_URL:
+            raise ValueError("PUSH_PROVIDER_URL is required when push delivery is enabled")
         return self
 
 settings = Settings()

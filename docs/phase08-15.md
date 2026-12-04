@@ -1,2 +1,10 @@
-# Phases 08–15 shared foundation
-Real accessible record counts replace invented dashboard metrics. Generic records now have owner scopes; non-admin legacy records without ownership are hidden except campus admin and auditor authorized modules. This is deliberately conservative, not a complete class assignment or finance model. Generic CRUD remains generic. Parent visibility requires a verified linked student owner and matching campus. No assignment workflow yet. Unsupported module actions return 501 rather than false success. CSV exports current page only. No payment, approval, leave or message workflow is claimed. Dedicated role domain schemas, enrollment, membership, migrations, actual workflows and end-to-end tests remain outstanding. No production changes.
+# Phases 08–15 status
+
+Phases 08–11 are implemented and verified in
+[phase08-11-acceptance.md](phase08-11-acceptance.md). This replaces the former
+generic-record-only foundation and its HTTP 501 limitations for Institution
+Admin, Teacher, Student, and Parent / Guardian workflows.
+
+Phases 12–15 should be accepted through their own role-specific implementation
+and test records; completion of Phases 08–11 does not implicitly approve those
+later roles.

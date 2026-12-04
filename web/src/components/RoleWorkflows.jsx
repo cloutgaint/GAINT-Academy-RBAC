@@ -1,0 +1,68 @@
+import React,{useEffect,useMemo,useState} from "react";
+import {api} from "../api";
+
+const CONFIG={
+  Events:{kind:"EVENT",label:"Event",creators:["Institution Admin","Teacher"]},
+  Grievance:{kind:"GRIEVANCE",label:"Grievance",creators:["Student","Parent / Guardian"]},
+  Hostel:{kind:"HOSTEL",label:"Hostel allocation",creators:["Institution Admin"],subject:true,data:true},
+  "Inventory & Assets":{kind:"ASSET",label:"Asset",creators:["Institution Admin"],data:true},
+  Visitors:{kind:"VISITOR",label:"Visitor",creators:["Institution Admin"],data:true},
+  Health:{kind:"HEALTH",label:"Student health record",creators:["Institution Admin"],subject:true,data:true},
+  "Learning / LMS":{kind:"MATERIAL",label:"Learning material",creators:["Institution Admin","Teacher"],group:true,data:true},
+  "Learning Materials":{kind:"MATERIAL",label:"Learning material",creators:["Teacher"],group:true,data:true},
+  "Teacher Notes":{kind:"TEACHER_NOTE",label:"Private teacher note",creators:["Teacher"],subject:true},
+  Communication:{kind:"MESSAGE",label:"Message",creators:["Institution Admin","Teacher"],recipient:true},
+  Messages:{kind:"MESSAGE",label:"Message",creators:["Parent / Guardian"],recipient:true},
+  "Parent-Teacher Meetings":{kind:"PTM",label:"Parent-teacher meeting",creators:["Teacher","Parent / Guardian"],recipient:true},
+  Notifications:{kind:"NOTIFICATION",label:"Notification",creators:["Institution Admin"],recipient:true},
+  Transport:{kind:"TRANSPORT",label:"Transport route/update",creators:["Institution Admin"],data:true},
+  "Online Exams":{kind:"ONLINE_EXAM",label:"Online examination",creators:["Teacher","Institution Admin"],group:true,exam:true},
+};
+
+function Profile(){
+ const [form,setForm]=useState(null),[message,setMessage]=useState("");
+ useEffect(()=>{api.get("/api/v1/profile/me").then(r=>setForm(r.data)).catch(()=>setMessage("Unable to load profile"))},[]);
+ if(!form)return <section className="panel"><h1>My profile</h1><p>{message||"Loading…"}</p></section>;
+ const keys=[["phone","Phone","tel"],["date_of_birth","Date of birth","date"],["address","Address","text"],["emergency_contact","Emergency contact","text"],["blood_group","Blood group","text"]];
+ return <section className="panel"><h1>My profile</h1><p>{form.name} · {form.email}</p><form className="record-form" onSubmit={async e=>{e.preventDefault();setMessage("");try{const {data}=await api.put("/api/v1/profile/me",Object.fromEntries(keys.map(([k])=>[k,form[k]||""])));setForm(data);setMessage("Profile saved") }catch(x){setMessage(x.response?.data?.detail||"Unable to save profile")}}}>{keys.map(([k,l,t])=><label key={k}>{l}<input type={t} maxLength={k==="address"?2000:180} value={form[k]||""} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}<button>Save profile</button></form><p role="status">{message}</p></section>;
+}
+
+function Reports(){
+ const [data,setData]=useState(null),[error,setError]=useState("");
+ useEffect(()=>{api.get("/api/v1/institution-reports/summary").then(r=>setData(r.data)).catch(e=>setError(e.response?.data?.detail||"Unable to generate report"))},[]);
+ function download(){const rows=[["Report","Category","Count"],...Object.entries(data||{}).flatMap(([report,values])=>Object.entries(values).map(([category,count])=>[report,category,count]))];const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="institution-report.csv";a.click();URL.revokeObjectURL(url)}
+ return <section className="panel"><h1>Advanced institutional reports</h1>{error&&<p role="alert">{error}</p>}{data&&<button onClick={download}>Export report CSV</button>}{data&&Object.entries(data).map(([name,values])=><div key={name}><h3>{name.replaceAll("_"," ")}</h3><div className="table-scroll"><table><thead><tr><th>Category</th><th>Count</th></tr></thead><tbody>{Object.entries(values).map(([k,v])=><tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table></div></div>)}</section>;
+}
+
+export default function RoleWorkflows({title,user}){
+ if(title==="My Profile")return <Profile/>;
+ if(title==="Reports")return <Reports/>;
+ const cfg=CONFIG[title];
+ const [rows,setRows]=useState([]),[groups,setGroups]=useState([]),[recipients,setRecipients]=useState([]),[form,setForm]=useState({title:"",details:"",status:"Active",group_id:"",assigned_to:"",subject_user_id:"",starts_at:"",ends_at:"",data:""}),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ const [materialFile,setMaterialFile]=useState(null);
+ const canCreate=cfg?.creators.includes(user.role);
+ async function load(){
+   const [{data}]=await Promise.all([api.get(`/api/v1/workflows/${cfg.kind}`)]);setRows(data);
+   if(cfg.group)api.get("/api/v1/academic/groups").then(r=>setGroups(r.data)).catch(()=>{});
+   if(cfg.recipient||cfg.subject)api.get("/api/v1/workflow-recipients").then(r=>setRecipients(r.data)).catch(()=>{});
+ }
+ useEffect(()=>{if(cfg)load().catch(e=>setMessage(e.response?.data?.detail||"Unable to load workflow"))},[title,user.role]);
+ const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+ async function submit(e){e.preventDefault();setBusy(true);setMessage("");try{
+   let data={};if(form.data.trim())data=JSON.parse(form.data);
+   const created=await api.post(`/api/v1/workflows/${cfg.kind}`,{title:form.title,details:form.details,status:form.status,group_id:form.group_id?Number(form.group_id):null,assigned_to:form.assigned_to?Number(form.assigned_to):null,subject_user_id:form.subject_user_id?Number(form.subject_user_id):null,starts_at:form.starts_at,ends_at:form.ends_at,data});
+   if(cfg.kind==="MATERIAL"&&materialFile){const upload=new FormData();upload.append("upload",materialFile);await api.post(`/api/v1/workflows/MATERIAL/${created.data.id}/attachment`,upload)}
+   setMaterialFile(null);
+   setForm({title:"",details:"",status:"Active",group_id:"",assigned_to:"",subject_user_id:"",starts_at:"",ends_at:"",data:""});setMessage(`${cfg.label} created`);await load();
+ }catch(x){setMessage(x instanceof SyntaxError?"Additional data must be valid JSON":x.response?.data?.detail||"Request failed")}finally{setBusy(false)}}
+ async function transition(row,status){setBusy(true);setMessage("");try{await api.put(`/api/v1/workflows/${cfg.kind}/${row.id}`,{status});await load()}catch(x){setMessage(x.response?.data?.detail||"Update failed")}finally{setBusy(false)}}
+ async function remove(row){if(!confirm(`Delete ${row.title}?`))return;try{await api.delete(`/api/v1/workflows/${cfg.kind}/${row.id}`);await load()}catch(x){setMessage(x.response?.data?.detail||"Delete failed")}}
+ async function submitExam(row){const raw=prompt("Enter answers as a JSON array, for example [\"A\",\"B\"]");if(raw===null)return;try{const answers=JSON.parse(raw);await api.post("/api/v1/workflows/EXAM_ATTEMPT",{title:row.title,data:{exam_id:row.id,answers}});setMessage("Online exam submitted")}catch(x){setMessage(x.response?.data?.detail||"Unable to submit online exam")}}
+ async function downloadAttachment(row,a){try{const response=await api.get(`/api/v1/workflows/MATERIAL/${row.id}/attachment/${a.id}`,{responseType:"blob"});const url=URL.createObjectURL(response.data);const link=document.createElement("a");link.href=url;link.download=a.filename;link.click();URL.revokeObjectURL(url)}catch(x){setMessage(x.response?.data?.detail||"Download failed")}}
+ if(!cfg)return null;
+ return <section className="panel"><h1>{title}</h1><p>Dedicated, tenant-scoped {cfg.label.toLowerCase()} workflow.</p>{message&&<p role="status">{typeof message==="string"?message:JSON.stringify(message)}</p>}
+ {title==="Notifications"&&user.role!=="Institution Admin"&&<button onClick={async()=>{const token=prompt("Enter the device push token supplied by the mobile app");if(!token)return;try{await api.post("/api/v1/push-subscriptions",{platform:"web",device_token:token});setMessage("Notification device registered")}catch(x){setMessage(x.response?.data?.detail||"Registration failed")}}}>Register notification device</button>}
+ {canCreate&&<form className="record-form" onSubmit={submit}><label>Title<input required maxLength="180" value={form.title} onChange={e=>set("title",e.target.value)}/></label><label>Details<textarea maxLength="20000" value={form.details} onChange={e=>set("details",e.target.value)}/></label>{cfg.group&&<label>Academic group<select required value={form.group_id} onChange={e=>set("group_id",e.target.value)}><option value="">Select group</option>{groups.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}{cfg.recipient&&<label>Recipient<select required value={form.assigned_to} onChange={e=>set("assigned_to",e.target.value)}><option value="">Select recipient</option>{recipients.map(x=><option key={x.id} value={x.id}>{x.name} · {x.role}</option>)}</select></label>}{cfg.subject&&<label>Student / subject account<select required value={form.subject_user_id} onChange={e=>set("subject_user_id",e.target.value)}><option value="">Select account</option>{recipients.filter(x=>x.role==="Student").map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}<label>Starts<input type="datetime-local" value={form.starts_at} onChange={e=>set("starts_at",e.target.value)}/></label><label>Ends<input type="datetime-local" value={form.ends_at} onChange={e=>set("ends_at",e.target.value)}/></label>{(cfg.exam||cfg.data)&&<label>{cfg.exam?"Questions JSON":"Structured details JSON"}<textarea required={cfg.exam} placeholder={cfg.exam?'{"questions":[{"prompt":"2+2?","choices":["3","4"],"correct_answer":"4"}]}':'{"key":"value"}'} value={form.data} onChange={e=>set("data",e.target.value)}/></label>}{cfg.kind==="MATERIAL"&&<label>Material file (PDF, MP4, MP3, PNG, JPEG or text; max 10 MB)<input type="file" accept=".pdf,.mp4,.mp3,.png,.jpg,.jpeg,.txt" onChange={e=>setMaterialFile(e.target.files?.[0]||null)}/></label>}<button disabled={busy}>Create {cfg.label}</button></form>}
+ <div className="table-scroll"><table><thead><tr><th>Title</th><th>Details</th><th>Status</th><th>Schedule</th><th>Actions</th></tr></thead><tbody>{rows.map(row=><tr key={row.id}><td>{row.title}</td><td>{row.details}{row.data?.score!==undefined&&<div>Score: {row.data.score}/{row.data.total}</div>}{row.data?.attachments?.map(a=><div key={a.id}><button type="button" onClick={()=>downloadAttachment(row,a)}>{a.filename}</button></div>)}</td><td>{row.status}</td><td>{row.starts_at}{row.ends_at&&` – ${row.ends_at}`}</td><td>{user.role==="Institution Admin"&&["Pending","Proposed","Active","Draft"].includes(row.status)&&<><button disabled={busy} onClick={()=>transition(row,cfg.kind==="GRIEVANCE"?"Resolved":cfg.kind==="ONLINE_EXAM"?"Published":"Approved")}>{cfg.kind==="GRIEVANCE"?"Resolve":cfg.kind==="ONLINE_EXAM"?"Publish":"Approve"}</button> </>}{user.role==="Student"&&cfg.kind==="ONLINE_EXAM"&&row.status==="Published"&&<button onClick={()=>submitExam(row)}>Take exam</button>}{(row.created_by===user.id||user.role==="Institution Admin")&&["Draft","Pending","Proposed"].includes(row.status)&&<button onClick={()=>remove(row)}>Delete</button>}</td></tr>)}</tbody></table>{!rows.length&&<p>No {cfg.label.toLowerCase()} records yet.</p>}</div>
+ </section>;
+}

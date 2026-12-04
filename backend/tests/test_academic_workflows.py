@@ -145,3 +145,43 @@ def test_postgres_concurrent_timetable(scenario):
         with ThreadPoolExecutor(max_workers=2) as pool:
             assert sorted(pool.map(lambda _:worker(),range(2)))==[201,409]
     assert len(call("GET",f"/groups/{gid}/slots"))==1
+
+def test_master_edit_delete_curriculum_and_teacher_subject(scenario):
+    call,gid,users,tag=scenario
+    sid=call("POST","/subjects",body={"code":"S"+tag,"name":"Physics"},status=201)["id"]
+    call("PUT",f"/subjects/{sid}",body={"code":"S"+tag,"name":"Applied Physics"})
+    assert next(x for x in call("GET","/subjects") if x["id"]==sid)["name"]=="Applied Physics"
+    cid=call("POST","/courses",body={"code":"C"+tag,"name":"Science","semesters":4},status=201)["id"]
+    enrollment=call("POST","/course-enrollments",body={"student_id":users["student"][0],"course_id":cid,"semester":1},status=201)["id"]
+    call("PUT",f"/course-enrollments/{enrollment}",body={"student_id":users["student"][0],"course_id":cid,"semester":2})
+    assert call("GET","/course-enrollments","student")[0]["semester"]==2
+    allocation=call("POST","/teacher-subjects",body={"group_id":gid,"subject_id":sid,"teacher_id":users["teacher"][0]},status=201)["id"]
+    assert call("GET","/teacher-subjects","teacher")[0]["teacher_id"]==users["teacher"][0]
+    call("DELETE",f"/teacher-subjects/{allocation}")
+    disposable=call("POST","/subjects",body={"code":"D"+tag,"name":"Disposable"},status=201)["id"]
+    call("DELETE",f"/subjects/{disposable}")
+
+def test_timetable_edit_delete_term_grading_and_leave_attendance(scenario):
+    call,gid,users,tag=scenario
+    sid=call("POST","/subjects",body={"code":"T"+tag,"name":"Mathematics"},status=201)["id"]
+    path=f"/groups/{gid}/slots"
+    slot=call("POST",path,body={"subject_id":sid,"teacher_id":users["teacher"][0],"day":2,"start_time":"09:00","end_time":"10:00"},status=201)["id"]
+    call("PUT",f"{path}/{slot}",body={"subject_id":sid,"teacher_id":users["teacher"][0],"day":2,"start_time":"10:00","end_time":"11:00"})
+    assert call("GET",path)[0]["start_time"]=="10:00"
+    call("DELETE",f"{path}/{slot}")
+    assert call("GET",path)==[]
+
+    today=date.today().isoformat()
+    term=call("POST","/terms",body={"name":"Term "+tag,"start_day":today,"end_day":today},status=201)["id"]
+    call("POST","/grading-bands",body={"label":"Excellent","minimum_percent":80},status=201)
+    call("POST","/grading-bands",body={"label":"Needs Work","minimum_percent":0},status=201)
+    iid=call("POST",f"/groups/{gid}/items","teacher",{"kind":"Exams","title":"Term Exam","subject":"Math","day":today},201)["id"]
+    call("PUT",f"/groups/{gid}/items/{iid}/grade","teacher",{"student_id":users["student"][0],"marks":85})
+    call("POST",f"/groups/{gid}/items/{iid}/publish")
+    cards=call("GET",f"/groups/{gid}/report-cards?term_id={term}","student")
+    assert cards[0]["term"]=="Term "+tag and cards[0]["grade"]=="Excellent"
+
+    leave=call("POST","/student-leave","parent",{"student_id":users["student"][0],"start_day":today,"end_day":today,"reason":"Medical"},201)["id"]
+    call("PUT",f"/student-leave/{leave}",body={"status":"Approved"})
+    saved=call("POST",f"/groups/{gid}/attendance","teacher",{"student_id":users["student"][0],"day":today,"status":"Absent"})
+    assert saved["status"]=="Excused" and saved["approved_leave"] is True
