@@ -1,6 +1,6 @@
 ROLE_MENUS = {
     "Institution Admin": [
-        "Dashboard", "Students", "Staff", "Admissions", "Academics", "Timetable",
+        "Dashboard", "Students", "Staff", "Payroll", "Admissions", "Academics", "Timetable",
         "Attendance", "Exams & Results", "Communication", "Notifications", "Learning / LMS",
         "Events", "Grievance", "Fees & Payments", "Transport", "Library",
         "Hostel", "Inventory & Assets", "Visitors", "Health", "Reports",
@@ -25,7 +25,7 @@ ROLE_MENUS = {
         "Reconciliation", "Finance Reports",
     ],
     "HR": [
-        "Dashboard", "Staff", "Attendance", "Leave", "Documents", "Recruitment",
+        "Dashboard", "Staff", "Payroll", "Attendance", "Leave", "Documents", "Recruitment",
         "Performance", "HR Reports",
     ],
     "Campus Admin": [
@@ -43,6 +43,7 @@ PAGE_POLICY = {
     "Institution Admin": {
         "Students": {"create", "update", "delete", "approve"},
         "Staff": {"create", "update", "delete", "approve"},
+        "Payroll": {"create","update","approve","export"},
         "Admissions": {"create", "update", "approve"},
         "Academics": {"create", "update"},
         "Timetable": {"create", "update"},
@@ -125,6 +126,7 @@ PAGE_POLICY = {
     },
     "HR": {
         "Staff": {"create", "update"},
+        "Payroll": {"create","update","export"},
         "Attendance": {"create", "update"},
         "Leave": {"create", "update", "approve"},
         "Documents": {"create", "update"},

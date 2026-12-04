@@ -1,3 +1,4 @@
+import HRWorkspace from "./HRWorkspace";
 import AcademicWorkflows from "./AcademicWorkflows";
 import AcademicResults from "./AcademicResults";
 import React, { useEffect, useRef, useState } from "react";
@@ -180,6 +181,8 @@ export default function Shell({ user, onLogout, onUserChange }) {
         onSwitch={(t) => switchScope(t)}
       />
     );
+  } else if ((user.role === "HR" && ["Staff","Attendance","Leave","Documents","Recruitment","Performance","HR Reports","Payroll"].includes(active)) || (user.role === "Institution Admin" && ["Staff","Payroll"].includes(active))) {
+    content = <><HRWorkspace key={active+user.tenant_id} user={user} title={active}/>{active==="Leave"&&<Operations key="staff-leave" user={user} title={active}/>}</>;
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
     content = <Academic key={active} user={user} title={active} />;
   } else if (active === "Compliance" && user.role === "Auditor") {
