@@ -167,7 +167,7 @@ class AdjustmentIn(BaseModel):
 
 @router.post("/invoices/{iid}/adjustments",status_code=201)
 def adjustment(iid:int,p:AdjustmentIn,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
-    invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id))
+    invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id).with_for_update())
     if not invoice or p.amount_paise>invoice.amount_paise:raise HTTPException(422,"Invalid invoice adjustment")
     paid,adjusted,refunded=invoice_totals(db,user.tenant_id,iid)
     if p.amount_paise>invoice.amount_paise-paid-adjusted+refunded:raise HTTPException(409,"Adjustment exceeds outstanding amount")

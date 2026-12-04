@@ -8,7 +8,7 @@ from fastapi.responses import Response
 from io import BytesIO
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from .models import GatewayOrder, FeeInvoice, FeeReceipt, User, ParentStudentLink, Audit
+from .models import GatewayOrder, FeeInvoice, FeeReceipt, FeePayment, User, ParentStudentLink, Audit
 from .security import current_user
 from .permissions import require_op
 from .database import get_db
@@ -41,18 +41,33 @@ def payable_invoice(db,u,iid,lock=False):
     if not allowed:raise HTTPException(403,"Payment not permitted")
     return i
 
+class OrderRequest(BaseModel):
+    amount_paise:int|None=Field(default=None,gt=0,le=100000000)
+
 @router.post("/invoices/{iid}/order")
-def order(iid:int,u:User=Depends(require_op("finance.pay")),db:Session=Depends(get_db)):
+def order(iid:int,p:OrderRequest|None=None,u:User=Depends(require_op("finance.pay")),db:Session=Depends(get_db)):
     i=payable_invoice(db,u,iid,lock=True)
-    if db.scalar(select(FeeReceipt.id).where(FeeReceipt.invoice_id==iid)):raise HTTPException(409,"Invoice already settled")
-    if any(invoice_totals(db,u.tenant_id,iid)):raise HTTPException(409,"Adjusted or partially paid invoices require Accounts settlement")
+    paid,adjusted,refunded=invoice_totals(db,u.tenant_id,iid)
+    outstanding=i.amount_paise-paid-adjusted+refunded
+    amount=p.amount_paise if p and p.amount_paise else outstanding
+    if not 0<amount<=outstanding:raise HTTPException(409,"Invalid payment amount")
     key,_=credentials()
-    existing=db.scalar(select(GatewayOrder).where(GatewayOrder.invoice_id==iid,GatewayOrder.tenant_id==u.tenant_id).order_by(GatewayOrder.created_at.desc()))
-    if existing:oid=existing.id
-    else:
-        data=gateway("orders",{"amount":i.amount_paise,"currency":"INR","receipt":f"academy-{i.id}"})
-        oid=data["id"];db.add(GatewayOrder(id=oid,tenant_id=u.tenant_id,invoice_id=i.id,amount_paise=i.amount_paise));db.commit()
-    return {"order_id":oid,"key":key,"amount":i.amount_paise,"currency":"INR"}
+    existing=list(db.scalars(select(GatewayOrder).where(GatewayOrder.invoice_id==iid,GatewayOrder.tenant_id==u.tenant_id)))
+    for o in existing:
+        remote=gateway("orders/"+o.id)
+        if remote.get("status")=="paid":
+            for payment in gateway("orders/"+o.id+"/payments").get("items",[]):
+                if payment.get("status")=="captured":settle(db,o,payment)
+        elif remote.get("status") in {"created","attempted"}:
+            if o.amount_paise!=amount:raise HTTPException(409,"An outstanding checkout exists for a different amount")
+            return {"order_id":o.id,"key":key,"amount":amount,"currency":"INR"}
+        else:raise HTTPException(409,"Unknown order status; contact Accounts")
+    i=payable_invoice(db,u,iid,lock=True)
+    paid,adjusted,refunded=invoice_totals(db,u.tenant_id,iid)
+    if amount>i.amount_paise-paid-adjusted+refunded:raise HTTPException(409,"Balance changed; refresh invoice")
+    data=gateway("orders",{"amount":amount,"currency":"INR","receipt":f"academy-{i.id}"})
+    oid=data["id"];db.add(GatewayOrder(id=oid,tenant_id=u.tenant_id,invoice_id=i.id,amount_paise=amount));db.commit()
+    return {"order_id":oid,"key":key,"amount":amount,"currency":"INR"}
 
 def valid_signature(raw,signature,secret):
     return bool(secret and signature and hmac.compare_digest(hmac.new(secret.encode(),raw,hashlib.sha256).hexdigest(),signature))
@@ -73,18 +88,20 @@ async def webhook(request:IncomingRequest,db:Session=Depends(get_db)):
 
 def settle(db,o,p):
     i=db.scalar(select(FeeInvoice).where(FeeInvoice.id==o.invoice_id).with_for_update())
-    if not i or i.tenant_id!=o.tenant_id or p.get("amount")!=o.amount_paise or i.amount_paise!=o.amount_paise or p.get("currency")!="INR" or p.get("status")!="captured" or not p.get("id"):raise HTTPException(409,"Payment mismatch")
-    existing=db.scalar(select(FeeReceipt).where(FeeReceipt.invoice_id==i.id))
-    if existing:
-        if existing.reference==p["id"]:return {"ok":True}
-        raise HTTPException(409,"Settlement conflict; manual reconciliation required")
-    if any(invoice_totals(db,i.tenant_id,i.id)):raise HTTPException(409,"Ledger changed; manual reconciliation required")
-    # Attribute automated settlement to the invoice student, not an invented staff account.
-    db.add(FeeReceipt(tenant_id=i.tenant_id,invoice_id=i.id,reference=p["id"],recorded_by=i.student_id))
-    db.add(Audit(tenant_id=i.tenant_id,actor="razorpay-webhook",action="PAYMENT_CAPTURED",resource=f"invoice:{i.id}",details="Verified sandbox webhook"))
+    if not i or i.tenant_id!=o.tenant_id or p.get("order_id")!=o.id or p.get("amount")!=o.amount_paise or p.get("currency")!="INR" or p.get("status")!="captured" or not p.get("id"):raise HTTPException(409,"Payment mismatch")
+    legacy=db.scalar(select(FeeReceipt).where(FeeReceipt.tenant_id==i.tenant_id,FeeReceipt.reference==p["id"]))
+    existing=db.scalar(select(FeePayment).where(FeePayment.tenant_id==i.tenant_id,FeePayment.reference==p["id"]))
+    if legacy or existing:
+        if (legacy or existing).invoice_id!=i.id:raise HTTPException(409,"Payment reference conflict")
+        return {"ok":True}
+    paid,adjusted,refunded=invoice_totals(db,i.tenant_id,i.id)
+    if o.amount_paise>i.amount_paise-paid-adjusted+refunded:raise HTTPException(409,"Ledger changed; manual reconciliation required")
+    db.add(FeePayment(tenant_id=i.tenant_id,invoice_id=i.id,amount_paise=o.amount_paise,reference=p["id"],method="Gateway",recorded_by=i.student_id))
+    db.add(Audit(tenant_id=i.tenant_id,actor="razorpay-webhook",action="PAYMENT_CAPTURED",resource=f"invoice:{i.id}",details="Verified sandbox capture"))
     try:db.commit()
     except IntegrityError:db.rollback();raise HTTPException(409,"Concurrent settlement; retry")
     return {"ok":True}
+
 
 class Confirmation(BaseModel):
     order_id:str=Field(pattern=r"^order_[A-Za-z0-9]+$",max_length=100)
@@ -102,13 +119,15 @@ def confirm(iid:int,p:Confirmation,u=Depends(require_op("finance.pay")),db=Depen
     if payment.get("id")!=p.payment_id or payment.get("order_id")!=o.id or payment.get("amount")!=o.amount_paise or payment.get("currency")!="INR":raise HTTPException(409,"Payment mismatch")
     if payment.get("status")!="captured":return {"status":"Pending"}
     settle(db,o,payment)
-    return {"status":"Paid"}
+    paid,adjusted,refunded=invoice_totals(db,i.tenant_id,i.id)
+    return {"status":"Paid" if paid+adjusted-refunded>=i.amount_paise else "Partial"}
 
 @router.get("/invoices/{iid}/status")
 def payment_status(iid:int,u=Depends(require_op("finance.pay")),db=Depends(get_db)):
     i=payable_invoice(db,u,iid)
     rec=db.scalar(select(FeeReceipt).where(FeeReceipt.invoice_id==i.id,FeeReceipt.tenant_id==u.tenant_id))
-    return {"status":"Paid" if rec else "Pending","receipt_id":rec.id if rec else None}
+    paid,adjusted,refunded=invoice_totals(db,i.tenant_id,i.id)
+    return {"status":"Paid" if paid+adjusted-refunded>=i.amount_paise else "Partial" if paid else "Pending","receipt_id":rec.id if rec else None}
 
 @router.post("/invoices/{iid}/reconcile")
 def reconcile_order(iid:int,u=Depends(require_op("finance.manage")),db=Depends(get_db)):
