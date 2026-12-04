@@ -250,7 +250,11 @@ def dashboard_data(db,u,pages):
         card("Present today",counts.get("Present",0),"Marked present","Attendance")
         card("Absent today",counts.get("Absent",0),"Marked absent","Attendance")
         card("Attendance not marked",max(0,total-sum(counts.values())),"Active staff without today's record","Attendance")
-        sections["attendance"]=[{"day":(today-timedelta(days=i)).isoformat(),**{s:attendance_counts(today-timedelta(days=i)).get(s,0) for s in statuses}} for i in range(6,-1,-1)]
+        sections["attendance"]=[]
+        for i in range(6,-1,-1):
+            day=today-timedelta(days=i)
+            daily=attendance_counts(day)
+            sections["attendance"].append({"day":day.isoformat(),**{s:daily.get(s,0) for s in statuses}})
     if visible("Leave"):
         card("Pending leave",count(StaffLeave,StaffLeave.status=="Pending"),"Awaiting decision","Leave")
         card("On approved leave today",count(StaffLeave,StaffLeave.status=="Approved",StaffLeave.start_day<=today.isoformat(),StaffLeave.end_day>=today.isoformat()),"Approved calendar-day leave","Leave")
