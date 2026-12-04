@@ -8,7 +8,7 @@ Source changes only; no deployment.
 | M01 module parity | Implemented – Testing Pending | Shared Shell; eight-role responsive navigation tests added |
 | M02 institution/campus isolation | Implemented – Testing Pending | Remount workspace on identity or scope change; verify real scope switching |
 | M03 mobile forms and responsiveness | Partially Implemented | Audit every module on Android |
-| M04 native payments | Not Started | Native SDK and callback verification |
+| M04 native payments | Implemented – Testing Pending | Android SDK bridge and server confirmation; Gradle build and real checkout not verified |
 | M05 background tracking | Partially Implemented | Android lifecycle and consent |
 | M06 camera QR downloads | Partially Implemented | Native QR fallback and file handling |
 | M07 push and deep links | Partially Implemented | Provider/device acceptance |
