@@ -1,3 +1,4 @@
+import ComplianceWorkspace from "./ComplianceWorkspace";
 import HRWorkspace from "./HRWorkspace";
 import AcademicWorkflows from "./AcademicWorkflows";
 import AcademicResults from "./AcademicResults";
@@ -185,13 +186,8 @@ export default function Shell({ user, onLogout, onUserChange }) {
     content = <><HRWorkspace key={active+user.tenant_id} user={user} title={active}/>{active==="Leave"&&<Operations key="staff-leave" user={user} title={active}/>}</>;
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
     content = <Academic key={active} user={user} title={active} />;
-  } else if (active === "Compliance" && user.role === "Auditor") {
-    content = (
-      <>
-        <RoleModule key={active} title={active} user={user} />
-        <PermissionMatrix readOnly />
-      </>
-    );
+  } else if (user.role === "Auditor" && ["Compliance","Exception Reports","Evidence","Export Reports"].includes(active)) {
+    content = <><ComplianceWorkspace key={active} user={user} title={active}/>{active==="Compliance"&&<PermissionMatrix readOnly/>}</>;
   } else if (active === "Admissions" && user.role === "Institution Admin") {
     content = <AcademicWorkflows key={active} user={user} mode="admissions" />;
   } else if (
@@ -281,7 +277,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
     (user.role === "Auditor" && active === "Audit Trail") ||
     (user.role === "Institution Admin" && active === "Audit")
   ) {
-    content = <Audit />;
+    content = <><Audit />{user.role==="Institution Admin"&&<ComplianceWorkspace user={user} title="Audit"/>}</>;
   } else if (
     [
       "My Profile", "Online Exams", "Learning Materials", "Learning / LMS",
