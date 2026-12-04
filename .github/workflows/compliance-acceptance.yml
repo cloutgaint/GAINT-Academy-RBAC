@@ -1,4 +1,4 @@
-name: Phase 15 acceptance
+name: Phase 15 and 16 acceptance
 on:
   push:
     branches: [main]
@@ -6,6 +6,7 @@ on:
       - 'backend/**'
       - 'web/**'
       - 'scripts/compliance-check.sh'
+      - 'scripts/communication-check.sh'
       - '.github/workflows/compliance-acceptance.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -28,9 +29,13 @@ jobs:
           .venv/bin/pip install -r backend/requirements-audit-archive.txt
       - run: npx --yes --package=@playwright/test@1.56.1 playwright install-deps chromium
       - run: bash scripts/compliance-check.sh
+      - run: bash scripts/communication-check.sh
+        if: success() || failure()
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: compliance-evidence
-          path: ~/gaint-compliance-evidence.*
+          path: |
+            ~/gaint-compliance-evidence.*
+            ~/gaint-communication-evidence.*
           retention-days: 7
