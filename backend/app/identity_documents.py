@@ -1,9 +1,9 @@
 """Short-lived identity credentials and private document review."""
 import hashlib,secrets,os
-from datetime import datetime,timedelta,timezone
+from datetime import datetime,timedelta,timezone,date
 from io import BytesIO
 from typing import Literal
-from fastapi import APIRouter,Depends,HTTPException,UploadFile,File
+from fastapi import APIRouter,Depends,HTTPException,UploadFile,File,Form
 from fastapi.responses import Response
 from sqlalchemy import select,String,LargeBinary
 from sqlalchemy.orm import Mapped,mapped_column
@@ -31,6 +31,11 @@ class Document(Base):
     content:Mapped[bytes]=mapped_column(LargeBinary)
     status:Mapped[str]=mapped_column(String(20),default="Pending")
     created_at:Mapped[datetime]=mapped_column(default=now)
+class DocumentMetadata(Base):
+    __tablename__='identity_document_metadata'
+    document_id:Mapped[int]=mapped_column(primary_key=True)
+    category:Mapped[str]=mapped_column(String(40))
+    expires_on:Mapped[str|None]=mapped_column(String(10),nullable=True)
 def audit(db,u,action,resource):
     db.add(Audit(tenant_id=u.tenant_id,actor=u.email,action=action,resource=str(resource),details="Identity and documents"))
 @router.post("/credential")
@@ -40,7 +45,13 @@ def issue(u=Depends(require_op("identity.self")),db=Depends(get_db)):
     token=secrets.token_urlsafe(32)
     db.add(Credential(digest=hashlib.sha256(token.encode()).hexdigest(),tenant_id=u.tenant_id,campus_id=u.campus_id,user_id=u.id,expires=now()+timedelta(minutes=2)))
     audit(db,u,"IDENTITY_ISSUE",u.id);db.commit()
-    return {"token":token,"expires_in":120}
+    from reportlab.graphics.barcode.qr import QrCodeWidget
+    from reportlab.graphics.shapes import Drawing
+    from reportlab.graphics import renderSVG
+    qr=QrCodeWidget(token)
+    x,y,x2,y2=qr.getBounds()
+    drawing=Drawing(x2-x,y2-y);drawing.add(qr)
+    return {"token":token,"expires_in":120,"qr_svg":renderSVG.drawToString(drawing),"name":u.name,"role":u.role,"user_id":u.id}
 class Verify(BaseModel):
     token:str=Field(min_length=43,max_length=43)
 @router.post("/verify")
@@ -59,15 +70,27 @@ def item(db,u,id):
     d=db.scalar(scope(u).where(Document.id==id))
     if not d:raise HTTPException(404,"Document unavailable")
     return d
-def meta(d):return {"id":d.id,"owner_id":d.owner_id,"mime":d.mime,"status":d.status,"created_at":d.created_at}
+def meta(d,db):
+    m=db.get(DocumentMetadata,d.id)
+    return {"id":d.id,"owner_id":d.owner_id,"mime":d.mime,"status":d.status,"created_at":d.created_at,"category":m.category if m else "Other","expires_on":m.expires_on if m else None,"expired":bool(m and m.expires_on and m.expires_on<date.today().isoformat())}
 @router.get("/documents")
 def listing(u=Depends(require_op("documents.read")),db=Depends(get_db)):
-    return [meta(d) for d in db.scalars(scope(u).order_by(Document.id.desc()).limit(100))]
+    return [meta(d,db) for d in db.scalars(scope(u).order_by(Document.id.desc()).limit(100))]
 @router.post("/documents",status_code=201)
-async def upload(upload:UploadFile=File(...),u=Depends(require_op("documents.submit")),db=Depends(get_db)):
+async def upload(upload:UploadFile=File(...),category:Literal["Identity","Academic","Employment","Other"]=Form("Other"),expires_on:date|None=Form(None),u=Depends(require_op("documents.submit")),db=Depends(get_db)):
     data=await upload.read(5*1024*1024+1)
     if not data or len(data)>5*1024*1024:raise HTTPException(413,"Document size must be 1 byte to 5 MiB")
-    if not data.startswith(b"%PDF-"):raise HTTPException(422,"Only PDF documents accepted")
+    if expires_on and expires_on<date.today():raise HTTPException(422,"Expiry is in the past")
+    if not data.startswith(b"%PDF-"):
+        try:
+            from PIL import Image,ImageOps
+            im=Image.open(BytesIO(data))
+            if im.format not in {"JPEG","PNG"} or im.width*im.height>20000000:raise ValueError()
+            im=ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((2400,2400))
+            out=BytesIO();im.save(out,format="PDF",resolution=150);data=out.getvalue()
+            if len(data)>5*1024*1024:raise ValueError()
+        except Exception:raise HTTPException(422,"Only valid PDF, JPEG or PNG documents accepted")
     try:
         from pypdf import PdfReader
         pdf=PdfReader(BytesIO(data),strict=True)
@@ -83,7 +106,7 @@ async def upload(upload:UploadFile=File(...),u=Depends(require_op("documents.sub
             if result.returncode!=0:raise HTTPException(503,"Document scanner unavailable")
         except (OSError,subprocess.TimeoutExpired):raise HTTPException(503,"Document scanner unavailable")
     d=Document(tenant_id=u.tenant_id,campus_id=u.campus_id,owner_id=u.id,mime="application/pdf",digest=hashlib.sha256(data).hexdigest(),content=data)
-    db.add(d);db.flush();audit(db,u,"DOCUMENT_UPLOAD",d.id);db.commit();return meta(d)
+    db.add(d);db.flush();db.add(DocumentMetadata(document_id=d.id,category=category,expires_on=expires_on.isoformat() if expires_on else None));audit(db,u,"DOCUMENT_UPLOAD",d.id);db.commit();return meta(d,db)
 @router.get("/documents/{id}/download")
 def download(id:int,u=Depends(require_op("documents.read")),db=Depends(get_db)):
     d=item(db,u,id)
@@ -97,10 +120,26 @@ def review(id:int,p:Decision,u=Depends(require_op("documents.review")),db=Depend
     d=db.scalar(scope(u).where(Document.id==id).with_for_update())
     if not d:raise HTTPException(404,"Document unavailable")
     if d.owner_id==u.id or d.status!="Pending":raise HTTPException(409,"Independent review of pending documents required")
-    d.status=p.status;audit(db,u,"DOCUMENT_"+p.status.upper(),id);db.commit();return meta(d)
+    d.status=p.status;audit(db,u,"DOCUMENT_"+p.status.upper(),id);db.commit();return meta(d,db)
 @router.delete("/documents/{id}")
 def remove(id:int,u=Depends(require_op("documents.submit")),db=Depends(get_db)):
     d=db.scalar(scope(u).where(Document.id==id,Document.owner_id==u.id).with_for_update())
     if not d:raise HTTPException(404,"Document unavailable")
     if d.status=="Approved":raise HTTPException(409,"Approved documents require retention review")
+    m=db.get(DocumentMetadata,d.id)
+    if m:db.delete(m)
     db.delete(d);audit(db,u,"DOCUMENT_DELETE",id);db.commit();return {"deleted":True}
+
+class AttendanceScan(Verify):
+    group_id:int
+@router.post("/attendance")
+def scan_attendance(p:AttendanceScan,u=Depends(require_op("academic.attendance.mark")),db=Depends(get_db)):
+    from .academic import group,students,AttendanceEntry,AttendanceIn,attendance
+    c=db.get(Credential,hashlib.sha256(p.token.encode()).hexdigest())
+    if not c or c.expires<=now() or c.tenant_id!=u.tenant_id:raise HTTPException(404,"Credential unavailable")
+    g=group(db,u,p.group_id)
+    if c.campus_id!=g.campus_id or c.user_id not in {x["id"] for x in students(g.id,u,db)}:raise HTTPException(404,"Student not enrolled")
+    day=date.today()
+    existing=db.scalar(select(AttendanceEntry).where(AttendanceEntry.tenant_id==u.tenant_id,AttendanceEntry.group_id==g.id,AttendanceEntry.student_id==c.user_id,AttendanceEntry.day==day.isoformat()))
+    if existing:return {"ok":True,"status":existing.status,"already_recorded":True}
+    return attendance(g.id,AttendanceIn(student_id=c.user_id,day=day,status="Present"),u,db)
