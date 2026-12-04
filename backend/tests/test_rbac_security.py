@@ -33,6 +33,7 @@ EXPECTED = {
     "records.access": ALL, "module.action": ALL, "ai.chat": ALL,
     "safety.location.share": {STUDENT}, "safety.sos": {STUDENT}, "safety.children": {PARENT},
     "safety.child.track": {PARENT}, "safety.monitor": {ADMIN, CAMPUS},
+    "finance.manage": {ADMIN, ACCOUNTS}, "finance.report": {ADMIN, ACCOUNTS},
     "finance.students": {ADMIN, ACCOUNTS}, "finance.invoices.read": {ADMIN, ACCOUNTS, STUDENT, PARENT},
     "finance.invoices.create": {ADMIN, ACCOUNTS}, "finance.receipts.create": {ADMIN, ACCOUNTS}, "finance.pay": {STUDENT, PARENT},
     "staff_leave.read": {ADMIN, HR, TEACHER}, "staff_leave.request": {TEACHER, HR}, "staff_leave.decide": {ADMIN, HR},
