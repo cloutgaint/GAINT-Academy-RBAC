@@ -9,6 +9,7 @@ from .models import StaffLeave, LibraryCopy, User, Audit
 from .database import get_db
 from .security import current_user, require_roles
 from .permissions import require_op
+from .hr_models import Employee, LeaveAllowance
 
 router=APIRouter(prefix="/api/v1/operations")
 def audit(db,u,action,resource):
@@ -37,6 +38,17 @@ class Decision(BaseModel):
 
 @router.put("/leave/{lid}")
 def decide(lid:int,p:Decision,u:User=Depends(require_op("staff_leave.decide")),db:Session=Depends(get_db)):
+    leave=db.scalar(select(StaffLeave).where(StaffLeave.id==lid,StaffLeave.tenant_id==u.tenant_id,StaffLeave.user_id!=u.id,StaffLeave.status=="Pending").with_for_update())
+    if not leave:raise HTTPException(409,"Request unavailable for approval")
+    if p.status=="Approved":
+        employee=db.scalar(select(Employee).where(Employee.tenant_id==u.tenant_id,Employee.user_id==leave.user_id).with_for_update())
+        if employee:
+            from .hr import used_days
+            start,end=date.fromisoformat(leave.start_day),date.fromisoformat(leave.end_day)
+            for year in range(start.year,end.year+1):
+                allowance=db.scalar(select(LeaveAllowance).where(LeaveAllowance.tenant_id==u.tenant_id,LeaveAllowance.employee_id==employee.id,LeaveAllowance.year==year))
+                days=(min(end,date(year,12,31))-max(start,date(year,1,1))).days+1
+                if not allowance or used_days(db,u,employee,year)+days>allowance.days:raise HTTPException(409,"Insufficient annual leave balance")
     result=db.execute(update(StaffLeave).where(StaffLeave.id==lid,StaffLeave.tenant_id==u.tenant_id,StaffLeave.user_id!=u.id,StaffLeave.status=="Pending").values(status=p.status))
     if result.rowcount!=1:raise HTTPException(409,"Request unavailable for approval")
     audit(db,u,"LEAVE_"+p.status.upper(),lid);db.commit();return {"status":p.status}
