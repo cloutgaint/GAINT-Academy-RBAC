@@ -29,6 +29,7 @@ from .role_workflows import router as role_workflows_router
 from .hr import router as hr_router, dashboard_data as hr_dashboard_data
 
 from .compliance import router as compliance_router, dashboard_data as auditor_dashboard_data
+from .communication import router as communication_router
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
     with SessionLocal() as db:
@@ -48,6 +49,7 @@ app.include_router(compliance_router)
 app.include_router(gateway_router)
 app.include_router(operations_router)
 app.include_router(notices_router)
+app.include_router(communication_router)
 app.include_router(auth_router)
 app.include_router(role_workflows_router)
 app.include_router(tenancy_router)

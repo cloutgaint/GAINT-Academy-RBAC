@@ -25,6 +25,7 @@ ALL = {ADMIN, TEACHER, STUDENT, PARENT, ACCOUNTS, HR, CAMPUS, AUDITOR}
 ACAD = {ADMIN, TEACHER, STUDENT, PARENT}
 
 EXPECTED = {
+    "communication.read": ALL, "communication.send": {ADMIN,TEACHER,PARENT},
     "compliance.read": {ADMIN,AUDITOR}, "compliance.manage": {ADMIN}, "compliance.export": {ADMIN,AUDITOR},
     "hr.read": {ADMIN, HR}, "hr.write": {ADMIN, HR}, "hr.approve": {ADMIN},
     "session.read": ALL, "session.switch": ALL, "notices.read": ALL, "notices.publish": {ADMIN},
