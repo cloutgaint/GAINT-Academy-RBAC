@@ -26,6 +26,8 @@ from .notices import router as notices_router
 from .auth import router as auth_router
 from .role_workflows import router as role_workflows_router
 
+from .hr import router as hr_router
+
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
     with SessionLocal() as db:
@@ -40,6 +42,7 @@ app = FastAPI(
 app.include_router(institution_router)
 app.include_router(account_router)
 app.include_router(finance_router)
+app.include_router(hr_router)
 app.include_router(gateway_router)
 app.include_router(operations_router)
 app.include_router(notices_router)

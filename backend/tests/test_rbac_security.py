@@ -25,6 +25,7 @@ ALL = {ADMIN, TEACHER, STUDENT, PARENT, ACCOUNTS, HR, CAMPUS, AUDITOR}
 ACAD = {ADMIN, TEACHER, STUDENT, PARENT}
 
 EXPECTED = {
+    "hr.read": {ADMIN, HR}, "hr.write": {ADMIN, HR}, "hr.approve": {ADMIN},
     "session.read": ALL, "session.switch": ALL, "notices.read": ALL, "notices.publish": {ADMIN},
     "institutions.read": ALL, "institutions.configure": {ADMIN}, "institutions.onboard": {ADMIN},
     "institutions.branding": {ADMIN}, "campuses.manage": {ADMIN}, "hierarchy.read": ALL, "hierarchy.manage": {ADMIN},

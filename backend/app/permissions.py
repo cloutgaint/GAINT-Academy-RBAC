@@ -81,6 +81,9 @@ OPERATIONS = {
     "safety.children": _op({PARENT}, ("My Children", "view"), summary="List linked children"),
     "safety.child.track": _op({PARENT}, ("Live Location", "track"), summary="Track linked child"),
     "safety.monitor": _op({ADMIN, CAMPUS}, ("Live Safety Map", "track"), ("Transport", "track"), summary="Campus live-location monitor"),
+    "hr.read": _op({ADMIN, HR}, ("Staff", "view"), summary="Read HR records"),
+    "hr.write": _op({ADMIN, HR}, ("Staff", "update"), summary="Manage HR records"),
+    "hr.approve": _op({ADMIN}, ("Staff", "approve"), summary="Approve payroll"),
     # Finance
     "finance.manage": _op({ADMIN, ACCOUNTS}, ("Fees & Payments", "update"), ("Fees", "update"), summary="Manage fee structures and ledger"),
     "finance.report": _op({ADMIN, ACCOUNTS}, ("Fees & Payments", "export"), ("Finance Reports", "export"), summary="Finance reporting and receipts"),
