@@ -1,3 +1,4 @@
+import Communication from "./Communication";
 import ComplianceWorkspace from "./ComplianceWorkspace";
 import HRWorkspace from "./HRWorkspace";
 import AcademicWorkflows from "./AcademicWorkflows";
@@ -204,6 +205,8 @@ export default function Shell({ user, onLogout, onUserChange }) {
     ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
   ) {
     content = <AcademicResults />;
+  } else if (["Communication","Messages","Notifications"].includes(active)) {
+    content = <><Communication key={active+user.tenant_id+user.campus_id} user={user}/><RoleWorkflows key={active} title={active} user={user}/></>;
   } else if (active === "Dashboard") {
     content = (
       <Dashboard
