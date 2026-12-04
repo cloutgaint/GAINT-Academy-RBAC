@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from .database import get_db
 from .models import AcademicGroup, AcademicAllocation, AttendanceEntry, User, ParentStudentLink, Audit, Campus
 from .security import current_user, require_roles
+from .permissions import require_op
 
 router=APIRouter(prefix="/api/v1/academic")
 admin=require_roles("Institution Admin")
@@ -34,6 +35,7 @@ def log(db,user,action,resource):
 def group_query(user):
     st=select(AcademicGroup).where(AcademicGroup.tenant_id==user.tenant_id)
     if user.role=="Institution Admin":return st
+    if user.role=="Campus Admin":return st.where(AcademicGroup.campus_id==user.campus_id)
     if user.role not in {"Teacher","Student","Parent / Guardian"}:raise HTTPException(403,"Academic access denied")
     if user.role in {"Teacher","Student"}:st=st.where(AcademicGroup.campus_id==user.campus_id)
     ids=[user.id]
@@ -47,27 +49,30 @@ def group(db,user,gid):
     return g
 
 @router.get("/groups")
-def groups(user:User=Depends(current_user),db:Session=Depends(get_db)):
+def groups(user:User=Depends(require_op("academic.groups.read")),db:Session=Depends(get_db)):
     return [{"id":g.id,"name":g.name,"code":g.code,"academic_year":g.academic_year,"campus_id":g.campus_id} for g in db.scalars(group_query(user)).all()]
 
 @router.post("/groups",status_code=201)
-def create_group(p:GroupIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def create_group(p:GroupIn,user:User=Depends(require_op("academic.groups.create")),db:Session=Depends(get_db)):
     if p.campus_id!=user.campus_id and not db.scalar(select(Campus).where(Campus.tenant_id==user.tenant_id,Campus.campus_code==p.campus_id)):raise HTTPException(422,"Unknown campus")
     g=AcademicGroup(tenant_id=user.tenant_id,**p.model_dump());db.add(g);log(db,user,"GROUP_CREATE",p.code);commit(db);return {"id":g.id}
 
 @router.post("/groups/{gid}/allocations",status_code=201)
-def allocate(gid:int,p:AllocationIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def allocate(gid:int,p:AllocationIn,user:User=Depends(require_op("academic.groups.allocate")),db:Session=Depends(get_db)):
     g=group(db,user,gid);u=db.get(User,p.user_id)
-    if not u or u.tenant_id!=user.tenant_id or u.campus_id!=g.campus_id or u.role not in {"Teacher","Student"} or not u.is_active:raise HTTPException(404,"Eligible account not found")
+    from .tenancy import tenant_role_of, campuses_of
+    role=tenant_role_of(db,p.user_id,user.tenant_id)
+    # Students must be home accounts; teachers may be home accounts or institution members.
+    if not u or not u.is_active or role not in {"Teacher","Student"} or (role=="Student" and (u.tenant_id!=user.tenant_id or u.campus_id!=g.campus_id)) or (role=="Teacher" and g.campus_id not in campuses_of(db,u.id,user.tenant_id)):raise HTTPException(404,"Eligible account not found")
     db.add(AcademicAllocation(group_id=gid,user_id=u.id,tenant_id=user.tenant_id));log(db,user,"ACADEMIC_ALLOCATE",str(gid));commit(db);return {"ok":True}
 
 @router.get("/groups/{gid}/students")
-def students(gid:int,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+def students(gid:int,user:User=Depends(require_op("academic.roster.read")),db:Session=Depends(get_db)):
     g=group(db,user,gid)
     return [{"id":u.id,"name":u.name} for u in db.scalars(select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Student",User.is_active.is_(True))).all()]
 
 @router.post("/groups/{gid}/attendance")
-def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.attendance.mark")),db:Session=Depends(get_db)):
     g=group(db,user,gid)
     if p.student_id not in {s["id"] for s in students(gid,user,db)}:raise HTTPException(404,"Student not enrolled")
     if p.day>date.today():raise HTTPException(422,"Future attendance not allowed")
@@ -78,7 +83,7 @@ def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_roles("Instituti
     log(db,user,"ATTENDANCE_SAVE",str(gid));commit(db);return {"ok":True}
 
 @router.get("/groups/{gid}/attendance")
-def read_attendance(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+def read_attendance(gid:int,user:User=Depends(require_op("academic.attendance.read")),db:Session=Depends(get_db)):
     group(db,user,gid)
     st=select(AttendanceEntry).where(AttendanceEntry.tenant_id==user.tenant_id,AttendanceEntry.group_id==gid)
     if user.role=="Student":st=st.where(AttendanceEntry.student_id==user.id)
@@ -96,15 +101,16 @@ class ItemIn(BaseModel):
     details:str=Field(default="",max_length=4000)
 
 @router.post("/groups/{gid}/items",status_code=201)
-def create_item(gid:int,p:ItemIn,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+def create_item(gid:int,p:ItemIn,user:User=Depends(require_op("academic.items.create")),db:Session=Depends(get_db)):
     group(db,user,gid)
-    if p.kind=="Timetable" and user.role!="Institution Admin":raise HTTPException(403,"Only administrators manage timetables")
+    from .permissions import ensure, ITEM_KIND_PAGES
+    ensure(db,user,*[(page,"create") for page in ITEM_KIND_PAGES[p.kind]])
     row=AcademicItem(tenant_id=user.tenant_id,group_id=gid,author_id=user.id,**p.model_dump(exclude={"day"}),day=p.day.isoformat())
     db.add(row);log(db,user,"ACADEMIC_ITEM_CREATE",str(gid));commit(db)
     return {"id":row.id}
 
 @router.get("/groups/{gid}/items")
-def read_items(gid:int,kind:Literal["Timetable","Homework","Assignments","Exams"],user:User=Depends(current_user),db:Session=Depends(get_db)):
+def read_items(gid:int,kind:Literal["Timetable","Homework","Assignments","Exams"],user:User=Depends(require_op("academic.read")),db:Session=Depends(get_db)):
     group(db,user,gid)
     return [{"id":x.id,"title":x.title,"subject":x.subject,"day":x.day,"details":x.details} for x in db.scalars(select(AcademicItem).where(AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind==kind).order_by(AcademicItem.day.desc(),AcademicItem.id.desc()).limit(500)).all()]
 
@@ -125,7 +131,7 @@ def academic_item(db,user,gid,iid):
     return row
 
 @router.post("/groups/{gid}/items/{iid}/submission",status_code=201)
-def submit(gid:int,iid:int,p:SubmissionIn,user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
+def submit(gid:int,iid:int,p:SubmissionIn,user:User=Depends(require_op("academic.submit")),db:Session=Depends(get_db)):
     item=academic_item(db,user,gid,iid)
     if item.kind not in {"Homework","Assignments"}:raise HTTPException(422,"Not a submission activity")
     if date.today().isoformat()>item.day:raise HTTPException(422,"Submission deadline passed")
@@ -133,7 +139,7 @@ def submit(gid:int,iid:int,p:SubmissionIn,user:User=Depends(require_roles("Stude
     log(db,user,"ACADEMIC_SUBMIT",str(iid));commit(db);return {"ok":True}
 
 @router.put("/groups/{gid}/items/{iid}/grade")
-def grade(gid:int,iid:int,p:GradeIn,user:User=Depends(require_roles("Institution Admin","Teacher")),db:Session=Depends(get_db)):
+def grade(gid:int,iid:int,p:GradeIn,user:User=Depends(require_op("academic.grade")),db:Session=Depends(get_db)):
     item=academic_item(db,user,gid,iid)
     if item.kind not in {"Homework","Assignments","Exams"}:raise HTTPException(422,"Not a graded activity")
     if p.student_id not in {s["id"] for s in students(gid,user,db)}:raise HTTPException(404,"Student not enrolled")
@@ -146,14 +152,14 @@ def grade(gid:int,iid:int,p:GradeIn,user:User=Depends(require_roles("Institution
     log(db,user,"ACADEMIC_GRADE",str(iid));commit(db);return {"ok":True}
 
 @router.post("/groups/{gid}/items/{iid}/publish")
-def publish(gid:int,iid:int,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
+def publish(gid:int,iid:int,user:User=Depends(require_op("academic.publish")),db:Session=Depends(get_db)):
     academic_item(db,user,gid,iid)
     rows=db.scalars(select(AcademicSubmission).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.item_id==iid,AcademicSubmission.marks.is_not(None))).all()
     for row in rows:row.published=True
     log(db,user,"ACADEMIC_PUBLISH",str(iid));commit(db);return {"published":len(rows)}
 
 @router.get("/groups/{gid}/items/{iid}/submissions")
-def submissions(gid:int,iid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+def submissions(gid:int,iid:int,user:User=Depends(require_op("academic.read")),db:Session=Depends(get_db)):
     academic_item(db,user,gid,iid)
     st=select(AcademicSubmission).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.item_id==iid)
     staff=user.role in {"Institution Admin","Teacher"}
@@ -162,7 +168,7 @@ def submissions(gid:int,iid:int,user:User=Depends(current_user),db:Session=Depen
     return [{"student_id":x.student_id,"answer":x.answer,"marks":x.marks if staff or x.published else None,"feedback":x.feedback if staff or x.published else "","published":x.published} for x in db.scalars(st.limit(500)).all()]
 
 @router.get("/groups/{gid}/results")
-def results(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+def results(gid:int,user:User=Depends(require_op("academic.read")),db:Session=Depends(get_db)):
     group(db,user,gid)
     st=select(AcademicSubmission,AcademicItem).join(AcademicItem,AcademicItem.id==AcademicSubmission.item_id).where(AcademicItem.group_id==gid,AcademicItem.tenant_id==user.tenant_id,AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.published.is_(True))
     if user.role=="Student":st=st.where(AcademicSubmission.student_id==user.id)
@@ -180,16 +186,16 @@ class MasterIn(BaseModel):
 class CourseIn(MasterIn):
     semesters:int=Field(ge=1,le=20)
 @router.get("/subjects")
-def subjects(user:User=Depends(current_user),db:Session=Depends(get_db)):
+def subjects(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
     return [{"id":x.id,"code":x.code,"name":x.name} for x in db.scalars(select(AcademicSubject).where(AcademicSubject.tenant_id==user.tenant_id)).all()]
 @router.post("/subjects",status_code=201)
-def add_subject(p:MasterIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def add_subject(p:MasterIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
     x=AcademicSubject(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"SUBJECT_CREATE",p.code);commit(db);return {"id":x.id}
 @router.get("/courses")
-def courses(user:User=Depends(current_user),db:Session=Depends(get_db)):
+def courses(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
     return [{"id":x.id,"code":x.code,"name":x.name,"semesters":x.semesters} for x in db.scalars(select(AcademicCourse).where(AcademicCourse.tenant_id==user.tenant_id)).all()]
 @router.post("/courses",status_code=201)
-def add_course(p:CourseIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def add_course(p:CourseIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
     x=AcademicCourse(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"COURSE_CREATE",p.code);commit(db);return {"id":x.id}
 
 class AdmissionIn(BaseModel):
@@ -199,15 +205,15 @@ class AdmissionIn(BaseModel):
 class DecisionIn(BaseModel):
     status:Literal["Approved","Rejected"]
 @router.get("/admissions")
-def admissions(user:User=Depends(admin),db:Session=Depends(get_db)):
+def admissions(user:User=Depends(require_op("admissions.read")),db:Session=Depends(get_db)):
     return [{"id":x.id,"name":x.name,"email":x.email,"group_id":x.group_id,"status":x.status} for x in db.scalars(select(AdmissionApplication).where(AdmissionApplication.tenant_id==user.tenant_id).order_by(AdmissionApplication.id.desc()).limit(500)).all()]
 @router.post("/admissions",status_code=201)
-def admission(p:AdmissionIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def admission(p:AdmissionIn,user:User=Depends(require_op("admissions.create")),db:Session=Depends(get_db)):
     group(db,user,p.group_id)
     if "@" not in p.email:raise HTTPException(422,"Invalid email")
     x=AdmissionApplication(tenant_id=user.tenant_id,**p.model_dump());db.add(x);log(db,user,"ADMISSION_CREATE",p.email);commit(db);return {"id":x.id}
 @router.put("/admissions/{aid}")
-def decide_admission(aid:int,p:DecisionIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def decide_admission(aid:int,p:DecisionIn,user:User=Depends(require_op("admissions.decide")),db:Session=Depends(get_db)):
     result=db.execute(update(AdmissionApplication).where(AdmissionApplication.id==aid,AdmissionApplication.tenant_id==user.tenant_id,AdmissionApplication.status=="Pending").values(status=p.status))
     if result.rowcount!=1:raise HTTPException(404,"Pending application not found")
     log(db,user,"ADMISSION_DECISION",str(aid));commit(db);return {"ok":True}
@@ -220,17 +226,17 @@ class LeaveIn(BaseModel):
 def linked_students(user):
     return select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))
 @router.get("/student-leave")
-def student_leave(user:User=Depends(require_roles("Institution Admin","Parent / Guardian")),db:Session=Depends(get_db)):
+def student_leave(user:User=Depends(require_op("student_leave.read")),db:Session=Depends(get_db)):
     st=select(StudentLeave).where(StudentLeave.tenant_id==user.tenant_id)
     if user.role=="Parent / Guardian":st=st.where(StudentLeave.parent_id==user.id,StudentLeave.student_id.in_(linked_students(user)))
     return [{"id":x.id,"student_id":x.student_id,"start_day":x.start_day,"end_day":x.end_day,"reason":x.reason,"status":x.status} for x in db.scalars(st.order_by(StudentLeave.id.desc()).limit(500)).all()]
 @router.post("/student-leave",status_code=201)
-def request_student_leave(p:LeaveIn,user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
+def request_student_leave(p:LeaveIn,user:User=Depends(require_op("student_leave.request")),db:Session=Depends(get_db)):
     if p.student_id not in db.scalars(linked_students(user)).all():raise HTTPException(404,"Student not linked")
     if p.end_day<p.start_day or p.start_day<date.today():raise HTTPException(422,"Invalid leave dates")
     x=StudentLeave(tenant_id=user.tenant_id,parent_id=user.id,student_id=p.student_id,start_day=p.start_day.isoformat(),end_day=p.end_day.isoformat(),reason=p.reason);db.add(x);log(db,user,"STUDENT_LEAVE_REQUEST",str(p.student_id));commit(db);return {"id":x.id}
 @router.put("/student-leave/{lid}")
-def decide_student_leave(lid:int,p:DecisionIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def decide_student_leave(lid:int,p:DecisionIn,user:User=Depends(require_op("student_leave.decide")),db:Session=Depends(get_db)):
     result=db.execute(update(StudentLeave).where(StudentLeave.id==lid,StudentLeave.tenant_id==user.tenant_id,StudentLeave.status=="Pending").values(status=p.status))
     if result.rowcount!=1:raise HTTPException(404,"Pending request not found")
     log(db,user,"STUDENT_LEAVE_DECISION",str(lid));commit(db);return {"ok":True}
@@ -242,16 +248,17 @@ class SlotIn(BaseModel):
     start_time:time
     end_time:time
 @router.get("/groups/{gid}/slots")
-def slots(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+def slots(gid:int,user:User=Depends(require_op("academic.read")),db:Session=Depends(get_db)):
     group(db,user,gid)
     return [{"id":x.id,"subject_id":x.subject_id,"teacher_id":x.teacher_id,"day":x.day,"start_time":x.start_time,"end_time":x.end_time} for x in db.scalars(select(TimetableSlot).where(TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.group_id==gid).order_by(TimetableSlot.day,TimetableSlot.start_time)).all()]
 @router.post("/groups/{gid}/slots",status_code=201)
-def add_slot(gid:int,p:SlotIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def add_slot(gid:int,p:SlotIn,user:User=Depends(require_op("academic.timetable.manage")),db:Session=Depends(get_db)):
     g=group(db,user,gid)
     if p.start_time.tzinfo or p.end_time.tzinfo or p.start_time.second or p.end_time.second or p.start_time.microsecond or p.end_time.microsecond or p.start_time>=p.end_time:raise HTTPException(422,"Invalid period")
     if not db.scalar(select(AcademicSubject).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id)):raise HTTPException(404,"Subject not found")
-    teacher=db.scalar(select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(User.id==p.teacher_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Teacher",User.is_active.is_(True),AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id))
-    if not teacher:raise HTTPException(404,"Teacher not allocated")
+    from .tenancy import tenant_role_of, campuses_of
+    allocated=db.scalar(select(AcademicAllocation.id).where(AcademicAllocation.user_id==p.teacher_id,AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id))
+    if not allocated or tenant_role_of(db,p.teacher_id,user.tenant_id)!="Teacher" or g.campus_id not in campuses_of(db,p.teacher_id,user.tenant_id):raise HTTPException(404,"Teacher not allocated")
     # Serialize timetable writers per tenant in PostgreSQL until transaction commit.
     if db.get_bind().dialect.name=="postgresql":
         from sqlalchemy import text
@@ -268,7 +275,7 @@ def report_summary(rows):
     return {"total":total,"maximum":maximum,"percentage":percentage,"grade":grade}
 
 @router.get("/groups/{gid}/report-cards")
-def report_cards(gid:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+def report_cards(gid:int,user:User=Depends(require_op("academic.reports.read")),db:Session=Depends(get_db)):
     from .models import Institution
     g=group(db,user,gid)
     st=select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Student",User.is_active.is_(True))
@@ -291,11 +298,11 @@ class SemesterSubjectIn(BaseModel):
     subject_id:int
 
 @router.get("/semester-subjects")
-def semester_subjects(user:User=Depends(current_user),db:Session=Depends(get_db)):
+def semester_subjects(user:User=Depends(require_op("academic.masters.read")),db:Session=Depends(get_db)):
     return [{"id":x.id,"course_id":x.course_id,"semester":x.semester,"subject_id":x.subject_id} for x in db.scalars(select(SemesterSubject).where(SemesterSubject.tenant_id==user.tenant_id)).all()]
 
 @router.post("/semester-subjects",status_code=201)
-def assign_subject(p:SemesterSubjectIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def assign_subject(p:SemesterSubjectIn,user:User=Depends(require_op("academic.masters.manage")),db:Session=Depends(get_db)):
     course=db.scalar(select(AcademicCourse).where(AcademicCourse.id==p.course_id,AcademicCourse.tenant_id==user.tenant_id))
     subject=db.scalar(select(AcademicSubject).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id))
     if not course or not subject:raise HTTPException(404,"Course or subject not found")
@@ -306,7 +313,7 @@ class EnrollmentIn(BaseModel):
     password:str=Field(min_length=12,max_length=72)
 
 @router.post("/admissions/{aid}/enroll",status_code=201)
-def enroll_admission(aid:int,p:EnrollmentIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def enroll_admission(aid:int,p:EnrollmentIn,user:User=Depends(require_op("admissions.decide")),db:Session=Depends(get_db)):
     if len(p.password.encode())>72:raise HTTPException(422,"Password exceeds 72 bytes")
     application=db.scalar(select(AdmissionApplication).where(AdmissionApplication.id==aid,AdmissionApplication.tenant_id==user.tenant_id).with_for_update())
     if not application or application.status!="Approved":raise HTTPException(409,"Approved application required")
@@ -324,11 +331,11 @@ def enroll_admission(aid:int,p:EnrollmentIn,user:User=Depends(admin),db:Session=
     return {"student_id":student.id}
 
 @router.get("/linked-students")
-def leave_children(user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
+def leave_children(user:User=Depends(require_op("guardian.children")),db:Session=Depends(get_db)):
     return [{"id":x.id,"name":x.name} for x in db.scalars(select(User).where(User.id.in_(linked_students(user)))).all()]
 
 @router.get("/groups/{gid}/report-cards/{student_id}/pdf")
-def report_card_pdf(gid:int,student_id:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
+def report_card_pdf(gid:int,student_id:int,user:User=Depends(require_op("academic.reports.read")),db:Session=Depends(get_db)):
     from io import BytesIO
     from xml.sax.saxutils import escape
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle

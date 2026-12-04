@@ -16,3 +16,4 @@ else:
     os.environ["DATABASE_URL"] = "sqlite:///" + _test_dir.name + "/test.db"
 os.environ["SECRET_KEY"] = secrets.token_hex(32)
 os.environ["ENABLE_DEMO_SEED"] = "true"
+os.environ["AUTH_TEST_MODE"] = "true"

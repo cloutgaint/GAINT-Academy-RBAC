@@ -8,3 +8,4 @@ dist/
 .expo/
 coverage/
 .pytest_cache/
+.backups/

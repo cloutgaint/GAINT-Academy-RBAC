@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: gaint
       POSTGRES_PASSWORD: gaint_dev_password
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - gaint_academy_pg:/var/lib/postgresql/data
 

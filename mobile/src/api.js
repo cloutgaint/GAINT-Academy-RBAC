@@ -1,5 +1,5 @@
 import axios from "axios";
-import {getToken,clearToken} from "./session";
+import {getToken,getRefreshToken,setSessionTokens,clearToken} from "./session";
 import {NativeModules,Platform} from "react-native";
 
 const metroHost=NativeModules.SourceCode?.scriptURL?.match(/^https?:\/\/([^/:]+)/)?.[1];
@@ -17,9 +17,27 @@ api.interceptors.request.use(async config=>{
   if(token && config.url!=="/api/v1/auth/login") config.headers.Authorization=`Bearer ${token}`;
   return config;
 });
+let refreshPromise=null;
+async function renewSession(){
+  const refreshToken=getRefreshToken();
+  if(!refreshToken) throw new Error("No refresh token");
+  if(!refreshPromise){
+    refreshPromise=axios.post(`${API_URL}/api/v1/auth/refresh`,{refresh_token:refreshToken},{timeout:15000})
+      .then(async({data})=>{await setSessionTokens(data.access_token,data.refresh_token);return data.access_token;})
+      .finally(()=>{refreshPromise=null;});
+  }
+  return refreshPromise;
+}
 api.interceptors.response.use(response=>response,async error=>{
   const token=getToken();
-  if(error.response?.status===401 && token && error.config?.headers?.Authorization===`Bearer ${token}`){
+  const request=error.config;
+  if(error.response?.status===401 && token && !request?._retry && request?.headers?.Authorization===`Bearer ${token}`){
+    request._retry=true;
+    try{
+      const renewed=await renewSession();
+      request.headers.Authorization=`Bearer ${renewed}`;
+      return api(request);
+    }catch{}
     try{
       if(await clearToken(token)) expiredHandler?.();
     }catch{

@@ -4,8 +4,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .database import get_db
-from .models import User, Campus, ParentStudentLink, Audit
+from .models import User, Campus, ParentStudentLink, Audit, UserMfaSetting, RefreshToken, utcnow
 from .security import require_roles, hash_password
+from .permissions import require_op
 from .rbac import ROLE_MENUS
 
 router=APIRouter(prefix="/api/v1/admin")
@@ -24,7 +25,7 @@ class LinkIn(BaseModel):
     relationship:str=Field(default="Guardian",min_length=1,max_length=40)
 
 @router.post("/accounts",status_code=201)
-def create_account(payload:AccountIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def create_account(payload:AccountIn,user:User=Depends(require_op("accounts.manage")),db:Session=Depends(get_db)):
     email=payload.email.strip().lower()
     if "@" not in email or payload.role not in ROLE_MENUS or payload.role=="Institution Admin" or len(payload.password.encode())>72:
         raise HTTPException(422,"Invalid account details or restricted role")
@@ -41,9 +42,11 @@ def create_account(payload:AccountIn,user:User=Depends(admin),db:Session=Depends
     return {"id":row.id,"email":row.email,"role":row.role}
 
 @router.post("/guardian-links",status_code=201)
-def link_guardian(payload:LinkIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def link_guardian(payload:LinkIn,user:User=Depends(require_op("accounts.manage")),db:Session=Depends(get_db)):
     parent=db.get(User,payload.parent_id);student=db.get(User,payload.student_id)
-    if not parent or not student or parent.tenant_id!=user.tenant_id or student.tenant_id!=user.tenant_id or parent.role!="Parent / Guardian" or student.role!="Student" or not parent.is_active or not student.is_active:
+    from .tenancy import tenant_role_of
+    # Guardians may be home accounts or institution members; students are always home accounts.
+    if not parent or not student or tenant_role_of(db,parent.id,user.tenant_id)!="Parent / Guardian" or student.tenant_id!=user.tenant_id or student.role!="Student" or not parent.is_active or not student.is_active:
         raise HTTPException(404,"Eligible accounts not found")
     db.add(ParentStudentLink(parent_user_id=parent.id,student_user_id=student.id,tenant_id=user.tenant_id,relationship=payload.relationship))
     db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="GUARDIAN_LINK",resource=f"user:{student.id}",details=str(parent.id)))
@@ -56,20 +59,22 @@ class AccountStatusIn(BaseModel):
     is_active:bool
 
 @router.patch("/accounts/{account_id}/status")
-def account_status(account_id:int,payload:AccountStatusIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def account_status(account_id:int,payload:AccountStatusIn,user:User=Depends(require_op("accounts.manage")),db:Session=Depends(get_db)):
     row=db.scalar(select(User).where(User.id==account_id,User.tenant_id==user.tenant_id,User.role!="Institution Admin"))
     if not row:
         raise HTTPException(404,"Account not found")
     if row.is_active and not payload.is_active:
         import secrets
         row.password_hash=hash_password(secrets.token_urlsafe(32))
+        for token in db.scalars(select(RefreshToken).where(RefreshToken.user_id==row.id,RefreshToken.revoked_at.is_(None))).all():
+            token.revoked_at=utcnow()
     row.is_active=payload.is_active
     db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="ACCOUNT_STATUS",resource=f"user:{row.id}",details=str(payload.is_active)))
     db.commit()
     return {"id":row.id,"is_active":row.is_active}
 
 @router.delete("/guardian-links/{parent_id}/{student_id}")
-def unlink_guardian(parent_id:int,student_id:int,user:User=Depends(admin),db:Session=Depends(get_db)):
+def unlink_guardian(parent_id:int,student_id:int,user:User=Depends(require_op("accounts.manage")),db:Session=Depends(get_db)):
     row=db.scalar(select(ParentStudentLink).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.parent_user_id==parent_id,ParentStudentLink.student_user_id==student_id))
     if not row:
         raise HTTPException(404,"Link not found")
@@ -82,17 +87,34 @@ class PasswordResetIn(BaseModel):
     password:str=Field(min_length=12,max_length=72)
 
 @router.put("/accounts/{account_id}/password")
-def reset_password(account_id:int,payload:PasswordResetIn,user:User=Depends(admin),db:Session=Depends(get_db)):
+def reset_password(account_id:int,payload:PasswordResetIn,user:User=Depends(require_op("accounts.manage")),db:Session=Depends(get_db)):
     if len(payload.password.encode())>72:
         raise HTTPException(422,"Password exceeds 72 bytes")
     row=db.scalar(select(User).where(User.id==account_id,User.tenant_id==user.tenant_id,User.role!="Institution Admin"))
     if not row:
         raise HTTPException(404,"Account not found")
     row.password_hash=hash_password(payload.password)
+    for token in db.scalars(select(RefreshToken).where(RefreshToken.user_id==row.id,RefreshToken.revoked_at.is_(None))).all():
+        token.revoked_at=utcnow()
     db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="PASSWORD_RESET",resource=f"user:{row.id}",details="Credentials replaced"))
     db.commit()
     return {"ok":True}
 
+class MfaStatusIn(BaseModel):
+    enabled:bool
+
+@router.patch("/accounts/{account_id}/mfa")
+def set_mfa_status(account_id:int,payload:MfaStatusIn,user:User=Depends(require_op("accounts.manage")),db:Session=Depends(get_db)):
+    row=db.scalar(select(User).where(User.id==account_id,User.tenant_id==user.tenant_id,User.role!="Institution Admin"))
+    if not row:
+        raise HTTPException(404,"Account not found")
+    setting=db.get(UserMfaSetting,row.id) or UserMfaSetting(user_id=row.id)
+    setting.enabled=payload.enabled
+    db.add(setting)
+    db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="MFA_STATUS",resource=f"user:{row.id}",details=str(payload.enabled)))
+    db.commit()
+    return {"id":row.id,"enabled":setting.enabled}
+
 @router.get("/guardian-links")
-def list_guardian_links(user:User=Depends(admin),db:Session=Depends(get_db)):
+def list_guardian_links(user:User=Depends(require_op("accounts.manage")),db:Session=Depends(get_db)):
     return [{"parent_id":x.parent_user_id,"student_id":x.student_user_id,"relationship":x.relationship} for x in db.scalars(select(ParentStudentLink).where(ParentStudentLink.tenant_id==user.tenant_id)).all()]

@@ -18,6 +18,43 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
+class UserMfaSetting(Base):
+    __tablename__ = "user_mfa_settings"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+class AuthChallenge(Base):
+    __tablename__ = "auth_challenges"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(30), index=True)
+    challenge_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+    attempts: Mapped[int] = mapped_column(default=0)
+    consumed_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+    consumed_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    tenant_id: Mapped[int] = mapped_column(index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+    revoked_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
 class ParentStudentLink(Base):
     __tablename__ = "parent_student_links"
     __table_args__ = (UniqueConstraint("parent_user_id","student_user_id", name="uq_parent_student"),)
@@ -267,3 +304,81 @@ class SemesterSubject(Base):
     course_id: Mapped[int]=mapped_column(ForeignKey("academic_courses.id"))
     semester: Mapped[int]=mapped_column()
     subject_id: Mapped[int]=mapped_column(ForeignKey("academic_subjects.id"))
+
+class CourseEnrollment(Base):
+    __tablename__="course_enrollments"
+    __table_args__=(UniqueConstraint("student_id","course_id",name="uq_student_course"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    course_id: Mapped[int]=mapped_column(ForeignKey("academic_courses.id"),index=True)
+    semester: Mapped[int]=mapped_column(default=1)
+    status: Mapped[str]=mapped_column(String(20),default="Active")
+
+class TeacherSubjectAllocation(Base):
+    __tablename__="teacher_subject_allocations"
+    __table_args__=(UniqueConstraint("group_id","subject_id","teacher_id",name="uq_group_subject_teacher"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"),index=True)
+    subject_id: Mapped[int]=mapped_column(ForeignKey("academic_subjects.id"),index=True)
+    teacher_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+
+class AcademicTerm(Base):
+    __tablename__="academic_terms"
+    __table_args__=(UniqueConstraint("tenant_id","name",name="uq_academic_term"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    name: Mapped[str]=mapped_column(String(80))
+    start_day: Mapped[str]=mapped_column(String(10))
+    end_day: Mapped[str]=mapped_column(String(10))
+
+class GradingBand(Base):
+    __tablename__="grading_bands"
+    __table_args__=(UniqueConstraint("tenant_id","label",name="uq_grading_band"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    label: Mapped[str]=mapped_column(String(20))
+    minimum_percent: Mapped[float]=mapped_column(Float)
+
+class StudentProfile(Base):
+    __tablename__="student_profiles"
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    phone: Mapped[str]=mapped_column(String(30),default="")
+    date_of_birth: Mapped[str]=mapped_column(String(10),default="")
+    address: Mapped[str]=mapped_column(Text,default="")
+    emergency_contact: Mapped[str]=mapped_column(String(180),default="")
+    blood_group: Mapped[str]=mapped_column(String(10),default="")
+    updated_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow,onupdate=utcnow)
+
+class RoleWorkflow(Base):
+    """Typed ERP workflow row used by the Phase 08–11 operational domains."""
+    __tablename__="role_workflows"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    campus_id: Mapped[int]=mapped_column(default=1,index=True)
+    kind: Mapped[str]=mapped_column(String(40),index=True)
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    assigned_to: Mapped[int | None]=mapped_column(ForeignKey("users.id"),nullable=True,index=True)
+    subject_user_id: Mapped[int | None]=mapped_column(ForeignKey("users.id"),nullable=True,index=True)
+    group_id: Mapped[int | None]=mapped_column(ForeignKey("academic_groups.id"),nullable=True,index=True)
+    title: Mapped[str]=mapped_column(String(180))
+    details: Mapped[str]=mapped_column(Text,default="")
+    status: Mapped[str]=mapped_column(String(30),default="Active",index=True)
+    starts_at: Mapped[str]=mapped_column(String(30),default="")
+    ends_at: Mapped[str]=mapped_column(String(30),default="")
+    data_json: Mapped[str]=mapped_column(Text,default="{}")
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+    updated_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow,onupdate=utcnow)
+
+class PushSubscription(Base):
+    __tablename__="push_subscriptions"
+    __table_args__=(UniqueConstraint("tenant_id","user_id","device_token",name="uq_push_device"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    platform: Mapped[str]=mapped_column(String(20))
+    device_token: Mapped[str]=mapped_column(String(255))
+    active: Mapped[bool]=mapped_column(Boolean,default=True)
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)

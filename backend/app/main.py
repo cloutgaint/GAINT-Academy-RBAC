@@ -8,8 +8,12 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .database import Base, engine, SessionLocal, get_db
 from .models import User, Record, ParentStudentLink, StudentLocation, SosEvent, Audit, RecordScope
-from .schemas import LoginRequest, RecordIn, LocationUpdate, SosIn, AIChatRequest
-from .security import verify_password, create_token, current_user, require_roles
+from .schemas import RecordIn, LocationUpdate, SosIn, AIChatRequest
+from .security import current_user, require_roles
+from .permissions import require_op, allowed, visible_menu, effective_page_permissions
+from .permissions import router as permissions_router
+from .tenancy import router as tenancy_router, tenant_people
+from . import tenancy_models  # noqa: F401  (registers Phase 06-07 tables before create_all)
 from .rbac import ROLE_MENUS, dashboard_for, module_access_for, can
 from .seed import seed, DEMO_USERS
 from .institutions import router as institution_router
@@ -19,6 +23,7 @@ from .finance import router as finance_router
 from .gateway import router as gateway_router
 from .operations import router as operations_router
 from .notices import router as notices_router
+from .auth import router as auth_router
 
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
@@ -37,6 +42,9 @@ app.include_router(finance_router)
 app.include_router(gateway_router)
 app.include_router(operations_router)
 app.include_router(notices_router)
+app.include_router(auth_router)
+app.include_router(tenancy_router)
+app.include_router(permissions_router)
 from .academic import router as academic_router
 app.include_router(academic_router)
 
@@ -85,70 +93,44 @@ def demo_accounts():
         "accounts":[{"email":e,"name":n,"role":r} for e,n,r in DEMO_USERS],
     }
 
-@app.post("/api/v1/auth/login")
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    email = payload.email.strip().lower()
-    user = db.scalar(select(User).where(User.email==email))
-    if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
-        raise HTTPException(401, "Invalid email or password")
-    return {
-        "access_token":create_token(user),
-        "token_type":"bearer",
-        "user":{
-            "id":user.id,"name":user.name,"email":user.email,"role":user.role,
-            "tenant_id":user.tenant_id,"campus_id":user.campus_id,
-        }
-    }
-
-@app.get("/api/v1/auth/me")
-def me(user: User = Depends(current_user)):
-    return {
-        "id":user.id,"name":user.name,"email":user.email,"role":user.role,
-        "tenant_id":user.tenant_id,"campus_id":user.campus_id,
-    }
-
 @app.get("/api/v1/navigation")
-def navigation(user: User = Depends(current_user)):
-    return {"role":user.role,"items":ROLE_MENUS.get(user.role,["Dashboard"])}
+def navigation(user: User = Depends(require_op("session.read")), db: Session = Depends(get_db)):
+    return {"role":user.role,"items":visible_menu(db,user)}
 
 @app.get("/api/v1/module-access/{page:path}")
-def module_access(page: str, user: User = Depends(current_user)):
-    result = module_access_for(user.role, page)
+def module_access(page: str, user: User = Depends(require_op("session.read")), db: Session = Depends(get_db)):
+    result = module_access_for(user.role, page, effective_page_permissions(db, user, page) if page != "Dashboard" else None)
     if not result["can_view"]:
         raise HTTPException(403, "This module is not available for your role")
     return result
 
 @app.get("/api/v1/dashboard")
-def dashboard(user: User = Depends(current_user), db:Session=Depends(get_db)):
-    pages=[p for p in ROLE_MENUS[user.role] if p!="Dashboard"]
+def dashboard(user: User = Depends(require_op("session.read")), db:Session=Depends(get_db)):
+    pages=[p for p in visible_menu(db,user) if p!="Dashboard"]
     st=scoped_records(user).where(Record.module.in_(pages)).subquery()
     counts=db.execute(select(st.c.module,func.count()).group_by(st.c.module)).all()
     return {"type":dashboard_for(user.role)["type"],"title":dashboard_for(user.role)["title"],"cards":[{"label":p,"value":n,"hint":"Accessible records"} for p,n in counts],"quick_actions":pages,"subtitle":"Live accessible records"}
 
 @app.get("/api/v1/users")
 def users(
-    user: User = Depends(require_roles("Institution Admin","Campus Admin","Auditor")),
+    user: User = Depends(require_op("users.read")),
     db: Session = Depends(get_db),
 ):
-    st=select(User).where(User.tenant_id==user.tenant_id)
-    if user.role=="Campus Admin":st=st.where(User.campus_id==user.campus_id)
-    rows=db.scalars(st.order_by(User.id)).all()
-    return [
-        {"id":x.id,"name":x.name,"email":x.email,"role":x.role,"campus_id":x.campus_id,"is_active":x.is_active}
-        for x in rows
-    ]
+    # Home accounts plus institution members; campus-bound roles see their active campus only.
+    from .campus_policy import campus_scope
+    return tenant_people(db, user.tenant_id, campus_scope(user))
 
 @app.get("/api/v1/records")
 def records(
     module: Optional[str]=None,
     q: Optional[str]=None,
     offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),
-    user: User=Depends(current_user),
+    user: User=Depends(require_op("records.access")),
     db: Session=Depends(get_db),
 ):
     st = scoped_records(user)
     if module:
-        if not can(user.role, module, "view"):
+        if not allowed(db, user, module, "view"):
             raise HTTPException(403, "This module is not available for your role")
         st=st.where(Record.module==module)
     else:
@@ -165,10 +147,10 @@ def records(
 @app.post("/api/v1/records")
 def create_record(
     payload: RecordIn,
-    user: User=Depends(current_user),
+    user: User=Depends(require_op("records.access")),
     db: Session=Depends(get_db),
 ):
-    if not can(user.role, payload.module, "create"):
+    if not allowed(db, user, payload.module, "create"):
         raise HTTPException(403, "You do not have permission to create records in this module")
     r=Record(
         tenant_id=user.tenant_id,campus_id=user.campus_id,
@@ -184,10 +166,10 @@ def create_record(
 @app.put("/api/v1/records/{rid}")
 def update_record(
     rid:int,payload:RecordIn,
-    user:User=Depends(current_user),
+    user:User=Depends(require_op("records.access")),
     db:Session=Depends(get_db),
 ):
-    if not can(user.role, payload.module, "update"):
+    if not allowed(db, user, payload.module, "update"):
         raise HTTPException(403, "You do not have permission to update records in this module")
     r=db.scalar(scoped_records(user).where(Record.id==rid))
     if not r or r.tenant_id!=user.tenant_id:
@@ -205,13 +187,13 @@ def update_record(
 @app.delete("/api/v1/records/{rid}")
 def delete_record(
     rid:int,
-    user:User=Depends(current_user),
+    user:User=Depends(require_op("records.access")),
     db:Session=Depends(get_db),
 ):
     r=db.scalar(scoped_records(user).where(Record.id==rid))
     if not r or r.tenant_id!=user.tenant_id:
         raise HTTPException(404,"Record not found")
-    if not can(user.role, r.module, "delete"):
+    if not allowed(db, user, r.module, "delete"):
         raise HTTPException(403, "You do not have permission to delete records in this module")
     if user.role=="Campus Admin" and r.campus_id!=user.campus_id:
         raise HTTPException(403,"Outside campus scope")
@@ -223,7 +205,7 @@ def delete_record(
 
 @app.get("/api/v1/parents/children")
 def parent_children(
-    user:User=Depends(require_roles("Parent / Guardian")),
+    user:User=Depends(require_op("safety.children")),
     db:Session=Depends(get_db),
 ):
     links=db.scalars(select(ParentStudentLink).where(
@@ -254,7 +236,7 @@ def _latest_location(db:Session, student_id:int, tenant_id:int):
 @app.post("/api/v1/location/update")
 def update_location(
     payload:LocationUpdate,
-    user:User=Depends(require_roles("Student")),
+    user:User=Depends(require_op("safety.location.share")),
     db:Session=Depends(get_db),
 ):
     allowed_contexts={"TRANSPORT","SCHOOL_HOURS","FIELD_TRIP","SOS"}
@@ -276,7 +258,7 @@ def update_location(
 
 @app.get("/api/v1/location/me")
 def my_location(
-    user:User=Depends(require_roles("Student")),
+    user:User=Depends(require_op("safety.location.share")),
     db:Session=Depends(get_db),
 ):
     row=_latest_location(db,user.id,user.tenant_id)
@@ -292,7 +274,7 @@ def my_location(
 @app.get("/api/v1/parents/children/{student_id}/location")
 def parent_child_location(
     student_id:int,
-    user:User=Depends(require_roles("Parent / Guardian")),
+    user:User=Depends(require_op("safety.child.track")),
     db:Session=Depends(get_db),
 ):
     link=db.scalar(select(ParentStudentLink).where(
@@ -319,7 +301,7 @@ def parent_child_location(
 
 @app.get("/api/v1/admin/live-locations")
 def live_locations(
-    user:User=Depends(require_roles("Institution Admin","Campus Admin")),
+    user:User=Depends(require_op("safety.monitor")),
     db:Session=Depends(get_db),
 ):
     students=db.scalars(select(User).where(
@@ -345,7 +327,7 @@ def live_locations(
 @app.post("/api/v1/sos")
 def create_sos(
     payload:SosIn,
-    user:User=Depends(require_roles("Student")),
+    user:User=Depends(require_op("safety.sos")),
     db:Session=Depends(get_db),
 ):
     event=SosEvent(
@@ -365,7 +347,7 @@ def create_sos(
 
 @app.get("/api/v1/audit")
 def audits(
-    user:User=Depends(require_roles("Institution Admin","Auditor")),
+    user:User=Depends(require_op("audit.read")),
     db:Session=Depends(get_db),
 ):
     rows=db.scalars(
@@ -383,7 +365,7 @@ def audits(
 def module_action(
     action: str,
     payload: dict,
-    user: User = Depends(current_user),
+    user: User = Depends(require_op("module.action")),
     db: Session = Depends(get_db),
 ):
     page = str(payload.get("page", "")).strip()
@@ -400,7 +382,7 @@ def module_action(
     }
     if action not in allowed_actions:
         raise HTTPException(400, "Unsupported module action")
-    if not can(user.role, page, action):
+    if not allowed(db, user, page, action):
         raise HTTPException(403, "You do not have permission for this action")
     raise HTTPException(501,"This workflow is not implemented yet")
     return {
@@ -411,7 +393,7 @@ def module_action(
     }
 
 @app.post("/api/v1/ai/chat")
-def ai_chat(payload:AIChatRequest,user:User=Depends(current_user)):
+def ai_chat(payload:AIChatRequest,user:User=Depends(require_op("ai.chat"))):
     return {
         "answer":"AI provider adapter is ready. Connect the approved production model/provider and filter retrieved institutional context by role and tenant.",
         "question":payload.message,

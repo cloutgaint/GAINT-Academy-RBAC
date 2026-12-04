@@ -1,35 +1,87 @@
-import React,{useEffect,useState} from "react";
-import {api} from "./api";
-import {session} from "./session.js";
+import React, { useEffect, useState } from "react";
+import { api } from "./api";
+import { session } from "./session.js";
 import Login from "./components/Login";
 import Shell from "./components/Shell";
 
-export default function App(){
-  const [user,setUser]=useState(null);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState("");
-  async function restore(){
-    setLoading(true);setError("");
-    try{
-      const token=session.restore ? await session.restore() : session.getToken();
-      if(token){const r=await api.get("/api/v1/auth/me");if(session.getToken()===token)setUser(r.data);}
-    }catch(e){if(e?.response?.status!==401)setError("Unable to restore session. Retry or clear the saved session.");}
-    finally{setLoading(false);}
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  async function restore() {
+    setLoading(true);
+    setError("");
+    try {
+      const token = session.restore
+        ? await session.restore()
+        : session.getToken();
+      if (token) {
+        const r = await api.get("/api/v1/auth/me");
+        if (session.getToken() === token) setUser(r.data);
+      }
+    } catch (e) {
+      if (e?.response?.status !== 401)
+        setError(
+          "Unable to restore session. Retry or clear the saved session.",
+        );
+    } finally {
+      setLoading(false);
+    }
   }
-  async function logout(){
-    setLoading(true);setUser(null);setError("");
-    try{await session.clearToken();}catch{setError("Secure session removal failed. Retry clearing the session.");}finally{setLoading(false);}
+  async function logout() {
+    setLoading(true);
+    setUser(null);
+    setError("");
+    try {
+      // Clear local credentials first so leaving the page mid-request cannot keep the session alive.
+      const refreshToken = session.getRefreshToken?.();
+      await session.clearToken();
+      if (refreshToken)
+        await api
+          .post("/api/v1/auth/logout", { refresh_token: refreshToken })
+          .catch(() => {});
+    } catch {
+      setError("Secure session removal failed. Retry clearing the session.");
+    } finally {
+      setLoading(false);
+    }
   }
-  useEffect(()=>{
-    const expired=()=>{setUser(null);};
-    const storageError=()=>{setUser(null);setError("Secure session removal failed. Clear the saved session before signing in.");};
-    window.addEventListener("gaint:session-expired",expired);
-    window.addEventListener("gaint:session-storage-error",storageError);
+  useEffect(() => {
+    const expired = () => {
+      setUser(null);
+    };
+    const storageError = () => {
+      setUser(null);
+      setError(
+        "Secure session removal failed. Clear the saved session before signing in.",
+      );
+    };
+    window.addEventListener("gaint:session-expired", expired);
+    window.addEventListener("gaint:session-storage-error", storageError);
     restore();
-    return ()=>{window.removeEventListener("gaint:session-expired",expired);window.removeEventListener("gaint:session-storage-error",storageError);};
-  },[]);
-  if(loading)return <div className="center">Loading GAINT Academy...</div>;
-  if(error)return <div className="center"><div role="alert">{error}<button onClick={restore}>Retry</button><button onClick={logout}>Clear saved session</button></div></div>;
-  if(!user)return <Login onLogin={setUser}/>;
-  return <Shell user={user} onLogout={logout}/>;
+    return () => {
+      window.removeEventListener("gaint:session-expired", expired);
+      window.removeEventListener("gaint:session-storage-error", storageError);
+    };
+  }, []);
+  if (loading) return <div className="center">Loading GAINT Academy...</div>;
+  if (error)
+    return (
+      <div className="center">
+        <div role="alert">
+          {error}
+          <button onClick={restore}>Retry</button>
+          <button onClick={logout}>Clear saved session</button>
+        </div>
+      </div>
+    );
+  if (!user) return <Login onLogin={setUser} />;
+  return (
+    <Shell
+      key={`${user.tenant_id}:${user.campus_id}:${user.role}`}
+      user={user}
+      onLogout={logout}
+      onUserChange={setUser}
+    />
+  );
 }

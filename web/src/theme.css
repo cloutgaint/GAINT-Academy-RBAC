@@ -1,0 +1,109 @@
+/* Institution branding (Phase 06) and mobile/a11y refinements (Phase 05).
+   Brand variables are set on :root by Shell from /institutions/current/branding;
+   the fallbacks are the original GAINT palette. */
+:root{--brand-primary:#3e63dd;--brand-on-primary:#fff;--brand-accent:#37b7d8;--brand-on-accent:#111827;--focus-ring:#4338ca}
+
+.menu button.active{background:var(--brand-primary);color:var(--brand-on-primary)}
+.primary,.login-card button{background:var(--brand-primary);color:var(--brand-on-primary)}
+.primary:hover{background:var(--brand-primary);filter:brightness(.92)}
+.mini-mark{background:linear-gradient(135deg,var(--brand-primary),var(--brand-accent));color:var(--brand-on-primary)}
+.text-btn{color:var(--brand-primary)}
+.mobile-tabbar button[aria-current]{background:color-mix(in srgb,var(--brand-primary) 14%,#fff)}
+.brand-logo{width:34px;height:34px;border-radius:10px;object-fit:contain;background:#fff;flex-shrink:0}
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7) */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.sidebar :where(button,input,select):focus-visible{outline-color:#93c5fd}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Contrast fixes (WCAG 1.4.3, >=4.5:1) */
+th{color:#4a5d72}
+.avatar{background:#1d4ed8;color:#fff}
+h1>.text-orange-500{color:#c2410c}
+.empty-cell,.child-card small,.tracking-status-grid small,.map-placeholder small{color:#52606d}
+.child-card-active small{color:#334e68}
+.page-title p,.login-card p,.kpi small,.kpi span{color:#52606d}
+.institution small{color:#b6c6d6}
+
+/* Baseline controls inside pages: Tailwind preflight strips native button/input styling. */
+.content button:not([class]){border:1px solid #c9d6e3;background:#fff;color:#102a43;border-radius:10px;padding:9px 14px;font-weight:700;margin:4px 6px 4px 0;cursor:pointer}
+.content button:not([class]):hover:not(:disabled){background:#f1f5f9}
+.content button:disabled{opacity:.55;cursor:not-allowed}
+.content .panel h3{margin:18px 0 8px;font-size:16px;font-weight:700}
+.content .panel label{display:grid;gap:6px;font-size:13px;font-weight:650;margin:8px 0}
+.content .panel :where(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea){border:1px solid #d6e0ea;border-radius:8px;padding:9px 10px;background:#fff;color:#102a43;font:inherit;max-width:100%}
+.content .panel form:not(.record-form){display:flex;flex-wrap:wrap;gap:4px 12px;align-items:end;margin:8px 0}
+.content .panel table{margin-top:8px}
+
+/* Scope switcher */
+.scope-switch{display:grid;gap:4px;margin-top:10px;font-size:12px;color:#dce9f5}
+.scope-switch select{width:100%;min-height:40px;border-radius:8px;border:1px solid #ffffff30;background:#0b2034;color:#fff;padding:6px 8px;font:inherit}
+.scope-error{color:#fecaca!important;margin-top:6px}
+
+/* Settings pages */
+.settings-page{display:grid;gap:16px}
+.settings-section{display:grid;gap:12px}
+.settings-section h2{margin:0;font-size:19px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.settings-section h3{margin:8px 0 0;font-size:16px}
+.settings-section p{margin:0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;margin:0}
+.form-grid label,.settings-section>label,.panel>label{display:grid;gap:6px;font-size:13px;font-weight:650}
+.settings-section>label select,.panel>label select{min-height:44px;border:1px solid #d6e0ea;border-radius:8px;padding:8px 10px;background:#fff;font:inherit;max-width:100%}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.form-actions button,.row-form button{min-height:44px}
+.success-message{background:#ecfdf3;color:#05603a;padding:10px;border-radius:8px}
+.plain-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row-form{display:flex;gap:10px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eef2f7}
+.row-form label{display:grid;gap:4px;flex:1;min-width:180px;font-size:13px;font-weight:650}
+.row-form input{min-height:44px;border:1px solid #d6e0ea;border-radius:8px;padding:8px 10px;font:inherit}
+.checklist{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}
+.checklist li{padding:8px 10px;border-radius:8px;background:#f8fafc}
+.checklist li.done{background:#ecfdf3;color:#05603a}
+.tree-wrap{overflow-x:auto}
+.tree{list-style:none;margin:0;padding-left:18px;border-left:2px solid #e2e8f0}
+.tree-wrap>.tree{padding-left:0;border-left:0}
+.tree li{margin:6px 0}
+.tree-node{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tree-level{font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 8px}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:999px;background:#eef2f7;color:#243b53;font-size:12px}
+.chip-granted{background:#dcfce7;color:#14532d}
+.chip-denied{background:#fee2e2;color:#7f1d1d}
+.perm-table th[scope=row]{font-weight:650;white-space:nowrap}
+.color-field{display:flex;gap:8px}
+.color-field input[type=color]{width:48px;min-width:48px;height:44px;padding:2px}
+.brand-preview{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px;border:1px dashed #cbd5e1;border-radius:12px}
+.brand-preview img{width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff}
+.brand-preview small{display:block;color:#52606d}
+.preview-mark{background:linear-gradient(135deg,var(--preview-primary),var(--preview-accent))}
+.preview-button{margin-left:auto;background:var(--preview-primary);color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;mix-blend-mode:normal}
+.panel h1{font-size:22px;margin:0 0 8px}
+.panel table caption{text-align:left}
+
+/* Phase 05: mobile refinement */
+@media (max-width:720px){
+  .settings-section h2{font-size:17px}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .form-actions>button{flex:1 1 auto}
+  .row-form{flex-direction:column;align-items:stretch}
+  .row-form label{min-width:0}
+  .content table th,.content table td{padding:10px 8px}
+  .content select,.content input:not([type=checkbox]):not([type=radio]):not([type=color]){min-height:44px;font-size:16px}
+  .content .table-action,.content button{min-height:44px;min-width:44px}
+  .panel{scroll-margin-top:80px}
+  .preview-button{margin-left:0}
+  .scope-switch select{font-size:16px}
+}
+/* Tables marked by Shell become stacked cards on phones; cell labels come from the header row. */
+@media (max-width:560px){
+  .content table[data-cards]{min-width:0!important;border:0}
+  .content table[data-cards] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .content table[data-cards],.content table[data-cards] tbody,.content table[data-cards] tr,.content table[data-cards] td,.content table[data-cards] tbody th{display:block;width:100%}
+  .content table[data-cards] tr{border:1px solid #e2e8f0;border-radius:12px;padding:6px 10px;margin-bottom:10px;background:#fff}
+  .content table[data-cards] td,.content table[data-cards] tbody th{display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr);gap:8px;border:0;border-bottom:1px solid #f1f5f9;padding:8px 0;overflow-wrap:anywhere;text-align:left}
+  .content table[data-cards] tr>:last-child{border-bottom:0}
+  .content table[data-cards] td::before,.content table[data-cards] tbody th::before{content:attr(data-label);font-weight:700;color:#52606d;font-size:12px}
+  .content table[data-cards] td[data-label=""]::before{content:none}
+  .content table[data-cards] td[data-label=""]{grid-template-columns:minmax(0,1fr)}
+  .content .table-scroll{overflow-x:visible}
+}

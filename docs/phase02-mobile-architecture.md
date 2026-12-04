@@ -1,4 +1,9 @@
-# Phase 02 — Capacitor architecture proof of concept
+# Phase 02 — Mobile architecture
+
+The final production choice is Expo SDK 58 / React Native. The Capacitor work
+below is retained as a proof of concept and does not own the production package
+identity. See [phase02-04-acceptance.md](phase02-04-acceptance.md) for the
+approved decision and verified results.
 
 ## Review
 The existing Vite React application uses a shared Shell, backend-provided role navigation, role dashboards and Axios. It uses localStorage bearer tokens and a build-time VITE_API_URL. FastAPI restricts CORS to configured origins. The shell includes desktop-oriented sidebar navigation and a hardcoded institution label. Generic module actions and sample data are not evidence of complete role workflows.
@@ -19,6 +24,7 @@ For actual device API testing, use a reachable test API with trusted HTTPS and a
 - Replace localStorage tokens for native production with reviewed secure storage.
 - Validate GPS, camera, notifications, permission handling and iOS feasibility.
 - Compare Expo and Capacitor build cost, performance and maintenance.
-- Obtain architecture approval before replacing Expo.
+- Keep the Capacitor package isolated; Expo remains the production application.
 
-Phase 01 runtime gates remain open. No production readiness claim.
+Physical Android hardware and macOS/iOS runtime acceptance remain external
+release gates.

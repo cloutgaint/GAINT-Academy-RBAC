@@ -1,23 +1,37 @@
 // Native prototype sessions deliberately never persist bearer tokens.
 export function createSession({native, storage}) {
   let token = null;
+  let refreshToken = null;
   if (native) {
     storage?.removeItem("gaint_token");
     storage?.removeItem("gaint_user");
   }
   const getToken = () => native ? token : storage.getItem("gaint_token");
+  const getRefreshToken = () => native ? refreshToken : storage.getItem("gaint_refresh_token");
   return {
     getToken,
+    getRefreshToken,
     setToken(value) {
       if (typeof value !== "string" || !value) throw new Error("Invalid access token");
       if (native) token = value;
       else storage.setItem("gaint_token", value);
     },
+    setTokens(access, refresh) {
+      if (typeof access !== "string" || !access || typeof refresh !== "string" || !refresh) throw new Error("Invalid session tokens");
+      token = access;
+      refreshToken = refresh;
+      if (!native) {
+        storage.setItem("gaint_token", access);
+        storage.setItem("gaint_refresh_token", refresh);
+      }
+    },
     clearToken(expected) {
       if (expected !== undefined && getToken() !== expected) return false;
       token = null;
+      refreshToken = null;
       storage?.removeItem("gaint_token");
       storage?.removeItem("gaint_user");
+      storage?.removeItem("gaint_refresh_token");
       return true;
     }
   };
@@ -28,8 +42,10 @@ export function withSecurePersistence(base, plugin) {
   const run=fn=>{const next=queue.then(fn);queue=next.catch(()=>{});return next;};
   return {
     getToken:base.getToken,
+    getRefreshToken:base.getRefreshToken,
     restore:()=>run(async()=>{const result=await plugin.restore();if(result.token)base.setToken(result.token);else base.clearToken();return base.getToken();}),
     setToken:value=>run(async()=>{if(typeof value!=="string"||!value)throw new Error("Invalid access token");await plugin.save({token:value});base.setToken(value);}),
+    setTokens:(access,refresh)=>run(async()=>{if(typeof access!=="string"||!access||typeof refresh!=="string"||!refresh)throw new Error("Invalid session tokens");await plugin.save({token:access});base.setTokens(access,refresh);}),
     clearToken:expected=>run(async()=>{if(!base.clearToken(expected))return false;await plugin.clear();return true;})
   };
 }

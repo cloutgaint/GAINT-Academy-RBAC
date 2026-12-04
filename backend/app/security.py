@@ -24,14 +24,19 @@ def verify_password(value: str, hashed: str) -> bool:
 def credential_version(user: User) -> str:
     return hmac.new(settings.SECRET_KEY.encode(), user.password_hash.encode(), hashlib.sha256).hexdigest()
 
+def secret_digest(value: str) -> str:
+    return hmac.new(settings.SECRET_KEY.encode(), value.encode(), hashlib.sha256).hexdigest()
+
 def create_token(user: User) -> str:
-    exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=settings.ACCESS_TOKEN_EXPIRE_HOURS)
+    exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    from .tenancy import token_scope
+    tenant, campus, role = token_scope(user)
     return jwt.encode(
         {
             "sub": str(user.id),
-            "tenant": user.tenant_id,
-            "campus": user.campus_id,
-            "role": user.role,
+            "tenant": tenant,
+            "campus": campus,
+            "role": role,
             "email": user.email,
             "exp": exp,
             "cv": credential_version(user),
@@ -57,10 +62,11 @@ def current_user(
         raise HTTPException(401, "Invalid or expired token")
     if not user or not user.is_active:
         raise HTTPException(401, "User not found or inactive")
-    if (payload.get("tenant"),payload.get("campus"),payload.get("role")) != (user.tenant_id,user.campus_id,user.role):
-        raise HTTPException(401,"Account scope changed; sign in again")
     if not hmac.compare_digest(str(payload.get("cv","")), credential_version(user)):
         raise HTTPException(401,"Credentials changed; sign in again")
+    # Home scope, or a still-authorized institution/campus membership scope.
+    from .tenancy import apply_token_scope
+    user = apply_token_scope(db, user, payload)
     from .rbac import ROLE_MENUS
     if user.role not in ROLE_MENUS:
         raise HTTPException(403,"Unknown role")

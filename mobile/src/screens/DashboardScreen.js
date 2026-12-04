@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {View,Text,Pressable,StyleSheet,ScrollView} from "react-native";
-import {clearToken} from "../session";
+import {clearToken,getRefreshToken} from "../session";
 import api from "../api";
 
 export default function DashboardScreen({navigation,route,onLogout}){
@@ -19,7 +19,11 @@ export default function DashboardScreen({navigation,route,onLogout}){
     return ()=>{active=false};
   },[user,reload]);
   async function logout(){
-    try{await clearToken();}
+    try{
+      const refreshToken=getRefreshToken();
+      if(refreshToken) await api.post("/api/v1/auth/logout",{refresh_token:refreshToken}).catch(()=>{});
+      await clearToken();
+    }
     catch{setError("Could not remove saved credentials. Please retry sign out.");return;}
     onLogout?.();
   }

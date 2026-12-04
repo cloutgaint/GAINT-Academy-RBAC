@@ -4,7 +4,7 @@ ROLE_MENUS = {
         "Attendance", "Exams & Results", "Communication", "Learning / LMS",
         "Events", "Grievance", "Fees & Payments", "Transport", "Library",
         "Hostel", "Inventory & Assets", "Visitors", "Health", "Reports",
-        "Users & Roles", "Audit",
+        "Users & Roles", "Institution Settings", "Audit",
     ],
     "Teacher": [
         "Dashboard", "My Classes", "My Students", "Timetable", "Attendance",
@@ -42,19 +42,19 @@ ROLE_MENUS = {
 
 PAGE_POLICY = {
     "Institution Admin": {
-        "Students": {"create", "update", "delete"},
-        "Staff": {"create", "update", "delete"},
+        "Students": {"create", "update", "delete", "approve"},
+        "Staff": {"create", "update", "delete", "approve"},
         "Admissions": {"create", "update", "approve"},
         "Academics": {"create", "update"},
         "Timetable": {"create", "update"},
         "Attendance": {"create", "update"},
         "Exams & Results": {"create", "update", "approve"},
-        "Communication": {"create", "update", "message"},
+        "Communication": {"create", "update", "message", "publish"},
         "Learning / LMS": {"create", "update"},
         "Events": {"create", "update"},
         "Grievance": {"update", "approve"},
         "Fees & Payments": {"create", "update", "approve", "export"},
-        "Transport": {"create", "update"},
+        "Transport": {"create", "update", "track"},
         "Library": {"create", "update"},
         "Hostel": {"create", "update"},
         "Inventory & Assets": {"create", "update", "delete"},
@@ -62,6 +62,7 @@ PAGE_POLICY = {
         "Health": {"create", "update"},
         "Reports": {"export"},
         "Users & Roles": {"create", "update", "delete", "manage_users"},
+        "Institution Settings": {"create", "update", "delete", "manage_branding", "onboard"},
         "Audit": {"view", "export"},
     },
     "Teacher": {
@@ -83,8 +84,8 @@ PAGE_POLICY = {
         "Timetable": {"view"},
         "Attendance": {"view"},
         "Courses": {"view"},
-        "Homework": {"view"},
-        "Assignments": {"view"},
+        "Homework": {"view", "submit"},
+        "Assignments": {"view", "submit"},
         "Exams": {"view"},
         "Results": {"view"},
         "Fees": {"view", "pay"},
@@ -169,8 +170,9 @@ def can(role: str, page: str, action: str):
     return action in page_permissions(role, page)
 
 
-def module_access_for(role: str, page: str):
-    permissions = page_permissions(role, page)
+def module_access_for(role: str, page: str, permissions=None):
+    """Capability flags for a page; pass effective permissions to include tenant overrides."""
+    permissions = page_permissions(role, page) if permissions is None else set(permissions)
     record_mutations = {"create", "update", "delete"}
 
     return {
@@ -190,6 +192,10 @@ def module_access_for(role: str, page: str):
         "can_create_grievance": "create_grievance" in permissions,
         "can_request_leave": "request_leave" in permissions,
         "can_manage_users": "manage_users" in permissions,
+        "can_submit": "submit" in permissions,
+        "can_publish": "publish" in permissions,
+        "can_manage_branding": "manage_branding" in permissions,
+        "can_onboard": "onboard" in permissions,
     }
 
 

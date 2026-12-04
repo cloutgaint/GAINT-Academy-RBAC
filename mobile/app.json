@@ -3,9 +3,16 @@
     "name": "GAINT Academy",
     "slug": "gaint-academy",
     "version": "2.0.0",
+    "scheme": "gaintacademy",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "android": {
       "package": "com.gaint.academy",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#061A78"
+      },
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION"
@@ -13,13 +20,33 @@
     },
     "ios": {
       "bundleIdentifier": "com.gaint.academy",
+      "buildNumber": "1",
+      "supportsTablet": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "GAINT Academy uses location only for approved student safety and transport tracking."
       }
     },
     "plugins": [
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GAINT Academy uses your location only for approved student safety, transport, field trip, and SOS workflows."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/adaptive-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#061A78",
+          "dark": {
+            "backgroundColor": "#020A2F"
+          }
+        }
+      ]
     ]
   }
 }

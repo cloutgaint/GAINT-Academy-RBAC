@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from .models import GatewayOrder, FeeInvoice, FeeReceipt, User, ParentStudentLink, Audit
 from .security import current_user
+from .permissions import require_op
 from .database import get_db
 
 router=APIRouter(prefix="/api/v1/gateway")
@@ -26,7 +27,7 @@ def gateway(path, payload=None):
     except (URLError,ValueError,TimeoutError):raise HTTPException(502,"Payment provider unavailable")
 
 @router.post("/invoices/{iid}/order")
-def order(iid:int,u:User=Depends(current_user),db:Session=Depends(get_db)):
+def order(iid:int,u:User=Depends(require_op("finance.pay")),db:Session=Depends(get_db)):
     i=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==u.tenant_id))
     if not i:raise HTTPException(404,"Invoice not found")
     if u.role=="Student":allowed=i.student_id==u.id

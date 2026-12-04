@@ -340,7 +340,7 @@ export default function RoleModule({ title, user }) {
               <input
                 type="text"
                 value={form.name}
-                placeholder={`Enter ${title} record name`}
+                placeholder={`Enter ${title} record name`} aria-label="Record name"
                 onChange={(e) => setField("name", e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -352,16 +352,17 @@ export default function RoleModule({ title, user }) {
               <input
                 type="text"
                 value={form.code}
-                placeholder="Code / Value"
+                placeholder="Code / Value" aria-label="Code or value"
                 onChange={(e) => setField("code", e.target.value)}
               />
               <input
                 type="text"
                 value={form.category}
-                placeholder="Category"
+                placeholder="Category" aria-label="Category"
                 onChange={(e) => setField("category", e.target.value)}
               />
               <select
+                aria-label="Status"
                 value={form.status}
                 onChange={(e) => setField("status", e.target.value)}
               >
@@ -387,7 +388,7 @@ export default function RoleModule({ title, user }) {
             </div>
             <textarea
               value={form.notes}
-              placeholder="Notes (optional)"
+              placeholder="Notes (optional)" aria-label="Notes"
               onChange={(e) => setField("notes", e.target.value)}
               rows={3}
             />

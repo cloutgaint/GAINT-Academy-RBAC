@@ -1,0 +1,77 @@
+from app.seed import DEMO_PASSWORD
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+
+def login(email, password=DEMO_PASSWORD):
+    response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def auth(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_refresh_tokens_rotate_and_logout_revokes():
+    session = login("student@gaintacademy.com")
+    assert session["refresh_token"]
+    rotated = client.post("/api/v1/auth/refresh", json={"refresh_token": session["refresh_token"]})
+    assert rotated.status_code == 200
+    assert rotated.json()["refresh_token"] != session["refresh_token"]
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": session["refresh_token"]}).status_code == 401
+    assert client.post("/api/v1/auth/logout", json={"refresh_token": rotated.json()["refresh_token"]}).status_code == 204
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": rotated.json()["refresh_token"]}).status_code == 401
+
+
+def test_password_recovery_and_mfa_email_otp_flow():
+    admin = login("admin@gaintacademy.com")
+    created = client.post(
+        "/api/v1/admin/accounts",
+        headers=auth(admin["access_token"]),
+        json={
+            "email": "recovery-test@gaintacademy.com",
+            "name": "Recovery Test",
+            "role": "Teacher",
+            "campus_id": 1,
+            "password": "OriginalPass@123",
+        },
+    )
+    assert created.status_code == 201, created.text
+    account_id = created.json()["id"]
+
+    forgot = client.post("/api/v1/auth/password/forgot", json={"email": "recovery-test@gaintacademy.com"})
+    assert forgot.status_code == 202
+    reset = client.post("/api/v1/auth/password/reset", json={
+        "token": forgot.json()["debug_token"],
+        "new_password": "RecoveredPass@123",
+    })
+    assert reset.status_code == 200
+    assert client.post("/api/v1/auth/login", json={"email": "recovery-test@gaintacademy.com", "password": "OriginalPass@123"}).status_code == 401
+
+    mfa = client.patch(
+        f"/api/v1/admin/accounts/{account_id}/mfa",
+        headers=auth(admin["access_token"]),
+        json={"enabled": True},
+    )
+    assert mfa.status_code == 200
+    challenge = login("recovery-test@gaintacademy.com", "RecoveredPass@123")
+    assert challenge["mfa_required"] is True
+    verified = client.post("/api/v1/auth/mfa/verify", json={
+        "challenge_token": challenge["challenge_token"],
+        "code": challenge["debug_code"],
+    })
+    assert verified.status_code == 200
+    assert verified.json()["access_token"]
+    assert client.post("/api/v1/auth/mfa/verify", json={
+        "challenge_token": challenge["challenge_token"],
+        "code": challenge["debug_code"],
+    }).status_code == 401
+
+
+def test_password_recovery_does_not_disclose_unknown_account():
+    response = client.post("/api/v1/auth/password/forgot", json={"email": "missing@example.com"})
+    assert response.status_code == 202
+    assert "debug_token" not in response.json()
