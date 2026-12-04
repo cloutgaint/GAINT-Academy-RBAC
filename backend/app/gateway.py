@@ -8,7 +8,7 @@ from fastapi.responses import Response
 from io import BytesIO
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from .models import GatewayOrder, FeeInvoice, FeeReceipt, FeePayment, User, ParentStudentLink, Audit
+from .models import GatewayOrder, FeeInvoice, FeeReceipt, FeePayment, FeeRefund, User, ParentStudentLink, Audit
 from .security import current_user
 from .permissions import require_op
 from .database import get_db
@@ -142,10 +142,10 @@ def reconcile_order(iid:int,u=Depends(require_op("finance.manage")),db=Depends(g
             if p.get("status")=="captured":
                 if p.get("order_id")!=o.id:raise HTTPException(409,"Provider order mismatch")
                 captured.append((o,p))
-    if len(captured)>1:raise HTTPException(409,"Multiple captures require independent review")
     if not captured:return {"status":"Pending"}
-    settle(db,*captured[0])
-    return {"status":"Paid"}
+    for o,p in captured: settle(db,o,p)
+    paid,adjusted,refunded=invoice_totals(db,i.tenant_id,i.id)
+    return {"status":"Paid" if paid+adjusted-refunded>=i.amount_paise else "Partial"}
 
 @router.get("/invoices/{iid}/receipt.pdf")
 def receipt_pdf(iid:int,u=Depends(require_op("finance.invoices.read")),db=Depends(get_db)):
@@ -162,3 +162,39 @@ def receipt_pdf(iid:int,u=Depends(require_op("finance.invoices.read")),db=Depend
     lines=["GAINT Academy — Fee receipt",f"Receipt: {r.id}",f"Invoice: {i.id}",i.title,f"Amount received: INR {i.amount_paise/100:,.2f}",f"Reference: {r.reference}",f"Recorded: {r.created_at} UTC"]
     SimpleDocTemplate(out).build([Paragraph(escape(str(line)),styles["Title" if n==0 else "Normal"]) for n,line in enumerate(lines)])
     return Response(out.getvalue(),media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="receipt-{r.id}.pdf"',"Cache-Control":"no-store"})
+
+@router.get("/invoices/{iid}/transactions")
+def transactions(iid:int,u=Depends(require_op("finance.invoices.read")),db=Depends(get_db)):
+    if u.role in {"Student","Parent / Guardian"}:i=payable_invoice(db,u,iid)
+    else:
+        i=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==u.tenant_id))
+        if not i:raise HTTPException(404,"Invoice not found")
+    payments=list(db.scalars(select(FeePayment).where(FeePayment.invoice_id==i.id,FeePayment.tenant_id==u.tenant_id).order_by(FeePayment.id.desc())))
+    legacy=list(db.scalars(select(FeeReceipt).where(FeeReceipt.invoice_id==i.id,FeeReceipt.tenant_id==u.tenant_id)))
+    return [{"id":p.id,"amount_paise":p.amount_paise,"reference":p.reference,"method":p.method,"status":p.status,"created_at":p.created_at,"refunds":[{"amount_paise":r.amount_paise,"status":r.status} for r in db.scalars(select(FeeRefund).where(FeeRefund.payment_id==p.id,FeeRefund.tenant_id==u.tenant_id))]} for p in payments]+[{"id":None,"amount_paise":i.amount_paise,"reference":r.reference,"method":"Legacy","status":"Captured","created_at":r.created_at,"refunds":[]} for r in legacy]
+
+@router.post("/refunds/{rid}/execute")
+def execute_refund(rid:int,u=Depends(require_op("finance.manage")),db=Depends(get_db)):
+    r=db.scalar(select(FeeRefund).where(FeeRefund.id==rid,FeeRefund.tenant_id==u.tenant_id).with_for_update())
+    if not r:raise HTTPException(404,"Refund not found")
+    if r.status=="Completed":return {"status":r.status,"reference":r.reference}
+    if r.status!="Approved" or r.created_by==u.id:raise HTTPException(403,"Independent approved refund required")
+    p=db.scalar(select(FeePayment).where(FeePayment.id==r.payment_id,FeePayment.tenant_id==u.tenant_id))
+    if not p or p.method!="Gateway" or not p.reference.startswith("pay_") or not p.reference[4:].isalnum():raise HTTPException(409,"Not a gateway payment")
+    # Persist intent before external mutation. Never blindly retry an ambiguous provider response.
+    marker="academy-refund-"+str(r.id)
+    if r.reference and r.reference!=marker:raise HTTPException(409,"Existing refund reference requires review")
+    previous=bool(r.reference)
+    r.reference=marker;db.commit()
+    items=gateway("payments/"+p.reference+"/refunds?count=100").get("items",[])
+    matches=[x for x in items if x.get("notes",{}).get("academy_refund")==marker]
+    if len(matches)>1:raise HTTPException(409,"Duplicate provider refunds require review")
+    if matches:remote=matches[0]
+    elif previous:raise HTTPException(409,"Refund outcome uncertain; reconcile with provider before retry")
+    else:remote=gateway("payments/"+p.reference+"/refund",{"amount":r.amount_paise,"notes":{"academy_refund":marker}})
+    if remote.get("payment_id")!=p.reference or remote.get("amount")!=r.amount_paise:raise HTTPException(409,"Refund mismatch")
+    if remote.get("status")!="processed":return {"status":"Pending provider confirmation"}
+    r=db.scalar(select(FeeRefund).where(FeeRefund.id==rid,FeeRefund.tenant_id==u.tenant_id).with_for_update())
+    r.status="Completed";r.reference=remote["id"]
+    db.add(Audit(tenant_id=u.tenant_id,actor=u.email,action="GATEWAY_REFUND_COMPLETED",resource=f"refund:{rid}",details=r.reference));db.commit()
+    return {"status":r.status,"reference":r.reference}

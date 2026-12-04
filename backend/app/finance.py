@@ -195,6 +195,7 @@ def decide_refund(rid:int,p:RefundDecision,user:User=Depends(require_op("finance
     if not row:raise HTTPException(404,"Refund not found")
     if (row.status,p.status) not in {("Pending","Approved"),("Pending","Rejected"),("Approved","Completed")}:raise HTTPException(409,"Invalid refund transition")
     if p.status=="Approved" and row.created_by==user.id:raise HTTPException(403,"Refund requires independent approval")
+    if p.status=="Completed" and db.get(FeePayment,row.payment_id).method=="Gateway":raise HTTPException(409,"Use verified gateway refund execution")
     if p.status=="Completed" and not p.reference.strip():raise HTTPException(422,"Completion reference required")
     row.status=p.status;row.reference=p.reference.strip();db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="REFUND_"+p.status.upper(),resource=f"refund:{rid}",details=row.reference));db.commit();return {"status":row.status}
 
