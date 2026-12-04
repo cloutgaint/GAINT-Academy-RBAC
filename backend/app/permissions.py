@@ -55,7 +55,7 @@ def _op(audience, *permissions, summary=""):
 
 
 OPERATIONS = {
-    "compliance.read": _op({ADMIN,AUDITOR}, ("Audit","view"), ("Compliance","view"), summary="Read compliance records"),
+    "compliance.read": _op({ADMIN,AUDITOR}, ("Audit","view"), ("Compliance","view"), ("Evidence","view"), ("Exception Reports","view"), ("Audit Trail","view"), summary="Read compliance records"),
     "compliance.manage": _op({ADMIN}, ("Audit","update"), summary="Manage compliance records"),
     "compliance.export": _op({ADMIN,AUDITOR}, ("Audit","export"), ("Export Reports","export"), summary="Export compliance report"),
     # Session-wide reads available to every signed-in role.

@@ -13,7 +13,7 @@ from sqlalchemy import String, Text, LargeBinary, ForeignKey, select, UniqueCons
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base, get_db
 from .models import Audit
-from .permissions import require_op
+from .permissions import require_op, ensure, allowed
 
 class Control(Base):
     __tablename__="compliance_controls"
@@ -102,6 +102,7 @@ def upload(p:EvidenceIn,u=Depends(write),db=Depends(get_db)):
     try:b=b64decode(p.content_base64,validate=True)
     except (Error,ValueError):raise HTTPException(422,"Invalid encoding")
     if not b.startswith(b"%PDF-") or len(b)>5*1024*1024:raise HTTPException(422,"PDF up to 5 MB required")
+    scan_evidence(b)
     return save(db,u,Evidence(tenant_id=u.tenant_id,control_id=p.control_id,name=p.name,content=b,digest=sha256(b).hexdigest(),uploaded_by=u.id),"EVIDENCE_UPLOAD")
 class ReviewIn(BaseModel):
     status:Literal["Verified","Rejected"]
@@ -116,6 +117,7 @@ def review(id:int,p:ReviewIn,u=Depends(write),db=Depends(get_db)):
     return save(db,u,x,"EVIDENCE_REVIEW")
 @router.get("/evidence/{id}/download")
 def download(id:int,u=Depends(read),db=Depends(get_db)):
+    ensure(db,u,("Audit","view"),("Evidence","view"))
     x=get(db,u,Evidence,id)
     if sha256(x.content).hexdigest()!=x.digest:raise HTTPException(409,"Evidence integrity failure")
     return Response(x.content,media_type="application/octet-stream",headers={"Content-Disposition":f'attachment; filename="evidence-{id}.pdf"',"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"})
@@ -171,6 +173,7 @@ def integrity(db,u,seal=False):
     return {"valid":not bad,"mismatched_ids":bad,"sealed":len(seals)+(len(unsealed) if seal and not bad else 0),"unsealed":0 if seal and not bad else len(unsealed),"head":previous}
 @router.get("/integrity")
 def verify(u=Depends(read),db=Depends(get_db)):
+    ensure(db,u,("Audit","view"),("Audit Trail","view"))
     return integrity(db,u)
 @router.post("/integrity/seal")
 def seal(u=Depends(write),db=Depends(get_db)):
@@ -182,12 +185,16 @@ def report(u=Depends(export),db=Depends(get_db)):
     from reportlab.lib.styles import getSampleStyleSheet
     buf=BytesIO();style=getSampleStyleSheet()["BodyText"]
     lines=["GAINT Academy - Internal compliance report",f"Date: {date.today()}","Internal assessment; not a certification."]
+    if u.role=="Auditor":
+        for page in ("Compliance","Exception Reports"):ensure(db,u,(page,"view"))
     for x in db.scalars(rows(db,u,Control).order_by(Control.id)):lines.append(f"{x.code} | {x.framework} | {x.title} | {x.status}")
     for x in db.scalars(rows(db,u,Finding).order_by(Finding.id)):lines.append(f"Finding {x.id}: {x.title} | Risk {x.likelihood*x.impact}/25 | {x.status} | Owner {x.owner} | Due {x.due} | Action: {x.corrective_action}")
     SimpleDocTemplate(buf).build([Paragraph(escape(s),style) for s in lines])
     return Response(buf.getvalue(),media_type="application/pdf",headers={"Cache-Control":"no-store","Content-Disposition":"attachment; filename=compliance-report.pdf"})
 @router.get("/{kind}")
 def listing(kind:str,u=Depends(read),db=Depends(get_db)):
+    page={"controls":"Compliance","evidence":"Evidence","findings":"Exception Reports"}.get(kind)
+    if page:ensure(db,u,("Audit","view"),(page,"view"))
     m={"controls":Control,"evidence":Evidence,"findings":Finding}.get(kind)
     if not m:raise HTTPException(404,"Unknown module")
     return [data(x) for x in db.scalars(rows(db,u,m).order_by(m.id.desc()).limit(500))]
@@ -211,3 +218,23 @@ def dashboard_data(db,u,pages):
     add("Exception Reports","High risk findings",Finding,Finding.status!="Closed",Finding.likelihood*Finding.impact>=15)
     add("Exception Reports","Overdue findings",Finding,Finding.status!="Closed",Finding.due<date.today().isoformat())
     return {"title":"Auditor dashboard","subtitle":"Live compliance and audit metrics","cards":cards,"quick_actions":pages,"type":"auditor"}
+
+
+def scan_evidence(content):
+    """Optional local ClamAV integration; fail closed when explicitly required."""
+    import os, subprocess, tempfile
+    from pypdf import PdfReader
+    try:
+        pdf=PdfReader(BytesIO(content),strict=True)
+        if pdf.is_encrypted or not len(pdf.pages):raise ValueError("Encrypted or empty")
+    except Exception:
+        raise HTTPException(422,"Invalid, encrypted or empty PDF")
+    if os.getenv("COMPLIANCE_REQUIRE_CLAMAV","").lower()!="true":return
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+            f.write(content);f.flush()
+            result=subprocess.run(["clamscan","--no-summary",f.name],capture_output=True,timeout=30)
+    except (OSError,subprocess.TimeoutExpired):
+        raise HTTPException(503,"Evidence scanner unavailable")
+    if result.returncode==1:raise HTTPException(422,"Evidence rejected by malware scanner")
+    if result.returncode!=0:raise HTTPException(503,"Evidence scanner failed")
