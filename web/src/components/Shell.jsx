@@ -50,7 +50,12 @@ function applyBranding(b) {
   });
 }
 
-export default function Shell({ user, onLogout, onUserChange }) {
+export default function Shell(props) {
+  const {user}=props;
+  return <ScopedShell key={`${user.id}:${user.tenant_id}:${user.campus_id}:${user.role}`} {...props}/>;
+}
+
+function ScopedShell({ user, onLogout, onUserChange }) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -72,6 +77,12 @@ export default function Shell({ user, onLogout, onUserChange }) {
   const [revision, setRevision] = useState(0);
   const contentRef = useRef(null);
   useEffect(() => observeTables(contentRef.current), []);
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const close = e => { if (e.key === "Escape") setMobileMenu(false); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [mobileMenu]);
   const [branding, setBranding] = useState(null);
   const [scopes, setScopes] = useState([]);
   const [scopeError, setScopeError] = useState("");
@@ -169,7 +180,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
     return () => {
       cancelled = true;
     };
-  }, [user.role, revision]);
+  }, [user.id, user.tenant_id, user.campus_id, user.role, revision]);
 
   let content;
 
