@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select, func
+from sqlalchemy import select, func, text
 from xml.sax.saxutils import escape
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -32,7 +32,11 @@ def invoices(offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),user:User=
     elif user.role=="Parent / Guardian":
         st=st.where(FeeInvoice.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
     elif user.role not in {"Institution Admin","Accounts"}:raise HTTPException(403,"Finance access denied")
-    return [{"id":i.id,"student_id":i.student_id,"title":i.title,"amount_paise":i.amount_paise,"due_date":i.due_date,"status":"Recorded paid" if rec else "Due","receipt_id":rec.id if rec else None,"reference":rec.reference if rec else None} for i,rec in db.execute(st.order_by(FeeInvoice.id.desc()).offset(offset).limit(limit))]
+    rows=[]
+    for i,rec in db.execute(st.order_by(FeeInvoice.id.desc()).offset(offset).limit(limit)):
+        b=balance_data(db,i)
+        rows.append({"id":i.id,"student_id":i.student_id,"title":i.title,"due_date":i.due_date,**b,"status":"Paid" if not b["outstanding_paise"] else "Partial" if b["paid_paise"] else "Due","receipt_id":rec.id if rec else None,"reference":rec.reference if rec else None})
+    return rows
 
 @router.post("/invoices",status_code=201)
 def create_invoice(p:InvoiceIn,user:User=Depends(require_op("finance.invoices.create")),db:Session=Depends(get_db)):
@@ -94,7 +98,8 @@ class BulkFeeIn(BaseModel):
 
 @router.post("/bulk-generate",status_code=201)
 def bulk_generate(p:BulkFeeIn,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
-    structure=db.scalar(select(FeeStructure).join(FeeGroupAllocation,FeeGroupAllocation.structure_id==FeeStructure.id).where(FeeStructure.id==p.structure_id,FeeStructure.tenant_id==user.tenant_id,FeeGroupAllocation.group_id==p.group_id,FeeGroupAllocation.tenant_id==user.tenant_id))
+    if db.bind.dialect.name=="postgresql":db.execute(text("SELECT pg_advisory_xact_lock(74130, :tenant)"),{"tenant":user.tenant_id})
+    structure=db.scalar(select(FeeStructure).join(FeeGroupAllocation,FeeGroupAllocation.structure_id==FeeStructure.id).where(FeeStructure.id==p.structure_id,FeeStructure.active.is_(True),FeeStructure.tenant_id==user.tenant_id,FeeGroupAllocation.group_id==p.group_id,FeeGroupAllocation.tenant_id==user.tenant_id))
     if not structure:raise HTTPException(404,"Allocated fee structure not found")
     student_ids=db.scalars(select(AcademicAllocation.user_id).join(User,User.id==AcademicAllocation.user_id).where(AcademicAllocation.tenant_id==user.tenant_id,AcademicAllocation.group_id==p.group_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))).all()
     generated=0
@@ -122,11 +127,19 @@ def invoice_balance(iid:int,user:User=Depends(require_op("finance.invoices.read"
     if not invoice:raise HTTPException(404,"Invoice not found")
     if user.role=="Student" and invoice.student_id!=user.id:raise HTTPException(404,"Invoice not found")
     if user.role=="Parent / Guardian" and not db.scalar(select(ParentStudentLink.id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.student_user_id==invoice.student_id,ParentStudentLink.tenant_id==user.tenant_id)):raise HTTPException(404,"Invoice not found")
-    paid,adjusted,refunded=invoice_totals(db,user.tenant_id,iid)
-    plan=db.scalar(select(FeeInvoicePlan).where(FeeInvoicePlan.invoice_id==iid,FeeInvoicePlan.tenant_id==user.tenant_id));structure=db.get(FeeStructure,plan.structure_id) if plan else None
-    days=max(0,(date.today()-date.fromisoformat(invoice.due_date)).days);base=max(0,invoice.amount_paise-adjusted-paid+refunded);late=days*(structure.late_fee_paise_per_day if structure and base else 0)
-    installments=[{"sequence":x.sequence,"amount_paise":x.amount_paise,"due_date":x.due_date} for x in db.scalars(select(FeeInstallment).where(FeeInstallment.invoice_id==iid,FeeInstallment.tenant_id==user.tenant_id).order_by(FeeInstallment.sequence)).all()]
-    return {"invoice_id":iid,"amount_paise":invoice.amount_paise,"paid_paise":paid,"adjusted_paise":adjusted,"refunded_paise":refunded,"late_fee_paise":late,"outstanding_paise":base+late,"installments":installments}
+    return balance_data(db,invoice)
+
+def balance_data(db,invoice):
+    iid=invoice.id;tenant=invoice.tenant_id
+    paid,adjusted,refunded=invoice_totals(db,tenant,iid)
+    plan=db.scalar(select(FeeInvoicePlan).where(FeeInvoicePlan.invoice_id==iid,FeeInvoicePlan.tenant_id==tenant));structure=db.get(FeeStructure,plan.structure_id) if plan else None
+    base=max(0,invoice.amount_paise-adjusted-paid+refunded);late=0
+    installments=[{"sequence":x.sequence,"amount_paise":x.amount_paise,"due_date":x.due_date} for x in db.scalars(select(FeeInstallment).where(FeeInstallment.invoice_id==iid,FeeInstallment.tenant_id==tenant).order_by(FeeInstallment.sequence)).all()]
+    remaining=max(0,paid-refunded+adjusted)
+    for item in installments:
+        settled=min(remaining,item["amount_paise"]);remaining-=settled;item["outstanding_paise"]=item["amount_paise"]-settled
+        if item["outstanding_paise"] and structure:late+=max(0,(date.today()-date.fromisoformat(item["due_date"])).days)*structure.late_fee_paise_per_day
+    return {"invoice_id":iid,"amount_paise":invoice.amount_paise,"paid_paise":paid,"adjusted_paise":adjusted,"refunded_paise":refunded,"late_fee_paise":late,"outstanding_paise":base,"installments":installments}
 
 class PartialPaymentIn(BaseModel):
     amount_paise:int=Field(gt=0,le=100000000)
@@ -135,11 +148,14 @@ class PartialPaymentIn(BaseModel):
 
 @router.post("/invoices/{iid}/payments",status_code=201)
 def partial_payment(iid:int,p:PartialPaymentIn,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
-    invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id))
+    invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id).with_for_update())
     if not invoice:raise HTTPException(404,"Invoice not found")
     paid,adjusted,refunded=invoice_totals(db,user.tenant_id,iid);outstanding=invoice.amount_paise-adjusted-paid+refunded
     if p.amount_paise>outstanding:raise HTTPException(409,"Payment exceeds outstanding amount")
-    row=FeePayment(tenant_id=user.tenant_id,invoice_id=iid,recorded_by=user.id,**p.model_dump());db.add(row)
+    ref=p.reference.strip()
+    if not ref or p.method=="Gateway":raise HTTPException(422,"Verified manual payment reference and method required")
+    if db.scalar(select(FeeReceipt.id).where(FeeReceipt.tenant_id==user.tenant_id,FeeReceipt.reference==ref)):raise HTTPException(409,"Payment reference already used")
+    row=FeePayment(tenant_id=user.tenant_id,invoice_id=iid,recorded_by=user.id,**p.model_dump(exclude={"reference"}),reference=ref);db.add(row)
     try:db.flush();db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="PARTIAL_PAYMENT",resource=f"invoice:{iid}",details=str(p.amount_paise)));db.commit()
     except IntegrityError:db.rollback();raise HTTPException(409,"Payment reference already used")
     return {"id":row.id,"outstanding_paise":outstanding-p.amount_paise}
@@ -152,7 +168,7 @@ class AdjustmentIn(BaseModel):
 @router.post("/invoices/{iid}/adjustments",status_code=201)
 def adjustment(iid:int,p:AdjustmentIn,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
     invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id))
-    if not invoice or p.amount_paise>=invoice.amount_paise:raise HTTPException(422,"Invalid invoice adjustment")
+    if not invoice or p.amount_paise>invoice.amount_paise:raise HTTPException(422,"Invalid invoice adjustment")
     paid,adjusted,refunded=invoice_totals(db,user.tenant_id,iid)
     if p.amount_paise>invoice.amount_paise-paid-adjusted+refunded:raise HTTPException(409,"Adjustment exceeds outstanding amount")
     row=FeeAdjustment(tenant_id=user.tenant_id,invoice_id=iid,created_by=user.id,status="Approved",**p.model_dump());db.add(row);db.commit();return {"id":row.id,"status":row.status}
@@ -164,7 +180,7 @@ class RefundIn(BaseModel):
 
 @router.post("/refunds",status_code=201)
 def request_refund(p:RefundIn,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
-    payment=db.scalar(select(FeePayment).where(FeePayment.id==p.payment_id,FeePayment.tenant_id==user.tenant_id))
+    payment=db.scalar(select(FeePayment).where(FeePayment.id==p.payment_id,FeePayment.tenant_id==user.tenant_id,FeePayment.status=="Captured").with_for_update())
     already=db.scalar(select(func.coalesce(func.sum(FeeRefund.amount_paise),0)).where(FeeRefund.payment_id==p.payment_id,FeeRefund.status.in_(["Pending","Approved","Completed"]))) or 0
     if not payment or p.amount_paise+already>payment.amount_paise:raise HTTPException(409,"Refund exceeds captured payment")
     row=FeeRefund(tenant_id=user.tenant_id,created_by=user.id,**p.model_dump());db.add(row);db.commit();return {"id":row.id,"status":row.status}
@@ -175,12 +191,12 @@ class RefundDecision(BaseModel):
 
 @router.put("/refunds/{rid}")
 def decide_refund(rid:int,p:RefundDecision,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
-    row=db.scalar(select(FeeRefund).where(FeeRefund.id==rid,FeeRefund.tenant_id==user.tenant_id))
+    row=db.scalar(select(FeeRefund).where(FeeRefund.id==rid,FeeRefund.tenant_id==user.tenant_id).with_for_update())
     if not row:raise HTTPException(404,"Refund not found")
     if (row.status,p.status) not in {("Pending","Approved"),("Pending","Rejected"),("Approved","Completed")}:raise HTTPException(409,"Invalid refund transition")
     if p.status=="Approved" and row.created_by==user.id:raise HTTPException(403,"Refund requires independent approval")
     if p.status=="Completed" and not p.reference.strip():raise HTTPException(422,"Completion reference required")
-    row.status=p.status;row.reference=p.reference.strip();db.commit();return {"status":row.status}
+    row.status=p.status;row.reference=p.reference.strip();db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="REFUND_"+p.status.upper(),resource=f"refund:{rid}",details=row.reference));db.commit();return {"status":row.status}
 
 class ReconcileIn(BaseModel):
     statement_reference:str=Field(min_length=1,max_length=120)
@@ -211,3 +227,23 @@ def official_receipt(payment_id:int,user:User=Depends(require_op("finance.report
     from fastapi.responses import Response
     buf=BytesIO();styles=getSampleStyleSheet();story=[Paragraph("GAINT Academy — Official Fee Receipt",styles["Title"]),Spacer(1,12),Paragraph(f"Receipt: PAY-{payment.id}",styles["BodyText"]),Paragraph(f"Invoice: {escape(invoice.title)} #{invoice.id}",styles["BodyText"]),Paragraph(f"Amount: INR {payment.amount_paise/100:.2f}",styles["BodyText"]),Paragraph(f"Reference: {escape(payment.reference)}",styles["BodyText"]),Paragraph(f"Method: {payment.method}",styles["BodyText"]),Paragraph(f"Recorded: {payment.created_at.isoformat()}",styles["BodyText"])];SimpleDocTemplate(buf).build(story)
     return Response(buf.getvalue(),media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="fee-receipt-{payment.id}.pdf"',"Cache-Control":"private, no-store"})
+
+@router.get("/groups")
+def finance_groups(user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
+    return [{"id":g.id,"name":g.name,"academic_year":g.academic_year} for g in db.scalars(select(AcademicGroup).where(AcademicGroup.tenant_id==user.tenant_id).order_by(AcademicGroup.name))]
+
+@router.get("/structure-allocations")
+def allocations(user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
+    return [{"id":x.id,"structure_id":x.structure_id,"group_id":x.group_id} for x in db.scalars(select(FeeGroupAllocation).where(FeeGroupAllocation.tenant_id==user.tenant_id))]
+
+@router.get("/payments")
+def payments(user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
+    return [{"id":x.id,"invoice_id":x.invoice_id,"amount_paise":x.amount_paise,"reference":x.reference,"method":x.method,"status":x.status} for x in db.scalars(select(FeePayment).where(FeePayment.tenant_id==user.tenant_id).order_by(FeePayment.id.desc()).limit(500))]
+
+@router.get("/refunds")
+def refunds(user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
+    return [{"id":x.id,"payment_id":x.payment_id,"amount_paise":x.amount_paise,"reason":x.reason,"status":x.status,"reference":x.reference,"created_by":x.created_by} for x in db.scalars(select(FeeRefund).where(FeeRefund.tenant_id==user.tenant_id).order_by(FeeRefund.id.desc()).limit(500))]
+
+@router.get("/reconcile")
+def reconciliation_history(user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
+    return [{"id":x.id,"statement_reference":x.statement_reference,"matched_count":x.matched_count,"unmatched_count":x.unmatched_count,"details":x.details} for x in db.scalars(select(ReconciliationRun).where(ReconciliationRun.tenant_id==user.tenant_id).order_by(ReconciliationRun.id.desc()).limit(100))]

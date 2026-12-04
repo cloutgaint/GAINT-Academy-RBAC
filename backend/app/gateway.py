@@ -9,6 +9,7 @@ from .models import GatewayOrder, FeeInvoice, FeeReceipt, User, ParentStudentLin
 from .security import current_user
 from .permissions import require_op
 from .database import get_db
+from .finance import invoice_totals
 
 router=APIRouter(prefix="/api/v1/gateway")
 
@@ -36,6 +37,7 @@ def order(iid:int,u:User=Depends(require_op("finance.pay")),db:Session=Depends(g
     else:allowed=False
     if not allowed:raise HTTPException(403,"Payment not permitted")
     if db.scalar(select(FeeReceipt.id).where(FeeReceipt.invoice_id==iid)):raise HTTPException(409,"Invoice already settled")
+    if any(invoice_totals(db,u.tenant_id,iid)):raise HTTPException(409,"Adjusted or partially paid invoices require Accounts settlement")
     key,_=credentials()
     existing=db.scalar(select(GatewayOrder).where(GatewayOrder.invoice_id==iid,GatewayOrder.tenant_id==u.tenant_id).order_by(GatewayOrder.created_at.desc()))
     if existing:oid=existing.id
@@ -65,6 +67,7 @@ async def webhook(request:IncomingRequest,db:Session=Depends(get_db)):
     if existing:
         if existing.reference==p["id"]:return {"ok":True}
         raise HTTPException(409,"Settlement conflict; manual reconciliation required")
+    if any(invoice_totals(db,i.tenant_id,i.id)):raise HTTPException(409,"Ledger changed; manual reconciliation required")
     # Attribute automated settlement to the invoice student, not an invented staff account.
     db.add(FeeReceipt(tenant_id=i.tenant_id,invoice_id=i.id,reference=p["id"],recorded_by=i.student_id))
     db.add(Audit(tenant_id=i.tenant_id,actor="razorpay-webhook",action="PAYMENT_CAPTURED",resource=f"invoice:{i.id}",details="Verified sandbox webhook"))
