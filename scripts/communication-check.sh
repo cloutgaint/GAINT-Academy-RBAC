@@ -18,7 +18,7 @@ for port in (8499,5479):
         s.bind(("127.0.0.1",port))
 PY
 (cd backend && python -m pytest tests -v --tb=short) | tee "$COMM_EVIDENCE/functional.log"
-(cd backend && exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8499) >"$TMP/api.log" 2>&1 & API_PID=$!
+(cd backend && export DOCUMENT_REQUIRE_CLAMAV=false; exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8499) >"$TMP/api.log" 2>&1 & API_PID=$!
 if [ -f "$HOME/.nvm/nvm.sh" ]; then source "$HOME/.nvm/nvm.sh"; nvm use 22; fi
 cd "$ROOT/web"
 npm ci 2>&1 | tee "$COMM_EVIDENCE/npm.log"
@@ -40,5 +40,5 @@ wait_ready "$COMM_WEB_URL" "$WEB_PID" "$TMP/web.log"
 cd "$TMP"
 npm install --no-save @playwright/test@1.56.1
 npx playwright install chromium
-cp "$ROOT/web/e2e/communication.spec.cjs" "$ROOT/web/e2e/transport.spec.cjs" .
-npx playwright test communication.spec.cjs transport.spec.cjs --workers=1 --reporter=line --output="$COMM_EVIDENCE/playwright" | tee "$COMM_EVIDENCE/browser.log"
+cp "$ROOT/web/e2e/communication.spec.cjs" "$ROOT/web/e2e/transport.spec.cjs" "$ROOT/web/e2e/identity-documents.spec.cjs" .
+npx playwright test communication.spec.cjs transport.spec.cjs identity-documents.spec.cjs --workers=1 --reporter=line --output="$COMM_EVIDENCE/playwright" | tee "$COMM_EVIDENCE/browser.log"
