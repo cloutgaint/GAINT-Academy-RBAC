@@ -54,18 +54,6 @@ function applyBranding(b) {
 }
 
 export default function Shell({ user, onLogout, onUserChange }) {
-  const [network, setNetwork] = useState({ online: navigator.onLine, pending: 0, conflicts: 0 });
-  const [language, setLanguageState] = useState(getLanguage());
-  useEffect(() => {
-    const status = (event) => setNetwork(event.detail);
-    const refresh = () => { setLanguageState(getLanguage()); setRevision((v) => v + 1); };
-    window.addEventListener("gaint:offline-status", status);
-    window.addEventListener("gaint:language", refresh);
-    const connectivity = () => emitStatus();
-    window.addEventListener("online", connectivity); window.addEventListener("offline", connectivity);
-    offlineStatus().then(setNetwork).catch(() => {});
-    return () => { window.removeEventListener("gaint:offline-status", status); window.removeEventListener("gaint:language", refresh); window.removeEventListener("online", connectivity); window.removeEventListener("offline", connectivity); };
-  }, []);
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -87,6 +75,12 @@ export default function Shell({ user, onLogout, onUserChange }) {
   const [revision, setRevision] = useState(0);
   const contentRef = useRef(null);
   useEffect(() => observeTables(contentRef.current), []);
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const close = e => { if (e.key === "Escape") setMobileMenu(false); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [mobileMenu]);
   const [branding, setBranding] = useState(null);
   const [scopes, setScopes] = useState([]);
   const [scopeError, setScopeError] = useState("");
@@ -184,7 +178,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
     return () => {
       cancelled = true;
     };
-  }, [user.role, revision]);
+  }, [user.id, user.tenant_id, user.campus_id, user.role, revision]);
 
   let content;
 
