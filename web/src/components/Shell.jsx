@@ -25,6 +25,7 @@ import Academic from "./Academic";
 import AcademicItems from "./AcademicItems";
 import Notices from "./Notices";
 import Finance from "./Finance";
+import FinanceLedger from "./FinanceLedger";
 import Operations from "./Operations";
 import AccessControl, { PermissionMatrix } from "./AccessControl";
 import RoleWorkflows from "./RoleWorkflows";
@@ -225,7 +226,9 @@ export default function Shell({ user, onLogout, onUserChange }) {
       user.role,
     )
   ) {
-    content = <Finance key={active} user={user} title={active} />;
+    content = <><Finance key={active} user={user} title={active} />{["Institution Admin","Accounts"].includes(user.role)&&<FinanceLedger key={active+"ledger"} user={user} title={active}/>}</>;
+  } else if (user.role === "Accounts" && ["Concessions","Refunds","Reconciliation","Finance Reports"].includes(active)) {
+    content = <FinanceLedger key={active} user={user} title={active}/>;
   } else if (
     [
       "Timetable",
