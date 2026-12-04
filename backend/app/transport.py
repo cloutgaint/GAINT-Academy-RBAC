@@ -226,7 +226,11 @@ def stops(id:int,u=Depends(current_user),db=Depends(get_db)):
         if 0<seconds<=300 and a.recorded_at>=now()-timedelta(minutes=5):
             measured=distance(a.latitude,a.longitude,b.latitude,b.longitude)/seconds
             if 1<=measured<=35:speed=measured
-    return [{"id":r.id,"name":r.name,"sequence":r.sequence,"latitude":r.latitude,"longitude":r.longitude,"estimated_minutes":round(distance(points[0].latitude,points[0].longitude,r.latitude,r.longitude)/speed/60,1) if speed else None} for r in db.scalars(select(Stop).where(Stop.tenant_id==u.tenant_id,Stop.vehicle_id==id).order_by(Stop.sequence))]
+    result=[]
+    for r in db.scalars(select(Stop).where(Stop.tenant_id==u.tenant_id,Stop.vehicle_id==id).order_by(Stop.sequence).limit(20)):
+        eta=road_eta(points[0].latitude,points[0].longitude,r.latitude,r.longitude) if points and points[0].recorded_at>=now()-timedelta(minutes=5) else None
+        result.append({"id":r.id,"name":r.name,"sequence":r.sequence,"latitude":r.latitude,"longitude":r.longitude,"estimated_minutes":eta,"eta_source":"road" if eta is not None else None})
+    return result
 @router.get("/students/{id}/history")
 def student_history(id:int,u=Depends(current_user),db=Depends(get_db)):
     if u.role=="Student":
@@ -296,3 +300,17 @@ def escalate(db):
         if not ids:continue
         safety_alert(db,e.tenant_id,e.student_user_id,"Unacknowledged SOS","An SOS has been open for at least five minutes. Review the safety workspace.",ids)
         db.add(Escalation(sos_id=e.id))
+
+def road_eta(a,b,c,d):
+    """Use only an explicitly configured private HTTPS OSRM-compatible service."""
+    import os,json,urllib.request,urllib.parse
+    origin=os.getenv("TRANSPORT_ROUTING_URL","").rstrip("/")
+    if not origin:return None
+    url=urllib.parse.urlsplit(origin)
+    if url.scheme!="https" or not url.hostname or url.username or url.password or url.query or url.fragment:return None
+    try:
+        with urllib.request.urlopen(origin+f"/route/v1/driving/{b},{a};{d},{c}?overview=false",timeout=2) as response:
+            result=json.loads(response.read(65536))
+        seconds=float(result["routes"][0]["duration"])
+        return round(seconds/60,1) if 0<=seconds<=86400 else None
+    except (OSError,ValueError,KeyError,IndexError,TypeError):return None

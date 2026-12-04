@@ -17,7 +17,7 @@ for port in (8499,5479):
     with socket.socket() as s:
         s.bind(("127.0.0.1",port))
 PY
-(cd backend && python -m pytest tests/test_communication.py tests/test_transport.py tests/test_rbac_security.py -v --tb=short) | tee "$COMM_EVIDENCE/functional.log"
+(cd backend && python -m pytest tests -v --tb=short) | tee "$COMM_EVIDENCE/functional.log"
 (cd backend && exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8499) >"$TMP/api.log" 2>&1 & API_PID=$!
 if [ -f "$HOME/.nvm/nvm.sh" ]; then source "$HOME/.nvm/nvm.sh"; nvm use 22; fi
 cd "$ROOT/web"
