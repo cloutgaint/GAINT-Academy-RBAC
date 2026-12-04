@@ -123,6 +123,20 @@ def confirm(iid:int,p:Confirmation,u=Depends(require_op("finance.pay")),db=Depen
     paid,adjusted,refunded=invoice_totals(db,i.tenant_id,i.id)
     return {"status":"Paid" if paid+adjusted-refunded>=i.amount_paise else "Partial"}
 
+@router.post("/invoices/{iid}/refresh")
+def refresh_payment(iid:int,u=Depends(require_op("finance.pay")),db=Depends(get_db)):
+    i=payable_invoice(db,u,iid)
+    orders=list(db.scalars(select(GatewayOrder).where(GatewayOrder.invoice_id==iid,GatewayOrder.tenant_id==u.tenant_id)))
+    attempts=[]
+    for o in orders:
+        for p in gateway("orders/"+o.id+"/payments").get("items",[]):
+            if p.get("order_id")!=o.id:raise HTTPException(409,"Provider order mismatch")
+            if p.get("status")=="captured":settle(db,o,p)
+            attempts.append({"reference":p.get("id"),"status":p.get("status")})
+    paid,adjusted,refunded=invoice_totals(db,i.tenant_id,i.id)
+    outstanding=max(0,i.amount_paise-paid-adjusted+refunded)
+    return {"status":"Paid" if not outstanding else "Partial" if paid else "Pending","outstanding_paise":outstanding,"attempts":attempts}
+
 @router.get("/invoices/{iid}/status")
 def payment_status(iid:int,u=Depends(require_op("finance.pay")),db=Depends(get_db)):
     i=payable_invoice(db,u,iid)
