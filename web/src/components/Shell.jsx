@@ -54,6 +54,8 @@ function applyBranding(b) {
 }
 
 export default function Shell({ user, onLogout, onUserChange }) {
+  const [network, setNetwork] = useState({ online: navigator.onLine, pending: 0, conflicts: 0 });
+  const [language, setLanguageState] = useState(getLanguage());
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -74,6 +76,25 @@ export default function Shell({ user, onLogout, onUserChange }) {
   }, [user.id, user.tenant_id]);
   const [revision, setRevision] = useState(0);
   const contentRef = useRef(null);
+  useEffect(() => {
+    const status = (event) => setNetwork(event.detail);
+    const refresh = () => {
+      setLanguageState(getLanguage());
+      setRevision((value) => value + 1);
+    };
+    const connectivity = () => emitStatus();
+    window.addEventListener("gaint:offline-status", status);
+    window.addEventListener("gaint:language", refresh);
+    window.addEventListener("online", connectivity);
+    window.addEventListener("offline", connectivity);
+    offlineStatus().then(setNetwork).catch(() => {});
+    return () => {
+      window.removeEventListener("gaint:offline-status", status);
+      window.removeEventListener("gaint:language", refresh);
+      window.removeEventListener("online", connectivity);
+      window.removeEventListener("offline", connectivity);
+    };
+  }, []);
   useEffect(() => observeTables(contentRef.current), []);
   useEffect(() => {
     if (!mobileMenu) return;

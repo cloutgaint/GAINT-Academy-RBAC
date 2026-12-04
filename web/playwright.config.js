@@ -39,7 +39,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: "list",
-  outputDir: path.join(tempDir, "test-results"),
+  outputDir: path.join(process.cwd(), "test-results"),
   use: {
     baseURL: webUrl,
     browserName: "chromium",
