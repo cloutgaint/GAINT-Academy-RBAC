@@ -26,7 +26,7 @@ from .notices import router as notices_router
 from .auth import router as auth_router
 from .role_workflows import router as role_workflows_router
 
-from .hr import router as hr_router
+from .hr import router as hr_router, dashboard_data as hr_dashboard_data
 
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
@@ -112,6 +112,8 @@ def module_access(page: str, user: User = Depends(require_op("session.read")), d
 @app.get("/api/v1/dashboard")
 def dashboard(user: User = Depends(require_op("session.read")), db:Session=Depends(get_db)):
     pages=[p for p in visible_menu(db,user) if p!="Dashboard"]
+    if user.role=="HR":
+        return hr_dashboard_data(db,user,pages)
     st=scoped_records(user).where(Record.module.in_(pages)).subquery()
     counts=db.execute(select(st.c.module,func.count()).group_by(st.c.module)).all()
     return {"type":dashboard_for(user.role)["type"],"title":dashboard_for(user.role)["title"],"cards":[{"label":p,"value":n,"hint":"Accessible records"} for p,n in counts],"quick_actions":pages,"subtitle":"Live accessible records"}

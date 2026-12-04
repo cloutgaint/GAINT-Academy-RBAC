@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Literal
 from base64 import b64decode
 from binascii import Error
@@ -7,12 +7,12 @@ from xml.sax.saxutils import escape
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from .database import get_db
 from .models import User, Audit, StaffLeave
 from .hr_models import HRMaster, Employee, StaffAttendance, LeaveAllowance, Salary, Payroll, EmployeeDocument, Candidate, Evaluation
-from .permissions import require_op
+from .permissions import require_op, allowed
 
 router=APIRouter(prefix="/api/v1/hr")
 read=require_op("hr.read")
@@ -221,3 +221,51 @@ def list_records(kind:str,u=Depends(read),db=Depends(get_db)):
             row["used_days"]=used_days(db,u,employee(db,u,x.employee_id),x.year);row["remaining_days"]=x.days-row["used_days"]
         rows.append(row)
     return rows
+
+
+def dashboard_data(db,u,pages):
+    today=date.today()
+    tenant=u.tenant_id
+    cards=[]
+    sections={}
+    def visible(page):
+        return page in pages and allowed(db,u,page,"view")
+    def count(model,*conditions):
+        return db.scalar(select(func.count()).select_from(model).where(model.tenant_id==tenant,*conditions)) or 0
+    def card(label,value,hint,page):
+        cards.append(dict(label=label,value=value,hint=hint,page=page))
+    if visible("Staff"):
+        active=count(Employee,Employee.active.is_(True))
+        card("Active employees",active,"Registered employee profiles","Staff")
+        card("Inactive employees",count(Employee,Employee.active.is_(False)),"Inactive profiles","Staff")
+        q=select(HRMaster.name,func.count(Employee.id)).join(Employee,Employee.department_id==HRMaster.id).where(HRMaster.tenant_id==tenant,Employee.tenant_id==tenant,Employee.active.is_(True),HRMaster.kind=="Department").group_by(HRMaster.id,HRMaster.name).order_by(HRMaster.name)
+        sections["departments"]=[{"name":name,"count":n} for name,n in db.execute(q)]
+    if visible("Attendance"):
+        statuses=["Present","Absent","Leave","Holiday"]
+        def attendance_counts(day):
+            q=select(StaffAttendance.status,func.count()).join(Employee,Employee.id==StaffAttendance.employee_id).where(StaffAttendance.tenant_id==tenant,Employee.tenant_id==tenant,Employee.active.is_(True),StaffAttendance.day==day.isoformat()).group_by(StaffAttendance.status)
+            return dict(db.execute(q).all())
+        counts=attendance_counts(today)
+        total=count(Employee,Employee.active.is_(True),Employee.joined<=today.isoformat())
+        card("Present today",counts.get("Present",0),"Marked present","Attendance")
+        card("Absent today",counts.get("Absent",0),"Marked absent","Attendance")
+        card("Attendance not marked",max(0,total-sum(counts.values())),"Active staff without today's record","Attendance")
+        sections["attendance"]=[{"day":(today-timedelta(days=i)).isoformat(),**{s:attendance_counts(today-timedelta(days=i)).get(s,0) for s in statuses}} for i in range(6,-1,-1)]
+    if visible("Leave"):
+        card("Pending leave",count(StaffLeave,StaffLeave.status=="Pending"),"Awaiting decision","Leave")
+        card("On approved leave today",count(StaffLeave,StaffLeave.status=="Approved",StaffLeave.start_day<=today.isoformat(),StaffLeave.end_day>=today.isoformat()),"Approved calendar-day leave","Leave")
+    if visible("Payroll"):
+        month=today.strftime("%Y-%m")
+        q=select(Payroll.status,func.count(),func.sum(Payroll.net_paise)).where(Payroll.tenant_id==tenant,Payroll.month==month).group_by(Payroll.status)
+        payroll={s:{"count":n,"amount_paise":v or 0} for s,n,v in db.execute(q)}
+        card("Payroll awaiting approval",payroll.get("Draft",{}).get("count",0),month,"Payroll")
+        card("Approved unpaid payroll",payroll.get("Approved",{}).get("count",0),month,"Payroll")
+        sections["payroll"]=[{"status":s,**payroll.get(s,{"count":0,"amount_paise":0})} for s in ("Draft","Approved","Paid")]
+    if visible("Recruitment"):
+        card("Active candidates",count(Candidate,Candidate.status.in_(["Applied","Interview","Offered"])),"Not yet hired or rejected","Recruitment")
+        sections["recruitment"]=[{"status":s,"count":count(Candidate,Candidate.status==s)} for s in ("Applied","Interview","Offered","Hired","Rejected")]
+    if visible("Documents"):
+        card("Employee documents",count(EmployeeDocument),"Uploaded PDF records","Documents")
+    if visible("Performance"):
+        card("Performance evaluations",count(Evaluation),"Recorded reviews","Performance")
+    return {"type":"hr","title":"HR dashboard","subtitle":"Live institution workforce, attendance, leave and payroll","cards":cards,"quick_actions":pages,"sections":sections,"as_of":today.isoformat()}
