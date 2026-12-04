@@ -17,8 +17,8 @@ BUILD_ANDROID=1 bash scripts/phase03-05-native.sh | tee "$LOG"
 APK="$(sed -n 's/^APK: //p' "$LOG" | tail -1)"
 [[ -f "$APK" ]] || { echo "APK not generated"; exit 1; }
 "$ADB" -s "$ANDROID_SERIAL" install -r "$APK"
-"$ADB" -s "$ANDROID_SERIAL" shell am start -W -n com.gaint.academy.poc/.MainActivity
-"$ADB" -s "$ANDROID_SERIAL" shell pidof com.gaint.academy.poc
+"$ADB" -s "$ANDROID_SERIAL" shell am start -W -n com.gaint.academy/.MainActivity
+"$ADB" -s "$ANDROID_SERIAL" shell pidof com.gaint.academy
 echo "APK installed and process started. Functional device checks remain mandatory."
 echo "APK: $APK"
 sha256sum "$APK"

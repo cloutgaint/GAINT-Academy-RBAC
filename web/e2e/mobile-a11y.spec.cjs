@@ -52,7 +52,9 @@ for(const role of ROLES){
     test.setTimeout(15*60*1000);
     await page.setViewportSize({width:1440,height:900});
     await login(page,role);
-    const items=(await page.getByRole("navigation",{name:"Role navigation"}).getByRole("button").allTextContents()).map(s=>s.trim());
+    const nav=page.getByRole("navigation",{name:"Role navigation"});
+    await expect.poll(async()=> (await nav.getByRole("button").allTextContents()).length).toBeGreaterThan(1);
+    const items=(await nav.getByRole("button").allTextContents()).map(s=>s.trim());
     expect(items.length).toBeGreaterThan(1);
     for(const [w,h] of VIEWPORTS){
       await page.setViewportSize({width:w,height:h});

@@ -36,16 +36,16 @@ export function createSession({native, storage}) {
     }
   };
 }
-const native = import.meta.env?.VITE_NATIVE_POC === "true" || globalThis.Capacitor?.isNativePlatform?.() === true;
+const native = import.meta.env?.VITE_NATIVE_APP === "true" || import.meta.env?.VITE_NATIVE_POC === "true" || globalThis.Capacitor?.isNativePlatform?.() === true;
 export function withSecurePersistence(base, plugin) {
   let queue=Promise.resolve();
   const run=fn=>{const next=queue.then(fn);queue=next.catch(()=>{});return next;};
   return {
     getToken:base.getToken,
     getRefreshToken:base.getRefreshToken,
-    restore:()=>run(async()=>{const result=await plugin.restore();if(result.token)base.setToken(result.token);else base.clearToken();return base.getToken();}),
+    restore:()=>run(async()=>{const result=await plugin.restore();if(result.token&&result.refreshToken)base.setTokens(result.token,result.refreshToken);else if(result.token)base.setToken(result.token);else base.clearToken();return base.getToken();}),
     setToken:value=>run(async()=>{if(typeof value!=="string"||!value)throw new Error("Invalid access token");await plugin.save({token:value});base.setToken(value);}),
-    setTokens:(access,refresh)=>run(async()=>{if(typeof access!=="string"||!access||typeof refresh!=="string"||!refresh)throw new Error("Invalid session tokens");await plugin.save({token:access});base.setTokens(access,refresh);}),
+    setTokens:(access,refresh)=>run(async()=>{if(typeof access!=="string"||!access||typeof refresh!=="string"||!refresh)throw new Error("Invalid session tokens");await plugin.save({token:access,refreshToken:refresh});base.setTokens(access,refresh);}),
     clearToken:expected=>run(async()=>{if(!base.clearToken(expected))return false;await plugin.clear();return true;})
   };
 }

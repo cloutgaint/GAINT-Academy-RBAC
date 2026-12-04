@@ -7,6 +7,10 @@ export function labelTable(table) {
   if (table.closest(SKIP)) return false;
   const headers = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim());
   if (!headers.length) return false;
+  const scrollContainer = table.closest(".table-scroll");
+  if (scrollContainer && !scrollContainer.hasAttribute("tabindex")) {
+    scrollContainer.setAttribute("tabindex", "0");
+  }
   table.setAttribute("data-cards", "");
   table.setAttribute("role", "table");
   table.querySelectorAll("thead th").forEach(th => th.setAttribute("role", "columnheader"));

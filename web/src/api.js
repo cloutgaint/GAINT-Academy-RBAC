@@ -1,5 +1,6 @@
 import axios from "axios";
 import { session } from "./session.js";
+import { cacheResponse, cachedResponse, canQueue, queueRequest, syncOffline } from "./offline.js";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000",
@@ -18,9 +19,17 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => { cacheResponse(response.config, response.data).catch(() => {}); return response; },
   async (error) => {
     const request=error.config;
+    if (!error?.response && request && !request._offlineReplay) {
+      const cached = await cachedResponse(request).catch(() => null);
+      if (cached) return { data: cached.data, status: 200, statusText: "Offline cache", headers: { "x-gaint-offline": "true", "x-gaint-cached-at": String(cached.savedAt) }, config: request };
+      if (canQueue(request)) {
+        const id = await queueRequest(request);
+        return { data: { offline_queued: true, sync_id: id }, status: 202, statusText: "Queued offline", headers: {}, config: request };
+      }
+    }
     if (error?.response?.status === 401 && session.getToken() && !request?._retry && request?.headers?.Authorization === `Bearer ${session.getToken()}`) {
       const expected=session.getToken();
       request._retry=true;
@@ -39,3 +48,5 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+window.addEventListener("online", () => syncOffline((config) => api(config)).catch(() => {}));

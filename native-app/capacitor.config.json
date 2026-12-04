@@ -1,9 +1,10 @@
 {
-  "appId": "com.gaint.academy.poc",
+  "appId": "com.gaint.academy",
   "appName": "GAINT Academy",
   "webDir": "dist",
   "server": {
     "hostname": "localhost",
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "cleartext": false
   }
 }

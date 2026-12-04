@@ -11,20 +11,23 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
 fi
 : "${VITE_API_URL:?Set VITE_API_URL to a local test backend URL}"
 node -e 'const u=new URL(process.env.VITE_API_URL); if(!["http:","https:"].includes(u.protocol)||u.username||u.password||u.pathname!=="/"||u.search||u.hash) throw Error("Use an API origin only")'
-POC="$(mktemp -d "${TMPDIR:-/tmp}/gaint-native.XXXXXXXX")"
-echo "Prototype directory: $POC"
-(cd web && npm ci && VITE_NATIVE_POC=true npm run build -- --outDir "$POC/dist")
-cd "$POC"
+BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-native.XXXXXXXX")"
+echo "Native build directory: $BUILD_DIR"
+(cd web && npm ci && VITE_NATIVE_APP=true npm run build -- --outDir "$BUILD_DIR/dist")
+cd "$BUILD_DIR"
 cp "$ROOT/native-app/package.json" "$ROOT/native-app/capacitor.config.json" .
 npm install
 npm audit --audit-level=high
 npx cap add android
-cp "$ROOT/native-poc/android/"*.java android/app/src/main/java/com/gaint/academy/poc/
+python3 "$ROOT/scripts/android-release-config.py" "$BUILD_DIR" "$ROOT/native-app/release.json"
+mkdir -p android/app/src/main/java/com/gaint/academy
+cp "$ROOT/native-poc/android/"*.java android/app/src/main/java/com/gaint/academy/
+python3 "$ROOT/scripts/android-assets.py" android/app/src/main/res "$ROOT/mobile/assets/icon.png" "$ROOT/mobile/assets/adaptive-icon.png"
 python3 - <<'PY'
 from pathlib import Path
 p=Path("android/app/src/main/AndroidManifest.xml")
 s=p.read_text()
-for permission in ("ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","POST_NOTIFICATIONS"):
+for permission in ("CAMERA","ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","POST_NOTIFICATIONS","INTERNET"):
     name="android.permission."+permission
     if name not in s:
         s=s.replace("</manifest>",f'    <uses-permission android:name="{name}" />\n</manifest>')
@@ -35,8 +38,10 @@ npx cap sync android
 npx cap doctor
 if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
   (cd android && ./gradlew assembleDebug)
-  echo "APK: $POC/android/app/build/outputs/apk/debug/app-debug.apk"
+  mkdir -p "$ROOT/artifacts"
+  cp android/app/build/outputs/apk/debug/app-debug.apk "$ROOT/artifacts/gaint-academy-debug.apk"
+  echo "APK: $ROOT/artifacts/gaint-academy-debug.apk"
 fi
-echo "Prototype generated at $POC"
-echo "HTTP API access may require debug-only native configuration."
-echo "Use synthetic test data only: Android Keystore plugin requires native runtime validation."
+echo "Native project generated at $BUILD_DIR"
+echo "Package: com.gaint.academy"
+echo "A reachable HTTPS API origin is required. Physical-device acceptance remains a separate gate."

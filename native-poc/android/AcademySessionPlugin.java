@@ -1,4 +1,4 @@
-package com.gaint.academy.poc;
+package com.gaint.academy;
 
 import android.content.SharedPreferences;
 import android.security.keystore.KeyGenParameterSpec;
@@ -30,14 +30,26 @@ public class AcademySessionPlugin extends Plugin {
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
         return gen.generateKey();
     }
+    private String encrypt(String value) throws Exception {
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE,key(true));
+        return Base64.encodeToString(cipher.getIV(),Base64.NO_WRAP)+":"+Base64.encodeToString(cipher.doFinal(value.getBytes(StandardCharsets.UTF_8)),Base64.NO_WRAP);
+    }
+    private String decrypt(String data) throws Exception {
+        String[] parts=data.split(":",2);
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Base64.decode(parts[0],Base64.NO_WRAP)));
+        return new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8);
+    }
     @PluginMethod public synchronized void save(PluginCall call){
         try {
             String value=call.getString("token");
+            String refresh=call.getString("refreshToken");
             if(value==null||value.isEmpty()||value.length()>16384) throw new IllegalArgumentException();
-            Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.ENCRYPT_MODE,key(true));
-            String data=Base64.encodeToString(cipher.getIV(),Base64.NO_WRAP)+":"+Base64.encodeToString(cipher.doFinal(value.getBytes(StandardCharsets.UTF_8)),Base64.NO_WRAP);
-            if(!prefs().edit().putString("ciphertext",data).commit()) throw new IllegalStateException();
+            if(refresh!=null&&(refresh.isEmpty()||refresh.length()>16384)) throw new IllegalArgumentException();
+            SharedPreferences.Editor editor=prefs().edit().putString("ciphertext",encrypt(value));
+            if(refresh!=null) editor.putString("refresh_ciphertext",encrypt(refresh));
+            if(!editor.commit()) throw new IllegalStateException();
             call.resolve();
         }catch(Exception e){call.reject("Secure session save failed");}
     }
@@ -45,12 +57,9 @@ public class AcademySessionPlugin extends Plugin {
         try {
             JSObject result=new JSObject();
             String data=prefs().getString("ciphertext",null);
-            if(data!=null){
-                String[] parts=data.split(":",2);
-                Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
-                cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Base64.decode(parts[0],Base64.NO_WRAP)));
-                result.put("token",new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8));
-            }
+            if(data!=null) result.put("token",decrypt(data));
+            String refresh=prefs().getString("refresh_ciphertext",null);
+            if(refresh!=null) result.put("refreshToken",decrypt(refresh));
             call.resolve(result);
         }catch(Exception e){call.reject("Secure session restore failed");}
     }

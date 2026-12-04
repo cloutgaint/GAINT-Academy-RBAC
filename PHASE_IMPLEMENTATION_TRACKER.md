@@ -1,19 +1,26 @@
-# Phase 19 — Payments and Financial Integration
-Baseline: 329c6e0f5c5dd3bed5604443e62eeae1d027abd0. Source inspection limited to gateway, finance, permissions, models, Finance UI and academic fixture. No runtime evidence yet.
+# GAINT Academy phase tracker
 
-| Requirement | Frontend | Backend | Database | Integration | Testing | Final status |
-|---|---|---|---|---|---|---|
-| Checkout and capture verification | Implemented | Implemented | Existing | Implemented | Pending | Implemented – Testing Pending |
-| Scoped receipt PDF | Implemented | Implemented | Existing | Implemented | Pending | Implemented – Testing Pending |
-| Staff gateway reconciliation | Implemented | Implemented | Existing | Implemented | Pending | Implemented – Testing Pending |
-| Online partial payments | Pending | Pending | Review | Pending | Pending | Not Started |
-| Provider refunds | Pending | Pending | Review | Pending | Pending | Not Started |
-| Transaction history | Partial | Partial | Existing | Partial | Pending | Partially Implemented |
-| Failure and retry | Partial | Partial | Review | Partial | Pending | Partially Implemented |
-| Native checkout | Pending | Existing | Existing | Pending | Pending | Not Started |
-| Live provider configuration | Pending | Sandbox only | Existing | Pending | Pending | Blocked |
-| Dedicated functional tests | N/A | Pending | Pending | Pending | Pending | Not Started |
-| Dedicated browser tests | Pending | N/A | N/A | Pending | Pending | Not Started |
-| Physical Android verification | Pending | N/A | N/A | Pending | Pending | Blocked |
+Status date: 2026-12-04. `Implemented` means source/workflow exists; external gates require infrastructure, hardware, legal, UAT or management evidence.
 
-Verified completion: 0/12. No production changes.
+| Phase | Scope | Status |
+|---:|---|---|
+| 00 | Audit and backup | Implemented; database restore acceptance external |
+| 01 | Development environment | Implemented; device/runtime acceptance external |
+| 02 | Mobile architecture | Capacitor finalized; iOS verification pending |
+| 03 | Mobile foundation | Android/Capacitor/API/native structure implemented |
+| 04 | Authentication/security | Implemented including MFA, refresh and secure native session |
+| 05–07 | Native, institution, tenancy, permissions | Implemented; deployment acceptance documented |
+| 08–11 | Admin, Teacher, Student, Parent | Implemented; institution UAT external |
+| 12 | Accounts/finance | Implemented including fees, partials, adjustments, refunds, reconciliation and PDFs |
+| 13 | HR | Implemented including masters, attendance, payroll, recruitment, performance and reports |
+| 14 | Campus | Workflows implemented; physical tracking/campus UAT external |
+| 15 | Auditor/compliance | Implemented including evidence, findings, PDF and tamper-evident seals |
+| 16 | Communication | Implemented; live-provider delivery acceptance external |
+| 17–19 | Safety/identity/payments | Implemented; provider/device acceptance external |
+| 20 | Offline/sync/languages | Implemented; reviewed domain translations/device acceptance external |
+| 21 | Debug APK | Verified build/package; physical-device acceptance external |
+| 22–23 | E2E/security/performance/UAT | Harness implemented; final load/security/UAT external |
+| 24 | Signed APK/AAB | Workflow/version/listing/privacy prepared; blocked by approved API, organization keystore and approval |
+| 25 | Documentation/handover | Package implemented; formal acceptance signatures external |
+
+External gates must not be represented as production-approved until signed evidence is attached.

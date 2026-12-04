@@ -1,4 +1,4 @@
-package com.gaint.academy.poc;
+package com.gaint.academy;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {

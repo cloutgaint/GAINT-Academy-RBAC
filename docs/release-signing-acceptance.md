@@ -1,6 +1,6 @@
 # Release acceptance
 Signing script produces signed candidate APK/AAB, not production approval.
-Current package ID com.gaint.academy.poc is provisional. Confirm permanent application ID, version code/name, Play upload key ownership and architecture before publication.
+Permanent package ID is `com.gaint.academy`. Confirm version code/name and Play upload key ownership before publication.
 Create or obtain an organization-owned keystore outside the repository. Back up securely. Never commit secrets. Supply ACADEMY_KEYSTORE, ACADEMY_KEY_ALIAS, ACADEMY_STORE_PASSWORD, ACADEMY_KEY_PASSWORD via secure local environment. Use read -rs for passwords. Do not enable shell tracing.
 Run scripts/phase16-25-check.sh and scripts/android-device-check.sh against isolated test data.
 Acceptance evidence must include source commit, test logs, device and APK hash, reviewer, date, defects and retest results.

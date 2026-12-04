@@ -5,7 +5,7 @@ import ComplianceWorkspace from "./ComplianceWorkspace";
 import HRWorkspace from "./HRWorkspace";
 import AcademicWorkflows from "./AcademicWorkflows";
 import AcademicResults from "./AcademicResults";
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
   Menu,
@@ -19,7 +19,6 @@ import {
 import { api } from "../api";
 import Dashboard from "./Dashboard";
 import RoleModule from "./RoleModule";
-import ParentTracking from "./ParentTracking";
 import LiveSafetyMap from "./LiveSafetyMap";
 import Audit from "./Audit";
 import StudentSafety from "./StudentSafety";
@@ -35,6 +34,10 @@ import Operations from "./Operations";
 import AccessControl, { PermissionMatrix } from "./AccessControl";
 import RoleWorkflows from "./RoleWorkflows";
 import { session } from "../session.js";
+import { emitStatus, offlineStatus, resolveOfflineConflicts, syncOffline } from "../offline.js";
+import { getLanguage, setLanguage, t } from "../i18n.js";
+
+const ParentTracking = lazy(() => import("./ParentTracking"));
 
 const BRAND_VARS = {
   primary_color: "--brand-primary",
@@ -51,6 +54,18 @@ function applyBranding(b) {
 }
 
 export default function Shell({ user, onLogout, onUserChange }) {
+  const [network, setNetwork] = useState({ online: navigator.onLine, pending: 0, conflicts: 0 });
+  const [language, setLanguageState] = useState(getLanguage());
+  useEffect(() => {
+    const status = (event) => setNetwork(event.detail);
+    const refresh = () => { setLanguageState(getLanguage()); setRevision((v) => v + 1); };
+    window.addEventListener("gaint:offline-status", status);
+    window.addEventListener("gaint:language", refresh);
+    const connectivity = () => emitStatus();
+    window.addEventListener("online", connectivity); window.addEventListener("offline", connectivity);
+    offlineStatus().then(setNetwork).catch(() => {});
+    return () => { window.removeEventListener("gaint:offline-status", status); window.removeEventListener("gaint:language", refresh); window.removeEventListener("online", connectivity); window.removeEventListener("offline", connectivity); };
+  }, []);
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -373,7 +388,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
           <Search size={16} />
           <input
             aria-label="Filter modules"
-            placeholder="Find a module"
+            placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -416,13 +431,22 @@ export default function Shell({ user, onLogout, onUserChange }) {
             <small>{active}</small>
           </div>
           <div className="topuser">
+            <button type="button" className={`network-status ${network.online ? "online" : "offline"}`} onClick={() => network.conflicts ? resolveOfflineConflicts(window.confirm("Keep the server version for conflicted offline changes?") ? "server" : "retry") : network.online && syncOffline((config) => api(config))} title="Synchronization status">
+              {network.online ? t("online") : t("offline")}{network.pending ? ` · ${network.pending} ${t("pending")}` : ""}{network.conflicts ? ` · ${network.conflicts} ${t("conflicts")}` : ""}
+            </button>
+            <label className="language-choice">
+              <span className="sr-only">{t("language")}</span>
+              <select value={language} onChange={(e) => { setLanguage(e.target.value); setLanguageState(e.target.value); }} aria-label={t("language")}>
+                <option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option>
+              </select>
+            </label>
             <div className="avatar">{initials}</div>
             <div>
               <b>{user.name}</b>
               <small>{user.role}</small>
             </div>
             <button type="button" className="text-btn" onClick={onLogout}>
-              Logout
+              {t("logout")}
             </button>
           </div>
         </header>
@@ -446,7 +470,9 @@ export default function Shell({ user, onLogout, onUserChange }) {
               <ArrowLeft size={18} /> Dashboard
             </button>
           )}
-          {content}
+          <Suspense fallback={<div className="center" role="status">Loading module...</div>}>
+            {content}
+          </Suspense>
           {active === "Dashboard" && <Notices user={user} />}
           {active === "Dashboard" && <NativeTools />}
         </main>
@@ -459,18 +485,18 @@ export default function Shell({ user, onLogout, onUserChange }) {
             }}
           >
             <Home size={20} />
-            Home
+            {t("home")}
           </button>
           <button
             aria-expanded={mobileMenu}
             onClick={() => setMobileMenu((v) => !v)}
           >
             <LayoutGrid size={20} />
-            Modules
+            {t("modules")}
           </button>
           <button onClick={onLogout}>
             <LogOut size={20} />
-            Logout
+            {t("logout")}
           </button>
         </nav>
       </div>

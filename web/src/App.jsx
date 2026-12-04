@@ -4,6 +4,7 @@ import { api } from "./api";
 import { session } from "./session.js";
 import Login from "./components/Login";
 import Shell from "./components/Shell";
+import { clearOfflineScope, configureOffline, syncOffline } from "./offline.js";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -18,7 +19,7 @@ export default function App() {
         : session.getToken();
       if (token) {
         const r = await api.get("/api/v1/auth/me");
-        if (session.getToken() === token) setUser(r.data);
+        if (session.getToken() === token) { configureOffline(r.data, () => session.getToken()); setUser(r.data); syncOffline((config) => api(config)).catch(() => {}); }
       }
     } catch (e) {
       if (e?.response?.status !== 401)
@@ -37,6 +38,7 @@ export default function App() {
       // Clear local credentials first so leaving the page mid-request cannot keep the session alive.
       const refreshToken = session.getRefreshToken?.();
       await stopPush().catch(()=>{});
+      await clearOfflineScope();
       await session.clearToken();
       if (refreshToken)
         await api
@@ -66,6 +68,9 @@ export default function App() {
       window.removeEventListener("gaint:session-storage-error", storageError);
     };
   }, []);
+  useEffect(() => {
+    if (user) configureOffline(user, () => session.getToken());
+  }, [user?.id, user?.tenant_id]);
   if (loading) return <div className="center">Loading GAINT Academy...</div>;
   if (error)
     return (
