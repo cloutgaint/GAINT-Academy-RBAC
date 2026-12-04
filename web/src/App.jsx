@@ -1,3 +1,4 @@
+import {stopPush} from "./push-registration.js";
 import React, { useEffect, useState } from "react";
 import { api } from "./api";
 import { session } from "./session.js";
@@ -35,6 +36,7 @@ export default function App() {
     try {
       // Clear local credentials first so leaving the page mid-request cannot keep the session alive.
       const refreshToken = session.getRefreshToken?.();
+      await stopPush().catch(()=>{});
       await session.clearToken();
       if (refreshToken)
         await api

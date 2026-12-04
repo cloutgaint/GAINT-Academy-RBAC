@@ -120,3 +120,23 @@ def set_preferences(p:Pref,u=Depends(read),db=Depends(get_db)):
     if not x:x=Preference(tenant_id=u.tenant_id,user_id=u.id);db.add(x)
     for k,v in p.model_dump().items():setattr(x,k,v)
     db.commit();return p
+
+class DeviceRegistration(BaseModel):
+    token:str=Field(min_length=20,max_length=255)
+
+@router.post("/device")
+def register_device(p:DeviceRegistration,u=Depends(read),db=Depends(get_db)):
+    from sqlalchemy import update
+    db.execute(update(PushSubscription).where(PushSubscription.device_token==p.token).values(active=False))
+    row=db.scalar(select(PushSubscription).where(PushSubscription.tenant_id==u.tenant_id,PushSubscription.user_id==u.id,PushSubscription.device_token==p.token))
+    if row:row.active=True
+    else:db.add(PushSubscription(tenant_id=u.tenant_id,user_id=u.id,device_token=p.token,platform="android",active=True))
+    db.commit()
+    return {"registered":True}
+
+@router.post("/device/revoke")
+def revoke_device(p:DeviceRegistration,u=Depends(read),db=Depends(get_db)):
+    from sqlalchemy import update
+    db.execute(update(PushSubscription).where(PushSubscription.tenant_id==u.tenant_id,PushSubscription.user_id==u.id,PushSubscription.device_token==p.token).values(active=False))
+    db.commit()
+    return {"registered":False}

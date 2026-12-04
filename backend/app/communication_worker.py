@@ -32,7 +32,7 @@ def deliver(db,d,m,u):
         if not phone:return "Skipped"
         url=os.environ["COMM_SMS_ENDPOINT"]
         if not url.startswith("https://"):raise ValueError("HTTPS required")
-        req=urllib.request.Request(url,data=json.dumps({"to":phone,"message":body}).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+os.environ["COMM_SMS_TOKEN"]})
+        req=urllib.request.Request(url,data=json.dumps({"to":phone,"message":body,"entity_id":os.environ["COMM_SMS_DLT_ENTITY"],"template_id":os.environ["COMM_SMS_DLT_TEMPLATE"],"sender_id":os.environ["COMM_SMS_DLT_SENDER"],"reference":str(d.id)}).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+os.environ["COMM_SMS_TOKEN"]})
         with urllib.request.urlopen(req,timeout=15) as r:
             if not 200<=r.status<300:raise RuntimeError("SMS rejected")
 def run_once(factory=SessionLocal,provider=deliver):
