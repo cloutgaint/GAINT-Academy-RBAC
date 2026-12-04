@@ -30,7 +30,7 @@ from .hr import router as hr_router, dashboard_data as hr_dashboard_data
 
 from .compliance import router as compliance_router, dashboard_data as auditor_dashboard_data
 from .communication import router as communication_router
-from .transport import router as transport_router
+from .transport import router as transport_router, sos_alert
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
     with SessionLocal() as db:
@@ -356,6 +356,7 @@ def create_sos(
         latitude=payload.latitude,longitude=payload.longitude,accuracy=0,
         source="SOS",tracking_context="SOS",status="EMERGENCY",
     ))
+    sos_alert(db,user)
     audit(db,user,"SOS_CREATE","sos",payload.message)
     db.commit(); db.refresh(event)
     return {"id":event.id,"status":event.status}

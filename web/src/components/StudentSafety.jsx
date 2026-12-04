@@ -5,6 +5,7 @@ import {currentLocation} from "../location.js";
 export default function StudentSafety(){
   const [loc,setLoc]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[consent,setConsent]=useState(false),[context,setContext]=useState("SCHOOL_HOURS");
   const mounted=useRef(false);
+  const [history,setHistory]=useState([]);
   useEffect(()=>{mounted.current=true;api.get("/api/v1/location/me").then(r=>{if(mounted.current)setLoc(r.data)}).catch(()=>{if(mounted.current)setError("Unable to load location status")});return()=>{mounted.current=false}},[]);
   async function share(sos=false){
     if(busy||!consent)return;
@@ -32,5 +33,5 @@ export default function StudentSafety(){
   <p><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> I agree to share my current location for this request.</label></p>
   <button type="button" disabled={!consent||busy} onClick={()=>share(false)}>Share current location</button>{" "}
   <button type="button" disabled={!consent||busy} onClick={()=>share(true)}>Send SOS</button>
-  <p>For immediate danger, contact local emergency services directly.</p></section></>
+  <p>For immediate danger, contact local emergency services directly.</p><button onClick={async()=>{try{const me=(await api.get("/api/v1/auth/me")).data;setHistory((await api.get("/api/v1/transport/students/"+me.id+"/history")).data)}catch(e){setError("Unable to load location history")}}}>Load my location history</button>{history.map((p,i)=><p key={i}>{p.recorded_at}: {p.latitude}, {p.longitude}</p>)}</section></>
 }

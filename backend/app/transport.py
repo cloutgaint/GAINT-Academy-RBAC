@@ -130,7 +130,11 @@ def position(id:int,p:Point,u=Depends(current_user),db=Depends(get_db)):
         if abs(dist-f.radius)<=p.accuracy:continue
         state="INSIDE" if dist<f.radius else "OUTSIDE"
         last=db.scalar(select(Crossing).where(Crossing.tenant_id==u.tenant_id,Crossing.vehicle_id==id,Crossing.fence_id==f.id).order_by(Crossing.id.desc()).limit(1))
-        if not last or last.state!=state:db.add(Crossing(tenant_id=u.tenant_id,vehicle_id=id,fence_id=f.id,state=state))
+        if not last or last.state!=state:
+            db.add(Crossing(tenant_id=u.tenant_id,vehicle_id=id,fence_id=f.id,state=state))
+            if last:
+                students=list(db.scalars(select(Allocation.student_id).where(Allocation.tenant_id==u.tenant_id,Allocation.vehicle_id==id)))
+                safety_alert(db,u.tenant_id,u.id,"Transport boundary update",f"Vehicle {v.registration}: {state.lower()} {f.name}.",students+guardians(db,u.tenant_id,students))
     db.commit();return {"id":row.id}
 @router.get("/vehicles/{id}/history")
 def history(id:int,u=Depends(current_user),db=Depends(get_db)):
@@ -237,3 +241,18 @@ def student_history(id:int,u=Depends(current_user),db=Depends(get_db)):
     rows=db.scalars(select(StudentLocation).where(StudentLocation.tenant_id==u.tenant_id,StudentLocation.student_user_id==id,StudentLocation.recorded_at>=now()-timedelta(days=7)).order_by(StudentLocation.id.desc()).limit(200))
     result=[{"latitude":r.latitude,"longitude":r.longitude,"recorded_at":r.recorded_at,"accuracy":r.accuracy} for r in rows]
     audit(db,u,"STUDENT_HISTORY_VIEW",id);db.commit();return result
+
+def safety_alert(db,tenant,sender,title,body,ids):
+    from .communication import Message,Delivery,Preference
+    targets=list(db.scalars(select(User).where(User.tenant_id==tenant,User.is_active.is_(True),User.id.in_(ids))))
+    if not targets:return
+    m=Message(tenant_id=tenant,sender_id=sender,title=title,body=body,due=now());db.add(m);db.flush()
+    for u in targets:
+        db.add(Delivery(tenant_id=tenant,message_id=m.id,user_id=u.id,channel="app"))
+        pref=db.scalar(select(Preference).where(Preference.tenant_id==tenant,Preference.user_id==u.id))
+        if pref and pref.push:db.add(Delivery(tenant_id=tenant,message_id=m.id,user_id=u.id,channel="push"))
+def guardians(db,tenant,students):
+    return list(db.scalars(select(ParentStudentLink.parent_user_id).where(ParentStudentLink.tenant_id==tenant,ParentStudentLink.student_user_id.in_(students))))
+def sos_alert(db,u):
+    ids=list(db.scalars(select(User.id).where(User.tenant_id==u.tenant_id,User.is_active.is_(True),User.role.in_(["Institution Admin","Campus Admin"]),User.campus_id==u.campus_id)))
+    safety_alert(db,u.tenant_id,u.id,"SOS assistance requested","Open the authorized safety workspace to review the incident.",ids+guardians(db,u.tenant_id,[u.id]))
