@@ -22,10 +22,11 @@ test("academic admission and published report download",async({page,request})=>{
  await post(path+"/publish",{});
  await login(page,"admin");await nav(page,"Admissions");
  await page.getByLabel("Applicant").fill("Browser applicant");
- await page.getByLabel("Email",{exact:true}).fill("browser-"+Date.now()+"@example.test");
+ const applicantEmail="browser-"+Date.now()+"@example.test";
+ await page.getByLabel("Email",{exact:true}).fill(applicantEmail);
  await page.getByLabel("Academic group").selectOption(String(group.id));
  await page.getByRole("button",{name:"Register application"}).click();
- const row=page.getByRole("row").filter({hasText:"Browser applicant"});await expect(row).toContainText("Pending");
+ const row=page.getByRole("row").filter({hasText:applicantEmail});await expect(row).toContainText("Pending");
  await row.getByRole("button",{name:"Approved",exact:true}).click();await expect(row).toContainText("Approved");
  await row.getByLabel("Initial password").fill("BrowserTest@12345");await row.getByRole("button",{name:"Enroll",exact:true}).click();await expect(row).toContainText("Enrolled");
  await page.locator(".topuser").getByRole("button",{name:"Logout"}).click();

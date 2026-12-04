@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -9,7 +9,9 @@ const workspaceId = createHash("sha256")
   .update(`${process.getuid?.() ?? "user"}:${workspaceRoot}`)
   .digest("hex")
   .slice(0, 12);
-process.env.ACADEMY_E2E_TEMP ||= path.join(tmpdir(), `gaint-academy-e2e-${workspaceId}`);
+process.env.ACADEMY_E2E_TEMP ||= process.argv.includes("--list")
+  ? path.join(tmpdir(), `gaint-academy-e2e-${workspaceId}-list`)
+  : mkdtempSync(path.join(tmpdir(), `gaint-academy-e2e-${workspaceId}-`));
 
 export const tempDir = process.env.ACADEMY_E2E_TEMP;
 export const evidenceDir = path.join(tempDir, "evidence");
