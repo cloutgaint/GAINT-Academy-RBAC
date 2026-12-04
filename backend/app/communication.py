@@ -140,3 +140,47 @@ def revoke_device(p:DeviceRegistration,u=Depends(read),db=Depends(get_db)):
     db.execute(update(PushSubscription).where(PushSubscription.tenant_id==u.tenant_id,PushSubscription.user_id==u.id,PushSubscription.device_token==p.token).values(active=False))
     db.commit()
     return {"registered":False}
+
+
+class ReceiptEvent(BaseModel):
+    delivery_id:int
+    status:Literal["Delivered","Undeliverable"]
+    event_id:str=Field(min_length=1,max_length=180)
+
+class ReceiptLog(Base):
+    __tablename__="communication_receipt_events"
+    __table_args__=(UniqueConstraint("channel","event_id"),)
+    id:Mapped[int]=mapped_column(primary_key=True)
+    channel:Mapped[str]=mapped_column(String(12))
+    event_id:Mapped[str]=mapped_column(String(180))
+    delivery_id:Mapped[int]
+
+from fastapi import Request, Header
+@router.post("/callbacks/{channel}")
+async def receipt(channel:Literal["sms","email"],request:Request,x_signature:str=Header(default=""),x_timestamp:str=Header(default=""),db=Depends(get_db)):
+    import os,hmac,hashlib,time
+    secret=os.getenv("COMM_"+channel.upper()+"_CALLBACK_SECRET")
+    if not secret:raise HTTPException(503,"Callback not configured")
+    try:
+        if abs(time.time()-int(x_timestamp))>300:raise ValueError()
+    except ValueError:raise HTTPException(401,"Invalid timestamp")
+    raw=await request.body()
+    if len(raw)>16384:raise HTTPException(413,"Payload too large")
+    expected=hmac.new(secret.encode(),x_timestamp.encode()+b"."+raw,hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected,x_signature):raise HTTPException(401,"Invalid signature")
+    try:p=ReceiptEvent.model_validate_json(raw)
+    except ValueError:raise HTTPException(422,"Invalid receipt")
+    d=db.scalar(select(Delivery).where(Delivery.id==p.delivery_id,Delivery.channel==channel).with_for_update())
+    if not d:raise HTTPException(404,"Unknown delivery")
+    previous=db.scalar(select(ReceiptLog).where(ReceiptLog.channel==channel,ReceiptLog.event_id==p.event_id))
+    if previous:
+        if previous.delivery_id!=d.id:raise HTTPException(409,"Event reference conflict")
+        return {"accepted":True}
+    if d.status not in {"Sent","Delivered","Undeliverable"}:raise HTTPException(409,"Delivery not submitted")
+    if d.status!="Delivered":d.status=p.status
+    db.add(ReceiptLog(channel=channel,event_id=p.event_id,delivery_id=d.id))
+    from sqlalchemy.exc import IntegrityError
+    try:db.commit()
+    except IntegrityError:
+        db.rollback();raise HTTPException(409,"Duplicate event")
+    return {"accepted":True}

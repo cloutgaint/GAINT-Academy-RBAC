@@ -66,3 +66,36 @@ def test_retry_backoff_and_limit():
         assert db.get(Delivery,did).status=="Failed"
         assert db.get(DeliveryRetry,did).attempts==3
     engine.dispose()
+
+
+from test_academic_workflows import scenario,PASSWORD
+
+def test_communication_tenant_scope(scenario):
+    _,_,users,tag=scenario
+    root="/api/v1/communication"
+    with TestClient(app) as c:
+        def auth(key):
+            r=c.post("/api/v1/auth/login",json={"email":users[key][1],"password":PASSWORD})
+            assert r.status_code==200
+            return {"Authorization":"Bearer "+r.json()["access_token"]}
+        admin,student,outsider=map(auth,["admin","student","outsider"])
+        payload={"title":tag,"body":"Private","recipient_ids":[users["student"][0]]}
+        r=c.post(root+"/messages",headers=admin,json=payload)
+        assert r.status_code==201,r.text
+        mid=r.json()["id"]
+        assert c.post(root+"/messages",headers=outsider,json=payload).status_code==422
+        assert not any(x["id"]==mid for x in c.get(root+"/inbox",headers=outsider).json())
+        assert not any(x["id"]==mid for x in c.get(root+"/sent",headers=outsider).json())
+        assert c.put(root+f"/inbox/{mid}/read",headers=outsider).status_code==404
+        assert any(x["id"]==mid for x in c.get(root+"/inbox",headers=student).json())
+
+def test_callback_signature(monkeypatch):
+    import time,json,hmac,hashlib
+    monkeypatch.setenv("COMM_SMS_CALLBACK_SECRET","local-test-only")
+    raw=json.dumps({"delivery_id":-1,"status":"Delivered","event_id":"test"}).encode()
+    ts=str(int(time.time()))
+    sig=hmac.new(b"local-test-only",ts.encode()+b"."+raw,hashlib.sha256).hexdigest()
+    with TestClient(app) as c:
+        path="/api/v1/communication/callbacks/sms"
+        assert c.post(path,content=raw,headers={"X-Timestamp":ts,"X-Signature":"bad"}).status_code==401
+        assert c.post(path,content=raw,headers={"X-Timestamp":ts,"X-Signature":sig}).status_code==404
