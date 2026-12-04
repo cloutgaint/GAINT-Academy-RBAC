@@ -392,3 +392,85 @@ class WorkflowAttachment(Base):
     content_type: Mapped[str]=mapped_column(String(100))
     content: Mapped[bytes]=mapped_column(LargeBinary)
     created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class FeeStructure(Base):
+    __tablename__="fee_structures"
+    __table_args__=(UniqueConstraint("tenant_id","code",name="uq_fee_structure_code"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    code: Mapped[str]=mapped_column(String(60))
+    name: Mapped[str]=mapped_column(String(180))
+    amount_paise: Mapped[int]=mapped_column()
+    installments: Mapped[int]=mapped_column(default=1)
+    late_fee_paise_per_day: Mapped[int]=mapped_column(default=0)
+    active: Mapped[bool]=mapped_column(Boolean,default=True)
+
+class FeeGroupAllocation(Base):
+    __tablename__="fee_group_allocations"
+    __table_args__=(UniqueConstraint("structure_id","group_id",name="uq_fee_group"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    structure_id: Mapped[int]=mapped_column(ForeignKey("fee_structures.id"),index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"),index=True)
+
+class FeeInstallment(Base):
+    __tablename__="fee_installments"
+    __table_args__=(UniqueConstraint("invoice_id","sequence",name="uq_invoice_installment"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    sequence: Mapped[int]=mapped_column()
+    amount_paise: Mapped[int]=mapped_column()
+    due_date: Mapped[str]=mapped_column(String(10))
+
+class FeeInvoicePlan(Base):
+    __tablename__="fee_invoice_plans"
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    structure_id: Mapped[int]=mapped_column(ForeignKey("fee_structures.id"),index=True)
+
+class FeePayment(Base):
+    __tablename__="fee_payments"
+    __table_args__=(UniqueConstraint("tenant_id","reference",name="uq_partial_payment_reference"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    amount_paise: Mapped[int]=mapped_column()
+    reference: Mapped[str]=mapped_column(String(120))
+    method: Mapped[str]=mapped_column(String(30))
+    recorded_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    status: Mapped[str]=mapped_column(String(20),default="Captured")
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class FeeAdjustment(Base):
+    __tablename__="fee_adjustments"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    kind: Mapped[str]=mapped_column(String(20))
+    amount_paise: Mapped[int]=mapped_column()
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+
+class FeeRefund(Base):
+    __tablename__="fee_refunds"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    payment_id: Mapped[int]=mapped_column(ForeignKey("fee_payments.id"),index=True)
+    amount_paise: Mapped[int]=mapped_column()
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+    reference: Mapped[str]=mapped_column(String(120),default="")
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+
+class ReconciliationRun(Base):
+    __tablename__="reconciliation_runs"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    statement_reference: Mapped[str]=mapped_column(String(120))
+    matched_count: Mapped[int]=mapped_column(default=0)
+    unmatched_count: Mapped[int]=mapped_column(default=0)
+    details: Mapped[str]=mapped_column(Text,default="")
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
