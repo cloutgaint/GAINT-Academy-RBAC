@@ -15,14 +15,12 @@ for(const role of roles){
   await page.getByLabel("Email address").fill(email);
   await page.locator("#login-password").fill("Password@123");
   await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  const shortcuts=page.getByRole("navigation",{name:"Mobile shortcuts"});
+  await expect(shortcuts.getByRole("button",{name:"Modules",exact:true})).toBeVisible();
   const nav=page.getByRole("navigation",{name:"Role navigation"});
   for(const item of items){
-   await expect(nav).toBeAttached();
-   if(!(await nav.isVisible())){
-    await page.getByRole("navigation",{name:"Mobile shortcuts"})
-      .getByRole("button",{name:"Modules",exact:true}).click();
-   }
-   await expect(nav).toBeVisible();
+   const toggle=page.getByRole("button",{name:"Open navigation",exact:true});
+   if(await toggle.isVisible())await toggle.click();
    await nav.getByRole("button",{name:item,exact:true}).click();
    await expect(page.locator("#main-content")).toHaveAttribute("aria-label",item);
   }
