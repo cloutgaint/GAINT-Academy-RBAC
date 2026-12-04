@@ -191,3 +191,23 @@ def listing(kind:str,u=Depends(read),db=Depends(get_db)):
     m={"controls":Control,"evidence":Evidence,"findings":Finding}.get(kind)
     if not m:raise HTTPException(404,"Unknown module")
     return [data(x) for x in db.scalars(rows(db,u,m).order_by(m.id.desc()).limit(500))]
+
+
+def dashboard_data(db,u,pages):
+    from sqlalchemy import func
+    from .permissions import allowed
+    cards=[]
+    def add(page,label,model,*filters):
+        if page in pages and allowed(db,u,page,"view"):
+            n=db.scalar(select(func.count()).select_from(model).where(model.tenant_id==u.tenant_id,*filters))
+            cards.append({"page":page,"label":label,"value":n,"hint":"Institution records"})
+    add("Audit Trail","Audit events",Audit)
+    add("Compliance","Compliance controls",Control)
+    add("Compliance","Compliant controls",Control,Control.status=="Compliant")
+    add("Compliance","Noncompliant controls",Control,Control.status=="Noncompliant")
+    add("Evidence","Pending evidence",Evidence,Evidence.status=="Pending")
+    add("Evidence","Verified evidence",Evidence,Evidence.status=="Verified")
+    add("Exception Reports","Open findings",Finding,Finding.status!="Closed")
+    add("Exception Reports","High risk findings",Finding,Finding.status!="Closed",Finding.likelihood*Finding.impact>=15)
+    add("Exception Reports","Overdue findings",Finding,Finding.status!="Closed",Finding.due<date.today().isoformat())
+    return {"title":"Auditor dashboard","subtitle":"Live compliance and audit metrics","cards":cards,"quick_actions":pages,"type":"auditor"}

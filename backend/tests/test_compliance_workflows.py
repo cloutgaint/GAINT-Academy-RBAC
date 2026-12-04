@@ -24,3 +24,20 @@ def test_compliance_workflow():
         r=c.post(root+"/integrity/seal",headers=admin)
         assert r.status_code==200 and r.json()["valid"]
         assert c.get(root+"/integrity",headers=auditor).json()["valid"]
+
+        dashboard=c.get("/api/v1/dashboard",headers=auditor)
+        assert dashboard.status_code==200,dashboard.text
+        assert dashboard.json()["type"]=="auditor"
+        assert next(x["value"] for x in dashboard.json()["cards"] if x["label"]=="Compliance controls")>=1
+        from datetime import date
+        from base64 import b64encode
+        r=c.post(root+"/evidence",headers=admin,json={"control_id":cid,"name":"Test evidence","content_base64":b64encode(b"%PDF-1.4 test").decode()})
+        assert r.status_code==201,r.text
+        eid=r.json()["id"]
+        assert c.put(root+f"/evidence/{eid}",headers=admin,json={"status":"Verified","review":"Self review"}).status_code==403
+        assert c.get(root+f"/evidence/{eid}/download",headers=auditor).content==b"%PDF-1.4 test"
+        r=c.post(root+"/findings",headers=admin,json={"control_id":cid,"title":"Access gap","description":"Review required","likelihood":4,"impact":5,"owner":"Administrator","due":date.today().isoformat(),"corrective_action":"Review access"})
+        assert r.status_code==201,r.text
+        fid=r.json()["id"]
+        assert c.put(root+f"/findings/{fid}",headers=admin,json={"status":"Closed","resolution":"Invalid transition"}).status_code==409
+        assert c.put(root+f"/findings/{fid}",headers=admin,json={"status":"In progress","resolution":"Started"}).status_code==200

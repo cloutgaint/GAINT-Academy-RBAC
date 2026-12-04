@@ -28,7 +28,7 @@ from .role_workflows import router as role_workflows_router
 
 from .hr import router as hr_router, dashboard_data as hr_dashboard_data
 
-from .compliance import router as compliance_router
+from .compliance import router as compliance_router, dashboard_data as auditor_dashboard_data
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
     with SessionLocal() as db:
@@ -114,6 +114,8 @@ def module_access(page: str, user: User = Depends(require_op("session.read")), d
 @app.get("/api/v1/dashboard")
 def dashboard(user: User = Depends(require_op("session.read")), db:Session=Depends(get_db)):
     pages=[p for p in visible_menu(db,user) if p!="Dashboard"]
+    if user.role=="Auditor":
+        return auditor_dashboard_data(db,user,pages)
     if user.role=="HR":
         return hr_dashboard_data(db,user,pages)
     st=scoped_records(user).where(Record.module.in_(pages)).subquery()
