@@ -64,7 +64,7 @@ PAGE_POLICY = {
         "Reports": {"export"},
         "Users & Roles": {"create", "update", "delete", "manage_users"},
         "Institution Settings": {"create", "update", "delete", "manage_branding", "onboard"},
-        "Audit": {"view", "export"},
+        "Audit": {"view", "export", "update"},
     },
     "Teacher": {
         "My Classes": {"view"},
