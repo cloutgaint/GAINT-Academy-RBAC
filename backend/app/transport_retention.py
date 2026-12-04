@@ -12,4 +12,13 @@ def run_once():
         db.execute(delete(StudentLocation).where(StudentLocation.recorded_at<cutoff,StudentLocation.tracking_context!="SOS"))
         db.commit()
 if __name__=="__main__":
-    run_once()
+    import time,logging
+    from .transport import escalate
+    logging.basicConfig(level=logging.INFO)
+    while True:
+        try:
+            run_once()
+            with SessionLocal() as db:
+                escalate(db);db.commit()
+        except Exception:logging.exception("Safety maintenance failed")
+        time.sleep(60)

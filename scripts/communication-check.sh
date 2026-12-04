@@ -40,5 +40,5 @@ wait_ready "$COMM_WEB_URL" "$WEB_PID" "$TMP/web.log"
 cd "$TMP"
 npm install --no-save @playwright/test@1.56.1
 npx playwright install chromium
-cp "$ROOT/web/e2e/communication.spec.cjs" .
-npx playwright test communication.spec.cjs --workers=1 --reporter=line --output="$COMM_EVIDENCE/playwright" | tee "$COMM_EVIDENCE/browser.log"
+cp "$ROOT/web/e2e/communication.spec.cjs" "$ROOT/web/e2e/transport.spec.cjs" .
+npx playwright test communication.spec.cjs transport.spec.cjs --workers=1 --reporter=line --output="$COMM_EVIDENCE/playwright" | tee "$COMM_EVIDENCE/browser.log"

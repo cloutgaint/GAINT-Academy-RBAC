@@ -16,7 +16,7 @@ export default function StudentSafety(){
       const position=await currentLocation();
       if(!mounted.current||!token||session.getToken()!==token)return;
       if(sos)await api.post("/api/v1/sos",{latitude:position.latitude,longitude:position.longitude,message:"Student requested assistance"});
-      else await api.post("/api/v1/location/update",{...position,source:"MOBILE",tracking_context:context,status:"ACTIVE"});
+      else {const me=(await api.get("/api/v1/auth/me")).data;await api.put("/api/v1/transport/students/"+me.id+"/consent",{enabled:true});await api.post("/api/v1/location/update",{...position,source:"MOBILE",tracking_context:context,status:"ACTIVE"});}
       if(!mounted.current)return;
       setNotice(sos?"SOS recorded. This does not guarantee emergency response.":"Location shared successfully.");
       setConsent(false);
@@ -33,5 +33,5 @@ export default function StudentSafety(){
   <p><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> I agree to share my current location for this request.</label></p>
   <button type="button" disabled={!consent||busy} onClick={()=>share(false)}>Share current location</button>{" "}
   <button type="button" disabled={!consent||busy} onClick={()=>share(true)}>Send SOS</button>
-  <p>For immediate danger, contact local emergency services directly.</p><button onClick={async()=>{try{const me=(await api.get("/api/v1/auth/me")).data;setHistory((await api.get("/api/v1/transport/students/"+me.id+"/history")).data)}catch(e){setError("Unable to load location history")}}}>Load my location history</button>{history.map((p,i)=><p key={i}>{p.recorded_at}: {p.latitude}, {p.longitude}</p>)}</section></>
+  <button onClick={async()=>{try{const me=(await api.get("/api/v1/auth/me")).data;await api.put("/api/v1/transport/students/"+me.id+"/consent",{enabled:false});setConsent(false);setNotice("Tracking consent revoked")}catch(e){setError("Unable to revoke consent")}}}>Revoke tracking consent</button><p>For immediate danger, contact local emergency services directly.</p><button onClick={async()=>{try{const me=(await api.get("/api/v1/auth/me")).data;setHistory((await api.get("/api/v1/transport/students/"+me.id+"/history")).data)}catch(e){setError("Unable to load location history")}}}>Load my location history</button>{history.map((p,i)=><p key={i}>{p.recorded_at}: {p.latitude}, {p.longitude}</p>)}</section></>
 }

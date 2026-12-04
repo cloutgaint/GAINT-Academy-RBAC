@@ -256,3 +256,43 @@ def guardians(db,tenant,students):
 def sos_alert(db,u):
     ids=list(db.scalars(select(User.id).where(User.tenant_id==u.tenant_id,User.is_active.is_(True),User.role.in_(["Institution Admin","Campus Admin"]),User.campus_id==u.campus_id)))
     safety_alert(db,u.tenant_id,u.id,"SOS assistance requested","Open the authorized safety workspace to review the incident.",ids+guardians(db,u.tenant_id,[u.id]))
+
+class TrackingConsent(Base):
+    __tablename__="transport_tracking_consent"
+    __table_args__=(UniqueConstraint("tenant_id","student_id","actor_id"),)
+    id:Mapped[int]=mapped_column(primary_key=True)
+    tenant_id:Mapped[int]
+    student_id:Mapped[int]
+    actor_id:Mapped[int]
+    expires_at:Mapped[datetime]
+class ConsentIn(BaseModel):
+    enabled:bool
+@router.put("/students/{id}/consent")
+def consent(id:int,p:ConsentIn,u=Depends(current_user),db=Depends(get_db)):
+    if u.role=="Student" and id==u.id:ensure(db,u,("My Safety","view"))
+    elif u.role=="Parent / Guardian" and u.id in guardians(db,u.tenant_id,[id]):ensure(db,u,("Live Location","view"))
+    else:raise HTTPException(403,"Consent owner required")
+    student=db.get(User,id)
+    if not student or student.tenant_id!=u.tenant_id or student.role!="Student" or not student.is_active:raise HTTPException(404,"Student not found")
+    r=db.scalar(select(TrackingConsent).where(TrackingConsent.tenant_id==u.tenant_id,TrackingConsent.student_id==id,TrackingConsent.actor_id==u.id))
+    if not r:r=TrackingConsent(tenant_id=u.tenant_id,student_id=id,actor_id=u.id,expires_at=now());db.add(r)
+    r.expires_at=now()+timedelta(hours=8) if p.enabled else now()
+    audit(db,u,"TRACKING_CONSENT_GRANT" if p.enabled else "TRACKING_CONSENT_REVOKE",id);db.commit()
+    return {"enabled":p.enabled}
+def require_tracking_consent(db,u):
+    ids=set(db.scalars(select(TrackingConsent.actor_id).where(TrackingConsent.tenant_id==u.tenant_id,TrackingConsent.student_id==u.id,TrackingConsent.expires_at>now())))
+    linked=set(guardians(db,u.tenant_id,[u.id]))
+    if u.id not in ids or (linked and not linked.intersection(ids)):raise HTTPException(403,"Active student and linked guardian consent required")
+class Escalation(Base):
+    __tablename__="transport_sos_escalation"
+    sos_id:Mapped[int]=mapped_column(primary_key=True)
+    escalated_at:Mapped[datetime]=mapped_column(default=now)
+def escalate(db):
+    q=select(SosEvent).outerjoin(Escalation,Escalation.sos_id==SosEvent.id).where(SosEvent.status=="OPEN",SosEvent.created_at<=now()-timedelta(minutes=5),Escalation.sos_id.is_(None)).limit(100)
+    for e in db.scalars(q):
+        locked=db.scalar(select(SosEvent).where(SosEvent.id==e.id,SosEvent.status=="OPEN").with_for_update(skip_locked=True))
+        if not locked or db.get(Escalation,e.id):continue
+        ids=list(db.scalars(select(User.id).where(User.tenant_id==e.tenant_id,User.role=="Institution Admin",User.is_active.is_(True))))
+        if not ids:continue
+        safety_alert(db,e.tenant_id,e.student_user_id,"Unacknowledged SOS","An SOS has been open for at least five minutes. Review the safety workspace.",ids)
+        db.add(Escalation(sos_id=e.id))

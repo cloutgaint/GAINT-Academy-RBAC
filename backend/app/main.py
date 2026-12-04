@@ -30,7 +30,7 @@ from .hr import router as hr_router, dashboard_data as hr_dashboard_data
 
 from .compliance import router as compliance_router, dashboard_data as auditor_dashboard_data
 from .communication import router as communication_router
-from .transport import router as transport_router, sos_alert
+from .transport import router as transport_router, sos_alert, require_tracking_consent
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
     with SessionLocal() as db:
@@ -254,7 +254,8 @@ def update_location(
     user:User=Depends(require_op("safety.location.share")),
     db:Session=Depends(get_db),
 ):
-    allowed_contexts={"TRANSPORT","SCHOOL_HOURS","FIELD_TRIP","SOS"}
+    require_tracking_consent(db,user)
+    allowed_contexts={"TRANSPORT","SCHOOL_HOURS","FIELD_TRIP"}
     if payload.tracking_context not in allowed_contexts:
         raise HTTPException(400,"Tracking context is not allowed")
     row=StudentLocation(
