@@ -25,6 +25,9 @@ ALL = {ADMIN, TEACHER, STUDENT, PARENT, ACCOUNTS, HR, CAMPUS, AUDITOR}
 ACAD = {ADMIN, TEACHER, STUDENT, PARENT}
 
 EXPECTED = {
+    "identity.self": ALL, "identity.verify": {ADMIN,CAMPUS,TEACHER,HR},
+    "documents.read": ALL, "documents.submit": ALL-{AUDITOR}, "documents.review": {ADMIN},
+
     "transport.read": {ADMIN,CAMPUS,STUDENT,PARENT},
     "transport.manage": {ADMIN,CAMPUS},
     "transport.history": {ADMIN,CAMPUS,STUDENT,PARENT},

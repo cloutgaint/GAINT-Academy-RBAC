@@ -55,6 +55,12 @@ def _op(audience, *permissions, summary=""):
 
 
 OPERATIONS = {
+    "identity.self": _op(ALL, ("Identity & Documents","view"), summary="Own identity credential"),
+    "identity.verify": _op({ADMIN,CAMPUS,TEACHER,HR}, ("Identity & Documents","track"), summary="Verify identity credential"),
+    "documents.read": _op(ALL, ("Identity & Documents","view"), summary="Read scoped documents"),
+    "documents.submit": _op(ALL-{AUDITOR}, ("Identity & Documents","submit"), summary="Submit own document"),
+    "documents.review": _op({ADMIN}, ("Identity & Documents","approve"), summary="Review documents"),
+
     "transport.read": _op({ADMIN,CAMPUS,STUDENT,PARENT}, ("Transport","view"), summary="Read scoped vehicles and routes"),
     "transport.manage": _op({ADMIN,CAMPUS}, ("Transport","update"), summary="Manage transport and SOS"),
     "transport.history": _op({ADMIN,CAMPUS,STUDENT,PARENT}, ("Transport","update"), ("My Safety","view"), ("Live Location","view"), summary="Read authorized student history"),

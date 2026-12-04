@@ -1,3 +1,4 @@
+import IdentityDocuments from "./IdentityDocuments";
 import Transport from "./Transport";
 import Communication from "./Communication";
 import ComplianceWorkspace from "./ComplianceWorkspace";
@@ -273,6 +274,8 @@ export default function Shell({ user, onLogout, onUserChange }) {
     );
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
     content = <ParentTracking />;
+  } else if (active === "Identity & Documents") {
+    content = <IdentityDocuments key={user.id+":"+user.tenant_id+":"+user.campus_id} user={user}/>;
   } else if (active === "Transport") {
     content = <Transport key={user.tenant_id+":"+user.campus_id} user={user}/>;
   } else if (user.role === "Campus Admin" && active === "Live Safety Map") {

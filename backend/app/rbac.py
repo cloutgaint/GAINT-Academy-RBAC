@@ -160,6 +160,14 @@ PAGE_POLICY = {
 }
 
 
+for _role,_menu in ROLE_MENUS.items():
+    _menu.append("Identity & Documents")
+    _actions={"view"}
+    if _role!="Auditor":_actions.add("submit")
+    if _role in {"Institution Admin","Campus Admin","Teacher","HR"}:_actions.add("track")
+    if _role=="Institution Admin":_actions.add("approve")
+    PAGE_POLICY[_role]["Identity & Documents"]=_actions
+
 def get_role_menu(role: str):
     return ROLE_MENUS.get(role, ["Dashboard"])
 
