@@ -1,0 +1,2 @@
+# Resume Phase 19
+Inspect full repository and prior CI results. First verify checkout, PDF receipt and staff reconciliation with mocked provider tests and actual regression execution. Then implement online partial payments, provider refunds with independent approval and idempotency, transaction history, retry management, native checkout and browser tests. Review migrations and concurrency. Live credentials and physical device unavailable. Do not deploy or advance phase. No tests executed in this session.

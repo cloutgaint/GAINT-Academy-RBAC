@@ -110,6 +110,24 @@ def payment_status(iid:int,u=Depends(require_op("finance.pay")),db=Depends(get_d
     rec=db.scalar(select(FeeReceipt).where(FeeReceipt.invoice_id==i.id,FeeReceipt.tenant_id==u.tenant_id))
     return {"status":"Paid" if rec else "Pending","receipt_id":rec.id if rec else None}
 
+@router.post("/invoices/{iid}/reconcile")
+def reconcile_order(iid:int,u=Depends(require_op("finance.manage")),db=Depends(get_db)):
+    i=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==u.tenant_id))
+    if not i:raise HTTPException(404,"Invoice not found")
+    orders=list(db.scalars(select(GatewayOrder).where(GatewayOrder.invoice_id==iid,GatewayOrder.tenant_id==u.tenant_id)))
+    if not orders:raise HTTPException(404,"Gateway order not found")
+    captured=[]
+    for o in orders:
+        data=gateway("orders/"+o.id+"/payments")
+        for p in data.get("items",[]):
+            if p.get("status")=="captured":
+                if p.get("order_id")!=o.id:raise HTTPException(409,"Provider order mismatch")
+                captured.append((o,p))
+    if len(captured)>1:raise HTTPException(409,"Multiple captures require independent review")
+    if not captured:return {"status":"Pending"}
+    settle(db,*captured[0])
+    return {"status":"Paid"}
+
 @router.get("/invoices/{iid}/receipt.pdf")
 def receipt_pdf(iid:int,u=Depends(require_op("finance.invoices.read")),db=Depends(get_db)):
     if u.role in {"Student","Parent / Guardian"}:i=payable_invoice(db,u,iid)
