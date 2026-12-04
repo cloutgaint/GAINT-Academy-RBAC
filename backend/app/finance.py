@@ -3,6 +3,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func
+from xml.sax.saxutils import escape
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .models import FeeInvoice, FeeReceipt, User, ParentStudentLink, Audit, FeeStructure, FeeGroupAllocation, FeeInstallment, FeeInvoicePlan, FeePayment, FeeAdjustment, FeeRefund, ReconciliationRun, AcademicAllocation, AcademicGroup
@@ -42,10 +43,11 @@ def create_invoice(p:InvoiceIn,user:User=Depends(require_op("finance.invoices.cr
 
 @router.post("/invoices/{iid}/receipt",status_code=201)
 def receipt(iid:int,p:ReceiptIn,user:User=Depends(require_op("finance.receipts.create")),db:Session=Depends(get_db)):
-    i=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id))
+    i=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id).with_for_update())
     if not i:raise HTTPException(404,"Invoice not found")
     ref=p.reference.strip()
     if not ref:raise HTTPException(422,"Reference required")
+    if any(invoice_totals(db,user.tenant_id,iid)):raise HTTPException(409,"Use the ledger payment workflow for adjusted or partially paid invoices")
     rec=FeeReceipt(tenant_id=user.tenant_id,invoice_id=iid,reference=ref,recorded_by=user.id)
     db.add(rec);db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="MANUAL_PAYMENT_RECORD",resource=f"invoice:{iid}",details="Full invoice amount manually confirmed"))
     try:db.commit()
@@ -108,14 +110,15 @@ def bulk_generate(p:BulkFeeIn,user:User=Depends(require_op("finance.manage")),db
     db.add(Audit(tenant_id=user.tenant_id,actor=user.email,action="BULK_FEE_GENERATE",resource=f"group:{p.group_id}",details=f"generated={generated}"));db.commit();return {"generated":generated}
 
 def invoice_totals(db,tenant_id,iid):
+    legacy=db.scalar(select(FeeInvoice.amount_paise).join(FeeReceipt,FeeReceipt.invoice_id==FeeInvoice.id).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==tenant_id,FeeReceipt.tenant_id==tenant_id)) or 0
     paid=db.scalar(select(func.coalesce(func.sum(FeePayment.amount_paise),0)).where(FeePayment.tenant_id==tenant_id,FeePayment.invoice_id==iid,FeePayment.status=="Captured")) or 0
     adjustments=db.scalar(select(func.coalesce(func.sum(FeeAdjustment.amount_paise),0)).where(FeeAdjustment.tenant_id==tenant_id,FeeAdjustment.invoice_id==iid,FeeAdjustment.status=="Approved")) or 0
     refunded=db.scalar(select(func.coalesce(func.sum(FeeRefund.amount_paise),0)).join(FeePayment,FeePayment.id==FeeRefund.payment_id).where(FeeRefund.tenant_id==tenant_id,FeePayment.invoice_id==iid,FeeRefund.status=="Completed")) or 0
-    return int(paid),int(adjustments),int(refunded)
+    return int(paid)+int(legacy),int(adjustments),int(refunded)
 
 @router.get("/invoices/{iid}/balance")
 def invoice_balance(iid:int,user:User=Depends(require_op("finance.invoices.read")),db:Session=Depends(get_db)):
-    invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id))
+    invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id).with_for_update())
     if not invoice:raise HTTPException(404,"Invoice not found")
     if user.role=="Student" and invoice.student_id!=user.id:raise HTTPException(404,"Invoice not found")
     if user.role=="Parent / Guardian" and not db.scalar(select(ParentStudentLink.id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.student_user_id==invoice.student_id,ParentStudentLink.tenant_id==user.tenant_id)):raise HTTPException(404,"Invoice not found")
@@ -150,6 +153,8 @@ class AdjustmentIn(BaseModel):
 def adjustment(iid:int,p:AdjustmentIn,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
     invoice=db.scalar(select(FeeInvoice).where(FeeInvoice.id==iid,FeeInvoice.tenant_id==user.tenant_id))
     if not invoice or p.amount_paise>=invoice.amount_paise:raise HTTPException(422,"Invalid invoice adjustment")
+    paid,adjusted,refunded=invoice_totals(db,user.tenant_id,iid)
+    if p.amount_paise>invoice.amount_paise-paid-adjusted+refunded:raise HTTPException(409,"Adjustment exceeds outstanding amount")
     row=FeeAdjustment(tenant_id=user.tenant_id,invoice_id=iid,created_by=user.id,status="Approved",**p.model_dump());db.add(row);db.commit();return {"id":row.id,"status":row.status}
 
 class RefundIn(BaseModel):
@@ -172,6 +177,8 @@ class RefundDecision(BaseModel):
 def decide_refund(rid:int,p:RefundDecision,user:User=Depends(require_op("finance.manage")),db:Session=Depends(get_db)):
     row=db.scalar(select(FeeRefund).where(FeeRefund.id==rid,FeeRefund.tenant_id==user.tenant_id))
     if not row:raise HTTPException(404,"Refund not found")
+    if (row.status,p.status) not in {("Pending","Approved"),("Pending","Rejected"),("Approved","Completed")}:raise HTTPException(409,"Invalid refund transition")
+    if p.status=="Approved" and row.created_by==user.id:raise HTTPException(403,"Refund requires independent approval")
     if p.status=="Completed" and not p.reference.strip():raise HTTPException(422,"Completion reference required")
     row.status=p.status;row.reference=p.reference.strip();db.commit();return {"status":row.status}
 
@@ -187,9 +194,11 @@ def reconcile(p:ReconcileIn,user:User=Depends(require_op("finance.manage")),db:S
 @router.get("/reports/summary")
 def finance_report(user:User=Depends(require_op("finance.report")),db:Session=Depends(get_db)):
     invoices=db.scalars(select(FeeInvoice).where(FeeInvoice.tenant_id==user.tenant_id)).all();billed=sum(x.amount_paise for x in invoices)
+    legacy=sum(db.scalars(select(FeeInvoice.amount_paise).join(FeeReceipt,FeeReceipt.invoice_id==FeeInvoice.id).where(FeeInvoice.tenant_id==user.tenant_id,FeeReceipt.tenant_id==user.tenant_id)).all())
     collected=db.scalar(select(func.coalesce(func.sum(FeePayment.amount_paise),0)).where(FeePayment.tenant_id==user.tenant_id,FeePayment.status=="Captured")) or 0
     adjusted=db.scalar(select(func.coalesce(func.sum(FeeAdjustment.amount_paise),0)).where(FeeAdjustment.tenant_id==user.tenant_id,FeeAdjustment.status=="Approved")) or 0
     refunded=db.scalar(select(func.coalesce(func.sum(FeeRefund.amount_paise),0)).where(FeeRefund.tenant_id==user.tenant_id,FeeRefund.status=="Completed")) or 0
+    collected+=legacy
     return {"invoice_count":len(invoices),"billed_paise":billed,"collected_paise":int(collected),"adjusted_paise":int(adjusted),"refunded_paise":int(refunded),"net_outstanding_paise":billed-int(adjusted)-int(collected)+int(refunded)}
 
 @router.get("/payments/{payment_id}/receipt.pdf")
@@ -200,5 +209,5 @@ def official_receipt(payment_id:int,user:User=Depends(require_op("finance.report
     from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer
     from reportlab.lib.styles import getSampleStyleSheet
     from fastapi.responses import Response
-    buf=BytesIO();styles=getSampleStyleSheet();story=[Paragraph("GAINT Academy — Official Fee Receipt",styles["Title"]),Spacer(1,12),Paragraph(f"Receipt: PAY-{payment.id}",styles["BodyText"]),Paragraph(f"Invoice: {invoice.title} #{invoice.id}",styles["BodyText"]),Paragraph(f"Amount: INR {payment.amount_paise/100:.2f}",styles["BodyText"]),Paragraph(f"Reference: {payment.reference}",styles["BodyText"]),Paragraph(f"Method: {payment.method}",styles["BodyText"]),Paragraph(f"Recorded: {payment.created_at.isoformat()}",styles["BodyText"])];SimpleDocTemplate(buf).build(story)
+    buf=BytesIO();styles=getSampleStyleSheet();story=[Paragraph("GAINT Academy — Official Fee Receipt",styles["Title"]),Spacer(1,12),Paragraph(f"Receipt: PAY-{payment.id}",styles["BodyText"]),Paragraph(f"Invoice: {escape(invoice.title)} #{invoice.id}",styles["BodyText"]),Paragraph(f"Amount: INR {payment.amount_paise/100:.2f}",styles["BodyText"]),Paragraph(f"Reference: {escape(payment.reference)}",styles["BodyText"]),Paragraph(f"Method: {payment.method}",styles["BodyText"]),Paragraph(f"Recorded: {payment.created_at.isoformat()}",styles["BodyText"])];SimpleDocTemplate(buf).build(story)
     return Response(buf.getvalue(),media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="fee-receipt-{payment.id}.pdf"',"Cache-Control":"private, no-store"})

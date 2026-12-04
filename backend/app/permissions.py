@@ -82,6 +82,8 @@ OPERATIONS = {
     "safety.child.track": _op({PARENT}, ("Live Location", "track"), summary="Track linked child"),
     "safety.monitor": _op({ADMIN, CAMPUS}, ("Live Safety Map", "track"), ("Transport", "track"), summary="Campus live-location monitor"),
     # Finance
+    "finance.manage": _op({ADMIN, ACCOUNTS}, ("Fees & Payments", "update"), ("Fees", "update"), summary="Manage fee structures and ledger"),
+    "finance.report": _op({ADMIN, ACCOUNTS}, ("Fees & Payments", "export"), ("Finance Reports", "export"), summary="Finance reporting and receipts"),
     "finance.students": _op({ADMIN, ACCOUNTS}, ("Fees & Payments", "create"), ("Fees", "create"), summary="List billable students"),
     "finance.invoices.read": _op({ADMIN, ACCOUNTS, STUDENT, PARENT}, ("Fees & Payments", "view"), ("Fees", "view"), summary="Read fee invoices in scope"),
     "finance.invoices.create": _op({ADMIN, ACCOUNTS}, ("Fees & Payments", "create"), ("Fees", "create"), summary="Raise fee invoice"),
