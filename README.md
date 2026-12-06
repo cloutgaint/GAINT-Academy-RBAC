@@ -106,3 +106,13 @@ This build removes generic CRUD controls from read-only roles and enforces the s
 
 and record mutation checks.
 
+## Phase 22–23 verification
+
+Current results and remaining release requirements are recorded in
+[Phase 22–23 acceptance](docs/phase22-23-acceptance.md). Use Python 3.12 with
+`backend/requirements-testing.txt` and locked npm dependencies for regression.
+On Windows, run `scripts/phase22-23-acceptance.ps1 -Python <python.exe>`;
+on Unix, run `bash scripts/phase22-23-acceptance.sh`. These commands run local
+fixtures and do not establish physical-device, live-provider or institution UAT
+acceptance.
+

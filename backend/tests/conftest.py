@@ -2,10 +2,18 @@ import os
 import secrets
 import tempfile
 import atexit
+import sys
 
 # Set before application imports; never use an existing application database.
 _test_dir = tempfile.TemporaryDirectory(prefix="gaint-tests-")
-atexit.register(_test_dir.cleanup)
+def _cleanup_test_database():
+    # Windows cannot remove SQLite files while pooled connections are open.
+    database = sys.modules.get("app.database")
+    if database is not None:
+        database.engine.dispose()
+    _test_dir.cleanup()
+
+atexit.register(_cleanup_test_database)
 if os.environ.get("ACADEMY_TEST_POSTGRES"):
     from sqlalchemy.engine import make_url
     url=make_url(os.environ["ACADEMY_TEST_POSTGRES"])

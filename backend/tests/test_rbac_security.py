@@ -9,7 +9,7 @@
 import re
 import uuid
 import pytest
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -77,7 +77,9 @@ def route_operation(route: APIRoute):
 
 
 def api_routes():
-    return [r for r in app.routes if isinstance(r, APIRoute)]
+    # Included routers are lazy in current FastAPI. Effective contexts retain
+    # mounted prefixes and inclusion-level dependency guards.
+    return [r for r in iter_route_contexts(app.routes) if isinstance(r.original_route, APIRoute)]
 
 
 def guarded_routes():
@@ -113,6 +115,13 @@ def uniq(prefix="t"):
 
 
 # --------------------------------------------------------------- registry
+
+def test_route_discovery_covers_openapi_contract():
+    discovered = {(method.lower(), route.path_format) for route in api_routes() for method in route.methods}
+    documented = {(method, path) for path, operations in app.openapi()["paths"].items()
+                  for method in operations if method in {"get", "post", "put", "patch", "delete", "head", "options"}}
+    assert documented <= discovered, documented - discovered
+
 
 def test_every_route_is_guarded_or_allowlisted():
     unguarded = []

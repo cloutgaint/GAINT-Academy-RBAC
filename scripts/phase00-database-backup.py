@@ -34,12 +34,18 @@ def sqlite_snapshot(connection: sqlite3.Connection) -> dict:
     ).fetchall()
     tables = [name for kind, name, _ in schema if kind == "table"]
     counts = {}
+    contents = {}
     for table in tables:
         quoted = table.replace('"', '""')
         counts[table] = connection.execute(
             f'SELECT COUNT(*) FROM "{quoted}"'
         ).fetchone()[0]
-    return {"integrity": integrity, "schema": schema, "row_counts": counts}
+        # Compare values as well as counts. Sort row digests so physical row
+        # ordering does not affect verification, while retaining duplicates.
+        rows = connection.execute(f'SELECT * FROM "{quoted}"')
+        digests = sorted(hashlib.sha256(repr(tuple(row)).encode("utf-8")).digest() for row in rows)
+        contents[table] = hashlib.sha256(b"".join(digests)).hexdigest()
+    return {"integrity": integrity, "schema": schema, "row_counts": counts, "content_sha256": contents}
 
 
 def sqlite_path(database_url: str, project_root: Path) -> Path:
@@ -87,6 +93,7 @@ def backup_sqlite(database_url: str, output_dir: Path, project_root: Path) -> di
         "integrity": restored_snapshot["integrity"],
         "table_count": len(restored_snapshot["row_counts"]),
         "row_counts": restored_snapshot["row_counts"],
+        "content_sha256": restored_snapshot["content_sha256"],
     }
 
 
@@ -125,6 +132,7 @@ def backup_postgres(database_url: str, output_dir: Path) -> dict:
         raise RuntimeError("PostgreSQL DATABASE_URL has no database name")
 
     backup_path = output_dir / "database.dump"
+    source_snapshot = postgres_snapshot(database_url)
     run(["pg_dump", "--format=custom", "--file", str(backup_path), database_url])
     run(["pg_restore", "--list", str(backup_path)])
 
@@ -141,11 +149,9 @@ def backup_postgres(database_url: str, output_dir: Path) -> dict:
             "pg_restore", "--exit-on-error", "--no-owner", "--no-privileges",
             "--dbname", restore_url, str(backup_path),
         ])
-        table_count = int(run([
-            "psql", restore_url, "--no-align", "--tuples-only", "--command",
-            "SELECT COUNT(*) FROM information_schema.tables "
-            "WHERE table_schema='public' AND table_type='BASE TABLE';",
-        ], capture=True))
+        restored_snapshot = postgres_snapshot(restore_url)
+        if source_snapshot != restored_snapshot:
+            raise RuntimeError("PostgreSQL restored schema or row contents did not match the source snapshot; ensure source writes are paused")
     finally:
         if created:
             run(["dropdb", "--if-exists", f"--maintenance-db={maintenance_url}", restore_database])
@@ -156,8 +162,35 @@ def backup_postgres(database_url: str, output_dir: Path) -> dict:
         "backup_file": backup_path.name,
         "sha256": sha256(backup_path),
         "restore_test": "passed",
-        "table_count": table_count,
+        "table_count": len(restored_snapshot["row_counts"]),
+        "row_counts": restored_snapshot["row_counts"],
+        "content_sha256": restored_snapshot["content_sha256"],
+        "schema_verified": True,
     }
+
+
+def postgres_snapshot(database_url: str) -> dict:
+    """Compare public schema and row contents, not merely successful restore exit.
+
+    Source writes must be paused for the snapshot and dump interval. This is an
+    offline acceptance check; sorting complete tables is intentionally thorough.
+    """
+    def query(sql):
+        return run(["psql", database_url, "--no-psqlrc", "--no-align", "--tuples-only",
+                    "--set", "ON_ERROR_STOP=1", "--command", sql], capture=True)
+
+    tables = json.loads(query("SELECT COALESCE(json_agg(tablename ORDER BY tablename), '[]'::json) FROM pg_tables WHERE schemaname='public'"))
+    columns = json.loads(query("SELECT COALESCE(json_agg(json_build_array(table_name,column_name,ordinal_position,column_default,is_nullable,data_type,character_maximum_length,numeric_precision,numeric_scale,udt_schema,udt_name) ORDER BY table_name,ordinal_position), '[]'::json) FROM information_schema.columns WHERE table_schema='public'"))
+    constraints = json.loads(query("SELECT COALESCE(json_agg(json_build_array(t.relname,c.conname,pg_get_constraintdef(c.oid)) ORDER BY t.relname,c.conname), '[]'::json) FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='public'"))
+    indexes = json.loads(query("SELECT COALESCE(json_agg(indexdef ORDER BY tablename,indexname), '[]'::json) FROM pg_indexes WHERE schemaname='public'"))
+    counts, contents = {}, {}
+    for table in tables:
+        quoted = table.replace('"', '""')
+        rows = query(f'COPY (SELECT to_jsonb(t)::text FROM public."{quoted}" t ORDER BY to_jsonb(t)::text COLLATE "C") TO STDOUT')
+        counts[table] = int(query(f'SELECT COUNT(*) FROM public."{quoted}"'))
+        contents[table] = hashlib.sha256(rows.encode("utf-8")).hexdigest()
+    return {"columns": columns, "constraints": constraints, "indexes": indexes,
+            "row_counts": counts, "content_sha256": contents}
 
 
 def main() -> None:

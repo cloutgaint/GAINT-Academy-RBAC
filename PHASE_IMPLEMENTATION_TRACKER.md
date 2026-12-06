@@ -1,6 +1,6 @@
 # GAINT Academy phase tracker
 
-Status date: 2026-12-04. `Implemented` means source/workflow exists; external gates require infrastructure, hardware, legal, UAT or management evidence.
+Status date: 2026-12-06. `Implemented` means source/workflow exists; external gates require infrastructure, hardware, legal, UAT or management evidence.
 
 | Phase | Scope | Status |
 |---:|---|---|
@@ -19,8 +19,12 @@ Status date: 2026-12-04. `Implemented` means source/workflow exists; external ga
 | 17–19 | Safety/identity/payments | Implemented; provider/device acceptance external |
 | 20 | Offline/sync/languages | Implemented; reviewed domain translations/device acceptance external |
 | 21 | Debug APK | Verified build/package; physical-device acceptance external |
-| 22–23 | E2E/security/performance/UAT | Harness implemented; final load/security/UAT external |
+| 22–23 | E2E/security/performance/UAT | Local regression verified: browser 26/26; SQLite 610 pass + 1 PostgreSQL-only skip; PostgreSQL 611/611; 24 institution/role cases; dependency remediation/audits, local load and content-verified restores passed. Production workload/SLOs, independent assessment, DPDP evidence, live providers, physical devices and institution UAT remain open |
 | 24 | Signed APK/AAB | Workflow/version/listing/privacy prepared; blocked by approved API, organization keystore and approval |
 | 25 | Documentation/handover | Package implemented; formal acceptance signatures external |
 
 External gates must not be represented as production-approved until signed evidence is attached.
+
+Phase 22–23 evidence: [acceptance record](docs/phase22-23-acceptance.md),
+[remaining requirements](docs/phase23-external-acceptance.md), and machine-readable
+reports under `artifacts/phase23-*`. Overall acceptance is not complete.

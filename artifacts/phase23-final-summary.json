@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-06",
+  "branch": "main",
+  "overall_acceptance": "open",
+  "automated": {
+    "sqlite": {
+      "tests": 611,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "postgresql": {
+      "tests": 611,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "backend_audit_known_vulnerabilities": 0,
+  "remaining_requirements": "docs/phase23-external-acceptance.md"
+}

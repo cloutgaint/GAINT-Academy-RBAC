@@ -7,6 +7,7 @@ if (!process.argv.includes("--list")) prepare();
 
 const apiUrl = "http://127.0.0.1:8199";
 const webUrl = "http://127.0.0.1:5179";
+const python = process.env.PYTHON || path.resolve("..", ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 const env = {
   ...process.env,
   DATABASE_URL: `sqlite:///${path.join(tempDir, "acceptance.db")}`,
@@ -49,7 +50,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8199",
+      command: `"${python}" -m uvicorn app.main:app --host 127.0.0.1 --port 8199`,
       cwd: path.resolve("..", "backend"),
       url: `${apiUrl}/health`,
       env,
