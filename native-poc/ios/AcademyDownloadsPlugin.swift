@@ -9,7 +9,7 @@ public class AcademyDownloadsPlugin: CAPPlugin, CAPBridgedPlugin, QLPreviewContr
     public let jsName = "AcademyDownloads"
     public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
     private var file: URL?
-    private var preview: QLPreviewController?
+    private var preview: UIViewController?
     private var observer: NSObjectProtocol?
     private let limit = 20 * 1024 * 1024
     private let types = ["pdf":"application/pdf","csv":"text/csv","txt":"text/plain","json":"application/json","png":"image/png","jpg":"image/jpeg","jpeg":"image/jpeg","webp":"image/webp","mp4":"video/mp4","mp3":"audio/mpeg","docx":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","xlsx":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","pptx":"application/vnd.openxmlformats-officedocument.presentationml.presentation"]
@@ -50,13 +50,26 @@ public class AcademyDownloadsPlugin: CAPPlugin, CAPBridgedPlugin, QLPreviewContr
                 try FileManager.default.createDirectory(at: self.root, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
                 let url = self.root.appendingPathComponent(name)
                 try data.write(to: url, options: [.atomic, .completeFileProtection])
-                guard QLPreviewController.canPreview(url as NSURL) else { self.cleanup(); call.reject("Unsupported document preview"); return }
+                guard call.getString("action") == "share" || QLPreviewController.canPreview(url as NSURL) else { self.cleanup(); call.reject("Unsupported document preview"); return }
                 self.file = url
-                let controller = QLPreviewController()
-                controller.dataSource = self
-                controller.delegate = self
-                self.preview = controller
-                host.present(controller, animated: true) { call.resolve(["opened": true, "filename": name]) }
+                if call.getString("action") == "share" {
+                    let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+                    controller.popoverPresentationController?.sourceView = host.view
+                    controller.popoverPresentationController?.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+                    controller.completionWithItemsHandler = { [weak self] _, completed, _, error in
+                        self?.cleanup()
+                        if error != nil { call.reject("Document sharing failed") }
+                        else { call.resolve(["opened": true, "shared": completed, "filename": name]) }
+                    }
+                    self.preview = controller
+                    host.present(controller, animated: true)
+                } else {
+                    let controller = QLPreviewController()
+                    controller.dataSource = self
+                    controller.delegate = self
+                    self.preview = controller
+                    host.present(controller, animated: true) { call.resolve(["opened": true, "filename": name]) }
+                }
             } catch { self.cleanup(); call.reject("Unable to open private document") }
         }
     }
