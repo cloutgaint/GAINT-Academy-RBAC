@@ -1,10 +1,3 @@
-import IdentityDocuments from "./IdentityDocuments";
-import Transport from "./Transport";
-import Communication from "./Communication";
-import ComplianceWorkspace from "./ComplianceWorkspace";
-import HRWorkspace from "./HRWorkspace";
-import AcademicWorkflows from "./AcademicWorkflows";
-import AcademicResults from "./AcademicResults";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
@@ -19,26 +12,34 @@ import {
 import { api } from "../api";
 import Dashboard from "./Dashboard";
 import RoleModule from "./RoleModule";
-import LiveSafetyMap from "./LiveSafetyMap";
-import Audit from "./Audit";
-import StudentSafety from "./StudentSafety";
-import NativeTools from "./NativeTools";
-import InstitutionSettings from "./InstitutionSettings";
-import AccountAdmin from "./AccountAdmin";
-import Academic from "./Academic";
-import AcademicItems from "./AcademicItems";
-import Notices from "./Notices";
-import Finance from "./Finance";
-import FinanceLedger from "./FinanceLedger";
-import Operations from "./Operations";
 import AccessControl, { PermissionMatrix } from "./AccessControl";
-import RoleWorkflows from "./RoleWorkflows";
 import {backgroundTracking} from "../background-tracking.js";
 import { session } from "../session.js";
 import {stopPush, configurePush, consumePushNavigation} from "../push-registration.js";
 import { clearOfflineScope, emitStatus, offlineStatus, resolveOfflineConflicts, syncOffline } from "../offline.js";
 import { getLanguage, setLanguage, t } from "../i18n.js";
 
+
+const IdentityDocuments = lazy(() => import("./IdentityDocuments"));
+const Transport = lazy(() => import("./Transport"));
+const Communication = lazy(() => import("./Communication"));
+const ComplianceWorkspace = lazy(() => import("./ComplianceWorkspace"));
+const HRWorkspace = lazy(() => import("./HRWorkspace"));
+const AcademicWorkflows = lazy(() => import("./AcademicWorkflows"));
+const AcademicResults = lazy(() => import("./AcademicResults"));
+const LiveSafetyMap = lazy(() => import("./LiveSafetyMap"));
+const Audit = lazy(() => import("./Audit"));
+const StudentSafety = lazy(() => import("./StudentSafety"));
+const NativeTools = lazy(() => import("./NativeTools"));
+const InstitutionSettings = lazy(() => import("./InstitutionSettings"));
+const AccountAdmin = lazy(() => import("./AccountAdmin"));
+const Academic = lazy(() => import("./Academic"));
+const AcademicItems = lazy(() => import("./AcademicItems"));
+const Notices = lazy(() => import("./Notices"));
+const Finance = lazy(() => import("./Finance"));
+const FinanceLedger = lazy(() => import("./FinanceLedger"));
+const Operations = lazy(() => import("./Operations"));
+const RoleWorkflows = lazy(() => import("./RoleWorkflows"));
 const ParentTracking = lazy(() => import("./ParentTracking"));
 
 const BRAND_VARS = {
@@ -142,12 +143,14 @@ export default function Shell({ user, onLogout, onUserChange }) {
   }, [user.id, user.tenant_id, user.campus_id]);
   // A remembered institution/campus may differ from the login response; trust the token.
   useEffect(() => {
+    let live = true;
+    const expected = session.getToken();
     api
       .get("/api/v1/auth/me")
       .then((r) => {
         const m = r.data;
         if (
-          onUserChange &&
+          live && session.getToken() === expected && onUserChange &&
           (m.tenant_id !== user.tenant_id ||
             m.campus_id !== user.campus_id ||
             m.role !== user.role)
@@ -155,6 +158,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
           onUserChange(m);
       })
       .catch(() => {});
+    return () => { live = false; };
   }, []);
   async function switchScope(tenant_id, campus_id) {
     if (switchLock.current) return;
