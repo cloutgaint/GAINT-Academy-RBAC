@@ -23,7 +23,7 @@ test("student identity QR, administrator verification and document lifecycle",as
  await expect(p.getByAltText("Temporary identity QR")).toBeVisible();
  await expect(p.getByRole("button",{name:"Print identity"})).toBeVisible();
  await expect(p.getByRole("button",{name:"Verify identity or certificate"})).toHaveCount(0);
- await p.getByLabel("Category").selectOption("Academic");
+ await p.locator("form").filter({has:p.getByRole("button",{name:"Upload document",exact:true})}).getByLabel("Category",{exact:true}).selectOption("Academic");
  await p.getByLabel("Document",{exact:true}).setInputFiles({name:"capture.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=","base64")});
  const upload=p.waitForResponse(r=>r.url().endsWith("/identity-documents/documents")&&r.request().method()==="POST");
  await p.getByRole("button",{name:"Upload document"}).click();
