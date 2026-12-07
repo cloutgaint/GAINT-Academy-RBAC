@@ -282,6 +282,8 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
     row = db.scalar(scoped_query(db, user, kind).where(RoleWorkflow.id == workflow_id)) if kind in KINDS else None
     if not row:
         raise HTTPException(404, "Workflow not found")
+    if kind in {"EXAM_ATTEMPT", "MATERIAL_PROGRESS"}:
+        raise HTTPException(409, "Recorded academic outcomes cannot be edited")
     creator_edit = row.created_by == user.id and row.status in {"Draft", "Pending", "Proposed", "Active"}
     recipient_action = row.assigned_to == user.id and (
         (payload.status == "Read" and row.kind in {"MESSAGE", "NOTIFICATION"}) or
@@ -293,6 +295,12 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
     changes = payload.model_dump(exclude_unset=True)
     if changes.get("status") and changes["status"] not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
+    if row.kind in {"MATERIAL", "ONLINE_EXAM"}:
+        group_id = changes.get("group_id", row.group_id)
+        if not group_id:
+            raise HTTPException(422, "Academic group is required")
+        if user.role == "Teacher" and not db.scalar(select(AcademicAllocation.group_id).where(AcademicAllocation.tenant_id == user.tenant_id, AcademicAllocation.user_id == user.id, AcademicAllocation.group_id == group_id)):
+            raise HTTPException(403, "Academic group is not assigned to teacher")
     if row.kind == "ONLINE_EXAM":
         if row.status == "Published" and any(key in changes for key in ("data", "group_id", "starts_at", "ends_at")):
             raise HTTPException(409, "Published examination questions and schedule cannot be changed")
@@ -313,6 +321,8 @@ def delete_workflow(kind: str, workflow_id: int, user: User = Depends(require_op
     row = db.scalar(scoped_query(db, user, kind).where(RoleWorkflow.id == workflow_id)) if kind in KINDS else None
     if not row:
         raise HTTPException(404, "Workflow not found")
+    if kind in {"EXAM_ATTEMPT", "MATERIAL_PROGRESS"} or (kind in {"ONLINE_EXAM", "MATERIAL"} and row.status != "Draft"):
+        raise HTTPException(409, "Recorded academic outcomes and non-draft learning records cannot be deleted")
     if user.role != "Institution Admin" and not (row.created_by == user.id and row.status in {"Draft", "Pending", "Proposed"}):
         raise HTTPException(403, "Workflow cannot be deleted")
     db.delete(row); audit(db, user, f"{kind}_DELETE", f"workflow:{workflow_id}"); db.commit()
