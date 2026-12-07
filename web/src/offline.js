@@ -1,3 +1,4 @@
+import {validateAttendancePayload} from "./attendance-input.js";
 const DB_NAME = "gaint-academy-offline-v1";
 let context = null;
 const CACHEABLE = /^\/api\/v1\/(?:dashboard|navigation|notices|institutions|academic\/groups|records|communication\/inbox)(?:\/|\?|$)/;
@@ -90,7 +91,7 @@ function urlOf(config) {
 }
 export function configureOffline(user, getToken) {
   const id = user ? `v2:${user.tenant_id}:${user.id}:${user.campus_id ?? ""}:${user.role}` : null;
-  if (context?.id !== id || context?.token !== getToken?.()) context = id ? {id, getToken, token: getToken(), key: null, syncing: null} : null;
+  if (context?.id !== id || context?.token !== getToken?.()) context = id ? {id, role: user.role, getToken, token: getToken(), key: null, syncing: null} : null;
   emitStatus().catch(() => {});
 }
 export function refreshOfflineToken(expected, next) {
@@ -116,12 +117,16 @@ export async function cachedResponse(config) {
   return {data: await decrypt(ctx, row.cipher, id), savedAt: row.savedAt};
 }
 export function canQueue(config) {
-  return authorized(config) && String(config.method || "").toLowerCase() === "post" && QUEUEABLE.test(config.url || "");
+  return authorized(config) && String(config.method || "").toLowerCase() === "post" && QUEUEABLE.test(config.url || "") && (!config.url.endsWith("/attendance") || ["Teacher", "Institution Admin"].includes(context.role));
 }
 export async function queueRequest(config) {
   if (!canQueue(config)) throw new Error("Request cannot be queued in this session");
   const ctx = context, id = `${ctx.id}:${crypto.randomUUID()}`;
-  const payload = {method: "post", url: config.url, data: config.data, headers: {"Idempotency-Key": id}, createdAt: Date.now(), attempts: 0};
+  let data = typeof config.data === "string" ? JSON.parse(config.data) : config.data;
+  if (config.url.endsWith("/attendance")) {
+    data = validateAttendancePayload(data);
+  }
+  const payload = {method: "post", url: config.url, data, headers: {"Idempotency-Key": config.headers?.["Idempotency-Key"] || id}, createdAt: Date.now(), attempts: 0};
   const cipher = await encrypt(ctx, payload, id);
   await transact("queue", "readwrite", s => s.put({id, scope: ctx.id, status: "Pending", cipher}), ctx);
   await emitStatus();
@@ -133,16 +138,26 @@ async function queueRows(ctx = context) {
   requireLive(ctx);
   return rows.filter(row => row.scope === ctx.id);
 }
-export async function syncOffline(send) {
+async function queuedRequest(ctx, row) {
+  const request = await decrypt(ctx, row.cipher, row.id);
+  if (typeof request.data === "string") request.data = JSON.parse(request.data);
+  return request;
+}
+export async function syncOffline(send, {online = navigator.onLine} = {}) {
   const ctx = context;
-  if (!live(ctx) || !navigator.onLine) return;
+  if (!live(ctx) || !online) return;
   if (ctx.syncing) return ctx.syncing;
   ctx.syncing = (async () => {
-    for (const row of await queueRows(ctx)) {
-      if (row.status === "Conflict") continue;
+    const blocked = new Set();
+    const entries = await Promise.all((await queueRows(ctx)).map(async row => ({row, request: await queuedRequest(ctx, row)})));
+    entries.sort((a, b) => a.request.createdAt - b.request.createdAt);
+    for (const {row, request} of entries) {
       requireLive(ctx);
-      const request = await decrypt(ctx, row.cipher, row.id);
+      const entity = request.url.endsWith("/attendance") ? `${request.url}:${request.data.student_id}:${request.data.day}` : row.id;
+      if (row.status === "Conflict") { blocked.add(entity); continue; }
+      if (blocked.has(entity)) continue;
       if (Date.now() - request.createdAt > 7 * 86400000) {
+        blocked.add(entity);
         await transact("queue", "readwrite", s => s.put({...row, status: "Conflict"}), ctx);
         continue;
       }
@@ -151,14 +166,16 @@ export async function syncOffline(send) {
         // The API interceptor verifies this guard immediately before attaching credentials.
         await send({...request, _offlineReplay: true, _offlineGuard: () => requireLive(ctx)});
         await transact("queue", "readwrite", s => s.delete(row.id), ctx);
+        window.dispatchEvent(new CustomEvent("gaint:offline-synced", {detail: {url: request.url}}));
       } catch (error) {
         requireLive(ctx);
         const status = error?.response?.status;
-        const conflict = [401, 403, 409, 422].includes(status);
+        const conflict = [400, 401, 403, 404, 409, 410, 422].includes(status);
+        if (conflict) blocked.add(entity);
         request.attempts++;
         const cipher = await encrypt(ctx, request, row.id);
         await transact("queue", "readwrite", s => s.put({...row, status: conflict ? "Conflict" : "Failed", cipher}), ctx);
-        if (!error?.response || status === 401 || status === 403) break;
+        if (!conflict || status === 401 || status === 403) break;
       }
     }
     await emitStatus();
@@ -191,6 +208,21 @@ export async function resolveOfflineConflicts(strategy = "server") {
   for (const row of (await queueRows(ctx)).filter(row => row.status === "Conflict")) {
     await transact("queue", "readwrite", s => strategy === "retry" ? s.put({...row, status: "Pending"}) : s.delete(row.id), ctx);
   }
+  await emitStatus();
+}
+export async function pendingAttendance(groupId) {
+  const ctx = context, url = `/api/v1/academic/groups/${Number(groupId)}/attendance`, result = [];
+  for (const row of await queueRows(ctx)) {
+    const request = await queuedRequest(ctx, row);
+    if (request.url === url) result.push({id: row.id, sync_status: row.status, ...request.data});
+  }
+  return result;
+}
+export async function discardOfflineEntry(id) {
+  const ctx = context;
+  const row = (await queueRows(ctx)).find(item => item.id === id);
+  if (!row) throw new Error("Pending record not found in this session");
+  await transact("queue", "readwrite", s => s.delete(id), ctx);
   await emitStatus();
 }
 export async function offlineStatus() {

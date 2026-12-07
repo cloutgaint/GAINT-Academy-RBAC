@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import {pendingAttendance, discardOfflineEntry} from "../offline.js";
+import {validateAttendancePayload} from "../attendance-input.js";
 export default function Academic({ user, title }) {
   const admin = user.role === "Institution Admin",
     write = admin || user.role === "Teacher",
@@ -12,6 +14,9 @@ export default function Academic({ user, title }) {
     [rows, setRows] = useState([]),
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState([]), [baselineReady, setBaselineReady] = useState(false);
+  const selectedGroup = useRef(gid);
+  selectedGroup.current = gid;
   const [form, setForm] = useState({
       name: "",
       code: "",
@@ -28,36 +33,53 @@ export default function Academic({ user, title }) {
   }
   async function detail(id) {
     if (!id) return;
-    setRows(
-      (await api.get("/api/v1/academic/groups/" + id + "/attendance")).data,
-    );
-    if (roster)
-      setStudents(
-        (await api.get("/api/v1/academic/groups/" + id + "/students")).data,
-      );
+    const attendance = (await api.get("/api/v1/academic/groups/" + id + "/attendance")).data;
+    const queued = await pendingAttendance(id);
+    const members = roster ? (await api.get("/api/v1/academic/groups/" + id + "/students")).data : [];
+    if (selectedGroup.current !== id) return;
+    setRows(attendance);
+    setBaselineReady(true);
+    setPending(queued);
+    if (roster) setStudents(members);
   }
   useEffect(() => {
     load().catch(() => setMsg("Unable to load academic groups"));
   }, []);
   useEffect(() => {
     setRows([]);
+    setPending([]);
+    setBaselineReady(false);
     setStudents([]);
     setStudent("");
     detail(gid).catch(() => setMsg("Unable to load group"));
+  }, [gid]);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => { if (gid) pendingAttendance(gid).then(items => {if(active)setPending(items)}).catch(() => {}); };
+    const synced = event => { if (event.detail.url === `/api/v1/academic/groups/${gid}/attendance`) detail(gid).then(() => {if(active)setMsg("Attendance synchronized with the server")}).catch(() => {if(active)setMsg("Synchronized; refresh to view server records")}); };
+    window.addEventListener("gaint:offline-status", refresh);
+    window.addEventListener("gaint:offline-synced", synced);
+    refresh();
+    return () => {active = false; window.removeEventListener("gaint:offline-status", refresh); window.removeEventListener("gaint:offline-synced", synced);};
   }, [gid]);
   async function run(fn) {
     setBusy(true);
     setMsg("");
     try {
-      await fn();
-      await load();
+      const response = await fn();
+      if (response?.data?.offline_queued) {
+        setPending(await pendingAttendance(gid));
+        setMsg("Attendance saved on this device. Pending synchronization; keep the app open when connection returns.");
+        return;
+      }
+      if (!showAttendance) await load();
       await detail(gid);
       setMsg("Saved successfully");
     } catch (e) {
       setMsg(
         typeof e.response?.data?.detail === "string"
           ? e.response.data.detail
-          : "Request failed",
+          : e.message || "Request failed",
       );
     } finally {
       setBusy(false);
@@ -158,11 +180,12 @@ export default function Academic({ user, title }) {
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
-              api.post("/api/v1/academic/groups/" + gid + "/attendance", {
+              api.post("/api/v1/academic/groups/" + gid + "/attendance", validateAttendancePayload({
                 student_id: Number(student),
                 day,
                 status,
-              }),
+                expected_status: rows.find(row => row.student_id === Number(student) && row.day === day)?.status ?? null,
+              }), {headers: {"Idempotency-Key": crypto.randomUUID()}}),
             );
           }}
         >
@@ -198,9 +221,12 @@ export default function Academic({ user, title }) {
               ))}
             </select>
           </label>
-          <button disabled={busy}>Save attendance</button>
+          <button disabled={busy || !baselineReady || pending.some(item => item.student_id === Number(student) && item.day === day)}>Save attendance</button>
+          {!baselineReady && <p>Open this group's attendance while connected before recording offline.</p>}
+          {pending.some(item => item.student_id === Number(student) && item.day === day) && <p>This mark is pending. Synchronize or review it before entering another change.</p>}
         </form>
       )}
+      {gid && pending.length > 0 && <section aria-label="Pending attendance"><h3>Attendance awaiting synchronization</h3><p>These marks are stored on this device and are not yet confirmed by the server. Conflicts require reviewing the latest server record. Removing a local copy does not undo a mark that may already have reached the server.</p><ul>{pending.map(item => <li key={item.id}>{students.find(s => s.id === item.student_id)?.name || `Student ${item.student_id}`} · {item.day} · {item.status} — {item.sync_status}<button disabled={busy} onClick={() => run(async () => {await discardOfflineEntry(item.id);})}>Remove local copy</button></li>)}</ul></section>}
       {gid && showAttendance && (
         <div className="table-scroll">
           <table>

@@ -16,6 +16,7 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  if (!navigator.onLine && !config._offlineReplay && canQueue(config)) config.adapter = async () => ({data: {offline_queued: true, sync_id: await queueRequest(config)}, status: 202, statusText: "Queued offline", headers: {}, config});
   return config;
 });
 
@@ -51,5 +52,3 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
-window.addEventListener("online", () => syncOffline((config) => api(config)).catch(() => {}));

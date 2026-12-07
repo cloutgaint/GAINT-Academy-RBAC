@@ -35,3 +35,5 @@ APK and browser regression are pending user execution; the earlier full results
 above must not be applied to later source changes.
 
 Latest M07/M08 follow-up: Android push/deep-link lifecycle and scoped offline/Keystore source implemented; 65 web unit tests and build passed. Full native compilation, new backend provider test, actual FCM receipt, physical Keystore validation and iOS remain pending. See [acceptance handoff](docs/mobile-push-offline-acceptance.md); Phase 22-23 is not complete.
+
+Offline attendance: source implementation and 78 unit tests/build verified; seven API and two browser acceptance cases pending Python 3.12. Foreground sync, native/institution UAT and schema rollout review remain open. Resume with [offline attendance handoff](docs/offline-attendance-acceptance.md). No deployment.

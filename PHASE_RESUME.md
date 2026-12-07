@@ -30,3 +30,5 @@ main, preserve concurrent changes, and do not deploy. Overall acceptance remains
 open until those requirements are implemented and evidenced.
 
 Push/offline follow-up (2026-12-07): 65 web unit tests and build passed. Android push lifecycle, authenticated inbox deep links, scoped offline replay and Keystore encryption source added. Native/API/provider/iOS acceptance stays open; resume with docs/mobile-push-offline-acceptance.md commands. No deployment.
+
+Offline attendance: source implementation and 78 unit tests/build verified; seven API and two browser acceptance cases pending Python 3.12. Foreground sync, native/institution UAT and schema rollout review remain open. Resume with [offline attendance handoff](docs/offline-attendance-acceptance.md). No deployment.

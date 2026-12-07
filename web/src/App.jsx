@@ -6,6 +6,7 @@ import { session } from "./session.js";
 import Login from "./components/Login";
 import Shell from "./components/Shell";
 import { clearOfflineScope, configureOffline, syncOffline } from "./offline.js";
+import {startAutomaticSync} from "./automatic-sync.js";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -32,6 +33,8 @@ export default function App() {
     }
   }
   async function logout() {
+    // Capture and invalidate the scope before React unmounts the signed-in UI.
+    const offlineCleanup = clearOfflineScope().then(() => null, error => error);
     await backgroundTracking.stop().catch(()=>{});
     setLoading(true);
     setUser(null);
@@ -40,7 +43,7 @@ export default function App() {
       // Clear local credentials first so leaving the page mid-request cannot keep the session alive.
       const refreshToken = session.getRefreshToken?.();
       await stopPush().catch(()=>{});
-      try { await clearOfflineScope(); }
+      try { const cleanupError = await offlineCleanup; if (cleanupError) throw cleanupError; }
       finally { await session.clearToken(); configurePush(null); }
       if (refreshToken)
         await api
@@ -78,6 +81,7 @@ export default function App() {
   useEffect(() => {
     configureOffline(user, () => session.getToken());
     configurePush(user);
+    if (user) return startAutomaticSync({sync: options => syncOffline(config => api(config), options), events: window, document, network: globalThis.Capacitor?.Plugins?.Network});
   }, [user?.id, user?.tenant_id, user?.campus_id, user?.role]);
   if (loading) return <div className="center">Loading GAINT Academy...</div>;
   if (error)

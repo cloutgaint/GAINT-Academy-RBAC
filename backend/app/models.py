@@ -152,6 +152,16 @@ class AcademicAllocation(Base):
     user_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
     tenant_id: Mapped[int]=mapped_column(index=True)
 
+class AttendanceSyncReceipt(Base):
+    __tablename__="attendance_sync_receipts"
+    __table_args__=(UniqueConstraint("tenant_id","user_id","request_key",name="uq_attendance_sync_request"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    user_id: Mapped[int]=mapped_column(index=True)
+    request_key: Mapped[str]=mapped_column(String(255))
+    fingerprint: Mapped[str]=mapped_column(String(64))
+    response_json: Mapped[str]=mapped_column(Text)
+
 class AttendanceEntry(Base):
     __tablename__="attendance_entries"
     __table_args__=(UniqueConstraint("group_id","student_id","day",name="uq_daily_attendance"),)

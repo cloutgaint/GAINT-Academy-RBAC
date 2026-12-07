@@ -5,11 +5,11 @@ import * as offline from "../src/offline.js";
 globalThis.indexedDB = indexedDB;
 globalThis.window = new EventTarget();
 Object.defineProperty(globalThis, "navigator", {value: {onLine: true}, configurable: true});
-const user = {id: 7, tenant_id: 3, campus_id: 2, role: "Student"};
+const user = {id: 7, tenant_id: 3, campus_id: 2, role: "Teacher"};
 let token;
 const get = () => token;
 const config = (url = "/api/v1/dashboard", method = "get") => ({url, method, headers: {Authorization: `Bearer ${token}`}});
-const mutation = () => config("/api/v1/academic/groups/4/attendance", "post");
+const mutation = () => ({...config("/api/v1/academic/groups/4/attendance", "post"), data: {student_id: 7, day: "2026-12-01", status: "Present", expected_status: null}});
 async function rows(store) {
   const db = await new Promise((resolve, reject) => { const r = indexedDB.open("gaint-academy-offline-v1", 1); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
   return new Promise((resolve, reject) => {const tx = db.transaction(store), r = tx.objectStore(store).getAll(); tx.oncomplete = () => {db.close(); resolve(r.result)}; tx.onerror = () => reject(tx.error)});
@@ -24,7 +24,7 @@ test("concurrent encryption uses one nonexportable key and never stores plaintex
 });
 test("tenant, user, campus and role are isolated", async () => {
   await offline.cacheResponse(config(), {private: true});
-  for (const change of [{tenant_id: 4}, {id: 8}, {campus_id: 8}, {role: "Teacher"}]) {
+  for (const change of [{tenant_id: 4}, {id: 8}, {campus_id: 8}, {role: "Student"}]) {
     offline.configureOffline({...user, ...change}, get); assert.equal(await offline.cachedResponse(config()), null);
   }
   offline.configureOffline(user, get); assert.equal((await offline.cachedResponse(config())).data.private, true);
@@ -42,7 +42,7 @@ test("logout invalidates pending encryption and clears stored keys", async () =>
   offline.configureOffline(user, get); assert.equal(await offline.cachedResponse(config()), null);
 });
 test("replay is single flight and excludes bearer credentials", async () => {
-  await offline.queueRequest({...mutation(), data: {present: true}});
+  await offline.queueRequest({...mutation(), data: {...mutation().data, status: "Late"}});
   let calls = 0;
   const send = async request => { calls++; assert.equal(request.headers.Authorization, undefined); request._offlineGuard(); await new Promise(resolve => setTimeout(resolve, 5)); };
   await Promise.all([offline.syncOffline(send), offline.syncOffline(send)]);
@@ -103,4 +103,47 @@ test("logout clears the user's other campus and role partitions", async () => {
   offline.configureOffline(user, get);
   assert.equal(await offline.cachedResponse(config()), null);
   assert.equal((await rows("keys")).length, 0);
+});
+
+test("attendance keeps the original request key after an uncertain network result", async () => {
+  const request = {...mutation(), headers: {...mutation().headers, "Idempotency-Key": "original-server-attempt"}};
+  await offline.queueRequest(request);
+  const queued = await offline.pendingAttendance(4);
+  assert.equal(queued.length, 1); assert.equal(queued[0].status, "Present");
+  await offline.syncOffline(async sent => assert.equal(sent.headers["Idempotency-Key"], "original-server-attempt"));
+  assert.equal((await offline.pendingAttendance(4)).length, 0);
+});
+test("offline attendance validates real dates and requires a server baseline", async () => {
+  for (const data of [{...mutation().data, day: "2026-02-30"}, {...mutation().data, day: "2099-01-01"}, {student_id: 7, day: "2026-12-01", status: "Present"}]) await assert.rejects(offline.queueRequest({...mutation(), data}), /Attendance requires/);
+});
+test("read-only roles cannot queue attendance", async () => {
+  for (const role of ["Student", "Parent / Guardian", "Campus Admin", "Accounts", "HR", "Auditor"]) {
+    offline.configureOffline({...user, role}, get);
+    assert.equal(offline.canQueue(mutation()), false);
+    await assert.rejects(offline.queueRequest(mutation()));
+  }
+});
+test("pending attendance and discard are isolated to the active account scope", async () => {
+  const id = await offline.queueRequest(mutation());
+  assert.equal((await offline.pendingAttendance(5)).length, 0);
+  offline.configureOffline({...user, tenant_id: 9}, get);
+  await assert.rejects(offline.discardOfflineEntry(id));
+  offline.configureOffline(user, get); await offline.discardOfflineEntry(id);
+  assert.equal((await offline.pendingAttendance(4)).length, 0);
+});
+test("temporary server failures retain the first item and defer later writes", async () => {
+  await offline.queueRequest(mutation()); await offline.queueRequest({...mutation(), data: {...mutation().data, student_id: 8}});
+  let calls = 0; await offline.syncOffline(async () => {calls++; throw {response: {status: 503}}});
+  assert.equal(calls, 1); assert.equal((await offline.offlineStatus()).pending, 2);
+  await offline.syncOffline(async () => {}); assert.equal((await offline.offlineStatus()).pending, 0);
+});
+test("conflicted attendance blocks later marks for the same student and date", async () => {
+  await offline.queueRequest(mutation()); await offline.queueRequest({...mutation(), data: {...mutation().data, status: "Late"}});
+  let calls = 0; await offline.syncOffline(async () => {calls++; throw {response: {status: 409}}});
+  assert.equal(calls, 1); assert.equal((await offline.offlineStatus()).conflicts, 1); assert.equal((await offline.offlineStatus()).pending, 1);
+});
+test("native network signal can synchronize despite a stale browser offline flag", async () => {
+  await offline.queueRequest(mutation()); navigator.onLine = false;
+  try { let calls = 0; await offline.syncOffline(async () => {calls++}, {online: true}); assert.equal(calls, 1); }
+  finally { navigator.onLine = true; }
 });

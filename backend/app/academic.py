@@ -1,6 +1,6 @@
 from datetime import date
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Header
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -23,6 +23,7 @@ class AttendanceIn(BaseModel):
     student_id:int
     day:date
     status:Literal["Present","Absent","Late","Excused"]
+    expected_status:Literal["Present","Absent","Late","Excused"]|None=None
 
 def commit(db):
     try:db.commit()
@@ -72,18 +73,47 @@ def students(gid:int,user:User=Depends(require_op("academic.roster.read")),db:Se
     return [{"id":u.id,"name":u.name} for u in db.scalars(select(User).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Student",User.is_active.is_(True))).all()]
 
 @router.post("/groups/{gid}/attendance")
-def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.attendance.mark")),db:Session=Depends(get_db)):
+def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.attendance.mark")),db:Session=Depends(get_db),idempotency_key:str|None=Header(default=None,max_length=255)):
+    import hashlib,json
+    from .models import AttendanceSyncReceipt
+    # Direct QR calls use the same function without FastAPI dependency resolution.
+    if not isinstance(idempotency_key,str):idempotency_key=None
     g=group(db,user,gid)
     if p.student_id not in {s["id"] for s in students(gid,user,db)}:raise HTTPException(404,"Student not enrolled")
     if p.day>date.today():raise HTTPException(422,"Future attendance not allowed")
+    if idempotency_key and "expected_status" not in p.model_fields_set:raise HTTPException(422,"Attendance sync requires the last observed server status")
+    fingerprint=hashlib.sha256(json.dumps({"group":gid,**p.model_dump(mode="json")},sort_keys=True).encode()).hexdigest()
+    if idempotency_key:
+        # Serialize attendance writers for this group; SQLite also uses the conditional update below.
+        db.scalar(select(AcademicGroup).where(AcademicGroup.id==gid,AcademicGroup.tenant_id==user.tenant_id).with_for_update())
+        receipt=db.scalar(select(AttendanceSyncReceipt).where(AttendanceSyncReceipt.tenant_id==user.tenant_id,AttendanceSyncReceipt.user_id==user.id,AttendanceSyncReceipt.request_key==idempotency_key))
+        if receipt:
+            if receipt.fingerprint!=fingerprint:raise HTTPException(409,"Attendance request key was already used for different data")
+            return json.loads(receipt.response_json)
     day=p.day.isoformat()
     from .models import StudentLeave
     approved_leave=db.scalar(select(StudentLeave.id).where(StudentLeave.tenant_id==user.tenant_id,StudentLeave.student_id==p.student_id,StudentLeave.status=="Approved",StudentLeave.start_day<=day,StudentLeave.end_day>=day))
     status="Excused" if approved_leave else p.status
     row=db.scalar(select(AttendanceEntry).where(AttendanceEntry.tenant_id==user.tenant_id,AttendanceEntry.group_id==gid,AttendanceEntry.student_id==p.student_id,AttendanceEntry.day==day))
-    if row:row.status=status
+    if "expected_status" in p.model_fields_set and (row.status if row else None)!=p.expected_status:raise HTTPException(409,"Attendance changed on the server. Review the latest record before submitting again")
+    if row:
+        if "expected_status" in p.model_fields_set:
+            from sqlalchemy import update
+            changed=db.execute(update(AttendanceEntry).where(AttendanceEntry.id==row.id,AttendanceEntry.status==p.expected_status).values(status=status))
+            if changed.rowcount!=1:raise HTTPException(409,"Attendance changed during synchronization")
+        else:row.status=status
     else:db.add(AttendanceEntry(tenant_id=user.tenant_id,group_id=gid,student_id=p.student_id,day=day,status=status))
-    log(db,user,"ATTENDANCE_SAVE",str(gid));commit(db);return {"ok":True,"status":status,"approved_leave":bool(approved_leave)}
+    result={"ok":True,"status":status,"approved_leave":bool(approved_leave)}
+    if idempotency_key:db.add(AttendanceSyncReceipt(tenant_id=user.tenant_id,user_id=user.id,request_key=idempotency_key,fingerprint=fingerprint,response_json=json.dumps(result)))
+    log(db,user,"ATTENDANCE_SAVE",str(gid))
+    try:commit(db)
+    except HTTPException as error:
+        # A concurrent identical request may have committed first on SQLite.
+        if error.status_code==409 and idempotency_key:
+            receipt=db.scalar(select(AttendanceSyncReceipt).where(AttendanceSyncReceipt.tenant_id==user.tenant_id,AttendanceSyncReceipt.user_id==user.id,AttendanceSyncReceipt.request_key==idempotency_key))
+            if receipt and receipt.fingerprint==fingerprint:return json.loads(receipt.response_json)
+        raise
+    return result
 
 @router.get("/groups/{gid}/attendance")
 def read_attendance(gid:int,user:User=Depends(require_op("academic.attendance.read")),db:Session=Depends(get_db)):
