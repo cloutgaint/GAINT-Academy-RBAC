@@ -13,6 +13,8 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise)
     ]
     private let manager = CLLocationManager()
+    private var sessionObserver: NSObjectProtocol?
+    deinit { if let observer = sessionObserver { NotificationCenter.default.removeObserver(observer) } }
     private var state = "stopped"
     private var reason = ""
     private var deadline: TimeInterval = 0
@@ -29,6 +31,9 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
     private lazy var network = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
     public override func load() {
         DispatchQueue.main.async {
+            self.sessionObserver = NotificationCenter.default.addObserver(forName: Notification.Name("AcademySessionInvalidated"), object: nil, queue: .main) { [weak self] _ in
+                self?.end("Session changed; restart sharing")
+            }
             self.manager.delegate = self
             self.manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
             self.manager.distanceFilter = 10
@@ -83,6 +88,7 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
             end("Background location permission unavailable"); return
         }
         deadline = ProcessInfo.processInfo.systemUptime + Double(min(seconds, 3600))
+        lastSent = -1000
         state = "sharing"
         reason = ""
         manager.allowsBackgroundLocationUpdates = true
