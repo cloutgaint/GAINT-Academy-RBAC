@@ -7,7 +7,7 @@ import Capacitor
 public class AcademyDownloadsPlugin: CAPPlugin, CAPBridgedPlugin, QLPreviewControllerDataSource, QLPreviewControllerDelegate {
     public let identifier = "AcademyDownloadsPlugin"
     public let jsName = "AcademyDownloads"
-    public let pluginMethods = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
     private var file: URL?
     private var preview: QLPreviewController?
     private var observer: NSObjectProtocol?
