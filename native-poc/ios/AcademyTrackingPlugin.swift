@@ -60,7 +60,7 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
             guard let raw = Bundle.main.object(forInfoDictionaryKey: "AcademyAPIOrigin") as? String,
                   let url = URL(string: raw), url.scheme == "https", url.host != nil,
                   url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
-                  ["", "/"].contains(url.path), !token.contains("\\r"), !token.contains("\\n") else {
+                  ["", "/"].contains(url.path), !token.contains("\r"), !token.contains("\n") else {
                 call.reject("Trusted API origin required"); return
             }
             guard self.manager.authorizationStatus == .authorizedAlways else {
