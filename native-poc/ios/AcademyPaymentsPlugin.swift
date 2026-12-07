@@ -7,7 +7,7 @@ import Razorpay
 public class AcademyPaymentsPlugin: CAPPlugin, CAPBridgedPlugin, RazorpayPaymentCompletionProtocolWithData {
     public let identifier = "AcademyPaymentsPlugin"
     public let jsName = "AcademyPayments"
-    public let pluginMethods = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
     private var pending: CAPPluginCall?
     private var order: String?
     private var checkout: RazorpayCheckout?
