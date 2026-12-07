@@ -1,6 +1,6 @@
 // Retry while the application is open, including unreliable browser/native network events.
 export function startAutomaticSync({sync, events, document, network, interval = setInterval, cancel = clearInterval, onError = () => {}}) {
-  let stopped = false, running = false, nativeHandle, nativeConnected;
+  let stopped = false, running = false, nativeHandle, nativeConnected, timer;
   const run = async () => {
     if (stopped || running || document?.hidden) return;
     running = true;
@@ -8,14 +8,19 @@ export function startAutomaticSync({sync, events, document, network, interval = 
     finally { running = false; }
   };
   for (const name of ["online", "focus", "pageshow"]) events.addEventListener(name, run);
-  document?.addEventListener("visibilitychange", run);
-  const timer = interval(run, 30000);
+  const pause = () => { if (timer !== undefined) { cancel(timer); timer = undefined; } };
+  const visibility = () => {
+    if (stopped || document?.hidden) { pause(); return; }
+    if (timer === undefined) timer = interval(run, 30000);
+    run();
+  };
+  document?.addEventListener("visibilitychange", visibility);
   if (network?.addListener) Promise.resolve(network.addListener("networkStatusChange", state => {nativeConnected = state.connected; if (state.connected) run()})).then(handle => {if (stopped) return handle.remove(); nativeHandle = handle}).catch(onError);
-  run();
+  visibility();
   return () => {
-    stopped = true; cancel(timer);
+    stopped = true; pause();
     for (const name of ["online", "focus", "pageshow"]) events.removeEventListener(name, run);
-    document?.removeEventListener("visibilitychange", run);
+    document?.removeEventListener("visibilitychange", visibility);
     Promise.resolve(nativeHandle?.remove()).catch(onError);
   };
 }
