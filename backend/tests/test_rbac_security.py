@@ -56,8 +56,8 @@ EXPECTED = {
     "academic.timetable.manage": {ADMIN}, "admissions.read": {ADMIN}, "admissions.create": {ADMIN},
     "admissions.decide": {ADMIN}, "student_leave.read": {ADMIN, PARENT}, "student_leave.request": {PARENT},
     "student_leave.decide": {ADMIN}, "guardian.children": {PARENT},
-    "workflow.read": ACAD, "workflow.write": ACAD, "workflow.profile": {STUDENT},
-    "workflow.push": ACAD, "workflow.admin": {ADMIN},
+    "workflow.read": ACAD | {CAMPUS}, "workflow.write": ACAD | {CAMPUS}, "workflow.profile": {STUDENT},
+    "workflow.push": ACAD, "workflow.admin": {ADMIN,CAMPUS},
 }
 
 # No token needed (signature/credential flows) or authenticated self-service.
