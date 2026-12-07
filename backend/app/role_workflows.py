@@ -28,10 +28,10 @@ router = APIRouter(prefix="/api/v1", tags=["role workflows"])
 KINDS = {
     "EVENT", "GRIEVANCE", "HOSTEL", "ASSET", "VISITOR", "HEALTH",
     "REPORT", "MATERIAL", "TEACHER_NOTE", "MESSAGE", "PTM",
-    "TRANSPORT", "ONLINE_EXAM", "EXAM_ATTEMPT", "NOTIFICATION",
+    "TRANSPORT", "ONLINE_EXAM", "EXAM_ATTEMPT", "NOTIFICATION", "MATERIAL_PROGRESS",
 }
 CREATABLE = {
-    "Institution Admin": KINDS - {"EXAM_ATTEMPT"},
+    "Institution Admin": KINDS - {"EXAM_ATTEMPT", "MATERIAL_PROGRESS"},
     "Teacher": {"MATERIAL", "TEACHER_NOTE", "MESSAGE", "PTM", "ONLINE_EXAM", "EVENT"},
     "Student": {"GRIEVANCE", "EXAM_ATTEMPT"},
     "Parent / Guardian": {"GRIEVANCE", "MESSAGE", "PTM"},
@@ -202,6 +202,11 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
         allowed_recipient_roles = {"Teacher": {"Student", "Parent / Guardian"}, "Parent / Guardian": {"Teacher"}, "Institution Admin": set(r.role for r in db.scalars(select(User).where(User.tenant_id == user.tenant_id)).all())}
         if recipient.role not in allowed_recipient_roles.get(user.role, set()):
             raise HTTPException(403, "Recipient is not available for this workflow")
+    if kind in {"MATERIAL", "ONLINE_EXAM"}:
+        if not payload.group_id:
+            raise HTTPException(422, "Academic group is required")
+        if user.role == "Teacher" and not db.scalar(select(AcademicAllocation.group_id).where(AcademicAllocation.tenant_id == user.tenant_id, AcademicAllocation.user_id == user.id, AcademicAllocation.group_id == payload.group_id)):
+            raise HTTPException(403, "Academic group is not assigned to teacher")
     if kind == "ONLINE_EXAM":
         validate_exam(payload.data)
         validate_exam_schedule(payload.starts_at, payload.ends_at)
@@ -312,6 +317,48 @@ def delete_workflow(kind: str, workflow_id: int, user: User = Depends(require_op
         raise HTTPException(403, "Workflow cannot be deleted")
     db.delete(row); audit(db, user, f"{kind}_DELETE", f"workflow:{workflow_id}"); db.commit()
     return {"ok": True}
+
+
+@router.put("/learning-materials/{material_id}/complete")
+def complete_material(material_id: int, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
+    if user.role != "Student":
+        raise HTTPException(403, "Only students can record learning completion")
+    material = db.scalar(scoped_query(db, user, "MATERIAL").where(RoleWorkflow.id == material_id))
+    if not material:
+        raise HTTPException(404, "Learning material not found")
+    db.execute(update(RoleWorkflow).where(RoleWorkflow.id == material.id).values(updated_at=RoleWorkflow.updated_at))
+    db.refresh(material)
+    if material.status != "Published":
+        raise HTTPException(409, "Material is no longer published")
+    records = db.scalars(select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id,
+        RoleWorkflow.kind == "MATERIAL_PROGRESS", RoleWorkflow.created_by == user.id)).all()
+    for record in records:
+        if json.loads(record.data_json).get("material_id") == material.id:
+            return decode(record, user)
+    record = RoleWorkflow(tenant_id=user.tenant_id, campus_id=user.campus_id, kind="MATERIAL_PROGRESS",
+        created_by=user.id, subject_user_id=user.id, group_id=material.group_id, title=material.title,
+        status="Completed", data_json=json.dumps({"material_id": material.id}))
+    db.add(record); db.flush()
+    audit(db, user, "MATERIAL_COMPLETE", f"workflow:{material.id}")
+    db.commit(); db.refresh(record)
+    return decode(record, user)
+
+
+@router.get("/learning-materials/{material_id}/progress")
+def material_progress(material_id: int, user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
+    if user.role not in {"Teacher", "Institution Admin"}:
+        raise HTTPException(403, "Learning report access denied")
+    material = db.scalar(scoped_query(db, user, "MATERIAL").where(RoleWorkflow.id == material_id))
+    if not material or (user.role == "Teacher" and material.created_by != user.id):
+        raise HTTPException(404, "Learning material not found")
+    students = db.scalars(select(User).join(AcademicAllocation, AcademicAllocation.user_id == User.id).where(
+        User.tenant_id == user.tenant_id, User.role == "Student", User.is_active.is_(True),
+        AcademicAllocation.tenant_id == user.tenant_id, AcademicAllocation.group_id == material.group_id)).unique().all()
+    records = db.scalars(select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id,
+        RoleWorkflow.kind == "MATERIAL_PROGRESS", RoleWorkflow.group_id == material.group_id)).all()
+    completed = {r.created_by for r in records if json.loads(r.data_json).get("material_id") == material.id}
+    return {"title": material.title, "rows": [{"student_id": student.id, "student_name": student.name,
+        "completed": student.id in completed} for student in students]}
 
 
 @router.post("/workflows/MATERIAL/{workflow_id}/attachment", status_code=201)
