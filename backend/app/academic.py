@@ -80,7 +80,7 @@ def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.att
     # Direct QR calls use the same function without FastAPI dependency resolution.
     if not isinstance(idempotency_key,str):idempotency_key=None
     g=group(db,user,gid)
-    if p.student_id not in {s["id"] for s in students(gid,user,db)}:raise HTTPException(404,"Student not enrolled")
+    if not db.scalar(select(User.id).join(AcademicAllocation,AcademicAllocation.user_id==User.id).where(AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id,User.id==p.student_id,User.tenant_id==user.tenant_id,User.campus_id==g.campus_id,User.role=="Student",User.is_active.is_(True)).limit(1)):raise HTTPException(404,"Student not enrolled")
     if p.day>date.today():raise HTTPException(422,"Future attendance not allowed")
     if idempotency_key and "expected_status" not in p.model_fields_set:raise HTTPException(422,"Attendance sync requires the last observed server status")
     fingerprint=hashlib.sha256(json.dumps({"group":gid,**p.model_dump(mode="json",exclude={"expected_revision"} if "expected_revision" not in p.model_fields_set else set())},sort_keys=True).encode()).hexdigest()
@@ -303,7 +303,7 @@ def student_leave(user:User=Depends(require_op("student_leave.read")),db:Session
     return [{"id":x.id,"student_id":x.student_id,"start_day":x.start_day,"end_day":x.end_day,"reason":x.reason,"status":x.status} for x in db.scalars(st.order_by(StudentLeave.id.desc()).limit(500)).all()]
 @router.post("/student-leave",status_code=201)
 def request_student_leave(p:LeaveIn,user:User=Depends(require_op("student_leave.request")),db:Session=Depends(get_db)):
-    if p.student_id not in db.scalars(linked_students(user)).all():raise HTTPException(404,"Student not linked")
+    if not db.scalar(linked_students(user).where(ParentStudentLink.student_user_id==p.student_id).limit(1)):raise HTTPException(404,"Student not linked")
     if p.end_day<p.start_day or p.start_day<date.today():raise HTTPException(422,"Invalid leave dates")
     x=StudentLeave(tenant_id=user.tenant_id,parent_id=user.id,student_id=p.student_id,start_day=p.start_day.isoformat(),end_day=p.end_day.isoformat(),reason=p.reason);db.add(x);log(db,user,"STUDENT_LEAVE_REQUEST",str(p.student_id));commit(db);return {"id":x.id}
 @router.put("/student-leave/{lid}")
