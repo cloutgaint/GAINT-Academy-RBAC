@@ -1,11 +1,11 @@
 import json
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -142,6 +142,24 @@ def validate_refs(db: Session, user: User, payload: WorkflowIn | WorkflowUpdate)
             raise HTTPException(404, "Academic group not found")
 
 
+def exam_time(value):
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+        return parsed.replace(tzinfo=timezone(timedelta(hours=5, minutes=30))) if parsed.tzinfo is None else parsed
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Invalid examination schedule")
+
+
+def validate_exam_schedule(start, end, now=None):
+    start, end = exam_time(start), exam_time(end)
+    if start and end and start >= end:
+        raise HTTPException(422, "Exam end must follow start")
+    if now is not None and ((start and now < start) or (end and now >= end)):
+        raise HTTPException(409, "Examination is outside its scheduled window")
+
+
 def validate_exam(data: dict):
     questions = data.get("questions")
     if not isinstance(questions, list) or not questions:
@@ -186,6 +204,7 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
             raise HTTPException(403, "Recipient is not available for this workflow")
     if kind == "ONLINE_EXAM":
         validate_exam(payload.data)
+        validate_exam_schedule(payload.starts_at, payload.ends_at)
         if not payload.group_id:
             raise HTTPException(422, "Online exam requires an academic group")
     if kind == "EXAM_ATTEMPT":
@@ -194,9 +213,17 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
         exam = db.scalar(scoped_query(db, user, "ONLINE_EXAM").where(RoleWorkflow.id == exam_id, RoleWorkflow.status == "Published"))
         if not exam or not isinstance(answers, list):
             raise HTTPException(404, "Published online exam not found")
-        if db.scalar(select(RoleWorkflow.id).where(RoleWorkflow.kind == "EXAM_ATTEMPT", RoleWorkflow.created_by == user.id, RoleWorkflow.data_json.like(f'%"exam_id": {exam.id}%'))):
+        db.execute(update(RoleWorkflow).where(RoleWorkflow.id == exam.id).values(updated_at=RoleWorkflow.updated_at))
+        db.refresh(exam)
+        if exam.status != "Published":
+            raise HTTPException(409, "Examination is no longer published")
+        validate_exam_schedule(exam.starts_at, exam.ends_at, datetime.now(timezone.utc))
+        existing = db.scalars(select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id, RoleWorkflow.kind == "EXAM_ATTEMPT", RoleWorkflow.created_by == user.id)).all()
+        if any(json.loads(item.data_json).get("exam_id") == exam.id for item in existing):
             raise HTTPException(409, "Online exam already submitted")
         questions = json.loads(exam.data_json).get("questions", [])
+        if len(answers) != len(questions) or any(answer not in q["choices"] for answer, q in zip(answers, questions)):
+            raise HTTPException(422, "Provide one valid answer for every question")
         score = sum(1 for i, q in enumerate(questions) if i < len(answers) and answers[i] == q.get("correct_answer"))
         payload = WorkflowIn(title=exam.title, details="Online exam submission", group_id=exam.group_id, subject_user_id=user.id, status="Submitted", data={"exam_id": exam.id, "answers": answers, "score": score, "total": len(questions)})
     if kind == "GRIEVANCE":
@@ -233,6 +260,8 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
     changes = payload.model_dump(exclude_unset=True)
     if changes.get("status") and changes["status"] not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
+    if row.kind == "ONLINE_EXAM":
+        validate_exam_schedule(changes.get("starts_at", row.starts_at), changes.get("ends_at", row.ends_at))
     if row.kind == "ONLINE_EXAM" and changes.get("data") is not None:
         validate_exam(changes["data"])
     for key, value in changes.items():
