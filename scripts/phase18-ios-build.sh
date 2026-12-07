@@ -4,15 +4,22 @@ cd "$(dirname "$0")/.."
 ROOT="$PWD"
 [[ "$(uname -s)" == Darwin ]] || { echo "iOS build requires macOS and Xcode" >&2; exit 1; }
 xcodebuild -version
-: "${VITE_API_URL:?Set HTTPS API URL for iOS build}"
-[[ "$VITE_API_URL" == https://* ]] || { echo "HTTPS API required" >&2; exit 1; }
-export VITE_API_URL
-(cd web && npm ci && npm run build)
-cd native-app
-npm ci
-npm install --no-save --package-lock=false @capacitor/ios@8.6.3
-rm -rf dist
-cp -R "$ROOT/web/dist" dist
-if [[ ! -d ios ]]; then npx cap add ios; fi
+: "${VITE_API_URL:?Set trusted HTTPS API origin}"
+node -e 'const u=new URL(process.env.VITE_API_URL); if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/"||u.search||u.hash) throw Error("Use HTTPS origin only")'
+BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-ios.XXXXXXXX")"
+(cd web && npm ci && VITE_NATIVE_APP=true npm run build -- --outDir "$BUILD_DIR/dist")
+cd "$BUILD_DIR"
+cp "$ROOT/native-app/package.json" "$ROOT/native-app/capacitor.config.json" .
+npm install @capacitor/ios@8.6.3 @capacitor/app@^8.0.0
+npx cap add ios
+cp "$ROOT/native-poc/ios/"*.swift ios/App/App/
+python3 "$ROOT/scripts/ios-native-config.py" "$BUILD_DIR" "$VITE_API_URL"
 npx cap sync ios
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+if [[ "${EXPORT_IPA:-0}" == 1 ]]; then
+  : "${IOS_EXPORT_OPTIONS:?Provide export options plist}"
+  : "${IOS_TEAM_ID:?Provide Apple development team}"
+  xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" -archivePath "$BUILD_DIR/Academy.xcarchive" archive
+  xcodebuild -exportArchive -archivePath "$BUILD_DIR/Academy.xcarchive" -exportOptionsPlist "$IOS_EXPORT_OPTIONS" -exportPath "$BUILD_DIR/export"
+fi
+echo "iOS build directory: $BUILD_DIR"
