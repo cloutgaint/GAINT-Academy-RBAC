@@ -73,19 +73,21 @@ export default function Academic({ user, title }) {
       if(response.headers?.["x-gaint-offline"] || !navigator.onLine) throw new Error("Online server review required");
       if(selectedGroup.current!==groupId)return;
       const record=response.data.find(row=>row.student_id===item.student_id&&row.day===item.day);
-      setReview({item,groupId,expected:record?.status??null});
+      setReview({item,groupId,expected:record?.status??null,requestKey:crypto.randomUUID()});
     } catch(e){setMsg(e.message||"Request failed");} finally{setBusy(false);}
   }
   async function submitReview(){
     if(!review || review.groupId!==gid || !navigator.onLine)return;
     setBusy(true);
     try{
-      const {item,expected}=review;
-      const response=await api.post("/api/v1/academic/groups/"+gid+"/attendance",validateAttendancePayload({student_id:item.student_id,day:item.day,status:item.status,expected_status:expected}),{headers:{"Idempotency-Key":crypto.randomUUID()},_offlineReplay:true});
+      const {item,expected,requestKey}=review;
+      const current=await pendingAttendance(gid);
+      if(!current.some(row=>row.id===item.id&&row.sync_status==="Conflict")) {setReview(null);throw new Error("Pending conflict no longer exists");}
+      const response=await api.post("/api/v1/academic/groups/"+gid+"/attendance",validateAttendancePayload({student_id:item.student_id,day:item.day,status:item.status,expected_status:expected}),{headers:{"Idempotency-Key":requestKey},_offlineReplay:true});
       if(response.data?.offline_queued)throw new Error("Online server confirmation required");
       await discardOfflineEntry(item.id);
       setReview(null); await detail(gid);setMsg("Saved successfully");
-    }catch(e){setReview(null);setMsg(typeof e.response?.data?.detail==="string"?e.response.data.detail:e.message||"Request failed");}finally{setBusy(false);}
+    }catch(e){if(e.response?.status===409||e.response?.status===403||e.response?.status===404)setReview(null);setMsg(typeof e.response?.data?.detail==="string"?e.response.data.detail:e.message||"Request failed");}finally{setBusy(false);}
   }
   async function run(fn) {
     setBusy(true);
