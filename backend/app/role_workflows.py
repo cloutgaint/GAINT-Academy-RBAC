@@ -289,6 +289,10 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
     if changes.get("status") and changes["status"] not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
     if row.kind == "ONLINE_EXAM":
+        if row.status == "Published" and any(key in changes for key in ("data", "group_id", "starts_at", "ends_at")):
+            raise HTTPException(409, "Published examination questions and schedule cannot be changed")
+        if row.status == "Published" and changes.get("status", "Published") not in {"Published", "Cancelled"}:
+            raise HTTPException(409, "Published examination cannot return to draft")
         validate_exam_schedule(changes.get("starts_at", row.starts_at), changes.get("ends_at", row.ends_at))
     if row.kind == "ONLINE_EXAM" and changes.get("data") is not None:
         validate_exam(changes["data"])
