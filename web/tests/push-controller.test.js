@@ -58,9 +58,9 @@ test("changing account cancels pending registration before late provider callbac
   f.listeners.registration({value: "late-token-12345678901234567890"});
   await new Promise(resolve => setImmediate(resolve)); assert.equal(f.posts.length, 0);
 });
-test("Firebase registration errors are surfaced", async () => {
+test("Native push registration errors are surfaced", async () => {
   const f = fixture({silent: true}); f.push.configure(user);
-  const operation = f.push.start(); const rejected = assert.rejects(operation, /Firebase registration failed/);
+  const operation = f.push.start(); const rejected = assert.rejects(operation, /Push registration failed/);
   await new Promise(resolve => setImmediate(resolve)); f.listeners.registrationError({error: "provider failed"}); await rejected;
 });
 test("persisted native token can be revoked after process restart", async () => {
