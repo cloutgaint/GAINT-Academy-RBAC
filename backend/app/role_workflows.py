@@ -347,6 +347,7 @@ def online_exam_results(exam_id: int, offset: int = Query(0, ge=0), limit: int =
         RoleWorkflow.tenant_id == user.tenant_id,
         RoleWorkflow.kind == "EXAM_ATTEMPT",
         RoleWorkflow.group_id == exam.group_id,
+        RoleWorkflow.campus_id == exam.campus_id,
     ).order_by(RoleWorkflow.id)).all()
     rows = []
     for attempt in attempts:
@@ -383,6 +384,10 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
         raise HTTPException(403, "Workflow cannot be changed")
     validate_refs(db, user, payload)
     changes = payload.model_dump(exclude_unset=True)
+    if recipient_action and not creator_edit and user.role not in {"Institution Admin", "Campus Admin"} and set(changes) != {"status"}:
+        raise HTTPException(403, "Recipient may only change status")
+    if user.role == "Campus Admin":
+        validate_refs(db, user, WorkflowUpdate(group_id=changes.get("group_id", row.group_id), subject_user_id=changes.get("subject_user_id", row.subject_user_id)))
     if kind in {"HOSTEL", "ASSET", "VISITOR", "HEALTH"} and "data" in changes:
         validate_operation(kind, changes["data"] or {})
     if kind in {"HOSTEL", "HEALTH"} and "subject_user_id" in changes:
