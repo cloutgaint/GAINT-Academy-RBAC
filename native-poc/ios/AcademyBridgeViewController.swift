@@ -6,5 +6,6 @@ public class AcademyBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AcademySessionPlugin())
         bridge?.registerPluginInstance(AcademyTrackingPlugin())
         bridge?.registerPluginInstance(AcademyDownloadsPlugin())
+        bridge?.registerPluginInstance(AcademyPaymentsPlugin())
     }
 }
