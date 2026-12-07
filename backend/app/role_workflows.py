@@ -169,6 +169,32 @@ def validate_exam(data: dict):
             raise HTTPException(422, "Each question requires a prompt, choices, and valid correct answer")
 
 
+def validate_operation(kind, data):
+    fields = {
+        "HOSTEL": ("building", "room", "bed"),
+        "ASSET": ("asset_code", "category", "condition"),
+        "VISITOR": ("visitor_name", "purpose", "host", "check_in"),
+        "HEALTH": ("visit_date", "symptoms", "care"),
+    }
+    if kind not in fields:
+        return
+    for key in fields[kind]:
+        value = data.get(key)
+        if not isinstance(value, str) or not value.strip() or len(value) > 2000:
+            raise HTTPException(422, f"Invalid or missing {key}")
+    if kind == "ASSET" and (type(data.get("quantity")) is not int or not 1 <= data["quantity"] <= 1000000):
+        raise HTTPException(422, "Quantity must be a positive integer")
+    try:
+        if kind == "VISITOR":
+            datetime.fromisoformat(data["check_in"])
+        if kind == "HEALTH":
+            visit = date.fromisoformat(data["visit_date"])
+            if data.get("follow_up") and date.fromisoformat(data["follow_up"]) < visit:
+                raise ValueError()
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Invalid operational date or date range")
+
+
 @router.get("/workflow-recipients")
 def workflow_recipients(user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
     q = select(User).where(User.tenant_id == user.tenant_id, User.is_active.is_(True), User.id != user.id)
@@ -195,6 +221,11 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
     if payload.status not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
     validate_refs(db, user, payload)
+    validate_operation(kind, payload.data)
+    if kind in {"HOSTEL", "HEALTH"}:
+        student = db.get(User, payload.subject_user_id) if payload.subject_user_id else None
+        if not student or student.role != "Student":
+            raise HTTPException(422, "Student account is required")
     if kind in {"MESSAGE", "PTM"}:
         if not payload.assigned_to:
             raise HTTPException(422, "Recipient is required")
@@ -293,6 +324,12 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
         raise HTTPException(403, "Workflow cannot be changed")
     validate_refs(db, user, payload)
     changes = payload.model_dump(exclude_unset=True)
+    if kind in {"HOSTEL", "ASSET", "VISITOR", "HEALTH"} and "data" in changes:
+        validate_operation(kind, changes["data"] or {})
+    if kind in {"HOSTEL", "HEALTH"} and "subject_user_id" in changes:
+        student = db.get(User, changes["subject_user_id"]) if changes["subject_user_id"] else None
+        if not student or student.role != "Student":
+            raise HTTPException(422, "Student account is required")
     if changes.get("status") and changes["status"] not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
     if row.kind in {"MATERIAL", "ONLINE_EXAM"}:
