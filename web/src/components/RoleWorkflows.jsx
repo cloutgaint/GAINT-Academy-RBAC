@@ -41,16 +41,16 @@ function Profile(){
  return <section className="panel"><h1>My profile</h1><p>{form.name} · {form.email}</p><form className="record-form" aria-busy={saving} onSubmit={save}>{keys.map(([k,l,t])=><label key={k}>{l}<input disabled={saving} type={t} maxLength={k==="address"?2000:k==="phone"?30:k==="blood_group"||k==="date_of_birth"?10:180} value={form[k]||""} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}<button disabled={saving}>Save profile</button></form><p role="status">{message}</p></section>;
 }
 
-function Reports(){
+function Reports({user}){
  const [data,setData]=useState(null),[error,setError]=useState("");
  useEffect(()=>{api.get("/api/v1/institution-reports/summary").then(r=>setData(r.data)).catch(e=>setError(e.response?.data?.detail||"Unable to generate report"))},[]);
- async function download(){try{const rows=[["Report","Category","Count"],...Object.entries(data||{}).flatMap(([report,values])=>Object.entries(values).map(([category,count])=>[report,category,count]))];const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");await saveDownload(new Blob([csv],{type:"text/csv"}),"institution-report.csv")}catch(error){setError(error.message||"Unable to export report")}}
- return <section className="panel"><h1>Advanced institutional reports</h1>{error&&<p role="alert">{error}</p>}{data&&<button onClick={download}>Export report CSV</button>}{data&&Object.entries(data).map(([name,values])=><div key={name}><h3>{name.replaceAll("_"," ")}</h3><div className="table-scroll"><table><thead><tr><th>Category</th><th>Count</th></tr></thead><tbody>{Object.entries(values).map(([k,v])=><tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table></div></div>)}</section>;
+ async function download(){try{const rows=[["Report","Category","Count"],...Object.entries(data||{}).flatMap(([report,values])=>Object.entries(values).map(([category,count])=>[report,category,count]))];const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");await saveDownload(new Blob([csv],{type:"text/csv"}),user.role==="Campus Admin"?"campus-report.csv":"institution-report.csv")}catch(error){setError(error.message||"Unable to export report")}}
+ return <section className="panel"><h1>{user.role==="Campus Admin"?"Campus reports":"Advanced institutional reports"}</h1>{error&&<p role="alert">{error}</p>}{data&&<button onClick={download}>Export report CSV</button>}{data&&Object.entries(data).map(([name,values])=><div key={name}><h3>{name.replaceAll("_"," ")}</h3><div className="table-scroll"><table><thead><tr><th>Category</th><th>Count</th></tr></thead><tbody>{Object.entries(values).map(([k,v])=><tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table></div></div>)}</section>;
 }
 
 export default function RoleWorkflows({title,user}){
  if(title==="My Profile")return <Profile/>;
- if(title==="Reports")return <Reports/>;
+ if(title==="Reports")return <Reports user={user}/>;
  const cfg=CONFIG[title];
  const [rows,setRows]=useState([]),[groups,setGroups]=useState([]),[recipients,setRecipients]=useState([]),[form,setForm]=useState({title:"",details:"",status:"Active",group_id:"",assigned_to:"",subject_user_id:"",starts_at:"",ends_at:"",data:""}),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const [operationData,setOperationData]=useState({});
