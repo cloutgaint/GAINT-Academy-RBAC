@@ -65,7 +65,14 @@ def run_once(factory=SessionLocal,provider=deliver):
             db.commit()
 if __name__=="__main__":
     logging.basicConfig(level=logging.INFO)
+    from .identity_documents import queue_expiry_notifications
+    last_scan=None
     while True:
+        try:
+            if last_scan!=now().date():
+                with SessionLocal() as db:queue_expiry_notifications(db)
+                last_scan=now().date()
+        except Exception:logging.exception("Document expiry scan failed")
         try:run_once()
         except Exception:logging.exception("Communication worker failed")
         time.sleep(15)
