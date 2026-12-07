@@ -51,6 +51,7 @@ public class AcademySessionPlugin extends Plugin {
             if(refresh!=null&&(refresh.isEmpty()||refresh.length()>16384)) throw new IllegalArgumentException();
             SharedPreferences.Editor editor=prefs().edit().putString("ciphertext",encrypt(value));
             if(refresh!=null) editor.putString("refresh_ciphertext",encrypt(refresh));
+            else editor.remove("refresh_ciphertext");
             if(!editor.commit()) throw new IllegalStateException();
             call.resolve();
         }catch(Exception e){call.reject("Secure session save failed");}
