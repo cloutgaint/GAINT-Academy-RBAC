@@ -44,6 +44,9 @@ export async function saveDownload(blob, filename, options = {}) {
   const platform = options.platform ?? globalThis.Capacitor;
   const native = platform?.isNativePlatform?.() === true;
   const plugin = platform?.Plugins?.AcademyDownloads;
+  const share = options.action === "share";
+  if (options.action != null && !["open", "share"].includes(options.action)) throw new Error("Unsupported document action");
+  if (share && (!native || platform.getPlatform?.() !== "ios")) throw new Error("Native document sharing is unavailable on this platform");
   if (native && (!["android", "ios"].includes(platform.getPlatform?.()) || !plugin?.open)) throw new Error("Native document handling is unavailable on this platform");
   const getToken = options.getToken ?? (() => session?.getToken?.() ?? null);
   const expected = options.expectedToken ?? getToken();
@@ -57,7 +60,7 @@ export async function saveDownload(blob, filename, options = {}) {
   assertSession();
   if (bytes.byteLength !== blob.size || !contentMatches(bytes, mimeType)) throw new Error("Document content does not match its type");
   if (native) {
-    return plugin.open({ filename, mimeType, base64: encode(bytes, options.encode ?? globalThis.btoa) });
+    return plugin.open({ filename, mimeType, base64: encode(bytes, options.encode ?? globalThis.btoa), ...(share ? { action: "share" } : {}) });
   }
   const doc = options.document ?? globalThis.document;
   const urls = options.URL ?? globalThis.URL;
