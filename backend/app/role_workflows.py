@@ -32,7 +32,7 @@ KINDS = {
 }
 CREATABLE = {
     "Institution Admin": KINDS - {"EXAM_ATTEMPT", "MATERIAL_PROGRESS"},
-    "Campus Admin": {"ASSET", "VISITOR", "EVENT"},
+    "Campus Admin": {"ASSET", "VISITOR", "EVENT", "HOSTEL", "HEALTH", "ONLINE_EXAM", "MATERIAL"},
     "Teacher": {"MATERIAL", "TEACHER_NOTE", "MESSAGE", "PTM", "ONLINE_EXAM", "EVENT"},
     "Student": {"GRIEVANCE", "EXAM_ATTEMPT"},
     "Parent / Guardian": {"GRIEVANCE", "MESSAGE", "PTM"},
@@ -100,7 +100,7 @@ def scoped_query(db: Session, user: User, kind: str):
     if user.role == "Institution Admin":
         return q
     if user.role == "Campus Admin":
-        if kind not in {"ASSET", "VISITOR", "EVENT", "GRIEVANCE"}:
+        if kind not in {"ASSET", "VISITOR", "EVENT", "GRIEVANCE", "HOSTEL", "HEALTH", "ONLINE_EXAM", "MATERIAL"}:
             raise HTTPException(403, "Campus workflow access denied")
         return q.where(RoleWorkflow.campus_id == user.campus_id)
     if user.role == "Teacher":
@@ -139,11 +139,11 @@ def validate_refs(db: Session, user: User, payload: WorkflowIn | WorkflowUpdate)
     for uid in (payload.assigned_to, payload.subject_user_id):
         if uid is not None:
             account = db.get(User, uid)
-            if not account or account.tenant_id != user.tenant_id or not account.is_active:
+            if not account or account.tenant_id != user.tenant_id or not account.is_active or (user.role == "Campus Admin" and account.campus_id != user.campus_id):
                 raise HTTPException(404, "Referenced account not found")
     if payload.group_id is not None:
         group = db.get(AcademicGroup, payload.group_id)
-        if not group or group.tenant_id != user.tenant_id:
+        if not group or group.tenant_id != user.tenant_id or (user.role == "Campus Admin" and group.campus_id != user.campus_id):
             raise HTTPException(404, "Academic group not found")
 
 
@@ -228,7 +228,7 @@ def validate_operation_uniqueness(db, user, kind, data, status, subject_id=None,
 @router.put("/institution-operations/{kind}/{workflow_id}/complete")
 def complete_operation(kind: str, workflow_id: int, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
     kind = kind.upper()
-    if kind not in {"VISITOR", "HEALTH"} or (user.role != "Institution Admin" and not (user.role == "Campus Admin" and kind == "VISITOR")):
+    if kind not in {"VISITOR", "HEALTH"} or (user.role != "Institution Admin" and not (user.role == "Campus Admin" and kind in {"VISITOR", "HEALTH"})):
         raise HTTPException(403, "Operation completion is not permitted")
     row = db.scalar(scoped_query(db, user, kind).where(RoleWorkflow.id == workflow_id))
     if not row:
@@ -274,7 +274,7 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
         raise HTTPException(403, "This role cannot create this workflow")
     if payload.status not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
-    if user.role == "Campus Admin" and any(v is not None for v in (payload.assigned_to, payload.subject_user_id, payload.group_id)):
+    if user.role == "Campus Admin" and payload.assigned_to is not None:
         raise HTTPException(403, "Campus workflow references are not supported")
     validate_refs(db, user, payload)
     validate_operation(kind, payload.data)
@@ -338,7 +338,7 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
 
 @router.get("/online-exams/{exam_id}/results")
 def online_exam_results(exam_id: int, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
-    if user.role not in {"Institution Admin", "Teacher"}:
+    if user.role not in {"Institution Admin", "Teacher", "Campus Admin"}:
         raise HTTPException(403, "Examination reporting access denied")
     exam = db.scalar(scoped_query(db, user, "ONLINE_EXAM").where(RoleWorkflow.id == exam_id))
     if not exam or (user.role == "Teacher" and exam.created_by != user.id):
@@ -377,7 +377,7 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
         (payload.status == "Read" and row.kind in {"MESSAGE", "NOTIFICATION"}) or
         (payload.status in {"Approved", "Rejected"} and row.kind == "PTM")
     )
-    if user.role == "Campus Admin" and any(k in payload.model_fields_set for k in {"assigned_to", "subject_user_id", "group_id"}):
+    if user.role == "Campus Admin" and payload.assigned_to is not None:
         raise HTTPException(403, "Campus workflow references cannot be reassigned")
     if user.role not in {"Institution Admin", "Campus Admin"} and not creator_edit and not recipient_action:
         raise HTTPException(403, "Workflow cannot be changed")
@@ -473,7 +473,7 @@ def material_progress(material_id: int, user: User = Depends(require_op("workflo
 @router.post("/workflows/MATERIAL/{workflow_id}/attachment", status_code=201)
 async def upload_material(workflow_id: int, upload: UploadFile = File(...), user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
     row = db.scalar(scoped_query(db, user, "MATERIAL").where(RoleWorkflow.id == workflow_id))
-    if not row or (user.role != "Institution Admin" and row.created_by != user.id):
+    if not row or (user.role not in {"Institution Admin", "Campus Admin"} and row.created_by != user.id):
         raise HTTPException(404, "Learning material not found")
     content = await upload.read(10_000_001)
     if not content or len(content) > 10_000_000:
