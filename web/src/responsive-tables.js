@@ -46,9 +46,26 @@ export function labelTable(table) {
 export function observeTables(root) {
   if (!root || typeof MutationObserver === "undefined") return () => {};
   let queued = false, disposed = false, frame;
-  const run = () => { queued = false; if(!disposed)root.querySelectorAll("table").forEach(labelTable); };
-  run();
-  const observer = new MutationObserver(() => { if (!queued) { queued = true; frame=requestAnimationFrame(run); } });
+  const dirty = new Set();
+  const run = () => {
+    queued = false;
+    if (!disposed) for (const table of dirty) if (root.contains(table)) labelTable(table);
+    dirty.clear();
+  };
+  root.querySelectorAll("table").forEach(labelTable);
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      const element = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      const table = element?.closest("table");
+      if (table) dirty.add(table);
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.matches("table")) dirty.add(node);
+        node.querySelectorAll("table").forEach(t => dirty.add(t));
+      }
+    }
+    if (dirty.size && !queued) { queued = true; frame = requestAnimationFrame(run); }
+  });
   observer.observe(root, { childList: true, characterData: true, subtree: true });
-  return () => { disposed=true; observer.disconnect(); if(frame!==undefined)cancelAnimationFrame(frame); };
+  return () => { disposed=true; dirty.clear(); observer.disconnect(); if(frame!==undefined)cancelAnimationFrame(frame); };
 }
