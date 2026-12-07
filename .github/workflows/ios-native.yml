@@ -1,0 +1,30 @@
+name: iOS native validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'native-poc/ios/**'
+      - 'native-app/**'
+      - 'scripts/ios-native-config.py'
+      - 'scripts/phase18-ios-build.sh'
+      - 'web/**'
+      - '.github/workflows/ios-native.yml'
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      VITE_API_URL: https://example.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: web
+      - run: node --test tests/native-links.test.js tests/native-tools.test.js tests/downloads.test.js tests/push-controller.test.js
+        working-directory: web
+      - run: bash scripts/phase18-ios-build.sh
