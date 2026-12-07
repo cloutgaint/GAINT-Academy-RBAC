@@ -1,5 +1,39 @@
 # Verification and testing report
 
+## Latest Phase 1 correction batch: 2026-12-07
+
+Local corrections and regression are verified on `main`; remote CI is still blocked by repository write access. No application module, page, API, database table, business rule or deployed server was changed in this batch. Changes are limited to existing tests, test cleanup and the existing iOS validation runner configuration.
+
+Confirmed fixes: native tracking expectations now match the already implemented Android/iOS bridge requirement; offline fixtures clear the original user scope after a tenant-switch test; authentication/permission tests verify both 401 and 403 stop replay, retain every queued write, and only remove entries after authorized server success. Upload and attendance selectors now target the exact accessible combobox instead of matching wrapped label text containing option contents. Windows temporary-directory deletion runs after local test servers stop, with the existing path guard retained and bounded filesystem retries. No failing test or assertion was removed.
+
+| Verification | Passed | Failed | Skipped | Evidence |
+|---|---:|---:|---:|---|
+| Complete backend regression on isolated SQLite | 666 | 0 | 1 PostgreSQL-only case | `artifacts/phase1-backend.xml` |
+| PostgreSQL-only concurrency case, separate disposable cluster | 1 | 0 | 0 | `artifacts/phase1-postgres-concurrency.xml`; cluster stopped, password file removed |
+| Complete web unit suite | 98 | 0 | 0 | `artifacts/phase1-web-unit.txt` |
+| Complete mobile unit suite | 6 | 0 | 0 | `artifacts/phase1-mobile-unit.txt` |
+| Browser regression, 37 unique cases | 37 verified after retest | 0 unresolved | 0 | Full run: 35 passed, 2 stale-selector failures and 1 Windows cleanup error; corrected attendance retest: 2 passed, clean exit |
+| Production web build | 1 | 0 | 0 | `artifacts/phase1-web-build.txt` |
+| Native tracking safety checks | 33 | 0 | 0 | `artifacts/phase1-tracking-rules.txt` |
+| Build-helper/backup unit tests | 5 | 0 | 0 | `artifacts/phase1-helper-tests.txt` |
+| Local API/database performance and content-verified restoration | Passed | 0 assertions | Not applicable | `artifacts/phase1-local-performance.json` |
+
+Browser evidence is `artifacts/phase1-browser.xml` plus `artifacts/phase1-browser-retest.xml`; this is a full regression followed by targeted fixes/retests, not a claim that the first full run had no failures. All eight roles and every authorized page were checked across seven viewport sizes, including accessibility checks at two widths, mobile navigation, real role workflows and real offline attendance synchronization/conflicts. The backend regression includes the 24 role/institution API cases. These automated checks do not establish complete 32-area business parity, real provider delivery or signed institution UAT.
+
+The isolated Python 3.12 environment is under `.backups/phase1-python312`, separate from the user's system Python. The single SQLite skip was actually executed successfully in the isolated PostgreSQL cluster; no applicable backend case remains untested solely because of that skip. The local performance run used 400 requests over eight roles and concurrency eight, plus 10,000 synthetic database records and content-verified restoration. It ran alongside regression work and is not production capacity/SLO acceptance.
+
+### CI and remaining phases
+
+- Remote submission is blocked: `git push --dry-run origin main` returned GitHub 403, permission denied to `Umar-Md` for `cloutgaint/GAINT-Academy-RBAC`. No alternate account, remote rewrite or API write was used to bypass it. Correct the configured Git write identity/access, then submit the bulk commit and inspect both workflows.
+- The prior [iOS run](https://github.com/cloutgaint/GAINT-Academy-RBAC/actions/runs/47797537073) failed before any job steps or compiler execution: its annotation states that no hosted runner was acquired after multiple attempts, with an arm64 capacity notice. Its unavailable log blob returned 404. The existing job now selects `macos-15-intel`, a supported standard runner in [GitHub's runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Workflow syntax was checked; successful scheduling/build still requires a new remote run. No simulator/build pass is claimed.
+- Phase 1: confirmed local failures corrected and available regressions verified; successful CI remains blocked by GitHub write access.
+- Phase 2: automated role/viewport/navigation and selected real workflows verified; full institution-wise 32-area operations, translations, performance acceptance and signed UAT remain open.
+- Phase 3: complete current Android/iOS builds and physical GPS, camera/QR, payment, push and document validation remain open. Native rule/JavaScript tests do not replace hardware/provider acceptance.
+- Phase 4: signed APK/AAB/IPA packages and store release remain blocked on signing, account/provider access, approved configuration and device/UAT acceptance. No production release or deployment was performed.
+
+Consolidated status: `artifacts/phase1-summary.json`. Re-run the existing local gate with `./scripts/phase22-23-acceptance.ps1 -Python "$PWD/.backups/phase1-python312/python.exe"`. Earlier entries below are historical snapshots, including earlier unavailable-runtime and pending attendance-test notes that this execution supersedes. Overall acceptance remains open.
+
+
 ## Latest offline attendance follow-up: 2026-12-07
 
 78 web unit tests passed (0 failed, 0 skipped), including 13 new scheduler/queue cases. Production build, three Python source syntax checks and browser test syntax passed. Seven real API and two real browser acceptance cases were added but remain unexecuted because Python 3.12 is unavailable. Physical-device, institution UAT and schema rollout review stay open. [Evidence, boundaries and commands](offline-attendance-acceptance.md). Earlier totals remain historical snapshots.

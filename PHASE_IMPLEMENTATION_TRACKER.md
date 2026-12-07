@@ -37,3 +37,14 @@ above must not be applied to later source changes.
 Latest M07/M08 follow-up: Android push/deep-link lifecycle and scoped offline/Keystore source implemented; 65 web unit tests and build passed. Full native compilation, new backend provider test, actual FCM receipt, physical Keystore validation and iOS remain pending. See [acceptance handoff](docs/mobile-push-offline-acceptance.md); Phase 22-23 is not complete.
 
 Offline attendance: source implementation and 78 unit tests/build verified; seven API and two browser acceptance cases pending Python 3.12. Foreground sync, native/institution UAT and schema rollout review remain open. Resume with [offline attendance handoff](docs/offline-attendance-acceptance.md). No deployment.
+
+## Current four-phase correction plan: 2026-12-07
+
+| Phase | Verified progress | Remaining gate |
+|---|---|---|
+| 1: confirmed defects/regression | Bulk test-contract, selector and Windows cleanup corrections; 98 web, 6 mobile, 666 SQLite backend plus 1 PostgreSQL-only test, 37 unique browser cases after targeted retest, 33 native rule checks and 5 helpers; build/performance/restore passed | GitHub 403 prevents submitting corrections to CI; updated iOS Intel runner requires remote execution |
+| 2: 32 existing mobile areas | All eight roles and authorized pages across seven viewports, navigation, selected real workflows and institution API matrix verified | Full module-wise operations/translations/device parity, agreed performance and institution UAT |
+| 3: native validation | Existing native rule/JavaScript checks pass; iOS runner acquisition failure diagnosed and configuration corrected | Current APK/simulator builds, physical GPS/QR/camera/payments/push/documents and provider access |
+| 4: release | External requirements recorded; no deployment | Signing identities, signed APK/AAB/IPA, device/UAT approval and store accounts |
+
+No new application functionality, module, page, API or table was added in this correction batch. Full results and retained failure/retest history: [testing report](docs/TESTING-REPORT.md) and `artifacts/phase1-summary.json`.

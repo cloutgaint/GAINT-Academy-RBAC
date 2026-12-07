@@ -15,7 +15,7 @@ async function prepare(page,request){
  await page.setViewportSize({width:390,height:844});await page.goto("/");
  await page.getByLabel("Email address").fill("teacher@gaintacademy.com");await page.locator("#login-password").fill("Password@123");await page.getByRole("button",{name:"Sign in",exact:true}).click();
  await page.getByRole("button",{name:"Open navigation",exact:true}).click();await page.getByRole("navigation",{name:"Role navigation"}).getByRole("button",{name:"Attendance",exact:true}).click();
- await page.getByLabel("Academic group",{exact:true}).selectOption(String(gid));await page.getByLabel("Student",{exact:true}).selectOption(String(student.id));
+ await page.getByRole("combobox",{name:"Academic group",exact:true}).selectOption(String(gid));await page.getByRole("combobox",{name:"Student",exact:true}).selectOption(String(student.id));
  await page.getByLabel("Date",{exact:true}).fill("2001-01-01");
  await expect(page.getByRole("button",{name:"Save attendance",exact:true})).toBeEnabled();
  return {gid,student,teacher};

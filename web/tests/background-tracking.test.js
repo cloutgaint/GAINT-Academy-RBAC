@@ -4,11 +4,11 @@ import {createBackgroundTracking} from "../src/background-tracking.js";
 
 const user={id:7,tenant_id:3,role:"Student"};
 function native(plugin){return {isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{AcademyTracking:plugin}};}
-test("browser and iOS cannot silently fall back to browser background GPS",async()=>{
+test("browser and native apps without a tracking bridge cannot fall back to browser GPS",async()=>{
   for(const platform of [undefined,{isNativePlatform:()=>true,getPlatform:()=>"ios",Plugins:{}}]){
     const tracking=createBackgroundTracking(platform);
     assert.equal(tracking.available(),false);
-    await assert.rejects(tracking.start({user,token:"secret",context:"TRANSPORT",consent:true}),/Android app/);
+    await assert.rejects(tracking.start({user,token:"secret",context:"TRANSPORT",consent:true}),/requires the GAINT native app/);
     assert.equal((await tracking.status()).active,false);
   }
 });

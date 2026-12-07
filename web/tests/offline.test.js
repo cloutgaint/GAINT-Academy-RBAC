@@ -14,7 +14,15 @@ async function rows(store) {
   const db = await new Promise((resolve, reject) => { const r = indexedDB.open("gaint-academy-offline-v1", 1); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
   return new Promise((resolve, reject) => {const tx = db.transaction(store), r = tx.objectStore(store).getAll(); tx.oncomplete = () => {db.close(); resolve(r.result)}; tx.onerror = () => reject(tx.error)});
 }
-beforeEach(async () => {await offline.clearOfflineScope(); token = "secret-bearer"; delete globalThis.Capacitor; offline.configureOffline(user, get)});
+beforeEach(async () => {
+  await offline.clearOfflineScope();
+  token = "secret-bearer";
+  delete globalThis.Capacitor;
+  // A scope-switch test can leave the original user's queue outside the active scope.
+  offline.configureOffline(user, get);
+  await offline.clearOfflineScope();
+  offline.configureOffline(user, get);
+});
 test("concurrent encryption uses one nonexportable key and never stores plaintext", async () => {
   await Promise.all(Array.from({length: 8}, (_, n) => offline.cacheResponse(config(`/api/v1/notices?n=${n}`), {private: `student-${n}`})));
   for (let n = 0; n < 8; n++) assert.deepEqual((await offline.cachedResponse(config(`/api/v1/notices?n=${n}`))).data, {private: `student-${n}`});
@@ -52,11 +60,20 @@ test("queued replay cannot acquire credentials after account switch", async () =
   await offline.queueRequest(mutation());
   await assert.rejects(offline.syncOffline(async request => { offline.configureOffline({...user, tenant_id: 9}, get); request._offlineGuard(); }), /session changed/);
 });
-test("permission denial stops replay and requires conflict resolution", async () => {
-  await offline.queueRequest(mutation()); await offline.queueRequest(mutation());
-  let calls = 0;
-  await offline.syncOffline(async () => {calls++; throw {response: {status: 403}}});
-  assert.equal(calls, 1); assert.equal((await offline.offlineStatus()).conflicts, 1);
+test("authentication and permission failures stop replay and retain writes for authorized retry", async () => {
+  for (const status of [401, 403]) {
+    await offline.queueRequest(mutation()); await offline.queueRequest(mutation());
+    let calls = 0;
+    await offline.syncOffline(async () => {calls++; throw {response: {status}}});
+    assert.equal(calls, 1);
+    assert.equal((await offline.offlineStatus()).pending, 2);
+    assert.equal((await offline.offlineStatus()).conflicts, 0);
+    assert.equal((await offline.pendingAttendance(4)).filter(row => row.sync_status === "Failed").length, 1);
+    // No queue entry disappears until a subsequent authorized server response succeeds.
+    await offline.syncOffline(async request => {request._offlineGuard(); calls++});
+    assert.equal(calls, 3);
+    assert.equal((await offline.offlineStatus()).pending, 0);
+  }
   await assert.rejects(offline.resolveOfflineConflicts("invalid"));
 });
 test("native builds fail closed if Keystore bridge is unavailable", async () => {

@@ -1,5 +1,10 @@
 # Resume Phase 22–23 acceptance
 
+Latest Phase 1 batch (2026-12-07): local backend 666 passed + one SQLite PostgreSQL-only skip, with that case separately passed on isolated PostgreSQL; web 98, mobile 6, native tracking 33, helpers 5 and web build passed. Browser: 35 full-run passes plus two corrected attendance cases passed on targeted retest; all 37 unique cases verified, no unresolved browser failures. Windows teardown was corrected and retested. Local performance/content-verified restore passed. No application features, APIs, tables or deployed server changes.
+
+Remote CI submission remains blocked: Git push dry run returns 403 for Umar-Md. The prior iOS failure was hosted arm64 runner acquisition, not compiler output; the existing workflow now selects supported macOS 15 Intel. Restore repository write access and run CI on the bulk correction commit. Complete native builds, hardware/provider acceptance, signing and institution UAT remain open. Latest details: docs/TESTING-REPORT.md and artifacts/phase1-summary.json. Older pending-runtime/test notes below are historical snapshots.
+
+
 Latest mobile implementation (2026-12-07): Android continuous bus tracking with
 live operator/vehicle policy and network pause/resume; native QR + camera/ML Kit
 and local jsQR fallback; private native PDF/document/media viewing and session

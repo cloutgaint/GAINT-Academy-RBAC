@@ -1,0 +1,38 @@
+
+> gaint-academy-web@2.0.0 build
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 1669 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                0.47 kB │ gzip:   0.32 kB
+dist/assets/index-AhP_dSby.css                37.68 kB │ gzip:   9.07 kB
+dist/assets/Audit-CD6J_Fjk.js                  1.23 kB │ gzip:   0.49 kB
+dist/assets/LiveSafetyMap-CGxHWcNC.js          1.32 kB │ gzip:   0.56 kB
+dist/assets/NativeTools-CZPMRRpt.js            1.51 kB │ gzip:   0.71 kB
+dist/assets/AcademicResults-U9DuRZhu.js        1.62 kB │ gzip:   0.67 kB
+dist/assets/Notices-C9kL52Ux.js                1.91 kB │ gzip:   0.88 kB
+dist/assets/Operations-BvYG79hU.js             2.92 kB │ gzip:   1.30 kB
+dist/assets/ReportCards-Bqrfmkij.js            3.43 kB │ gzip:   1.50 kB
+dist/assets/native-tools-CzzOoTau.js           4.46 kB │ gzip:   1.77 kB
+dist/assets/AccountAdmin-CjY43lLk.js           4.75 kB │ gzip:   1.56 kB
+dist/assets/AcademicItems-D41rPArA.js          5.01 kB │ gzip:   1.64 kB
+dist/assets/Communication-CbaAc_nV.js          5.05 kB │ gzip:   1.88 kB
+dist/assets/ComplianceWorkspace-BgJsJMp7.js    5.46 kB │ gzip:   2.22 kB
+dist/assets/StudentSafety-BIzQMbqk.js          7.60 kB │ gzip:   2.69 kB
+dist/assets/HRWorkspace-B9XF1yG-.js            7.67 kB │ gzip:   3.04 kB
+dist/assets/FinanceLedger-9pSMEvLp.js          8.40 kB │ gzip:   3.01 kB
+dist/assets/Finance-DSnz_m7o.js                8.42 kB │ gzip:   2.83 kB
+dist/assets/Transport-CIYKqzqK.js              8.90 kB │ gzip:   3.05 kB
+dist/assets/AcademicWorkflows-CgJIncyf.js      9.14 kB │ gzip:   2.50 kB
+dist/assets/Academic-C_qdMEDz.js              10.22 kB │ gzip:   3.27 kB
+dist/assets/IdentityDocuments-Bo5QtFNv.js     12.98 kB │ gzip:   3.96 kB
+dist/assets/InstitutionSettings-BdyFwXy5.js   13.87 kB │ gzip:   3.80 kB
+dist/assets/RoleWorkflows-hCrehE4e.js         24.44 kB │ gzip:   6.80 kB
+dist/assets/jsQR-npaBPLWb.js                 129.94 kB │ gzip:  47.47 kB
+dist/assets/ParentTracking-DX2maztm.js       155.62 kB │ gzip:  33.92 kB
+dist/assets/index-BAeYEpHx.js                388.72 kB │ gzip: 121.16 kB
+
+✓ built in 1.04s

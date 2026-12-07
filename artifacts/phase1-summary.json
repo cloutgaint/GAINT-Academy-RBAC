@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-07",
+  "branch": "main",
+  "base_commit": "9c9a38500554cb1a7904ff76c5fb98ec238fbdde",
+  "deployed_server_modified": false,
+  "corrections": [
+    "native tracking test contract matches existing Android/iOS bridge behavior",
+    "offline test fixture clears original scope after tenant switching",
+    "401/403 replay tests verify stop, durable queue and authorized retry",
+    "document upload category uses the scoped accessible combobox",
+    "iOS validation uses supported macOS 15 Intel runner after observed arm64 acquisition failure",
+    "attendance setup uses exact accessible combobox selectors",
+    "Windows guarded temporary-directory cleanup occurs after test servers stop, with bounded filesystem retries"
+  ],
+  "backend_sqlite": {
+    "passed": 666,
+    "failed": 0,
+    "skipped": 1,
+    "skip": "PostgreSQL-only concurrency case"
+  },
+  "postgres_only_case": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cluster": "new isolated localhost cluster, stopped; temporary password removed"
+  },
+  "web_unit": {
+    "passed": 98,
+    "failed": 0,
+    "skipped": 0
+  },
+  "mobile_unit": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "unique_cases_verified": 37,
+    "final_unresolved_failures": 0,
+    "skipped": 0,
+    "full_run_passed": 35,
+    "full_run_failed": 2,
+    "initial_non_test_errors": 1,
+    "targeted_retest_passed": 2,
+    "targeted_retest_failed": 0,
+    "method": "35 full-run passes plus both corrected attendance cases retested; full run and retest reports retained"
+  },
+  "web_build": "passed",
+  "helper_tests": {
+    "passed": 5
+  },
+  "native_tracking_checks": {
+    "passed": 33
+  },
+  "local_performance_restore": "passed",
+  "remote_ci": {
+    "status": "blocked until corrections can be pushed",
+    "git_push_dry_run": "GitHub 403: permission denied to Umar-Md",
+    "prior_acceptance_run": "https://github.com/cloutgaint/GAINT-Academy-RBAC/actions/runs/47797537182",
+    "prior_ios_run": "https://github.com/cloutgaint/GAINT-Academy-RBAC/actions/runs/47797537073",
+    "ios_annotation": "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "ios_capacity_notice": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+  },
+  "native_and_release": "Pending complete native build/CI, hardware/provider validation, signing credentials and institution acceptance",
+  "overall_acceptance": "open",
+  "phase_status": {
+    "phase_1": "Local confirmed corrections and regressions verified; remote CI blocked by GitHub 403",
+    "phase_2": "Automated role/navigation/viewport coverage verified; full 32-area institution/device/UAT acceptance remains open",
+    "phase_3": "Tracking safety and native JavaScript tests pass; complete Android/iOS builds, device/provider acceptance pending",
+    "phase_4": "Blocked on signing credentials, verified builds/devices, approvals and store access"
+  }
+}

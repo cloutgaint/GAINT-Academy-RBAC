@@ -17,7 +17,8 @@ permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-15
+    # The arm64 macos-15 job exhausted runner-acquisition retries; retain macOS 15 on Intel.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       VITE_API_URL: https://example.invalid

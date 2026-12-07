@@ -27,5 +27,5 @@ export function cleanup() {
   ) {
     throw new Error("Refusing to remove an unexpected E2E temporary directory");
   }
-  rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

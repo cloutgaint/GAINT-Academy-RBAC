@@ -1,0 +1,22 @@
+.venv/Scripts/python.exe : test_insecure_or_credential_bearing_origins_are_rejected_before_file_access (test_android_ba
+ckground_config.AndroidBackgroundConfigTests.test_insecure_or_credential_bearing_origins_are_rejected_before_file_acces
+s) ... ok
+At line:2 char:1
++ .venv/Scripts/python.exe -m unittest discover -s scripts/tests -v 2>& ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_insecure_o..._access) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_private_visible_service_https_origin_and_idempotent_configuration (test_android_background_config.AndroidBackgroun
+dConfigTests.test_private_visible_service_https_origin_and_idempotent_configuration) ... ok
+test_duplicate_rows_and_physical_order 
+(test_database_backup.DatabaseBackupTests.test_duplicate_rows_and_physical_order) ... ok
+test_restore_preserves_blob_null_and_quoted_table 
+(test_database_backup.DatabaseBackupTests.test_restore_preserves_blob_null_and_quoted_table) ... ok
+test_same_count_different_values_are_detected 
+(test_database_backup.DatabaseBackupTests.test_same_count_different_values_are_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.103s
+
+OK
