@@ -187,15 +187,19 @@ def grade(gid:int,iid:int,p:GradeIn,user:User=Depends(require_op("academic.grade
         if item.kind!="Exams":raise HTTPException(404,"Submission not found")
         row=AcademicSubmission(tenant_id=user.tenant_id,item_id=iid,student_id=p.student_id);db.add(row)
     if row.published:raise HTTPException(409,"Published grade cannot be changed")
-    row.marks=p.marks;row.feedback=p.feedback
+    if row.id is None:
+        row.marks=p.marks;row.feedback=p.feedback
+    else:
+        changed=db.execute(update(AcademicSubmission).where(AcademicSubmission.id==row.id,AcademicSubmission.published.is_(False)).values(marks=p.marks,feedback=p.feedback))
+        if changed.rowcount!=1:raise HTTPException(409,"Published grade cannot be changed")
     log(db,user,"ACADEMIC_GRADE",str(iid));commit(db);return {"ok":True}
 
 @router.post("/groups/{gid}/items/{iid}/publish")
 def publish(gid:int,iid:int,user:User=Depends(require_op("academic.publish")),db:Session=Depends(get_db)):
-    academic_item(db,user,gid,iid)
-    rows=db.scalars(select(AcademicSubmission).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.item_id==iid,AcademicSubmission.marks.is_not(None))).all()
-    for row in rows:row.published=True
-    log(db,user,"ACADEMIC_PUBLISH",str(iid));commit(db);return {"published":len(rows)}
+    item=academic_item(db,user,gid,iid)
+    if item.kind not in {"Homework","Assignments","Exams"}:raise HTTPException(422,"Not a graded activity")
+    changed=db.execute(update(AcademicSubmission).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.item_id==iid,AcademicSubmission.marks.is_not(None),AcademicSubmission.published.is_(False)).values(published=True))
+    log(db,user,"ACADEMIC_PUBLISH",str(iid));commit(db);return {"published":changed.rowcount}
 
 @router.get("/groups/{gid}/items/{iid}/submissions")
 def submissions(gid:int,iid:int,user:User=Depends(require_op("academic.read")),db:Session=Depends(get_db)):
