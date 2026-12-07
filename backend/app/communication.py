@@ -123,14 +123,15 @@ def set_preferences(p:Pref,u=Depends(read),db=Depends(get_db)):
 
 class DeviceRegistration(BaseModel):
     token:str=Field(min_length=20,max_length=255)
+    platform:str=Field(default="android", pattern="^(android|ios)$")
 
 @router.post("/device")
 def register_device(p:DeviceRegistration,u=Depends(read),db=Depends(get_db)):
     from sqlalchemy import update
     db.execute(update(PushSubscription).where(PushSubscription.device_token==p.token).values(active=False))
     row=db.scalar(select(PushSubscription).where(PushSubscription.tenant_id==u.tenant_id,PushSubscription.user_id==u.id,PushSubscription.device_token==p.token))
-    if row:row.active=True
-    else:db.add(PushSubscription(tenant_id=u.tenant_id,user_id=u.id,device_token=p.token,platform="android",active=True))
+    if row:row.active=True;row.platform=p.platform
+    else:db.add(PushSubscription(tenant_id=u.tenant_id,user_id=u.id,device_token=p.token,platform=p.platform,active=True))
     db.commit()
     return {"registered":True}
 
