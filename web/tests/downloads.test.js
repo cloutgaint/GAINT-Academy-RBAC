@@ -68,12 +68,24 @@ test("learning material MP4 and MP3 files retain native support with signature c
   await assert.rejects(saveDownload(new Blob([new Uint8Array([255,255,255,255])],{type:"audio/mpeg"}),"Lesson.mp3",{platform,getToken:()=>"session"}),/content/);
 });
 
-test("iOS sharing forwards validated bytes and explicit action only", async () => {
+test("native sharing forwards validated bytes and explicit action only", async () => {
   let payload;
   const platform = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { AcademyDownloads: { open: async value => { payload = value; return { shared: true }; } } } };
   assert.equal((await saveDownload(pdf(), "report.pdf", { platform, action: "share", getToken: () => "session" })).shared, true);
   assert.deepEqual(Object.keys(payload).sort(), ["action", "base64", "filename", "mimeType"]);
   assert.equal(payload.action, "share");
   await assert.rejects(saveDownload(pdf(), "report.pdf", { platform, action: "share", expectedToken: "old", getToken: () => "new" }), /Session changed/);
-  await assert.rejects(saveDownload(pdf(), "report.pdf", { platform: {...platform, getPlatform: () => "android"}, action: "share" }), /unavailable/);
+  assert.equal((await saveDownload(pdf(), "report.pdf", { platform: {...platform, getPlatform: () => "android"}, action: "share", getToken: () => "session" })).shared, true);
+});
+
+test("native certificate ZIP uses the secure share sheet on both platforms", async () => {
+  const bytes=Uint8Array.from(atob("UEsDBBQAAAAIAO+Ih12e+c4IFAAAABIAAAARAAAAY2VydGlmaWNhdGUtMS5wZGZTDXBx0zXUM+cqzcssUShJLS4BAFBLAQIUABQAAAAIAO+Ih12e+c4IFAAAABIAAAARAAAAAAAAAAAAAACAAQAAAABjZXJ0aWZpY2F0ZS0xLnBkZlBLBQYAAAAAAQABAD8AAABDAAAAAAA="),c=>c.charCodeAt(0));
+  for(const os of ["android","ios"]){
+    let payload;
+    const platform={isNativePlatform:()=>true,getPlatform:()=>os,Plugins:{AcademyDownloads:{open:async value=>{payload=value;return {opened:true}}}}};
+    assert.equal((await saveDownload(new Blob([bytes],{type:"application/zip"}),"certificates.zip",{platform,getToken:()=>"session"})).opened,true);
+    assert.equal(payload.action,"share");assert.equal(payload.mimeType,"application/zip");
+    assert.deepEqual(Object.keys(payload).sort(),["action","base64","filename","mimeType"]);
+    await assert.rejects(saveDownload(new Blob(["not a ZIP"],{type:"application/zip"}),"certificates.zip",{platform,getToken:()=>"session"}),/content/);
+  }
 });

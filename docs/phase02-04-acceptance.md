@@ -1,3 +1,8 @@
+> Historical Expo architecture/acceptance snapshot. The 2026-12-07 user decision
+> selects Capacitor for current parity work; see [current decision](phase02-decision.md)
+> and [catalogue acceptance](mobile-catalogue-acceptance.md). Prior evidence does
+> not certify the current native build or replace remaining device gates.
+
 # Phases 02–04 — implementation and acceptance
 
 Last verified: 2026-12-04

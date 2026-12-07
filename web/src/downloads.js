@@ -44,9 +44,9 @@ export async function saveDownload(blob, filename, options = {}) {
   const platform = options.platform ?? globalThis.Capacitor;
   const native = platform?.isNativePlatform?.() === true;
   const plugin = platform?.Plugins?.AcademyDownloads;
-  const share = options.action === "share";
+  let share = options.action === "share";
   if (options.action != null && !["open", "share"].includes(options.action)) throw new Error("Unsupported document action");
-  if (share && (!native || platform.getPlatform?.() !== "ios")) throw new Error("Native document sharing is unavailable on this platform");
+  if (share && (!native || !["android", "ios"].includes(platform.getPlatform?.()))) throw new Error("Native document sharing is unavailable on this platform");
   if (native && (!["android", "ios"].includes(platform.getPlatform?.()) || !plugin?.open)) throw new Error("Native document handling is unavailable on this platform");
   const getToken = options.getToken ?? (() => session?.getToken?.() ?? null);
   const expected = options.expectedToken ?? getToken();
@@ -56,7 +56,7 @@ export async function saveDownload(blob, filename, options = {}) {
   assertSession();
   if (!blob || typeof blob.arrayBuffer !== "function" || !Number.isFinite(blob.size) || blob.size <= 0 || blob.size > MAX_BYTES) throw new Error("Document must be between 1 byte and 20 MB");
   const mimeType = documentType(filename, options.mimeType ?? blob.type ?? "");
-  if (native && mimeType === "application/zip") throw new Error("ZIP downloads are available on the web only");
+  if (native && mimeType === "application/zip") share = true;
   const bytes = new Uint8Array(await blob.arrayBuffer());
   assertSession();
   if (bytes.byteLength !== blob.size || !contentMatches(bytes, mimeType)) throw new Error("Document content does not match its type");
@@ -79,3 +79,53 @@ export async function saveDownload(blob, filename, options = {}) {
 }
 
 export const downloadFile = saveDownload;
+
+/** Print only the selected report/identity, never the application shell or arbitrary HTML. */
+export async function printContent(node, options = {}) {
+  if (!node?.cloneNode) throw new Error("Printable content is unavailable");
+  const platform = options.platform ?? globalThis.Capacitor;
+  const native = platform?.isNativePlatform?.() === true;
+  const getToken = options.getToken ?? (() => session?.getToken?.());
+  const expected = options.expectedToken ?? getToken();
+  const guard = () => { if (native && (!expected || getToken() !== expected)) throw new Error("Session changed before printing"); };
+  guard();
+  const copy = node.cloneNode(true);
+  copy.querySelectorAll("button,input,select,textarea,script,style,iframe,object,embed").forEach(item => item.remove());
+  const title = String(options.title || "GAINT Academy document").slice(0, 180);
+  if (!native) {
+    const popup = (options.window ?? globalThis.window)?.open("", "_blank");
+    if (!popup) throw new Error("Allow pop-ups to print this document");
+    popup.opener = null;
+    popup.document.title = title;
+    const style = popup.document.createElement("style");
+    style.textContent = "body{font:14px Arial;padding:24px;color:#111}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:8px;text-align:left}tr{break-inside:avoid}";
+    popup.document.head.appendChild(style);
+    popup.document.body.appendChild(popup.document.importNode(copy, true));
+    popup.focus(); popup.print();
+    return {printDialogShown: true};
+  }
+  const plugin = platform.Plugins?.AcademyDownloads;
+  if (!["android", "ios"].includes(platform.getPlatform?.()) || !plugin?.print) throw new Error("Native printing is unavailable. Update the app.");
+  // Send text, not HTML: user-controlled names/feedback cannot introduce active content.
+  copy.querySelectorAll("th,td").forEach(item => item.append("\t"));
+  copy.querySelectorAll("h1,h2,h3,h4,p,tr,li,br").forEach(item => item.append("\n"));
+  const text = copy.textContent?.trim() || "";
+  if (!text || text.length > 200000) throw new Error("Printable content is empty or too large");
+  let imageBase64;
+  const image = options.includeImage ? node.querySelector("img") : null;
+  if (image) {
+    if (!image.src.startsWith("data:image/")) throw new Error("Only the generated identity image can be printed");
+    if (!image.complete || !image.naturalWidth) await image.decode();
+    guard();
+    const canvas = node.ownerDocument.createElement("canvas");
+    canvas.width = 540; canvas.height = 540;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Identity image rendering is unavailable");
+    context.fillStyle = "white"; context.fillRect(0, 0, 540, 540);
+    context.drawImage(image, 0, 0, 540, 540);
+    imageBase64 = canvas.toDataURL("image/png").split(",")[1];
+    if (!imageBase64 || imageBase64.length > 2 * 1024 * 1024) throw new Error("Identity image is too large");
+  }
+  guard();
+  return plugin.print({title, text, ...(imageBase64 ? {imageBase64} : {})});
+}

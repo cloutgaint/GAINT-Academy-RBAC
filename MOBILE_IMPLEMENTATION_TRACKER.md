@@ -1,5 +1,41 @@
 # Mobile parity implementation tracker
 
+## Latest Capacitor catalogue batch ? 2026-12-07
+
+User-approved target: Capacitor shared React UI; legacy Expo retained unchanged.
+The user explicitly authorized missing catalogue workflows, superseding the
+previous no-new-modules/APIs/tables restriction for this batch. Added real scoped
+resource/webinar/video/gallery/survey/activity/forum/question-bank/news/circular,
+mailing-group and birthday workflows, plus real student/campus-staff directories.
+Native ZIP sharing and selected-document printing replace remaining browser-only
+export paths. Draft attachment removal checks ownership and optimistic version;
+image MIME must match decoded content. Future birth dates are rejected.
+
+Verification: web 102/102 unit tests and production build passed; legacy mobile
+6/6 tests and build/backup helpers 5/5 passed. Backend full run: 729 passed, one
+private-draft 404-vs-403 test expectation failed and one PostgreSQL-only skip.
+The corrected attachment expectations and strict MIME checks passed 2/2 targeted
+retests. Independent RBAC/directory retest passed 610/610. New gallery/directory
+browser retests passed 2/2, in addition to earlier 8/8 catalogue/native browser
+cases. PostgreSQL new-workflow/concurrency acceptance passed 20/20; the disposable
+cluster was stopped and its temporary password file removed. Full browser
+regression passed 45/45 (all eight roles / seven screen sizes), plus the two
+additional gallery/directory cases: 47 unique browser cases. The full backend
+run plus corrected retests verifies 731 unique cases across SQLite/PostgreSQL. Backend direct and complete isolated-environment audits, web/native
+production dependency audits: zero known advisories. Local synthetic load:
+400 requests, eight roles, zero assertion failures; indexed queries and
+content-verified SQLite backup/restore passed. Android native document/print
+plugin compiled against actual SDK/dependency classes with Java 21 target.
+
+Acceptance remains OPEN. See [catalogue matrix and requirements](docs/mobile-catalogue-acceptance.md)
+and [verification report](docs/TESTING-REPORT.md). Physical Android/iOS, provider
+settlement/delivery, signing/store packages, institution UAT, full domain
+translations, biometric login, dedicated hall tickets, annual birthday scheduling,
+and representative PostgreSQL production load/restore remain requirements.
+CLI repository push returned 403 for Umar-Md; remote CI cannot be claimed green.
+No deployed server/database was modified. Earlier entries below are historical.
+
+
 Target: Capacitor shared web frontend; legacy Expo retained unchanged.
 Verified 2026-12-07; no deployment. Local browser, session and export results below
 do not replace physical-device acceptance.

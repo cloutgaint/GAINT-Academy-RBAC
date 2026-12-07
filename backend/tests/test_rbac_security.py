@@ -25,6 +25,13 @@ ALL = {ADMIN, TEACHER, STUDENT, PARENT, ACCOUNTS, HR, CAMPUS, AUDITOR}
 ACAD = {ADMIN, TEACHER, STUDENT, PARENT}
 
 EXPECTED = {
+    "community.read": ALL,
+    "community.write": {ADMIN,CAMPUS,TEACHER,STUDENT,PARENT},
+    "community.participate": ALL-{AUDITOR},
+    "community.birthdays": {ADMIN,TEACHER},
+    "community.students.read": {ADMIN,CAMPUS,TEACHER,STUDENT,PARENT},
+    "community.students.write": {ADMIN,CAMPUS,STUDENT},
+    "community.staff.read": {ADMIN,CAMPUS,HR},
     "identity.self": ALL, "identity.verify": {ADMIN,CAMPUS,TEACHER,HR},
     "documents.read": ALL, "documents.submit": ALL-{AUDITOR}, "documents.review": {ADMIN},
 

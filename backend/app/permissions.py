@@ -245,6 +245,19 @@ def validate_override(role: str, page: str, action: str, effect: str):
             raise HTTPException(422, f"'{action}' is reserved for Institution Admin")
 
 
+_COMMUNITY_PAGES=("K-Links","Webinars","Campus Tube","Photo Gallery","Feedback Surveys","Extra Curricular","Discussion Forum","Question Banks","Campus News","E-Circulars","Mailing Groups")
+OPERATIONS.update({
+    "community.read":_op(ALL,*[(page,"view") for page in _COMMUNITY_PAGES],summary="Read scoped catalogue content"),
+    "community.write":_op({ADMIN,TEACHER,CAMPUS,STUDENT,PARENT},*[(page,"create") for page in _COMMUNITY_PAGES],("Discussion Forum","submit"),summary="Author permitted catalogue content"),
+    "community.participate":_op(ALL-{AUDITOR},*[(page,"submit") for page in _COMMUNITY_PAGES],summary="Participate in scoped activities, feedback and discussions"),
+    "community.birthdays":_op({ADMIN,TEACHER},("Birthday Greetings","view"),summary="Read eligible birthdays and queue authorized greetings"),
+    "community.students.read":_op({ADMIN,CAMPUS,TEACHER,STUDENT,PARENT},("Students","view"),("My Students","view"),("My Children","view"),("My Profile","view"),summary="Read assigned student profiles"),
+    "community.students.write":_op({ADMIN,CAMPUS,STUDENT},("Students","update"),("My Profile","view"),summary="Update an authorized student profile"),
+    "community.staff.read":_op({ADMIN,CAMPUS,HR},("Staff","view"),summary="Read scoped staff directory"),
+
+})
+
+
 router = APIRouter(prefix="/api/v1/permissions", tags=["permissions"])
 
 

@@ -1,0 +1,1095 @@
+import React, { useEffect, useRef, useState } from "react";
+import { api } from "../api";
+import { t } from "../i18n.js";
+import { session } from "../session.js";
+import { saveDownload } from "../downloads.js";
+import { openResource, resourceURL } from "../community-links.js";
+
+export const COMMUNITY_MODULES = {
+  "K-Links": "LINK",
+  Webinars: "WEBINAR",
+  "Campus Tube": "VIDEO",
+  "Photo Gallery": "GALLERY",
+  "Feedback Surveys": "SURVEY",
+  "Extra Curricular": "ACTIVITY",
+  "Discussion Forum": "FORUM",
+  "Question Banks": "QUESTION_BANK",
+  "Campus News": "NEWS",
+  "E-Circulars": "CIRCULAR",
+  "Mailing Groups": "MAILING_GROUP",
+  "Birthday Greetings": "BIRTHDAY",
+};
+const apiRoot = "/api/v1/community";
+const newForm = (kind) => ({
+  title: "",
+  details: "",
+  group_id: "",
+  starts_at: "",
+  ends_at: "",
+  capacity: "",
+  url: "",
+  subject: "",
+  academic_year: "",
+  members: [],
+  questions: [
+    {
+      prompt: "",
+      choices: kind === "QUESTION_BANK" ? ["", "", "", ""] : [],
+      answer: "",
+    },
+  ],
+});
+const localTime = (value) =>
+  value
+    ? new Date(
+        new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000,
+      )
+        .toISOString()
+        .slice(0, 16)
+    : "";
+export default function CommunityWorkspace({ user, title }) {
+  return (
+    <CommunityContent
+      key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${title}`}
+      user={user}
+      title={title}
+    />
+  );
+}
+function CommunityContent({ user, title }) {
+  const kind = COMMUNITY_MODULES[title],
+    publisher = ["Institution Admin", "Campus Admin", "Teacher"].includes(
+      user.role,
+    ),
+    learner = ["Student", "Parent / Guardian"].includes(user.role);
+  const [rows, setRows] = useState([]),
+    [groups, setGroups] = useState([]),
+    [people, setPeople] = useState([]),
+    [form, setForm] = useState(() => newForm(kind)),
+    [editing, setEditing] = useState(null),
+    [permissions, setPermissions] = useState([]);
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [message, setMessage] = useState(""),
+    [offset, setOffset] = useState(0),
+    [media, setMedia] = useState(null),
+    [responses, setResponses] = useState(null),
+    [responseOffset, setResponseOffset] = useState(0),
+    [joined, setJoined] = useState(null),
+    [selectedBirthdays, setSelectedBirthdays] = useState([]),
+    [greeting, setGreeting] = useState("Wishing you a happy birthday!");
+  const mediaURL = useRef(null),
+    mounted = useRef(true);
+  const canCreate =
+    ((publisher && permissions.includes("create")) ||
+      (kind === "FORUM" && learner && permissions.includes("submit"))) &&
+    kind !== "BIRTHDAY";
+  const canSubmit = permissions.includes("submit");
+  async function load(page = offset) {
+    const response = await api.get(
+      kind === "BIRTHDAY" ? apiRoot + "/birthdays" : apiRoot + "/items",
+      { params: kind === "BIRTHDAY" ? {} : { kind, offset: page, limit: 25 } },
+    );
+    if (mounted.current) setRows(response.data);
+  }
+  useEffect(() => {
+    mounted.current = true;
+    api
+      .get("/api/v1/module-access/" + encodeURIComponent(title))
+      .then((r) => {
+        if (mounted.current) setPermissions(r.data.permissions || []);
+      })
+      .catch(() => setError("Unable to load module permissions"));
+    if (publisher || (kind === "FORUM" && learner))
+      api
+        .get("/api/v1/academic/groups")
+        .then((r) => {
+          if (mounted.current) setGroups(r.data);
+        })
+        .catch(() => {});
+    if (kind === "MAILING_GROUP")
+      api
+        .get("/api/v1/communication/recipients")
+        .then((r) => {
+          if (mounted.current) setPeople(r.data);
+        })
+        .catch(() => setError("Unable to load eligible recipients"));
+    return () => {
+      mounted.current = false;
+      if (mediaURL.current) URL.revokeObjectURL(mediaURL.current);
+    };
+  }, []);
+  useEffect(() => {
+    load(offset).catch(() => setError("Unable to load catalogue records"));
+  }, [offset]);
+  async function run(action) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await action();
+      await load();
+      if (mounted.current) setMessage("Saved successfully");
+    } catch (e) {
+      if (mounted.current)
+        setError(
+          typeof e.response?.data?.detail === "string"
+            ? e.response.data.detail
+            : e.message || "Request failed",
+        );
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
+  }
+  const change = (key, value) => setForm((old) => ({ ...old, [key]: value }));
+  const questionChange = (index, key, value) =>
+    setForm((old) => ({
+      ...old,
+      questions: old.questions.map((q, i) =>
+        i === index ? { ...q, [key]: value } : q,
+      ),
+    }));
+  function reset() {
+    setForm(newForm(kind));
+    setEditing(null);
+  }
+  async function save(event) {
+    event.preventDefault();
+    await run(async () => {
+      const data = {};
+      if (["LINK", "WEBINAR", "VIDEO"].includes(kind) && form.url)
+        data.url = resourceURL(form.url);
+      if (kind === "MAILING_GROUP") data.member_ids = form.members;
+      if (["SURVEY", "QUESTION_BANK"].includes(kind)) {
+        data.questions = form.questions;
+        if (kind === "QUESTION_BANK") {
+          data.subject = form.subject;
+          data.academic_year = form.academic_year;
+        }
+      }
+      const payload = {
+        kind,
+        title: form.title,
+        details: form.details,
+        group_id: form.group_id ? Number(form.group_id) : null,
+        starts_at: form.starts_at
+          ? new Date(form.starts_at).toISOString()
+          : null,
+        ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
+        capacity: form.capacity ? Number(form.capacity) : null,
+        data,
+      };
+      if (editing)
+        await api.put(apiRoot + "/items/" + editing.id, {
+          ...payload,
+          version: editing.version,
+        });
+      else await api.post(apiRoot + "/items", payload);
+      reset();
+    });
+  }
+  function edit(row) {
+    const data = row.data;
+    setEditing(row);
+    setForm({
+      title: row.title,
+      details: row.details,
+      group_id: row.group_id ? String(row.group_id) : "",
+      starts_at: localTime(row.starts_at),
+      ends_at: localTime(row.ends_at),
+      capacity: row.capacity ?? "",
+      url: data.url || "",
+      subject: data.subject || "",
+      academic_year: data.academic_year || "",
+      members: data.member_ids || [],
+      questions: data.questions || newForm(kind).questions,
+    });
+  }
+  async function preview(row, asset) {
+    await run(async () => {
+      const expected = session.getToken();
+      const response = await api.get(
+        `${apiRoot}/items/${row.id}/assets/${asset.id}`,
+        { responseType: "blob" },
+      );
+      if (!expected || session.getToken() !== expected)
+        throw new Error("Session changed; open this attachment again");
+      if (
+        globalThis.Capacitor?.isNativePlatform?.() &&
+        asset.mime === "application/pdf"
+      ) {
+        await saveDownload(response.data, `asset-${asset.id}.pdf`, {
+          expectedToken: expected,
+        });
+        return;
+      }
+      if (mediaURL.current) URL.revokeObjectURL(mediaURL.current);
+      mediaURL.current = URL.createObjectURL(response.data);
+      setMedia({
+        url: mediaURL.current,
+        mime: asset.mime,
+        name: asset.filename,
+      });
+    });
+  }
+  async function download(row, asset) {
+    await run(async () => {
+      const response = await api.get(
+        `${apiRoot}/items/${row.id}/assets/${asset.id}`,
+        { responseType: "blob" },
+      );
+      const extension = {
+        "image/png": "png",
+        "image/jpeg": "jpg",
+        "video/mp4": "mp4",
+        "application/pdf": "pdf",
+      }[asset.mime];
+      await saveDownload(response.data, `asset-${asset.id}.${extension}`, {
+        expectedToken: response.config?.headers?.Authorization?.replace(
+          /^Bearer /,
+          "",
+        ),
+      });
+    });
+  }
+  async function responsePage(row, page = 0) {
+    const { data } = await api.get(`${apiRoot}/items/${row.id}/responses`, {
+      params: { offset: page, limit: 25 },
+    });
+    setResponses({ row, rows: data });
+    setResponseOffset(page);
+  }
+  const field = (key, label, type = "text", required = true) => (
+    <label>
+      {label}
+      <input
+        required={required}
+        type={type}
+        value={form[key]}
+        maxLength={type === "text" ? 180 : undefined}
+        min={type === "number" ? 1 : undefined}
+        max={type === "number" ? 100000 : undefined}
+        onChange={(e) => change(key, e.target.value)}
+      />
+    </label>
+  );
+  return (
+    <section className="panel">
+      <h1>{t(title)}</h1>
+      {error && <p role="alert">{error}</p>}
+      <p role="status">{message}</p>
+      <button disabled={busy} onClick={() => run(() => load())}>
+        Refresh
+      </button>
+      {canCreate && (
+        <form className="record-form" onSubmit={save}>
+          <h2>{editing ? "Edit draft" : "Create draft"}</h2>
+          {field("title", "Title")}
+          <label>
+            Details
+            <textarea
+              maxLength={5000}
+              value={form.details}
+              onChange={(e) => change("details", e.target.value)}
+            />
+          </label>
+          {kind !== "MAILING_GROUP" && (
+            <label>
+              Academic group
+              <select
+                required={["Teacher", "Student", "Parent / Guardian"].includes(
+                  user.role,
+                )}
+                value={form.group_id}
+                onChange={(e) => change("group_id", e.target.value)}
+              >
+                <option value="">Current campus</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {["LINK", "WEBINAR", "VIDEO"].includes(kind) &&
+            field(
+              "url",
+              kind === "VIDEO"
+                ? "Optional video viewing URL"
+                : "HTTPS resource URL",
+              "url",
+              kind !== "VIDEO",
+            )}
+          {["WEBINAR", "ACTIVITY"].includes(kind) && (
+            <>
+              {field("starts_at", "Starts", "datetime-local")}
+              {field("ends_at", "Ends", "datetime-local")}
+              {field("capacity", "Capacity (optional)", "number", false)}
+            </>
+          )}
+          {kind === "MAILING_GROUP" && (
+            <label>
+              Eligible recipients
+              <select
+                required
+                multiple
+                value={form.members.map(String)}
+                onChange={(e) =>
+                  change(
+                    "members",
+                    Array.from(e.target.selectedOptions, (x) =>
+                      Number(x.value),
+                    ),
+                  )
+                }
+              >
+                {people.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — {p.role}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {kind === "QUESTION_BANK" && (
+            <>
+              {field("subject", "Subject")}
+              {field("academic_year", "Academic year")}
+            </>
+          )}
+          {["SURVEY", "QUESTION_BANK"].includes(kind) && (
+            <fieldset>
+              <legend>Questions</legend>
+              {form.questions.map((q, i) => (
+                <div key={i}>
+                  <label>
+                    Question {i + 1}
+                    <input
+                      required
+                      maxLength={1000}
+                      value={q.prompt}
+                      onChange={(e) =>
+                        questionChange(i, "prompt", e.target.value)
+                      }
+                    />
+                  </label>
+                  {kind === "SURVEY" && (
+                    <label>
+                      Answer format
+                      <select
+                        value={q.choices.length ? "choice" : "text"}
+                        onChange={(e) =>
+                          questionChange(
+                            i,
+                            "choices",
+                            e.target.value === "choice" ? ["", ""] : [],
+                          )
+                        }
+                      >
+                        <option value="text">Written response</option>
+                        <option value="choice">Multiple choice</option>
+                      </select>
+                    </label>
+                  )}
+                  {q.choices.map((choice, j) => (
+                    <label key={j}>
+                      Question {i + 1} choice {j + 1}
+                      <input
+                        required
+                        maxLength={300}
+                        value={choice}
+                        onChange={(e) =>
+                          questionChange(
+                            i,
+                            "choices",
+                            q.choices.map((x, k) =>
+                              k === j ? e.target.value : x,
+                            ),
+                          )
+                        }
+                      />
+                    </label>
+                  ))}
+                  {kind === "QUESTION_BANK" && (
+                    <label>
+                      Correct answer
+                      <select
+                        required
+                        value={q.answer}
+                        onChange={(e) =>
+                          questionChange(i, "answer", e.target.value)
+                        }
+                      >
+                        <option value="">Select correct answer</option>
+                        {q.choices.filter(Boolean).map((x, j) => (
+                          <option key={j} value={x}>
+                            {x}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {form.questions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        change(
+                          "questions",
+                          form.questions.filter((_, j) => j !== i),
+                        )
+                      }
+                    >
+                      Remove question {i + 1}
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                disabled={form.questions.length >= 50}
+                onClick={() =>
+                  change("questions", [
+                    ...form.questions,
+                    {
+                      prompt: "",
+                      choices: kind === "QUESTION_BANK" ? ["", "", "", ""] : [],
+                      answer: "",
+                    },
+                  ])
+                }
+              >
+                Add question
+              </button>
+            </fieldset>
+          )}
+          <button disabled={busy}>
+            {editing ? "Save draft" : "Create draft"}
+          </button>
+          {editing && (
+            <button type="button" onClick={reset}>
+              Cancel editing
+            </button>
+          )}
+        </form>
+      )}
+      {kind === "BIRTHDAY" && (
+        <section>
+          <h2>Today’s student birthdays</h2>
+          <p>
+            Only recipients within your existing messaging scope are listed.
+            External delivery follows their notification preferences.
+          </p>
+          {rows.map((r) => (
+            <label key={r.user_id}>
+              <input
+                type="checkbox"
+                disabled={r.sent || busy}
+                checked={selectedBirthdays.includes(r.user_id)}
+                onChange={(e) =>
+                  setSelectedBirthdays((old) =>
+                    e.target.checked
+                      ? [...old, r.user_id]
+                      : old.filter((x) => x !== r.user_id),
+                  )
+                }
+              />
+              {r.name}
+              {r.sent ? " — greeting already queued" : ""}
+            </label>
+          ))}
+          <label>
+            Greeting message
+            <textarea
+              required
+              maxLength={2000}
+              value={greeting}
+              onChange={(e) => setGreeting(e.target.value)}
+            />
+          </label>
+          <button
+            disabled={
+              busy ||
+              !permissions.includes("message") ||
+              !selectedBirthdays.length ||
+              !greeting.trim()
+            }
+            onClick={() =>
+              run(async () => {
+                await api.post(apiRoot + "/birthdays/send", {
+                  recipient_ids: selectedBirthdays,
+                  body: greeting,
+                  channels: [],
+                });
+                setSelectedBirthdays([]);
+              })
+            }
+          >
+            Send birthday greetings
+          </button>
+        </section>
+      )}
+      {kind !== "BIRTHDAY" &&
+        rows.map((row) => (
+          <article key={row.id} className="panel">
+            <h2>{row.title}</h2>
+            <p className="whitespace-pre-wrap">{row.details}</p>
+            <p>
+              {row.status}
+              {row.starts_at
+                ? " · " + new Date(row.starts_at).toLocaleString()
+                : ""}
+              {row.ends_at
+                ? " — " + new Date(row.ends_at).toLocaleString()
+                : ""}
+            </p>
+            {row.can_manage && row.status === "Draft" && (
+              <>
+                <button disabled={busy} onClick={() => edit(row)}>
+                  Edit draft
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    run(() =>
+                      api.post(`${apiRoot}/items/${row.id}/state`, {
+                        status: "Published",
+                        version: row.version,
+                      }),
+                    )
+                  }
+                >
+                  Publish
+                </button>
+              </>
+            )}
+            {row.can_manage && row.status === "Published" && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(() =>
+                    api.post(`${apiRoot}/items/${row.id}/state`, {
+                      status: "Archived",
+                      version: row.version,
+                    }),
+                  )
+                }
+              >
+                Archive
+              </button>
+            )}
+            {["LINK", "VIDEO"].includes(kind) && row.data.url && (
+              <>
+                <p>External host: {new URL(row.data.url).hostname}</p>
+                <button
+                  disabled={busy}
+                  onClick={() => run(() => openResource(row.data.url))}
+                >
+                  Open resource
+                </button>
+              </>
+            )}
+            {["WEBINAR", "ACTIVITY"].includes(kind) && (
+              <>
+                <p>
+                  Registered: {row.enrolled}
+                  {row.capacity !== null ? " / " + row.capacity : ""}
+                </p>
+                {row.status === "Published" && canSubmit && (
+                  <>
+                    <button
+                      disabled={busy || row.mine?.status === "Active"}
+                      onClick={() =>
+                        run(() =>
+                          api.post(
+                            `${apiRoot}/items/${row.id}/participate`,
+                            {},
+                          ),
+                        )
+                      }
+                    >
+                      Register
+                    </button>
+                    {row.mine?.status === "Active" && (
+                      <>
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            run(() =>
+                              api.post(
+                                `${apiRoot}/items/${row.id}/participate`,
+                                { withdraw: true },
+                              ),
+                            )
+                          }
+                        >
+                          Withdraw registration
+                        </button>
+                        {kind === "WEBINAR" && (
+                          <button
+                            disabled={busy}
+                            onClick={() =>
+                              run(async () => {
+                                const { data } = await api.post(
+                                  `${apiRoot}/items/${row.id}/join`,
+                                );
+                                setJoined({ id: row.id, url: data.url });
+                              })
+                            }
+                          >
+                            Prepare to join webinar
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+                {joined?.id === row.id && (
+                  <button onClick={() => run(() => openResource(joined.url))}>
+                    Open meeting
+                  </button>
+                )}
+              </>
+            )}
+            {row.can_manage &&
+              row.status === "Draft" &&
+              ["VIDEO", "GALLERY", "NEWS", "CIRCULAR"].includes(kind) && (
+                <label>
+                  Upload{" "}
+                  {kind === "VIDEO"
+                    ? "MP4 video"
+                    : kind === "GALLERY"
+                      ? "photos"
+                      : "PDF or image"}
+                  <input
+                    type="file"
+                    multiple={kind === "GALLERY"}
+                    accept={
+                      kind === "VIDEO"
+                        ? "video/mp4"
+                        : kind === "GALLERY"
+                          ? "image/png,image/jpeg"
+                          : "application/pdf,image/png,image/jpeg"
+                    }
+                    disabled={busy}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      e.target.value = "";
+                      if (files.length)
+                        run(async () => {
+                          for (const file of files) {
+                            const upload = new FormData();
+                            upload.append("upload", file);
+                            await api.post(
+                              `${apiRoot}/items/${row.id}/assets`,
+                              upload,
+                              {
+                                headers: {
+                                  "Content-Type": "multipart/form-data",
+                                },
+                              },
+                            );
+                          }
+                        });
+                    }}
+                  />
+                </label>
+              )}
+            {row.assets.map((asset) => (
+              <p key={asset.id}>
+                {asset.filename} · {Math.ceil(asset.size / 1024)} KB{" "}
+                <button disabled={busy} onClick={() => preview(row, asset)}>
+                  View attachment
+                </button>
+                <button disabled={busy} onClick={() => download(row, asset)}>
+                  Download attachment
+                </button>
+                {row.can_manage && row.status === "Draft" && (
+                  <button disabled={busy} onClick={() => run(() => api.delete(`${apiRoot}/items/${row.id}/assets/${asset.id}`, { params: { version: row.version } }))}>
+                    Remove draft attachment
+                  </button>
+                )}
+              </p>
+            ))}
+            {row.status === "Published" &&
+              canSubmit &&
+              ["SURVEY", "QUESTION_BANK"].includes(kind) && (
+                <Questionnaire
+                  row={row}
+                  busy={busy}
+                  submit={(answers) =>
+                    run(() =>
+                      api.post(`${apiRoot}/items/${row.id}/participate`, {
+                        answers,
+                      }),
+                    )
+                  }
+                />
+              )}
+            {row.status === "Published" &&
+              canSubmit &&
+              ["NEWS", "CIRCULAR", "VIDEO"].includes(kind) && (
+                <button
+                  disabled={busy || row.mine?.status === "Active"}
+                  onClick={() =>
+                    run(() =>
+                      api.post(`${apiRoot}/items/${row.id}/participate`, {}),
+                    )
+                  }
+                >
+                  {row.mine?.status === "Active"
+                    ? "Acknowledged"
+                    : "Mark as read / completed"}
+                </button>
+              )}
+            {row.can_manage && (
+              <button
+                disabled={busy}
+                onClick={() => run(() => responsePage(row))}
+              >
+                View responses
+              </button>
+            )}
+            {kind === "FORUM" && (
+              <Discussion
+                row={row}
+                canSubmit={canSubmit}
+                busy={busy}
+                run={run}
+              />
+            )}
+            {kind === "MAILING_GROUP" &&
+              permissions.includes("message") &&
+              row.status === "Published" && (
+                <MailingMessage row={row} busy={busy} run={run} />
+              )}
+          </article>
+        ))}
+      {!rows.length && <p>No records available.</p>}
+      {kind !== "BIRTHDAY" && (
+        <div>
+          <button
+            disabled={busy || offset === 0}
+            onClick={() => {
+              setOffset(Math.max(0, offset - 25));
+            }}
+          >
+            Previous
+          </button>
+          <button
+            disabled={busy || rows.length < 25}
+            onClick={() => setOffset(offset + 25)}
+          >
+            Next
+          </button>
+        </div>
+      )}
+      {media && (
+        <section aria-label="Attachment viewer">
+          <h2>{media.name}</h2>
+          <button
+            onClick={() => {
+              URL.revokeObjectURL(mediaURL.current);
+              mediaURL.current = null;
+              setMedia(null);
+            }}
+          >
+            Close attachment
+          </button>
+          {media.mime.startsWith("image/") ? (
+            <img
+              alt={media.name}
+              src={media.url}
+              style={{ maxWidth: "100%" }}
+            />
+          ) : media.mime === "video/mp4" ? (
+            <video
+              src={media.url}
+              controls
+              playsInline
+              style={{ maxWidth: "100%" }}
+            />
+          ) : (
+            <iframe
+              title="Circular preview"
+              sandbox=""
+              src={media.url}
+              style={{ width: "100%", height: 500 }}
+            />
+          )}
+        </section>
+      )}
+      {responses && (
+        <section aria-label="Catalogue responses">
+          <h2>Responses: {responses.row.title}</h2>
+          <button onClick={() => setResponses(null)}>Close responses</button>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Response</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {responses.rows.map((r) => (
+                  <tr key={r.user_id}>
+                    <td>{r.name}</td>
+                    <td>{r.status}</td>
+                    <td>
+                      {r.data.answers?.join("; ") || "Acknowledged"}
+                      {r.data.total
+                        ? " · Score " + r.data.score + "/" + r.data.total
+                        : ""}
+                    </td>
+                    <td>{new Date(r.updated_at).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button
+            disabled={busy || !responseOffset}
+            onClick={() =>
+              run(() =>
+                responsePage(responses.row, Math.max(0, responseOffset - 25)),
+              )
+            }
+          >
+            Previous responses
+          </button>
+          <button
+            disabled={busy || responses.rows.length < 25}
+            onClick={() =>
+              run(() => responsePage(responses.row, responseOffset + 25))
+            }
+          >
+            Next responses
+          </button>
+        </section>
+      )}
+    </section>
+  );
+}
+function Questionnaire({ row, busy, submit }) {
+  const [answers, setAnswers] = useState(() =>
+    row.data.questions.map((_, i) => row.mine?.data.answers?.[i] || ""),
+  );
+  return (
+    <form
+      className="record-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit(answers);
+      }}
+    >
+      <h3>
+        {row.kind === "SURVEY" ? "Submit feedback" : "Practice questions"}
+      </h3>
+      {row.kind === "SURVEY" && (
+        <p>
+          Your response and account name are visible only to the organizer and
+          scoped administrators. Responses are not anonymous.
+        </p>
+      )}
+      {row.data.questions.map((q, i) => (
+        <label key={i}>
+          {q.prompt}
+          {q.choices.length ? (
+            <select
+              required
+              value={answers[i]}
+              onChange={(e) =>
+                setAnswers((old) =>
+                  old.map((x, j) => (j === i ? e.target.value : x)),
+                )
+              }
+            >
+              <option value="">Choose an answer</option>
+              {q.choices.map((x, j) => (
+                <option key={j} value={x}>
+                  {x}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <textarea
+              required
+              maxLength={2000}
+              value={answers[i]}
+              onChange={(e) =>
+                setAnswers((old) =>
+                  old.map((x, j) => (j === i ? e.target.value : x)),
+                )
+              }
+            />
+          )}
+        </label>
+      ))}
+      <button disabled={busy}>Submit answers</button>
+      {row.mine?.data.total && (
+        <p>
+          Latest score: {row.mine.data.score} / {row.mine.data.total}
+        </p>
+      )}
+    </form>
+  );
+}
+function Discussion({ row, canSubmit, busy, run }) {
+  const [posts, setPosts] = useState([]),
+    [body, setBody] = useState(""),
+    [parent, setParent] = useState(""),
+    [offset, setOffset] = useState(0),
+    [error, setError] = useState("");
+  async function refresh(page = offset) {
+    try {
+      setPosts(
+        (
+          await api.get(`${apiRoot}/items/${row.id}/posts`, {
+            params: { offset: page, limit: 25 },
+          })
+        ).data,
+      );
+      setError("");
+    } catch {
+      setError("Unable to load replies");
+    }
+  }
+  useEffect(() => {
+    refresh();
+  }, [row.id, offset]);
+  return (
+    <section aria-label="Discussion replies">
+      <h3>Discussion</h3>
+      {error && <p role="alert">{error}</p>}
+      {posts.map((p) => (
+        <article key={p.id}>
+          <strong>{p.author}</strong>
+          {p.parent_id && <small> · Reply to #{p.parent_id}</small>}
+          <p className="whitespace-pre-wrap">{p.body}</p>
+          {canSubmit &&
+            row.status === "Published" &&
+            p.body !== "[Removed]" && (
+              <button disabled={busy} onClick={() => setParent(String(p.id))}>
+                Reply to #{p.id}
+              </button>
+            )}
+          {p.can_remove && p.body !== "[Removed]" && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await api.delete(`${apiRoot}/items/${row.id}/posts/${p.id}`);
+                  await refresh();
+                })
+              }
+            >
+              Remove reply #{p.id}
+            </button>
+          )}
+        </article>
+      ))}
+      {canSubmit && row.status === "Published" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(async () => {
+              await api.post(`${apiRoot}/items/${row.id}/posts`, {
+                body,
+                parent_id: parent ? Number(parent) : null,
+              });
+              setBody("");
+              setParent("");
+              await refresh();
+            });
+          }}
+        >
+          {parent && (
+            <p>
+              Replying to #{parent}{" "}
+              <button type="button" onClick={() => setParent("")}>
+                Cancel reply target
+              </button>
+            </p>
+          )}
+          <label>
+            Your reply
+            <textarea
+              required
+              maxLength={4000}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+            />
+          </label>
+          <button disabled={busy || !body.trim()}>Post reply</button>
+        </form>
+      )}
+      <button
+        disabled={busy || offset === 0}
+        onClick={() => setOffset(Math.max(0, offset - 25))}
+      >
+        Previous replies
+      </button>
+      <button
+        disabled={busy || posts.length < 25}
+        onClick={() => setOffset(offset + 25)}
+      >
+        Next replies
+      </button>
+    </section>
+  );
+}
+function MailingMessage({ row, busy, run }) {
+  const [title, setTitle] = useState(""),
+    [body, setBody] = useState(""),
+    [email, setEmail] = useState(false);
+  return (
+    <form
+      className="record-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(async () => {
+          await api.post(`${apiRoot}/items/${row.id}/message`, {
+            title,
+            body,
+            channels: email ? ["email"] : [],
+          });
+          setTitle("");
+          setBody("");
+        });
+      }}
+    >
+      <h3>Send to mailing group</h3>
+      <label>
+        Message subject
+        <input
+          required
+          maxLength={180}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+      </label>
+      <label>
+        Message
+        <textarea
+          required
+          maxLength={4000}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={email}
+          onChange={(e) => setEmail(e.target.checked)}
+        />{" "}
+        Also queue email for recipients who opted in
+      </label>
+      <button disabled={busy}>Send group message</button>
+    </form>
+  );
+}

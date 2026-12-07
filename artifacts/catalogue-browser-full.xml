@@ -1,0 +1,118 @@
+<testsuites id="" name="" tests="45" failures="0" skipped="0" errors="0" time="1004.3568500000001">
+<testsuite name="academic.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="3" failures="0" skipped="0" time="18.307" errors="0">
+<testcase name="academic admission and published report download" classname="academic.spec.cjs" time="8.82">
+</testcase>
+<testcase name="parent leave request and admin approval" classname="academic.spec.cjs" time="5.398">
+</testcase>
+<testcase name="academic masters and timetable" classname="academic.spec.cjs" time="4.089">
+</testcase>
+</testsuite>
+<testsuite name="catalogue-workflows.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="4" failures="0" skipped="0" time="16.318" errors="0">
+<testcase name="mobile resource authoring, publication and native external browser" classname="catalogue-workflows.spec.cjs" time="4.028">
+</testcase>
+<testcase name="mobile feedback and past-year question practice persist scoped responses" classname="catalogue-workflows.spec.cjs" time="3.715">
+</testcase>
+<testcase name="mobile discussions preserve text and enforce reply ownership" classname="catalogue-workflows.spec.cjs" time="3.765">
+</testcase>
+<testcase name="mobile mailing groups and birthday greetings queue actual inbox deliveries" classname="catalogue-workflows.spec.cjs" time="4.81">
+</testcase>
+</testsuite>
+<testsuite name="communication.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="1" failures="0" skipped="0" time="2.866" errors="0">
+<testcase name="student receives role announcement and marks read" classname="communication.spec.cjs" time="2.866">
+</testcase>
+</testsuite>
+<testsuite name="compliance.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="1" failures="0" skipped="0" time="3.605" errors="0">
+<testcase name="populated auditor dashboard and compliance navigation" classname="compliance.spec.cjs" time="3.605">
+</testcase>
+</testsuite>
+<testsuite name="hr-dashboard.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="1" failures="0" skipped="0" time="4.05" errors="0">
+<testcase name="HR dashboard live data, navigation and mobile layout" classname="hr-dashboard.spec.cjs" time="4.05">
+</testcase>
+</testsuite>
+<testsuite name="identity-documents.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="1" failures="0" skipped="0" time="6.649" errors="0">
+<testcase name="student identity QR, administrator verification and document lifecycle" classname="identity-documents.spec.cjs" time="6.649">
+</testcase>
+</testsuite>
+<testsuite name="institution-types.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="1" failures="0" skipped="0" time="3.038" errors="0">
+<testcase name="institution admin configures all supported institution types" classname="institution-types.spec.cjs" time="3.038">
+</testcase>
+</testsuite>
+<testsuite name="mobile-a11y.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="9" failures="0" skipped="0" time="829.474" errors="0">
+<testcase name="admin: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="157.96">
+</testcase>
+<testcase name="teacher: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="105.691">
+</testcase>
+<testcase name="student: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="109.525">
+</testcase>
+<testcase name="parent: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="104.432">
+</testcase>
+<testcase name="accounts: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="79.72">
+</testcase>
+<testcase name="hr: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="83.821">
+</testcase>
+<testcase name="campus: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="107.731">
+</testcase>
+<testcase name="auditor: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="74.807">
+</testcase>
+<testcase name="login screen across screen sizes" classname="mobile-a11y.spec.cjs" time="5.787">
+</testcase>
+</testsuite>
+<testsuite name="mobile-functionality.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="9" failures="0" skipped="0" time="30.424" errors="0">
+<testcase name="mobile functional admin: create event and persist table row" classname="mobile-functionality.spec.cjs" time="3.695">
+</testcase>
+<testcase name="mobile functional teacher: create event and persist table row" classname="mobile-functionality.spec.cjs" time="3.511">
+</testcase>
+<testcase name="mobile functional student: update profile and enforce one-time/background consent" classname="mobile-functionality.spec.cjs" time="3.436">
+</testcase>
+<testcase name="mobile functional parent: submit linked child leave" classname="mobile-functionality.spec.cjs" time="3.465">
+</testcase>
+<testcase name="mobile functional accounts: create fee structure" classname="mobile-functionality.spec.cjs" time="3.204">
+</testcase>
+<testcase name="mobile functional HR: create department" classname="mobile-functionality.spec.cjs" time="3.257">
+</testcase>
+<testcase name="mobile functional campus: register and read vehicle" classname="mobile-functionality.spec.cjs" time="3.167">
+</testcase>
+<testcase name="mobile functional auditor: read control, export PDF and deny mutation" classname="mobile-functionality.spec.cjs" time="4.178">
+</testcase>
+<testcase name="mobile merged-header tables retain keyboard scrolling" classname="mobile-functionality.spec.cjs" time="2.511">
+</testcase>
+</testsuite>
+<testsuite name="mobile-parity.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="8" failures="0" skipped="0" time="55.983" errors="0">
+<testcase name="mobile navigation parity: admin" classname="mobile-parity.spec.cjs" time="10.254">
+</testcase>
+<testcase name="mobile navigation parity: teacher" classname="mobile-parity.spec.cjs" time="7.608">
+</testcase>
+<testcase name="mobile navigation parity: student" classname="mobile-parity.spec.cjs" time="7.104">
+</testcase>
+<testcase name="mobile navigation parity: parent" classname="mobile-parity.spec.cjs" time="6.86">
+</testcase>
+<testcase name="mobile navigation parity: accounts" classname="mobile-parity.spec.cjs" time="5.694">
+</testcase>
+<testcase name="mobile navigation parity: hr" classname="mobile-parity.spec.cjs" time="5.804">
+</testcase>
+<testcase name="mobile navigation parity: campus" classname="mobile-parity.spec.cjs" time="7.334">
+</testcase>
+<testcase name="mobile navigation parity: auditor" classname="mobile-parity.spec.cjs" time="5.325">
+</testcase>
+</testsuite>
+<testsuite name="native-document-parity.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="4" failures="0" skipped="0" time="9.562" errors="0">
+<testcase name="native identity printing includes only the selected card and a real PNG QR" classname="native-document-parity.spec.cjs" time="2.419">
+</testcase>
+<testcase name="native certificate bulk selection downloads an authorized real ZIP" classname="native-document-parity.spec.cjs" time="3.867">
+</testcase>
+<testcase name="native print sanitizes controls and refuses stale sessions before rendering" classname="native-document-parity.spec.cjs" time="0.727">
+</testcase>
+<testcase name="campus administrators can verify identity without being offered unauthorized QR marking" classname="native-document-parity.spec.cjs" time="2.549">
+</testcase>
+</testsuite>
+<testsuite name="offline-attendance.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="2" failures="0" skipped="0" time="7.15" errors="0">
+<testcase name="offline attendance is visible locally and automatically reaches the real API on reconnect" classname="offline-attendance.spec.cjs" time="3.512">
+</testcase>
+<testcase name="reconnect exposes conflicts without overwriting another teacher&apos;s newer mark" classname="offline-attendance.spec.cjs" time="3.638">
+</testcase>
+</testsuite>
+<testsuite name="transport.spec.cjs" timestamp="2026-12-07T12:43:42.280Z" hostname="" tests="1" failures="0" skipped="0" time="2.743" errors="0">
+<testcase name="admin opens transport and registers vehicle" classname="transport.spec.cjs" time="2.743">
+</testcase>
+</testsuite>
+</testsuites>

@@ -173,6 +173,23 @@ for _role,_menu in ROLE_MENUS.items():
     if _role=="Institution Admin":_actions.add("approve")
     PAGE_POLICY[_role]["Identity & Documents"]=_actions
 
+
+# Catalogue workflows share the production web/Capacitor interface.
+COMMUNITY_PAGES = ["K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular", "Discussion Forum", "Question Banks", "Campus News", "E-Circulars"]
+for _role,_menu in ROLE_MENUS.items():
+    for _page in COMMUNITY_PAGES:
+        if _page not in _menu:_menu.append(_page)
+        _actions={"view"}
+        if _role in {"Institution Admin","Campus Admin","Teacher"}:_actions.update({"create","update","publish","submit"})
+        elif _role!="Auditor":_actions.add("submit")
+        if _page=="Discussion Forum" and _role in {"Student","Parent / Guardian"}:_actions.add("submit")
+        PAGE_POLICY.setdefault(_role,{})[_page]=_actions
+    if _role in {"Institution Admin","Teacher"}:
+        for _page in ["Mailing Groups","Birthday Greetings"]:
+            if _page not in _menu:_menu.append(_page)
+            PAGE_POLICY[_role][_page]={"view","create","update","message"} | ({"publish"} if _page=="Mailing Groups" else set())
+
+
 def get_role_menu(role: str):
     return ROLE_MENUS.get(role, ["Dashboard"])
 

@@ -32,6 +32,7 @@ from .compliance import router as compliance_router, dashboard_data as auditor_d
 from .communication import router as communication_router
 from .transport import router as transport_router, sos_alert, require_tracking_consent
 from .identity_documents import router as identity_documents_router
+from .community import router as community_router
 Base.metadata.create_all(bind=engine)
 if settings.ENABLE_DEMO_SEED:
     with SessionLocal() as db:
@@ -56,6 +57,7 @@ app.include_router(transport_router)
 app.include_router(identity_documents_router)
 app.include_router(auth_router)
 app.include_router(role_workflows_router)
+app.include_router(community_router)
 app.include_router(tenancy_router)
 app.include_router(permissions_router)
 from .academic import router as academic_router

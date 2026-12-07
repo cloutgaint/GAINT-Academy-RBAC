@@ -1,4 +1,4 @@
-import {attachNativeLinks} from "../native-links.js";
+import { attachNativeLinks } from "../native-links.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
@@ -14,12 +14,21 @@ import { api } from "../api";
 import Dashboard from "./Dashboard";
 import RoleModule from "./RoleModule";
 import AccessControl, { PermissionMatrix } from "./AccessControl";
-import {backgroundTracking} from "../background-tracking.js";
+import { backgroundTracking } from "../background-tracking.js";
 import { session } from "../session.js";
-import {stopPush, configurePush, consumePushNavigation} from "../push-registration.js";
-import { clearOfflineScope, emitStatus, offlineStatus, resolveOfflineConflicts, syncOffline } from "../offline.js";
+import {
+  stopPush,
+  configurePush,
+  consumePushNavigation,
+} from "../push-registration.js";
+import {
+  clearOfflineScope,
+  emitStatus,
+  offlineStatus,
+  resolveOfflineConflicts,
+  syncOffline,
+} from "../offline.js";
 import { getLanguage, setLanguage, t } from "../i18n.js";
-
 
 const IdentityDocuments = lazy(() => import("./IdentityDocuments"));
 const Transport = lazy(() => import("./Transport"));
@@ -41,6 +50,22 @@ const Finance = lazy(() => import("./Finance"));
 const FinanceLedger = lazy(() => import("./FinanceLedger"));
 const Operations = lazy(() => import("./Operations"));
 const RoleWorkflows = lazy(() => import("./RoleWorkflows"));
+const StudentDirectory = lazy(() => import("./StudentDirectory"));
+const CommunityWorkspace = lazy(() => import("./CommunityWorkspace"));
+const COMMUNITY_PAGES = [
+  "K-Links",
+  "Webinars",
+  "Campus Tube",
+  "Photo Gallery",
+  "Feedback Surveys",
+  "Extra Curricular",
+  "Discussion Forum",
+  "Question Banks",
+  "Campus News",
+  "E-Circulars",
+  "Mailing Groups",
+  "Birthday Greetings",
+];
 const ParentTracking = lazy(() => import("./ParentTracking"));
 
 const BRAND_VARS = {
@@ -62,13 +87,36 @@ export default function Shell({ user, onLogout, onUserChange }) {
   const [active, setActive] = useState("Dashboard");
   useEffect(() => {
     const open = () => {
-      const target = ["Notifications", "Messages", "Communication"].find(item => menu.includes(item));
-      if (target && consumePushNavigation()) { setActive(target); setMobileMenu(false); }
+      const target = ["Notifications", "Messages", "Communication"].find(
+        (item) => menu.includes(item),
+      );
+      if (target && consumePushNavigation()) {
+        setActive(target);
+        setMobileMenu(false);
+      }
     };
-    const detach = attachNativeLinks({plugin: globalThis.Capacitor?.getPlatform?.() === "ios" ? globalThis.Capacitor?.Plugins?.App : null, authorized: () => !!session.getToken(), open: () => { const target = ["Notifications", "Messages", "Communication"].find(item => menu.includes(item)); if (target) { setActive(target); setMobileMenu(false); } }});
+    const detach = attachNativeLinks({
+      plugin:
+        globalThis.Capacitor?.getPlatform?.() === "ios"
+          ? globalThis.Capacitor?.Plugins?.App
+          : null,
+      authorized: () => !!session.getToken(),
+      open: () => {
+        const target = ["Notifications", "Messages", "Communication"].find(
+          (item) => menu.includes(item),
+        );
+        if (target) {
+          setActive(target);
+          setMobileMenu(false);
+        }
+      },
+    });
     window.addEventListener("gaint:notification-open", open);
     open();
-    return () => { detach(); window.removeEventListener("gaint:notification-open", open); };
+    return () => {
+      detach();
+      window.removeEventListener("gaint:notification-open", open);
+    };
   }, [menu]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
@@ -89,26 +137,47 @@ export default function Shell({ user, onLogout, onUserChange }) {
     };
   }, [user.id, user.tenant_id]);
   const [revision, setRevision] = useState(0);
-  const [network, setNetwork] = useState({online:navigator.onLine,pending:0,conflicts:0});
+  const [network, setNetwork] = useState({
+    online: navigator.onLine,
+    pending: 0,
+    conflicts: 0,
+  });
   const [language, setLanguageState] = useState(getLanguage());
   useEffect(() => {
-    let active=true;
-    const status = event => {if(active)setNetwork(event.detail)};
-    const refresh = () => {setLanguageState(getLanguage());setRevision(v=>v+1)};
+    let active = true;
+    const status = (event) => {
+      if (active) setNetwork(event.detail);
+    };
+    const refresh = () => {
+      setLanguageState(getLanguage());
+      setRevision((v) => v + 1);
+    };
     const connectivity = () => emitStatus();
-    window.addEventListener("gaint:offline-status",status);
-    window.addEventListener("gaint:language",refresh);
-    window.addEventListener("online",connectivity);
-    window.addEventListener("offline",connectivity);
-    offlineStatus().then(value=>{if(active)setNetwork(value)}).catch(()=>{});
-    return ()=>{active=false;window.removeEventListener("gaint:offline-status",status);window.removeEventListener("gaint:language",refresh);window.removeEventListener("online",connectivity);window.removeEventListener("offline",connectivity)};
+    window.addEventListener("gaint:offline-status", status);
+    window.addEventListener("gaint:language", refresh);
+    window.addEventListener("online", connectivity);
+    window.addEventListener("offline", connectivity);
+    offlineStatus()
+      .then((value) => {
+        if (active) setNetwork(value);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      window.removeEventListener("gaint:offline-status", status);
+      window.removeEventListener("gaint:language", refresh);
+      window.removeEventListener("online", connectivity);
+      window.removeEventListener("offline", connectivity);
+    };
   }, []);
 
   const contentRef = useRef(null);
   useEffect(() => observeTables(contentRef.current), []);
   useEffect(() => {
     if (!mobileMenu) return;
-    const close = e => { if (e.key === "Escape") setMobileMenu(false); };
+    const close = (e) => {
+      if (e.key === "Escape") setMobileMenu(false);
+    };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   }, [mobileMenu]);
@@ -121,7 +190,9 @@ export default function Shell({ user, onLogout, onUserChange }) {
     const controller = new AbortController();
     let live = true;
     api
-      .get("/api/v1/institutions/current/branding", { signal: controller.signal })
+      .get("/api/v1/institutions/current/branding", {
+        signal: controller.signal,
+      })
       .then((r) => {
         if (live) {
           setBranding(r.data);
@@ -159,7 +230,9 @@ export default function Shell({ user, onLogout, onUserChange }) {
       .then((r) => {
         const m = r.data;
         if (
-          live && session.getToken() === expected && onUserChange &&
+          live &&
+          session.getToken() === expected &&
+          onUserChange &&
           (m.tenant_id !== user.tenant_id ||
             m.campus_id !== user.campus_id ||
             m.role !== user.role)
@@ -167,7 +240,10 @@ export default function Shell({ user, onLogout, onUserChange }) {
           onUserChange(m);
       })
       .catch(() => {});
-    return () => { live = false; controller.abort(); };
+    return () => {
+      live = false;
+      controller.abort();
+    };
   }, []);
   async function switchScope(tenant_id, campus_id) {
     if (switchLock.current) return;
@@ -177,9 +253,16 @@ export default function Shell({ user, onLogout, onUserChange }) {
     const expected = session.getToken();
     let transitionStarted = false;
     try {
-      if (!navigator.onLine) throw new Error("Connect to the internet before switching institution");
+      if (!navigator.onLine)
+        throw new Error("Connect to the internet before switching institution");
       const queued = await offlineStatus();
-      if ((queued.pending || queued.conflicts) && !window.confirm("Unsynchronized records will be removed when switching institution. Continue?")) return;
+      if (
+        (queued.pending || queued.conflicts) &&
+        !window.confirm(
+          "Unsynchronized records will be removed when switching institution. Continue?",
+        )
+      )
+        return;
       if (session.getToken() !== expected) throw new Error("Session changed");
       transitionStarted = true;
       await backgroundTracking.stop();
@@ -188,10 +271,18 @@ export default function Shell({ user, onLogout, onUserChange }) {
         tenant_id: Number(tenant_id),
         ...(campus_id ? { campus_id: Number(campus_id) } : {}),
       });
-      if (session.getToken() !== expected) throw new Error("Session changed during switch");
-      if (!data.user || data.user.id !== user.id || Number(data.user.tenant_id) !== Number(tenant_id) || (campus_id && Number(data.user.campus_id) !== Number(campus_id))) throw new Error("Invalid institution scope response");
+      if (session.getToken() !== expected)
+        throw new Error("Session changed during switch");
+      if (
+        !data.user ||
+        data.user.id !== user.id ||
+        Number(data.user.tenant_id) !== Number(tenant_id) ||
+        (campus_id && Number(data.user.campus_id) !== Number(campus_id))
+      )
+        throw new Error("Invalid institution scope response");
       await clearOfflineScope();
-      if (session.getToken() !== expected) throw new Error("Session changed during cleanup");
+      if (session.getToken() !== expected)
+        throw new Error("Session changed during cleanup");
       const refresh = session.getRefreshToken?.();
       if (refresh && session.setTokens)
         await session.setTokens(data.access_token, refresh);
@@ -200,10 +291,13 @@ export default function Shell({ user, onLogout, onUserChange }) {
       onUserChange?.(data.user);
     } catch (e) {
       if (transitionStarted && session.getToken() === expected) {
-        try { await session.clearToken(expected); }
-        catch { window.dispatchEvent(new Event("gaint:session-storage-error")); }
+        try {
+          await session.clearToken(expected);
+        } catch {
+          window.dispatchEvent(new Event("gaint:session-storage-error"));
+        }
         configurePush(null);
-        await clearOfflineScope().catch(()=>{});
+        await clearOfflineScope().catch(() => {});
         window.dispatchEvent(new Event("gaint:session-expired"));
       }
       setScopeError(
@@ -248,7 +342,30 @@ export default function Shell({ user, onLogout, onUserChange }) {
 
   let content;
 
-  if (active === "Institution Settings" && user.role === "Institution Admin") {
+  if (
+    active === "Students" ||
+    (user.role === "Parent / Guardian" && active === "My Children") ||
+    (user.role === "Teacher" && active === "My Students")
+  ) {
+    content = (
+      <StudentDirectory
+        user={user}
+        title={active}
+        onManageAccounts={
+          menu.includes("Users & Roles")
+            ? () => setActive("Users & Roles")
+            : undefined
+        }
+      />
+    );
+  } else if (active === "Staff" && user.role === "Campus Admin") {
+    content = <StudentDirectory user={user} title={active} staff />;
+  } else if (COMMUNITY_PAGES.includes(active)) {
+    content = <CommunityWorkspace user={user} title={active} />;
+  } else if (
+    active === "Institution Settings" &&
+    user.role === "Institution Admin"
+  ) {
     content = (
       <InstitutionSettings
         institution={institution}
@@ -260,12 +377,48 @@ export default function Shell({ user, onLogout, onUserChange }) {
         onSwitch={(t) => switchScope(t)}
       />
     );
-  } else if ((user.role === "HR" && ["Staff","Attendance","Leave","Documents","Recruitment","Performance","HR Reports","Payroll"].includes(active)) || (user.role === "Institution Admin" && ["Staff","Payroll"].includes(active))) {
-    content = <><HRWorkspace key={active+user.tenant_id} user={user} title={active}/>{active==="Leave"&&<Operations key="staff-leave" user={user} title={active}/>}</>;
+  } else if (
+    (user.role === "HR" &&
+      [
+        "Staff",
+        "Attendance",
+        "Leave",
+        "Documents",
+        "Recruitment",
+        "Performance",
+        "HR Reports",
+        "Payroll",
+      ].includes(active)) ||
+    (user.role === "Institution Admin" && ["Staff", "Payroll"].includes(active))
+  ) {
+    content = (
+      <>
+        <HRWorkspace key={active + user.tenant_id} user={user} title={active} />
+        {active === "Leave" && (
+          <Operations key="staff-leave" user={user} title={active} />
+        )}
+      </>
+    );
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
-    content = <Academic key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`} user={user} title={active} />;
-  } else if (user.role === "Auditor" && ["Compliance","Exception Reports","Evidence","Export Reports"].includes(active)) {
-    content = <><ComplianceWorkspace key={active} user={user} title={active}/>{active==="Compliance"&&<PermissionMatrix readOnly/>}</>;
+    content = (
+      <Academic
+        key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
+        user={user}
+        title={active}
+      />
+    );
+  } else if (
+    user.role === "Auditor" &&
+    ["Compliance", "Exception Reports", "Evidence", "Export Reports"].includes(
+      active,
+    )
+  ) {
+    content = (
+      <>
+        <ComplianceWorkspace key={active} user={user} title={active} />
+        {active === "Compliance" && <PermissionMatrix readOnly />}
+      </>
+    );
   } else if (active === "Admissions" && user.role === "Institution Admin") {
     content = <AcademicWorkflows key={active} user={user} mode="admissions" />;
   } else if (
@@ -282,8 +435,27 @@ export default function Shell({ user, onLogout, onUserChange }) {
     ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
   ) {
     content = <AcademicResults />;
-  } else if (["Communication","Messages","Notifications"].includes(active)) {
-    content = <><Communication key={active+user.tenant_id+user.campus_id} user={user}/>{["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)&&<RoleWorkflows key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`} title={active} user={user}/>}</>;
+  } else if (["Communication", "Messages", "Notifications"].includes(active)) {
+    content = (
+      <>
+        <Communication
+          key={active + user.tenant_id + user.campus_id}
+          user={user}
+        />
+        {[
+          "Institution Admin",
+          "Teacher",
+          "Student",
+          "Parent / Guardian",
+        ].includes(user.role) && (
+          <RoleWorkflows
+            key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
+            title={active}
+            user={user}
+          />
+        )}
+      </>
+    );
   } else if (active === "Dashboard") {
     content = (
       <Dashboard
@@ -305,9 +477,21 @@ export default function Shell({ user, onLogout, onUserChange }) {
       user.role,
     )
   ) {
-    content = <><Finance key={active} user={user} title={active} />{["Institution Admin","Accounts"].includes(user.role)&&<FinanceLedger key={active+"ledger"} user={user} title={active}/>}</>;
-  } else if (user.role === "Accounts" && ["Concessions","Refunds","Reconciliation","Finance Reports"].includes(active)) {
-    content = <FinanceLedger key={active} user={user} title={active}/>;
+    content = (
+      <>
+        <Finance key={active} user={user} title={active} />
+        {["Institution Admin", "Accounts"].includes(user.role) && (
+          <FinanceLedger key={active + "ledger"} user={user} title={active} />
+        )}
+      </>
+    );
+  } else if (
+    user.role === "Accounts" &&
+    ["Concessions", "Refunds", "Reconciliation", "Finance Reports"].includes(
+      active,
+    )
+  ) {
+    content = <FinanceLedger key={active} user={user} title={active} />;
   } else if (
     [
       "Timetable",
@@ -320,7 +504,19 @@ export default function Shell({ user, onLogout, onUserChange }) {
       user.role,
     )
   ) {
-    content = <><AcademicItems key={active} user={user} title={active} />{["Exams","Exams & Results"].includes(active)&&["Teacher","Institution Admin"].includes(user.role)&&<RoleWorkflows key={active+"-online"} title="Online Exams" user={user}/>}</>;
+    content = (
+      <>
+        <AcademicItems key={active} user={user} title={active} />
+        {["Exams", "Exams & Results"].includes(active) &&
+          ["Teacher", "Institution Admin"].includes(user.role) && (
+            <RoleWorkflows
+              key={active + "-online"}
+              title="Online Exams"
+              user={user}
+            />
+          )}
+      </>
+    );
   } else if (
     (active === "Attendance" &&
       ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
@@ -350,9 +546,16 @@ export default function Shell({ user, onLogout, onUserChange }) {
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
     content = <ParentTracking />;
   } else if (active === "Identity & Documents") {
-    content = <IdentityDocuments key={user.id+":"+user.tenant_id+":"+user.campus_id} user={user}/>;
+    content = (
+      <IdentityDocuments
+        key={user.id + ":" + user.tenant_id + ":" + user.campus_id}
+        user={user}
+      />
+    );
   } else if (active === "Transport") {
-    content = <Transport key={user.tenant_id+":"+user.campus_id} user={user}/>;
+    content = (
+      <Transport key={user.tenant_id + ":" + user.campus_id} user={user} />
+    );
   } else if (user.role === "Campus Admin" && active === "Live Safety Map") {
     content = <LiveSafetyMap />;
   } else if (user.role === "Student" && active === "My Safety") {
@@ -361,15 +564,63 @@ export default function Shell({ user, onLogout, onUserChange }) {
     (user.role === "Auditor" && active === "Audit Trail") ||
     (user.role === "Institution Admin" && active === "Audit")
   ) {
-    content = <><Audit />{user.role==="Institution Admin"&&<ComplianceWorkspace user={user} title="Audit"/>}</>;
-  } else if (user.role === "Campus Admin" && ["Inventory","Assets","Visitors","Events","Grievance","Hostel","Health","Online Exams","Learning Materials","Reports"].includes(active)) {
-    content = <RoleWorkflows key={active} title={["Inventory","Assets"].includes(active)?"Inventory & Assets":active} user={user}/>;
+    content = (
+      <>
+        <Audit />
+        {user.role === "Institution Admin" && (
+          <ComplianceWorkspace user={user} title="Audit" />
+        )}
+      </>
+    );
+  } else if (
+    user.role === "Campus Admin" &&
+    [
+      "Inventory",
+      "Assets",
+      "Visitors",
+      "Events",
+      "Grievance",
+      "Hostel",
+      "Health",
+      "Online Exams",
+      "Learning Materials",
+      "Reports",
+    ].includes(active)
+  ) {
+    content = (
+      <RoleWorkflows
+        key={active}
+        title={
+          ["Inventory", "Assets"].includes(active)
+            ? "Inventory & Assets"
+            : active
+        }
+        user={user}
+      />
+    );
   } else if (
     [
-      "My Profile", "Online Exams", "Learning Materials", "Learning / LMS",
-      "Teacher Notes", "Communication", "Messages", "Parent-Teacher Meetings", "Notifications", "Events", "Grievance",
-      "Transport", "Hostel", "Inventory & Assets", "Visitors", "Health", "Reports",
-    ].includes(active) && ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(user.role)
+      "My Profile",
+      "Online Exams",
+      "Learning Materials",
+      "Learning / LMS",
+      "Teacher Notes",
+      "Communication",
+      "Messages",
+      "Parent-Teacher Meetings",
+      "Notifications",
+      "Events",
+      "Grievance",
+      "Transport",
+      "Hostel",
+      "Inventory & Assets",
+      "Visitors",
+      "Health",
+      "Reports",
+    ].includes(active) &&
+    ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
+      user.role,
+    )
   ) {
     content = <RoleWorkflows key={active} title={active} user={user} />;
   } else {
@@ -443,7 +694,9 @@ export default function Shell({ user, onLogout, onUserChange }) {
         {menuError && (
           <div className="sidebar-error" role="alert">
             {menuError}
-            <button onClick={() => setRevision((v) => v + 1)}>{t("Retry")}</button>
+            <button onClick={() => setRevision((v) => v + 1)}>
+              {t("Retry")}
+            </button>
           </div>
         )}
         <label className="nav-search">
@@ -458,7 +711,11 @@ export default function Shell({ user, onLogout, onUserChange }) {
 
         <nav className="menu" aria-label="Role navigation">
           {menu
-            .filter((item) => [item,t(item)].some(label=>label.toLowerCase().includes(query.toLowerCase())))
+            .filter((item) =>
+              [item, t(item)].some((label) =>
+                label.toLowerCase().includes(query.toLowerCase()),
+              ),
+            )
             .map((item) => (
               <button
                 key={t(item)}
@@ -493,13 +750,35 @@ export default function Shell({ user, onLogout, onUserChange }) {
             <small>{t(active)}</small>
           </div>
           <div className="topuser">
-            <button type="button" className={`network-status ${network.online ? "online" : "offline"}`} onClick={() => network.conflicts ? window.alert(t("Review conflicts in the relevant module")) : network.online && syncOffline((config) => api(config))} title={t("Synchronization status")}>
-              {network.online ? t("online") : t("offline")}{network.pending ? ` · ${network.pending} ${t("pending")}` : ""}{network.conflicts ? ` · ${network.conflicts} ${t("conflicts")}` : ""}
+            <button
+              type="button"
+              className={`network-status ${network.online ? "online" : "offline"}`}
+              onClick={() =>
+                network.conflicts
+                  ? window.alert(t("Review conflicts in the relevant module"))
+                  : network.online && syncOffline((config) => api(config))
+              }
+              title={t("Synchronization status")}
+            >
+              {network.online ? t("online") : t("offline")}
+              {network.pending ? ` · ${network.pending} ${t("pending")}` : ""}
+              {network.conflicts
+                ? ` · ${network.conflicts} ${t("conflicts")}`
+                : ""}
             </button>
             <label className="language-choice">
               <span className="sr-only">{t("language")}</span>
-              <select value={language} onChange={(e) => { setLanguage(e.target.value); setLanguageState(e.target.value); }} aria-label={t("language")}>
-                <option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option>
+              <select
+                value={language}
+                onChange={(e) => {
+                  setLanguage(e.target.value);
+                  setLanguageState(e.target.value);
+                }}
+                aria-label={t("language")}
+              >
+                <option value="en">English</option>
+                <option value="te">తెలుగు</option>
+                <option value="hi">हिन्दी</option>
               </select>
             </label>
             <div className="avatar">{initials}</div>
@@ -532,7 +811,13 @@ export default function Shell({ user, onLogout, onUserChange }) {
               <ArrowLeft size={18} /> {t("Dashboard")}
             </button>
           )}
-          <Suspense fallback={<div className="center" role="status">{t("Loading module...")}</div>}>
+          <Suspense
+            fallback={
+              <div className="center" role="status">
+                {t("Loading module...")}
+              </div>
+            }
+          >
             {content}
           </Suspense>
           {active === "Dashboard" && <Notices user={user} />}

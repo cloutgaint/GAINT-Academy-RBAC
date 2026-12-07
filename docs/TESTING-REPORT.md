@@ -1,5 +1,68 @@
 # Verification and testing report
 
+## Latest Capacitor catalogue and native-document batch ? 2026-12-07
+
+Current implementation target: Capacitor. The user approved adding missing
+catalogue workflows, including APIs and additive tables; Expo is unchanged.
+See [32-area inventory and limitations](mobile-catalogue-acceptance.md).
+No deployed server/database was modified. Acceptance remains open.
+
+| Check | Passed | Failed | Skipped / blocked | Evidence |
+|---|---:|---:|---|---|
+| Full backend SQLite run | 729 | 1 test expectation, corrected below | 1 PostgreSQL-only | `artifacts/catalogue-backend-final.xml` |
+| Corrected attachment/version/scope/MIME retest | 2 | 0 | 17 deselected for this targeted retest only | `artifacts/catalogue-attachments-retest.xml` |
+| Independent route/RBAC/directory retest | 610 | 0 | 17 deselected; other workflows included in full run | `artifacts/catalogue-rbac-directory.xml` |
+| PostgreSQL new-workflow and concurrency acceptance | 20 | 0 | 0; disposable loopback cluster stopped, password file removed | `artifacts/catalogue-postgres.xml` |
+| Complete browser regression | 45 | 0 | 0; all eight roles / seven viewports | `artifacts/catalogue-browser-full.xml` |
+| Additional gallery/directory browser scenarios | 2 | 0 | 0 | `artifacts/catalogue-directory-gallery-browser.xml` |
+| Earlier catalogue/native targeted browser scenarios | 8 | 0 | 0; overlap with full browser suite, do not add twice | `artifacts/catalogue-browser.xml` |
+| Web units | 102 | 0 | 0 | `artifacts/catalogue-web-unit.txt` |
+| Web production build | Passed | 0 | 0 | `artifacts/catalogue-web-build.txt` |
+| Legacy Expo units (source unchanged) | 6 | 0 | 0 | Current terminal result; baseline `artifacts/phase1-mobile-unit.txt` |
+| Build/backup helper cases | 5 | 0 | 0 | `artifacts/catalogue-build-backup-helpers.xml` (also five subtests) |
+| Android download/print plugin Java 21 target compile | Passed | 0 | Full APK/handset acceptance remains open | `artifacts/capacitor-parity-native-compile.txt` |
+| Production web/native dependency audits | Zero advisories | 0 | No provider/device security certification | `artifacts/catalogue-web-audit.json`, `catalogue-native-audit.json` |
+| Backend direct + installed transitive environment audit | Zero advisories | 0 | Isolated environment only | `artifacts/catalogue-backend-audit.json`, `catalogue-backend-environment-audit.json` |
+| Disposable SQLite synthetic load/restore | 400 API requests / eight roles; 100 indexed queries | 0 assertions | Representative production load/SLOs and PostgreSQL content restore remain open | `artifacts/catalogue-local-performance.json` |
+
+Across the full backend run and corrected retests, all 730 SQLite-applicable
+cases are verified; the additional PostgreSQL-only case passed in the separate
+20-case PostgreSQL run. These are 731 unique backend cases across runs, not one
+single green SQLite invocation. Browser evidence covers 47 unique cases: 45 in
+the full run and two additional gallery/directory cases.
+
+The full backend run's sole failure expected 403 for a student's access to another
+author's private draft. The API correctly concealed it with 404. The corrected
+assertion still requires denial; the two-case retest passed and includes actual
+removal, stale-version refusal, cross-tenant denial and MIME/content mismatch.
+Thus the full-run failure is resolved by a targeted retest, not hidden or skipped.
+The earlier `catalogue-backend-full.xml` registry failures were corrected by
+updating the independent expected-operation map and verified by the 610-case
+security/directory rerun and the later full regression. All earlier artifacts
+remain historical; counts overlap and must not be summed.
+
+The new current-run SQLite restore verified table schemas and content hashes,
+including the five new tables' schemas; those catalogue tables were empty in the
+synthetic workload, so populated catalogue restoration is not yet certified.
+Load figures are local in-process TestClient measurements, not network/device
+capacity or production acceptance. Google Maps provider authentication errors
+appeared during parent-map navigation because valid provider configuration is
+absent; browser layout/API checks do not verify map delivery.
+
+Still blocked externally: repository push returns 403 for CLI identity Umar-Md,
+so successful remote CI is unverified; physical Android/iOS and macOS/Xcode,
+real provider credentials/settlement/delivery, release signing and institution
+stakeholder sign-off. Remaining implementation/acceptance gaps include biometric
+login, dedicated hall tickets, annual automatic birthday scheduling, full domain
+translations, guaranteed OS background/cold-start offline behavior and DPDP
+organizational/legal readiness. No signed APK/AAB/IPA/store release is claimed.
+
+iOS document-preview callbacks now check controller identity before cleanup or
+completion, preventing a stale dismissed/share callback from clearing a later
+preview. This is source-reviewed only; Xcode compilation and native runtime
+acceptance, including print/share cancellation, remain blocked on macOS/devices.
+
+
 ## Latest Phase 1 correction batch: 2026-12-07
 
 Local corrections and regression are verified on `main`; remote CI is still blocked by repository write access. No application module, page, API, database table, business rule or deployed server was changed in this batch. Changes are limited to existing tests, test cleanup and the existing iOS validation runner configuration.

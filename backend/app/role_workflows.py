@@ -521,7 +521,8 @@ def update_profile(payload: ProfileIn, user: User = Depends(require_op("workflow
     if user.role != "Student":
         raise HTTPException(403, "Only students can update their own profile")
     if payload.date_of_birth:
-        try: date.fromisoformat(payload.date_of_birth)
+        try:
+            if date.fromisoformat(payload.date_of_birth)>date.today():raise ValueError()
         except ValueError: raise HTTPException(422, "Invalid date of birth")
     profile = db.get(StudentProfile, user.id) or StudentProfile(user_id=user.id, tenant_id=user.tenant_id)
     for key, value in payload.model_dump().items(): setattr(profile, key, value.strip())

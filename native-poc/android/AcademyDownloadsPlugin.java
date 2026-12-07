@@ -6,6 +6,19 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
+import android.graphics.BitmapFactory;
+import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintJob;
+import android.print.PrintManager;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -29,9 +42,11 @@ public class AcademyDownloadsPlugin extends Plugin {
     private static final int MAX_BYTES=20*1024*1024;
     private static final long MAX_CACHE=50L*1024*1024, MAX_AGE=24L*60*60*1000;
     private static long generation;
+    private static WebView printingView;
+    private static PrintJob printingJob;
     private static final Map<String,String> TYPES=new HashMap<>();
     static {
-        TYPES.put("pdf","application/pdf");TYPES.put("csv","text/csv");TYPES.put("txt","text/plain");TYPES.put("json","application/json");
+        TYPES.put("zip","application/zip");TYPES.put("pdf","application/pdf");TYPES.put("csv","text/csv");TYPES.put("txt","text/plain");TYPES.put("json","application/json");
         TYPES.put("png","image/png");TYPES.put("jpg","image/jpeg");TYPES.put("jpeg","image/jpeg");TYPES.put("webp","image/webp");
         TYPES.put("mp4","video/mp4");TYPES.put("mp3","audio/mpeg");
         TYPES.put("docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document");
@@ -56,6 +71,9 @@ public class AcademyDownloadsPlugin extends Plugin {
     public static void clear(Context context) {
         synchronized(LOCK) {
             generation++;
+            final WebView previousView=printingView;final PrintJob previousJob=printingJob;
+            printingView=null;printingJob=null;
+            if(previousView!=null)new Handler(Looper.getMainLooper()).post(()->{if(previousJob!=null)previousJob.cancel();previousView.destroy();});
             File root=directory(context);File[] folders=root.listFiles();
             if(folders!=null)for(File folder:folders)if(!remove(context,root,folder))throw new IllegalStateException("Private document cleanup failed; retry clearing the session");
             if(root.exists()&&!root.delete())throw new IllegalStateException("Private document cleanup failed; retry clearing the session");
@@ -95,7 +113,7 @@ public class AcademyDownloadsPlugin extends Plugin {
         if(extension.equals("webp"))return bytes.length>=12&&new String(bytes,0,4,StandardCharsets.US_ASCII).equals("RIFF")&&new String(bytes,8,4,StandardCharsets.US_ASCII).equals("WEBP");
         if(extension.equals("mp4"))return bytes.length>=12&&new String(bytes,4,4,StandardCharsets.US_ASCII).equals("ftyp");
         if(extension.equals("mp3"))return bytes.length>=10&&prefix(bytes,73,68,51)&&bytes[3]>=2&&bytes[3]<=4&&(bytes[6]&128)==0&&(bytes[7]&128)==0&&(bytes[8]&128)==0&&(bytes[9]&128)==0 || bytes.length>=4&&(bytes[0]&255)==255&&(bytes[1]&224)==224&&(bytes[1]&24)!=8&&(bytes[1]&6)!=0&&(bytes[2]&240)!=240&&(bytes[2]&12)!=12;
-        if(extension.equals("docx")||extension.equals("xlsx")||extension.equals("pptx"))return prefix(bytes,80,75,3,4);
+        if(extension.equals("zip")||extension.equals("docx")||extension.equals("xlsx")||extension.equals("pptx"))return prefix(bytes,80,75,3,4);
         return true;
     }
     @PluginMethod public void open(PluginCall call) {
@@ -104,6 +122,8 @@ public class AcademyDownloadsPlugin extends Plugin {
             final long expected;
             synchronized(LOCK) {expected=generation;}
             String filename=call.getString("filename"),mime=call.getString("mimeType"),base64=call.getString("base64");
+            final String action=call.getString("action","open");
+            if(!action.equals("open")&&!action.equals("share"))throw new IllegalArgumentException("Unsupported document action");
             if(!safeFilename(filename))throw new IllegalArgumentException("Choose a safe document filename");
             int dot=filename.lastIndexOf('.');String extension=dot<0?"":filename.substring(dot+1).toLowerCase(Locale.ROOT);
             if(!TYPES.containsKey(extension)||!TYPES.get(extension).equals(mime))throw new IllegalArgumentException("Unsupported document type");
@@ -125,9 +145,10 @@ public class AcademyDownloadsPlugin extends Plugin {
                 synchronized(LOCK) {
                     if(expected!=generation||!saved.isFile()) {call.reject("Session changed before document could be opened");return;}
                     try {
-                        Intent view=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent view=action.equals("share")?new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri):new Intent(Intent.ACTION_VIEW).setDataAndType(uri,type);
+                        view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         view.setClipData(ClipData.newRawUri("GAINT document",uri));
-                        getActivity().startActivity(view);
+                        getActivity().startActivity(action.equals("share")?Intent.createChooser(view,"Save or share GAINT document"):view);
                         JSObject result=new JSObject();result.put("opened",true);result.put("filename",saved.getName());call.resolve(result);
                     } catch(ActivityNotFoundException error) {
                         remove(getContext(),directory(getContext()),saved.getParentFile());
@@ -141,5 +162,58 @@ public class AcademyDownloadsPlugin extends Plugin {
             if(file!=null)remove(getContext(),directory(getContext()),file.getParentFile());
             call.reject((error instanceof IllegalArgumentException||error instanceof IllegalStateException)&&error.getMessage()!=null?error.getMessage():"Unable to save document securely");
         }
+    }
+    /** Native print UI receives escaped text and an optional bounded PNG, never HTML/URLs. */
+    @PluginMethod public void print(PluginCall call) {
+        try {
+            final String title=call.getString("title"),text=call.getString("text"),image=call.getString("imageBase64");
+            if(title==null||title.length()>180||text==null||text.trim().isEmpty()||text.length()>200000)throw new IllegalArgumentException("Invalid printable content");
+            if(image!=null) {
+                if(image.length()>2*1024*1024||!image.matches("[A-Za-z0-9+/]*={0,2}"))throw new IllegalArgumentException("Invalid printable image");
+                byte[] bytes=Base64.decode(image,Base64.NO_WRAP);
+                if(!prefix(bytes,137,80,78,71,13,10,26,10))throw new IllegalArgumentException("Printable image must be PNG");
+                BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
+                BitmapFactory.decodeByteArray(bytes,0,bytes.length,bounds);
+                if(bounds.outWidth<1||bounds.outHeight<1||bounds.outWidth>2048||bounds.outHeight>2048)throw new IllegalArgumentException("Printable image dimensions exceed the limit");
+            }
+            final long expected;synchronized(LOCK){expected=generation;}
+            final String html="<!doctype html><html><head><meta charset='utf-8'><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'\"><style>body{font:14px sans-serif;color:#111;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{width:180px;height:180px}</style></head><body><h1>"+android.text.TextUtils.htmlEncode(title)+"</h1><pre>"+android.text.TextUtils.htmlEncode(text)+"</pre>"+(image==null?"":"<img alt='Identity QR' src='data:image/png;base64,"+image+"'>")+"</body></html>";
+            getActivity().runOnUiThread(()->{
+                synchronized(LOCK) {
+                    if(expected!=generation){call.reject("Session changed before printing");return;}
+                    if(printingView!=null){call.reject("A print dialog is already active");return;}
+                    final PrintManager manager=(PrintManager)getActivity().getSystemService(Context.PRINT_SERVICE);
+                    if(manager==null){call.reject("Printing is unavailable on this device");return;}
+                    final WebView view=new WebView(getActivity());printingView=view;
+                    view.getSettings().setJavaScriptEnabled(false);view.getSettings().setBlockNetworkLoads(true);
+                    view.getSettings().setAllowFileAccess(false);view.getSettings().setAllowContentAccess(false);
+                    view.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+                    view.setWebViewClient(new WebViewClient(){
+                        private boolean started;
+                        @Override public void onPageFinished(WebView ignored,String url){
+                            synchronized(LOCK){
+                                if(started||printingView!=view||expected!=generation)return;started=true;
+                                final PrintDocumentAdapter adapter=view.createPrintDocumentAdapter(title);
+                                PrintDocumentAdapter guarded=new PrintDocumentAdapter(){
+                                    @Override public void onStart(){adapter.onStart();}
+                                    @Override public void onLayout(PrintAttributes oldAttributes,PrintAttributes newAttributes,CancellationSignal cancel,LayoutResultCallback result,Bundle extras){
+                                        synchronized(LOCK){if(expected!=generation){result.onLayoutCancelled();return;}adapter.onLayout(oldAttributes,newAttributes,cancel,result,extras);}
+                                    }
+                                    @Override public void onWrite(PageRange[] pages,ParcelFileDescriptor destination,CancellationSignal cancel,WriteResultCallback result){
+                                        synchronized(LOCK){if(expected!=generation){result.onWriteCancelled();return;}adapter.onWrite(pages,destination,cancel,result);}
+                                    }
+                                    @Override public void onFinish(){
+                                        synchronized(LOCK){if(printingView==view){adapter.onFinish();view.destroy();printingView=null;printingJob=null;}}
+                                    }
+                                };
+                                try{printingJob=manager.print(title,guarded,new PrintAttributes.Builder().build());call.resolve(new JSObject().put("printDialogShown",true));}
+                                catch(Exception error){view.destroy();printingView=null;printingJob=null;call.reject("Unable to show the print dialog");}
+                            }
+                        }
+                    });
+                    view.loadDataWithBaseURL(null,html,"text/html","UTF-8",null);
+                }
+            });
+        }catch(Exception error){call.reject(error instanceof IllegalArgumentException?error.getMessage():"Unable to print securely");}
     }
 }

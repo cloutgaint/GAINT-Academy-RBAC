@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="16" time="107.369" timestamp="2026-12-07T17:40:34.012543+05:30" hostname="DESKTOP-J0RFTCG"><testcase classname="tests.test_community" name="test_publication_scope_revision_and_permission" time="6.810" /><testcase classname="tests.test_community" name="test_unsafe_links[http://example.org]" time="6.269" /><testcase classname="tests.test_community" name="test_unsafe_links[https://u:p@example.org]" time="6.385" /><testcase classname="tests.test_community" name="test_unsafe_links[https://127.0.0.1]" time="6.208" /><testcase classname="tests.test_community" name="test_unsafe_links[https://10.1.1.1]" time="6.328" /><testcase classname="tests.test_community" name="test_unsafe_links[https://localhost.]" time="6.368" /><testcase classname="tests.test_community" name="test_unsafe_links[https://[::1]]" time="6.740" /><testcase classname="tests.test_community" name="test_unsafe_links[https://example.org:8443]" time="6.148" /><testcase classname="tests.test_community" name="test_unsafe_links[javascript:alert(1)]" time="6.250" /><testcase classname="tests.test_community" name="test_capacity_idempotence_and_withdrawal" time="6.320" /><testcase classname="tests.test_community" name="test_webinar_join_gate" time="6.560" /><testcase classname="tests.test_community" name="test_feedback_privacy_and_question_bank_keys" time="6.374" /><testcase classname="tests.test_community" name="test_discussion_thread_and_moderation" time="6.495" /><testcase classname="tests.test_community" name="test_revoked_allocation_removes_author_access" time="6.021" /><testcase classname="tests.test_community" name="test_gallery_requires_valid_upload_and_scoped_download" time="6.320"><failure message="AssertionError: {&quot;detail&quot;:&quot;Attachment scanner unavailable&quot;}&#10;assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">community = (&lt;function community.&lt;locals&gt;.call at 0x000001DF72993060&gt;, 15, {'accounts': (113, 'accounts-30d9eb9b3c69@example.test'...ODgxYjQyZjZiMzNiOGEyOWYxYzQxNGY5N2ZhOTMwMGZmZTc1NDg4MDdmNzI3OWQifQ.mjobrHXp7L64QMSHFvetgRNsey9Yt7BTfgYVrjnEa9w'}, ...})
+
+    def test_gallery_requires_valid_upload_and_scoped_download(community):
+        from PIL import Image
+        call,gid,_,client,headers=community;gallery=create(call,gid,'GALLERY')
+        call('POST',f'/items/{gallery["id"]}/state',data={'version':gallery['version'],'status':'Published'},status=422)
+        image=BytesIO();Image.new('RGB',(8,8),'blue').save(image,format='PNG');path=f'/api/v1/community/items/{gallery["id"]}/assets'
+&gt;       r=client.post(path,headers=headers['teacher'],files={'upload':('photo.png',image.getvalue(),'image/png')});assert r.status_code==201,r.text
+                                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail":"Attachment scanner unavailable"}
+E       assert 503 == 201
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_community.py:92: AssertionError</failure></testcase><testcase classname="tests.test_community" name="test_scoped_mailing_and_duplicate_protected_birthday" time="6.317"><failure message="AssertionError: {&quot;detail&quot;:&quot;You do not have permission for this operation&quot;}&#10;assert 403 == 200&#10; +  where 403 = &lt;Response [403 Forbidden]&gt;.status_code">community = (&lt;function community.&lt;locals&gt;.call at 0x000001DF72B5E8E0&gt;, 16, {'accounts': (120, 'accounts-4c52ae1c361a@example.test'...YjU3ODcxNzRjZmNiOGU3NTdhZDU2MDU3YjY4MTVhYmE5OTk4YTNjYmQxMDJmNDkifQ.62RWTCxQA7ERFxpUHoXj9QE-EQYYVl46gX_lOMsWgvI'}, ...})
+
+    def test_scoped_mailing_and_duplicate_protected_birthday(community):
+        call,_,users,client,headers=community
+&gt;       group=publish(call,create(call,None,'MAILING_GROUP',data={'member_ids':[users['student'][0]]}))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_community.py:99:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_community.py:29: in publish
+    def publish(call,row):return call('POST',f'/items/{row["id"]}/state',data={'version':row['version'],'status':'Published'})
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+method = 'POST', path = '/items/10/state', role = 'teacher'
+data = {'status': 'Published', 'version': 1}, status = 200
+
+    def call(method,path,role='teacher',data=None,status=200):
+        r=client.request(method,'/api/v1/community'+path,headers=headers[role],json=data)
+&gt;       assert r.status_code==status,r.text
+E       AssertionError: {"detail":"You do not have permission for this operation"}
+E       assert 403 == 200
+E        +  where 403 = &lt;Response [403 Forbidden]&gt;.status_code
+
+tests\test_community.py:21: AssertionError</failure></testcase></testsuite></testsuites>

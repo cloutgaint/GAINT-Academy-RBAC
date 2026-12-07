@@ -3,7 +3,7 @@
 This package implements the master functional design as a production-oriented starter:
 
 - Web: React + Vite
-- Mobile: React Native + Expo
+- Mobile target: Capacitor sharing the React web application (`native-app` / `native-poc`); legacy Expo retained in `mobile`
 - API: FastAPI + SQLAlchemy
 - Database: SQLite for local development, PostgreSQL-ready
 - JWT authentication
@@ -61,7 +61,14 @@ npm run dev
 
 Open: <http://localhost:5173>
 
-## Start Mobile
+## Mobile target
+
+The current implementation target is Capacitor, as selected for module parity. Use
+`scripts/mobile-native-check.ps1` with an approved HTTPS API origin and JDK 21
+to generate a local Android test build. See `docs/mobile-catalogue-acceptance.md`
+for implemented workflows and remaining device/release gates.
+
+## Start legacy Expo (not the parity target)
 
 ```powershell
 cd mobile

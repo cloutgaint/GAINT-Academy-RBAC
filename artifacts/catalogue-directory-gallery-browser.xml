@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="12.62148">
+<testsuite name="catalogue-workflows.spec.cjs" timestamp="2026-12-07T12:53:41.746Z" hostname="" tests="2" failures="0" skipped="0" time="10.453" errors="0">
+<testcase name="mobile gallery draft upload and removal persist without publishing an empty gallery" classname="catalogue-workflows.spec.cjs" time="4.636">
+</testcase>
+<testcase name="mobile student directory persists contact edits and hides private data from teachers" classname="catalogue-workflows.spec.cjs" time="5.817">
+</testcase>
+</testsuite>
+</testsuites>
