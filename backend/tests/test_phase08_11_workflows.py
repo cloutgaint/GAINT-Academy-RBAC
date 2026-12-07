@@ -172,3 +172,22 @@ def test_exam_schedule_results_and_access(role_scenario):
     history = client.get("/api/v1/workflows/EXAM_ATTEMPT", headers=h["student"])
     assert history.status_code == 200
     assert any(row["data"]["exam_id"] == exam_id and row["data"]["score"] == 1 for row in history.json())
+
+
+def test_published_exam_integrity(role_scenario):
+    client, h, users, gid = role_scenario
+    body = {"title": "Integrity quiz", "group_id": gid, "status": "Draft",
+            "data": {"questions": [{"prompt": "Question", "choices": ["A", "B"], "correct_answer": "A"}]}}
+    response = client.post("/api/v1/workflows/ONLINE_EXAM", headers=h["teacher"], json=body)
+    assert response.status_code == 201, response.text
+    eid = response.json()["id"]
+    path = f"/api/v1/workflows/ONLINE_EXAM/{eid}"
+    assert client.put(path, headers=h["teacher"], json={"title": "Edited draft"}).status_code == 200
+    assert client.put(path, headers=h["teacher"], json={"status": "Published"}).status_code == 200
+    assert client.put(path, headers=h["admin"], json={"status": "Draft"}).status_code == 409
+    assert client.put(path, headers=h["admin"], json={"ends_at": "2099-01-01T10:00"}).status_code == 409
+    assert client.put(path, headers=h["admin"], json={"data": body["data"]}).status_code == 409
+    report = client.get(f"/api/v1/online-exams/{eid}/results", headers=h["admin"], params={"offset": 50, "limit": 50})
+    assert report.status_code == 200, report.text
+    assert report.json()["rows"] == []
+    assert report.json()["offset"] == 50
