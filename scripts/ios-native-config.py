@@ -18,6 +18,7 @@ data.update({
     "NSPhotoLibraryUsageDescription": "Select documents and images for school activities.",
     "NSPhotoLibraryAddUsageDescription": "Save requested school images.",
 })
+data.setdefault("CFBundleURLTypes", []).append({"CFBundleURLName": "com.gaint.academy.inbox", "CFBundleURLSchemes": ["gaintacademy"]})
 data["UIBackgroundModes"] = sorted(set(data.get("UIBackgroundModes", []) + ["location"]))
 with plist.open("wb") as f:
     plistlib.dump(data, f)
