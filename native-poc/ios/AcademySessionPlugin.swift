@@ -62,6 +62,12 @@ public class AcademySessionPlugin: CAPPlugin, CAPBridgedPlugin {
         catch { call.reject("Secure storage operation failed") }
     }
     @objc public func save(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: Notification.Name("AcademySessionInvalidated"), object: nil)
+            self.saveSession(call)
+        }
+    }
+    private func saveSession(_ call: CAPPluginCall) {
         perform(call) {
             guard let token = call.getString("token"), !token.isEmpty, token.utf8.count <= 16384 else {
                 throw NSError(domain: "AcademySession", code: 2)
@@ -76,7 +82,12 @@ public class AcademySessionPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
     @objc public func restore(_ call: CAPPluginCall) { perform(call) { try read("session") } }
-    @objc public func clear(_ call: CAPPluginCall) { perform(call) { try remove("session"); try remove("push"); try remove("offline-key"); return [:] } }
+    @objc public func clear(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: Notification.Name("AcademySessionInvalidated"), object: nil)
+            self.perform(call) { try self.remove("session"); try self.remove("push"); try self.remove("offline-key"); return [:] }
+        }
+    }
     @objc public func savePush(_ call: CAPPluginCall) {
         perform(call) {
             guard let value = call.getObject("value"), JSONSerialization.isValidJSONObject(value),
