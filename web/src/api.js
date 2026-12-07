@@ -30,6 +30,8 @@ api.interceptors.request.use((config) => {
   const token = session.getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
   }
   if (canQueue(config) && !config._offlineReplay && config.url.endsWith("/attendance") && !config.headers["Idempotency-Key"]) config.headers["Idempotency-Key"] = crypto.randomUUID();
   if (!navigator.onLine && !config._offlineReplay && canQueue(config)) config.adapter = async () => ({data: {offline_queued: true, sync_id: await queueRequest(config)}, status: 202, statusText: "Queued offline", headers: {}, config});
@@ -56,6 +58,7 @@ api.interceptors.response.use(
         try{
           const access=await refreshOnce(expected,refreshToken);
           if(session.getToken()!==access) throw new Error("Session changed after refresh");
+          request._offlineGuard?.();
           request.headers.Authorization=`Bearer ${access}`;
           return api(request);
         }catch{}
