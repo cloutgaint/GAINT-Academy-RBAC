@@ -5,6 +5,8 @@ on:
     paths:
       - 'backend/**'
       - 'web/**'
+      - 'mobile/**'
+      - 'native-poc/**'
       - 'scripts/compliance-check.sh'
       - 'scripts/communication-check.sh'
       - '.github/workflows/compliance-acceptance.yml'
@@ -23,6 +25,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Prepare Node 22 for acceptance scripts using nvm
+        run: |
+          export NVM_DIR="$HOME/.nvm"
+          . "$NVM_DIR/nvm.sh"
+          nvm install 22
+          nvm use 22
+      - name: Run session security regression tests
+        run: |
+          node --test web/tests/session.test.js web/tests/secure-session.test.js mobile/tests/session-store.test.mjs
       - run: |
           python -m venv .venv
           .venv/bin/pip install -r backend/requirements.txt
