@@ -125,7 +125,7 @@ def review(id:int,p:Decision,u=Depends(require_op("documents.review")),db=Depend
 def remove(id:int,u=Depends(require_op("documents.submit")),db=Depends(get_db)):
     d=db.scalar(scope(u).where(Document.id==id,Document.owner_id==u.id).with_for_update())
     if not d:raise HTTPException(404,"Document unavailable")
-    if d.status=="Approved":raise HTTPException(409,"Approved documents require retention review")
+    if d.status in {"Approved","Revoked"}:raise HTTPException(409,"Issued documents require retention review")
     m=db.get(DocumentMetadata,d.id)
     if m:db.delete(m)
     db.delete(d);audit(db,u,"DOCUMENT_DELETE",id);db.commit();return {"deleted":True}
@@ -149,6 +149,7 @@ class CertificateIn(BaseModel):
     student_id: int
     title: str = Field(min_length=1,max_length=120)
     description: str = Field(default="",max_length=1000)
+    template: Literal["Academic", "Achievement", "Participation", "Completion"] = "Academic"
 
 @router.post("/certificates",status_code=201)
 def issue_certificate(p:CertificateIn,u=Depends(require_op("documents.review")),db=Depends(get_db)):
@@ -163,7 +164,7 @@ def issue_certificate(p:CertificateIn,u=Depends(require_op("documents.review")),
     d=Document(tenant_id=u.tenant_id,campus_id=student.campus_id,owner_id=student.id,mime="application/pdf",digest="",content=b"",status="Approved")
     db.add(d);db.flush()
     out=BytesIO();styles=getSampleStyleSheet()
-    SimpleDocTemplate(out).build([Paragraph("GAINT Academy",styles["Title"]),Spacer(1,24),Paragraph(escape(p.title),styles["Title"]),Spacer(1,24),Paragraph(escape(student.name),styles["Heading1"]),Paragraph(escape(p.description),styles["BodyText"]),Spacer(1,24),Paragraph(f"Certificate reference: {d.id} | Issued: {now().date()}",styles["BodyText"])])
+    SimpleDocTemplate(out).build([Paragraph("GAINT Academy",styles["Title"]),Spacer(1,24),Paragraph(escape(p.title),styles["Title"]),Paragraph(p.template+" certificate",styles["Heading2"]),Spacer(1,24),Paragraph(escape(student.name),styles["Heading1"]),Paragraph(escape(p.description),styles["BodyText"]),Spacer(1,24),Paragraph(f"Certificate reference: {d.id} | Issued: {now().date()}",styles["BodyText"])])
     d.content=out.getvalue();d.digest=hashlib.sha256(d.content).hexdigest()
     db.add(DocumentMetadata(document_id=d.id,category="Certificate",expires_on=None))
     audit(db,u,"CERTIFICATE_ISSUE",d.id);db.commit()
@@ -178,3 +179,23 @@ def verify_certificate(id:int,u=Depends(require_op("documents.read")),db=Depends
     valid=d.status=="Approved" and secrets.compare_digest(hashlib.sha256(d.content).hexdigest(),d.digest)
     audit(db,u,"CERTIFICATE_VERIFY",id);db.commit()
     return {"id":id,"valid":valid,"status":d.status,"issued_at":d.created_at}
+
+
+class CertificateRevocation(BaseModel):
+    reason: str = Field(min_length=3,max_length=500)
+
+@router.put("/certificates/{id}/revoke")
+def revoke_certificate(id:int,p:CertificateRevocation,u=Depends(require_op("documents.review")),db=Depends(get_db)):
+    if u.role!="Institution Admin":
+        raise HTTPException(403,"Certificate revocation requires institution administrator")
+    from sqlalchemy import update
+    d=db.scalar(scope(u).where(Document.id==id))
+    m=db.get(DocumentMetadata,id)
+    if not d or not m or m.category!="Certificate":
+        raise HTTPException(404,"Certificate unavailable")
+    changed=db.execute(update(Document).where(Document.id==id,Document.tenant_id==u.tenant_id,Document.status=="Approved").values(status="Revoked"))
+    if changed.rowcount!=1:
+        raise HTTPException(409,"Only approved certificates can be revoked")
+    db.add(Audit(tenant_id=u.tenant_id,actor=u.email,action="CERTIFICATE_REVOKE",resource=str(id),details=p.reason))
+    db.commit()
+    return {"id":id,"status":"Revoked","valid":False}
