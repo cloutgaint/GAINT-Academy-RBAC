@@ -3,7 +3,8 @@ import {session} from "./session.js";
 import {createPushController} from "./push-controller.js";
 let inboxRequested = false;
 const push = createPushController({
-  plugin: () => globalThis.Capacitor?.getPlatform() === "android" ? globalThis.Capacitor?.Plugins?.PushNotifications : null,
+  plugin: () => ["android", "ios"].includes(globalThis.Capacitor?.getPlatform()) ? globalThis.Capacitor?.Plugins?.PushNotifications : null,
+  platform: () => globalThis.Capacitor?.getPlatform(),
   post: (path, data, guard) => api.post(path, data, {_offlineGuard: guard}), getToken: () => session.getToken(),
   storage: {
     read: async () => (await globalThis.Capacitor?.Plugins?.AcademySession?.readPush())?.value,
