@@ -320,7 +320,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
       user.role,
     )
   ) {
-    content = <AcademicItems key={active} user={user} title={active} />;
+    content = <><AcademicItems key={active} user={user} title={active} />{["Exams","Exams & Results"].includes(active)&&["Teacher","Institution Admin"].includes(user.role)&&<RoleWorkflows key={active+"-online"} title="Online Exams" user={user}/>}</>;
   } else if (
     (active === "Attendance" &&
       ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
