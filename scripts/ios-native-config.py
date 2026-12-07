@@ -51,3 +51,31 @@ if "PBXFileSystemSynchronizedRootGroup" not in s:
         if n != 1:
             raise RuntimeError("App sources phase missing")
     project.write_text(s)
+
+# Capacitor forwards APNs callbacks through NotificationCenter.
+delegate = app / "AppDelegate.swift"
+source = delegate.read_text()
+callbacks = """
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+"""
+if "didRegisterForRemoteNotificationsWithDeviceToken" not in source:
+    index = source.rfind("}")
+    if index < 0:
+        raise RuntimeError("Invalid AppDelegate")
+    delegate.write_text(source[:index] + callbacks + source[index:])
+
+# Signing profiles must authorize the requested APNs environment.
+entitlements = app / "Academy.entitlements"
+with entitlements.open("wb") as f:
+    plistlib.dump({"aps-environment": "$(ACADEMY_APS_ENVIRONMENT)"}, f)
+s = project.read_text()
+s, count = re.subn(r'(PRODUCT_BUNDLE_IDENTIFIER\s*=\s*[^;]+;)', r'\1\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/Academy.entitlements;\n\t\t\t\tACADEMY_APS_ENVIRONMENT = development;', s)
+if not count:
+    raise RuntimeError("App signing settings missing")
+project.write_text(s)
