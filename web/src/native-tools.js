@@ -75,6 +75,8 @@ async function scanCapturedQR(platform,scanner){
 export async function scanQR(platform=globalThis.Capacitor){
  const scanner=platform?.Plugins?.BarcodeScanner;
  if(!platform?.isNativePlatform?.())throw new Error("Native QR scanner unavailable");
+ // iOS uses the system camera and local QR decoder, independent of Google scanner services.
+ if(platform.getPlatform?.()==="ios")return scanCapturedQR(platform,null);
  if(scanner?.requestPermissions){
   const permission=await scanner.requestPermissions();
   if(!["granted","limited"].includes(permission.camera))throw new Error("Camera permission denied");
