@@ -33,3 +33,5 @@ institution UAT open. Navigation checks alone do not establish feature parity.
 Latest push/offline follow-up: [implementation, verified results and terminal commands](docs/mobile-push-offline-acceptance.md). 65 web unit tests and build passed; native/API/provider/device/iOS acceptance remains open.
 
 Offline attendance follow-up (2026-12-07): explicit pending records, authenticated server-baseline conflict checks, replay receipts and reconnect/resume/periodic synchronization implemented. 78 unit tests and build passed; seven API and two browser cases await Python 3.12, plus native/institution acceptance. [Results and commands](docs/offline-attendance-acceptance.md).
+
+2026-12-07: Attendance conflict review now queries the scoped server record for the exact student/day and requires explicit reviewed submission or keeping the server record. Attendance UI translations expanded in English/Telugu/Hindi. Runtime regression and full domain translations remain pending; no device acceptance claimed.

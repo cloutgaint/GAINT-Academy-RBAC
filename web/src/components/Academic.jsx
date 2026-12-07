@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { t } from "../i18n.js";
 import { api } from "../api";
 import {pendingAttendance, discardOfflineEntry} from "../offline.js";
 import {validateAttendancePayload} from "../attendance-input.js";
@@ -15,6 +16,7 @@ export default function Academic({ user, title }) {
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
   const [pending, setPending] = useState([]), [baselineReady, setBaselineReady] = useState(false);
+  const [review,setReview] = useState(null);
   const selectedGroup = useRef(gid);
   selectedGroup.current = gid;
   const [form, setForm] = useState({
@@ -47,6 +49,7 @@ export default function Academic({ user, title }) {
   }, []);
   useEffect(() => {
     setRows([]);
+    setReview(null);
     setPending([]);
     setBaselineReady(false);
     setStudents([]);
@@ -62,6 +65,28 @@ export default function Academic({ user, title }) {
     refresh();
     return () => {active = false; window.removeEventListener("gaint:offline-status", refresh); window.removeEventListener("gaint:offline-synced", synced);};
   }, [gid]);
+  async function reviewConflict(item) {
+    setBusy(true); setReview(null); setMsg("");
+    try {
+      const groupId=gid;
+      const response=await api.get("/api/v1/academic/groups/"+groupId+"/attendance",{params:{student_id:item.student_id,day:item.day}});
+      if(response.headers?.["x-gaint-offline"] || !navigator.onLine) throw new Error("Online server review required");
+      if(selectedGroup.current!==groupId)return;
+      const record=response.data.find(row=>row.student_id===item.student_id&&row.day===item.day);
+      setReview({item,groupId,expected:record?.status??null});
+    } catch(e){setMsg(e.message||"Request failed");} finally{setBusy(false);}
+  }
+  async function submitReview(){
+    if(!review || review.groupId!==gid || !navigator.onLine)return;
+    setBusy(true);
+    try{
+      const {item,expected}=review;
+      const response=await api.post("/api/v1/academic/groups/"+gid+"/attendance",validateAttendancePayload({student_id:item.student_id,day:item.day,status:item.status,expected_status:expected}),{headers:{"Idempotency-Key":crypto.randomUUID()},_offlineReplay:true});
+      if(response.data?.offline_queued)throw new Error("Online server confirmation required");
+      await discardOfflineEntry(item.id);
+      setReview(null); await detail(gid);setMsg("Saved successfully");
+    }catch(e){setReview(null);setMsg(typeof e.response?.data?.detail==="string"?e.response.data.detail:e.message||"Request failed");}finally{setBusy(false);}
+  }
   async function run(fn) {
     setBusy(true);
     setMsg("");
@@ -87,8 +112,8 @@ export default function Academic({ user, title }) {
   }
   return (
     <section className="panel">
-      <h1>{title}</h1>
-      <p role="status">{msg}</p>
+      <h1>{t(title)}</h1>
+      <p role="status">{t(msg)}</p>
       {admin && title === "Academics" && (
         <form
           className="record-form"
@@ -116,9 +141,9 @@ export default function Academic({ user, title }) {
         </form>
       )}
       <label>
-        Academic group
+        {t("Academic group")}
         <select value={gid} onChange={(e) => setGid(e.target.value)}>
-          <option value="">Select group</option>
+          <option value="">{t("Select group")}</option>
           {groups.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name} — {g.academic_year}
@@ -162,7 +187,7 @@ export default function Academic({ user, title }) {
       {gid && admin && title === "Academics" && <GroupPlacement gid={gid} />}
       {gid && roster && (
         <>
-          <h3>Enrolled students</h3>
+          <h3>{t("Enrolled students")}</h3>
           {students.length ? (
             <ul className="plain-list">
               {students.map((s) => (
@@ -170,7 +195,7 @@ export default function Academic({ user, title }) {
               ))}
             </ul>
           ) : (
-            <p>No students enrolled.</p>
+            <p>{t("No students enrolled.")}</p>
           )}
         </>
       )}
@@ -190,13 +215,13 @@ export default function Academic({ user, title }) {
           }}
         >
           <label>
-            Student
+            {t("Student")}
             <select
               required
               value={student}
               onChange={(e) => setStudent(e.target.value)}
             >
-              <option value="">Select student</option>
+              <option value="">{t("Select student")}</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -205,7 +230,7 @@ export default function Academic({ user, title }) {
             </select>
           </label>
           <label>
-            Date
+            {t("Date")}
             <input
               required
               type="date"
@@ -214,28 +239,28 @@ export default function Academic({ user, title }) {
             />
           </label>
           <label>
-            Status
+            {t("Status")}
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
               {["Present", "Absent", "Late", "Excused"].map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>{t(s)}</option>
               ))}
             </select>
           </label>
-          <button disabled={busy || !baselineReady || pending.some(item => item.student_id === Number(student) && item.day === day)}>Save attendance</button>
-          {!baselineReady && <p>Open this group's attendance while connected before recording offline.</p>}
-          {pending.some(item => item.student_id === Number(student) && item.day === day) && <p>This mark is pending. Synchronize or review it before entering another change.</p>}
+          <button disabled={busy || !baselineReady || pending.some(item => item.student_id === Number(student) && item.day === day)}>{t("Save attendance")}</button>
+          {!baselineReady && <p>{t("Open this group's attendance while connected before recording offline.")}</p>}
+          {pending.some(item => item.student_id === Number(student) && item.day === day) && <p>{t("This mark is pending. Synchronize or review it before entering another change.")}</p>}
         </form>
       )}
-      {gid && pending.length > 0 && <section aria-label="Pending attendance"><h3>Attendance awaiting synchronization</h3><p>These marks are stored on this device and are not yet confirmed by the server. Conflicts require reviewing the latest server record. Removing a local copy does not undo a mark that may already have reached the server.</p><ul>{pending.map(item => <li key={item.id}>{students.find(s => s.id === item.student_id)?.name || `Student ${item.student_id}`} · {item.day} · {item.status} — {item.sync_status}<button disabled={busy} onClick={() => run(async () => {await discardOfflineEntry(item.id);})}>Remove local copy</button></li>)}</ul></section>}
+      {gid && pending.length > 0 && <section aria-label="Pending attendance"><h3>{t("Attendance awaiting synchronization")}</h3><p>{t("These marks are stored on this device and are not yet confirmed by the server. Conflicts require reviewing the latest server record. Removing a local copy does not undo a mark that may already have reached the server.")}</p><ul>{pending.map(item => <li key={item.id}>{students.find(s => s.id === item.student_id)?.name || `Student ${item.student_id}`} · {item.day} · {t(item.status)} — {t(item.sync_status)}{item.sync_status==="Conflict"&&<button disabled={busy} onClick={()=>reviewConflict(item)}>{t("Review server record")}</button>}<button disabled={busy} onClick={async()=>{if(!window.confirm(t("Remove local copy")+"?"))return;try{await discardOfflineEntry(item.id);setReview(null);setPending(await pendingAttendance(gid));}catch(e){setMsg(e.message);}}}>{t("Remove local copy")}</button></li>)}</ul>{review&&<div role="group"><p>{t("Server status")}: {t(review.expected??"Not recorded")} · {t(review.item.status)}</p><button disabled={busy} onClick={submitReview}>{t("Submit reviewed change")}</button><button disabled={busy} onClick={async()=>{try{await discardOfflineEntry(review.item.id);setReview(null);await detail(gid);}catch(e){setMsg(e.message);}}}>{t("Keep server record")}</button></div>}</section>}
       {gid && showAttendance && (
         <div className="table-scroll">
           <table>
-            <caption className="sr-only">Attendance records</caption>
+            <caption className="sr-only">{t("Attendance records")}</caption>
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Date</th>
-                <th>Status</th>
+                <th>{t("Student")}</th>
+                <th>{t("Date")}</th>
+                <th>{t("Status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -248,12 +273,12 @@ export default function Academic({ user, title }) {
                         : "Student " + a.student_id)}
                   </td>
                   <td>{a.day}</td>
-                  <td>{a.status}</td>
+                  <td>{t(a.status)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {!rows.length && <p>No attendance recorded yet.</p>}
+          {!rows.length && <p>{t("No attendance recorded yet.")}</p>}
         </div>
       )}
     </section>

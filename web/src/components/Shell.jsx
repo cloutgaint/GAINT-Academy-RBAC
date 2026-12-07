@@ -453,7 +453,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
             <small>{active}</small>
           </div>
           <div className="topuser">
-            <button type="button" className={`network-status ${network.online ? "online" : "offline"}`} onClick={() => network.conflicts ? resolveOfflineConflicts(window.confirm("Keep the server version for conflicted offline changes?") ? "server" : "retry") : network.online && syncOffline((config) => api(config))} title="Synchronization status">
+            <button type="button" className={`network-status ${network.online ? "online" : "offline"}`} onClick={() => network.conflicts ? window.alert(t("Review conflicts in the relevant module")) : network.online && syncOffline((config) => api(config))} title={t("Synchronization status")}>
               {network.online ? t("online") : t("offline")}{network.pending ? ` · ${network.pending} ${t("pending")}` : ""}{network.conflicts ? ` · ${network.conflicts} ${t("conflicts")}` : ""}
             </button>
             <label className="language-choice">

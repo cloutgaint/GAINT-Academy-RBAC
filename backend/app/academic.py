@@ -116,12 +116,14 @@ def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.att
     return result
 
 @router.get("/groups/{gid}/attendance")
-def read_attendance(gid:int,user:User=Depends(require_op("academic.attendance.read")),db:Session=Depends(get_db)):
+def read_attendance(gid:int,user:User=Depends(require_op("academic.attendance.read")),db:Session=Depends(get_db),student_id:int|None=None,day:date|None=None):
     group(db,user,gid)
     st=select(AttendanceEntry).where(AttendanceEntry.tenant_id==user.tenant_id,AttendanceEntry.group_id==gid)
     if user.role=="Student":st=st.where(AttendanceEntry.student_id==user.id)
     elif user.role=="Parent / Guardian":
         st=st.where(AttendanceEntry.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
+    if student_id is not None:st=st.where(AttendanceEntry.student_id==student_id)
+    if day is not None:st=st.where(AttendanceEntry.day==day.isoformat())
     return [{"student_id":a.student_id,"day":a.day,"status":a.status} for a in db.scalars(st.order_by(AttendanceEntry.day.desc()).limit(500)).all()]
 
 from .models import AcademicItem
