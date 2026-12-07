@@ -201,15 +201,25 @@ def execute_refund(rid:int,u=Depends(require_op("finance.manage")),db=Depends(ge
     if r.reference and r.reference!=marker:raise HTTPException(409,"Existing refund reference requires review")
     previous=bool(r.reference)
     r.reference=marker;db.commit()
-    items=gateway("payments/"+p.reference+"/refunds?count=100").get("items",[])
-    matches=[x for x in items if x.get("notes",{}).get("academy_refund")==marker]
+    items=[]
+    for offset in range(0,10000,100):
+        batch=gateway("payments/"+p.reference+"/refunds?count=100&skip="+str(offset)).get("items",[])
+        items.extend(batch)
+        if len(batch)<100:break
+    else:raise HTTPException(409,"Refund history exceeds reconciliation limit; manual review required")
+    matches=[x for x in items if (x.get("notes") or {}).get("academy_refund")==marker]
     if len(matches)>1:raise HTTPException(409,"Duplicate provider refunds require review")
     if matches:remote=matches[0]
     elif previous:raise HTTPException(409,"Refund outcome uncertain; reconcile with provider before retry")
     else:remote=gateway("payments/"+p.reference+"/refund",{"amount":r.amount_paise,"notes":{"academy_refund":marker}})
-    if remote.get("payment_id")!=p.reference or remote.get("amount")!=r.amount_paise:raise HTTPException(409,"Refund mismatch")
+    if remote.get("payment_id")!=p.reference or remote.get("amount")!=r.amount_paise or not isinstance(remote.get("id"),str) or not remote["id"].startswith("rfnd_") or not remote["id"][5:].isalnum():raise HTTPException(409,"Refund mismatch")
     if remote.get("status")!="processed":return {"status":"Pending provider confirmation"}
     r=db.scalar(select(FeeRefund).where(FeeRefund.id==rid,FeeRefund.tenant_id==u.tenant_id).with_for_update())
+    if not r:raise HTTPException(404,"Refund not found")
+    if r.status=="Completed":
+        if r.reference!=remote["id"]:raise HTTPException(409,"Refund reference conflict")
+        return {"status":r.status,"reference":r.reference}
+    if r.status!="Approved" or r.reference!=marker:raise HTTPException(409,"Refund changed during reconciliation")
     r.status="Completed";r.reference=remote["id"]
     db.add(Audit(tenant_id=u.tenant_id,actor=u.email,action="GATEWAY_REFUND_COMPLETED",resource=f"refund:{rid}",details=r.reference));db.commit()
     return {"status":r.status,"reference":r.reference}
