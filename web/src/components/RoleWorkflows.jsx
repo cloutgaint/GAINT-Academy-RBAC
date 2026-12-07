@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useState} from "react";
+import {examDeadline,examRemaining,examAnswers} from "../exam-time.js";
 import {api} from "../api";
 import {saveDownload} from "../downloads.js";
 
@@ -55,8 +56,8 @@ export default function RoleWorkflows({title,user}){
  const [questions,setQuestions]=useState([{prompt:"",choices:["",""],correct:0}]);
  const changeQuestion=(i,fn)=>setQuestions(old=>old.map((q,n)=>n===i?fn(q):q));
  const [attempt,setAttempt]=useState(null),[answers,setAnswers]=useState({}),[now,setNow]=useState(Date.now()),[result,setResult]=useState(null);
- const deadline=attempt?.ends_at?Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(attempt.ends_at)?attempt.ends_at:attempt.ends_at+"+05:30"):null;
- const remaining=deadline===null?null:Math.max(0,Math.ceil((deadline-now)/1000));
+ const deadline=examDeadline(attempt?.ends_at);
+ const remaining=examRemaining(deadline,now);
  useEffect(()=>{if(!attempt)return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(timer)},[attempt]);
  const canCreate=cfg?.creators.includes(user.role);
  async function load(){
@@ -77,7 +78,7 @@ export default function RoleWorkflows({title,user}){
  }catch(x){setMessage(x instanceof SyntaxError?"Additional data must be valid JSON":x.response?.data?.detail||x.message||"Request failed")}finally{setBusy(false)}}
  async function transition(row,status){setBusy(true);setMessage("");try{await api.put(`/api/v1/workflows/${cfg.kind}/${row.id}`,{status});await load()}catch(x){setMessage(x.response?.data?.detail||"Update failed")}finally{setBusy(false)}}
  async function remove(row){if(!confirm(`Delete ${row.title}?`))return;try{await api.delete(`/api/v1/workflows/${cfg.kind}/${row.id}`);await load()}catch(x){setMessage(x.response?.data?.detail||"Delete failed")}}
- async function submitExam(e){e.preventDefault();if(busy||!attempt)return;if(deadline!==null&&Date.now()>=deadline){setMessage("Examination time has expired");return;}const questions=attempt.data?.questions||[];if(!questions.length||questions.some((_,i)=>answers[i]===undefined)){setMessage("Answer every question before submitting");return;}setBusy(true);try{const response=await api.post("/api/v1/workflows/EXAM_ATTEMPT",{title:attempt.title,data:{exam_id:attempt.id,answers:questions.map((_,i)=>answers[i])}});setResult(response.data);await loadHistory(0).catch(()=>{});setAttempt(null);setAnswers({});setMessage("Online exam submitted")}catch(x){setMessage(x.response?.data?.detail||"Unable to submit online exam")}finally{setBusy(false)}}
+ async function submitExam(e){e.preventDefault();if(busy||!attempt)return;if(deadline!==null&&Date.now()>=deadline){setMessage("Examination time has expired");return;}const questions=attempt.data?.questions||[];const selected=examAnswers(questions,answers);if(!selected){setMessage("Answer every question before submitting");return;}setBusy(true);try{const response=await api.post("/api/v1/workflows/EXAM_ATTEMPT",{title:attempt.title,data:{exam_id:attempt.id,answers:selected}});setResult(response.data);await loadHistory(0).catch(()=>{});setAttempt(null);setAnswers({});setMessage("Online exam submitted")}catch(x){setMessage(x.response?.data?.detail||"Unable to submit online exam")}finally{setBusy(false)}}
  async function downloadAttachment(row,a){try{const response=await api.get(`/api/v1/workflows/MATERIAL/${row.id}/attachment/${a.id}`,{responseType:"blob"});await saveDownload(response.data,a.filename,{expectedToken:response.config?.headers?.Authorization?.replace(/^Bearer /,"")})}catch(x){setMessage(x.response?.data?.detail||x.message||"Download failed")}}
  if(!cfg)return null;
  return <section className="panel"><h1>{title}</h1><p>Dedicated, tenant-scoped {cfg.label.toLowerCase()} workflow.</p>{message&&<p role="status">{typeof message==="string"?message:JSON.stringify(message)}</p>}
