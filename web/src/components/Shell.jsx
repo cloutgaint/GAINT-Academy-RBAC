@@ -362,6 +362,8 @@ export default function Shell({ user, onLogout, onUserChange }) {
     (user.role === "Institution Admin" && active === "Audit")
   ) {
     content = <><Audit />{user.role==="Institution Admin"&&<ComplianceWorkspace user={user} title="Audit"/>}</>;
+  } else if (user.role === "Campus Admin" && ["Inventory","Assets","Visitors","Events","Grievance"].includes(active)) {
+    content = <RoleWorkflows key={active} title={["Inventory","Assets"].includes(active)?"Inventory & Assets":active} user={user}/>;
   } else if (
     [
       "My Profile", "Online Exams", "Learning Materials", "Learning / LMS",
