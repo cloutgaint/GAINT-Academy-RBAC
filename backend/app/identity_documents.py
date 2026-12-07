@@ -175,7 +175,20 @@ def build_certificate(p,u,db):
     x,y,x2,y2=qr.getBounds()
     drawing=Drawing(100,100,transform=[100/(x2-x),0,0,100/(y2-y),0,0])
     drawing.add(qr)
-    SimpleDocTemplate(out).build([Paragraph("GAINT Academy",styles["Title"]),Spacer(1,24),Paragraph(escape(p.title),styles["Title"]),Paragraph(p.template+" certificate",styles["Heading2"]),Spacer(1,24),Paragraph(escape(student.name),styles["Heading1"]),Paragraph(escape(p.description),styles["BodyText"]),Spacer(1,24),Paragraph(f"Certificate reference: {d.id} | Issued: {now().date()}",styles["BodyText"]),Spacer(1,12),drawing,Paragraph("Scan in GAINT Academy to verify",styles["BodyText"])])
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    palette={"Academic":"#234E85","Achievement":"#946C19","Participation":"#13776D","Completion":"#65449A"}
+    accent=colors.HexColor(palette[p.template])
+    styles["Title"].textColor=accent
+    styles["Heading1"].textColor=accent
+    def frame(canvas,doc):
+        width,height=doc.pagesize
+        canvas.saveState()
+        canvas.setStrokeColor(accent);canvas.setLineWidth(3)
+        canvas.rect(24,24,width-48,height-48)
+        canvas.setLineWidth(0.8);canvas.rect(32,32,width-64,height-64)
+        canvas.restoreState()
+    SimpleDocTemplate(out,pagesize=landscape(A4),topMargin=42,bottomMargin=42).build([Paragraph("GAINT Academy",styles["Title"]),Spacer(1,24),Paragraph(escape(p.title),styles["Title"]),Paragraph(p.template+" certificate",styles["Heading2"]),Spacer(1,24),Paragraph(escape(student.name),styles["Heading1"]),Paragraph(escape(p.description),styles["BodyText"]),Spacer(1,24),Paragraph(f"Certificate reference: {d.id} | Issued: {now().date()}",styles["BodyText"]),Spacer(1,12),drawing,Paragraph("Scan in GAINT Academy to verify",styles["BodyText"])],onFirstPage=frame,onLaterPages=frame)
     d.content=out.getvalue();d.digest=hashlib.sha256(d.content).hexdigest()
     db.add(DocumentMetadata(document_id=d.id,category="Certificate",expires_on=None))
     audit(db,u,"CERTIFICATE_ISSUE",d.id);db.flush()
@@ -231,3 +244,26 @@ def bulk_certificates(p:BulkCertificateIn,u=Depends(require_op("documents.review
         db.rollback()
         raise
     return {"count":len(rows),"certificates":rows}
+
+
+class CertificateDownloadIn(BaseModel):
+    ids: list[int] = Field(min_length=1,max_length=50)
+
+@router.post("/certificates/download")
+def download_certificates(p:CertificateDownloadIn,u=Depends(require_op("documents.read")),db=Depends(get_db)):
+    from zipfile import ZipFile, ZIP_DEFLATED
+    if len(set(p.ids))!=len(p.ids):
+        raise HTTPException(422,"Duplicate certificate references")
+    out=BytesIO()
+    with ZipFile(out,"w",ZIP_DEFLATED) as archive:
+        for id in p.ids:
+            d=item(db,u,id)
+            m=db.get(DocumentMetadata,id)
+            if not m or m.category!="Certificate" or d.status!="Approved":
+                raise HTTPException(404,"Active certificate unavailable")
+            if not secrets.compare_digest(hashlib.sha256(d.content).hexdigest(),d.digest):
+                raise HTTPException(409,"Certificate integrity check failed")
+            archive.writestr(f"certificate-{id}.pdf",d.content)
+            audit(db,u,"CERTIFICATE_DOWNLOAD",id)
+    db.commit()
+    return Response(out.getvalue(),media_type="application/zip",headers={"Content-Disposition":'attachment; filename="certificates.zip"',"Cache-Control":"private, no-store"})
