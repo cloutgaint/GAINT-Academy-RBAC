@@ -5,7 +5,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select, update
+from sqlalchemy import or_, select, update, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -543,12 +543,17 @@ def unregister_push(subscription_id: int, user: User = Depends(require_op("workf
 
 @router.get("/institution-reports/summary")
 def institution_summary(user: User = Depends(require_op("workflow.admin")), db: Session = Depends(get_db)):
-    users = db.scalars(select(User).where(User.tenant_id == user.tenant_id)).all()
-    workflows = db.scalars(select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id)).all()
-    by_role, by_kind, by_status = {}, {}, {}
-    for account in users: by_role[account.role] = by_role.get(account.role, 0) + 1
-    for row in workflows:
-        by_kind[row.kind] = by_kind.get(row.kind, 0) + 1
-        by_status[row.status] = by_status.get(row.status, 0) + 1
+    if user.role not in {"Institution Admin", "Campus Admin"}:
+        raise HTTPException(403, "Reporting access denied")
+    def counts(model, column):
+        query = select(column, func.count(model.id)).where(model.tenant_id == user.tenant_id)
+        if user.role == "Campus Admin":
+            query = query.where(model.campus_id == user.campus_id)
+            if model is RoleWorkflow:
+                query = query.where(model.kind.in_(CREATABLE["Campus Admin"] | {"GRIEVANCE"}))
+        return dict(db.execute(query.group_by(column)).all())
+    by_role = counts(User, User.role)
+    by_kind = counts(RoleWorkflow, RoleWorkflow.kind)
+    by_status = counts(RoleWorkflow, RoleWorkflow.status)
     audit(db, user, "INSTITUTION_REPORT", "workflow-summary"); db.commit()
     return {"users_by_role": by_role, "workflows_by_kind": by_kind, "workflows_by_status": by_status}
