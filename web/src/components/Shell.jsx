@@ -33,6 +33,7 @@ import FinanceLedger from "./FinanceLedger";
 import Operations from "./Operations";
 import AccessControl, { PermissionMatrix } from "./AccessControl";
 import RoleWorkflows from "./RoleWorkflows";
+import {backgroundTracking} from "../background-tracking.js";
 import { session } from "../session.js";
 import {stopPush, configurePush, consumePushNavigation} from "../push-registration.js";
 import { clearOfflineScope, emitStatus, offlineStatus, resolveOfflineConflicts, syncOffline } from "../offline.js";
@@ -110,6 +111,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
   const [scopes, setScopes] = useState([]);
   const [scopeError, setScopeError] = useState("");
   const [switching, setSwitching] = useState(false);
+  const switchLock = useRef(false);
   useEffect(() => {
     let live = true;
     api
@@ -155,15 +157,26 @@ export default function Shell({ user, onLogout, onUserChange }) {
       .catch(() => {});
   }, []);
   async function switchScope(tenant_id, campus_id) {
+    if (switchLock.current) return;
+    switchLock.current = true;
     setSwitching(true);
     setScopeError("");
+    const expected = session.getToken();
     try {
+      if (!navigator.onLine) throw new Error("Connect to the internet before switching institution");
+      const queued = await offlineStatus();
+      if ((queued.pending || queued.conflicts) && !window.confirm("Unsynchronized records will be removed when switching institution. Continue?")) return;
+      if (session.getToken() !== expected) throw new Error("Session changed");
+      await backgroundTracking.stop();
       await stopPush();
       const { data } = await api.post("/api/v1/session/switch", {
         tenant_id: Number(tenant_id),
         ...(campus_id ? { campus_id: Number(campus_id) } : {}),
       });
+      if (session.getToken() !== expected) throw new Error("Session changed during switch");
+      if (!data.user || data.user.id !== user.id || Number(data.user.tenant_id) !== Number(tenant_id) || (campus_id && Number(data.user.campus_id) !== Number(campus_id))) throw new Error("Invalid institution scope response");
       await clearOfflineScope();
+      if (session.getToken() !== expected) throw new Error("Session changed during cleanup");
       const refresh = session.getRefreshToken?.();
       if (refresh && session.setTokens)
         await session.setTokens(data.access_token, refresh);
@@ -174,9 +187,10 @@ export default function Shell({ user, onLogout, onUserChange }) {
       setScopeError(
         typeof e?.response?.data?.detail === "string"
           ? e.response.data.detail
-          : "Unable to switch institution",
+          : e?.message || "Unable to switch institution",
       );
     } finally {
+      switchLock.current = false;
       setSwitching(false);
     }
   }
