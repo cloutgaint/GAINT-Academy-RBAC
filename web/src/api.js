@@ -16,6 +16,7 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  if (canQueue(config) && !config._offlineReplay && config.url.endsWith("/attendance") && !config.headers["Idempotency-Key"]) config.headers["Idempotency-Key"] = crypto.randomUUID();
   if (!navigator.onLine && !config._offlineReplay && canQueue(config)) config.adapter = async () => ({data: {offline_queued: true, sync_id: await queueRequest(config)}, status: 202, statusText: "Queued offline", headers: {}, config});
   return config;
 });
@@ -24,7 +25,7 @@ api.interceptors.response.use(
   (response) => { cacheResponse(response.config, response.data).catch(() => {}); return response; },
   async (error) => {
     const request=error.config;
-    if (!error?.response && request && !request._offlineReplay) {
+    if (!error?.response && request && !request._offlineReplay && error.code !== "ERR_CANCELED") {
       const cached = await cachedResponse(request).catch(() => null);
       if (cached) return { data: cached.data, status: 200, statusText: "Offline cache", headers: { "x-gaint-offline": "true", "x-gaint-cached-at": String(cached.savedAt) }, config: request };
       if (canQueue(request)) {

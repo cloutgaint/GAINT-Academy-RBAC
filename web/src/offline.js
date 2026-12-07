@@ -121,14 +121,20 @@ export function canQueue(config) {
 }
 export async function queueRequest(config) {
   if (!canQueue(config)) throw new Error("Request cannot be queued in this session");
-  const ctx = context, id = `${ctx.id}:${crypto.randomUUID()}`;
+  const ctx = context, requestKey = config.headers?.["Idempotency-Key"] || crypto.randomUUID(), id = `${ctx.id}:${requestKey}`;
   let data = typeof config.data === "string" ? JSON.parse(config.data) : config.data;
   if (config.url.endsWith("/attendance")) {
     data = validateAttendancePayload(data);
   }
-  const payload = {method: "post", url: config.url, data, headers: {"Idempotency-Key": config.headers?.["Idempotency-Key"] || id}, createdAt: Date.now(), attempts: 0};
+  const payload = {method: "post", url: config.url, data, headers: {"Idempotency-Key": requestKey}, createdAt: Date.now(), attempts: 0};
   const cipher = await encrypt(ctx, payload, id);
-  await transact("queue", "readwrite", s => s.put({id, scope: ctx.id, status: "Pending", cipher}), ctx);
+  try { await transact("queue", "readwrite", s => s.add({id, scope: ctx.id, status: "Pending", cipher}), ctx); }
+  catch(error) {
+    const existing = await transact("queue", "readonly", s => s.get(id), ctx);
+    if (!existing) throw error;
+    const previous = await queuedRequest(ctx, existing);
+    if (previous.url !== payload.url || JSON.stringify(previous.data) !== JSON.stringify(payload.data)) throw new Error("Offline request key already used for different data");
+  }
   await emitStatus();
   return id;
 }
