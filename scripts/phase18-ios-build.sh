@@ -19,7 +19,9 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk 
 if [[ "${EXPORT_IPA:-0}" == 1 ]]; then
   : "${IOS_EXPORT_OPTIONS:?Provide export options plist}"
   : "${IOS_TEAM_ID:?Provide Apple development team}"
-  xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" -archivePath "$BUILD_DIR/Academy.xcarchive" archive
+  : "${IOS_APS_ENVIRONMENT:=production}"
+  [[ "$IOS_APS_ENVIRONMENT" == production || "$IOS_APS_ENVIRONMENT" == development ]] || exit 1
+  xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release ACADEMY_APS_ENVIRONMENT="$IOS_APS_ENVIRONMENT" -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" -archivePath "$BUILD_DIR/Academy.xcarchive" archive
   xcodebuild -exportArchive -archivePath "$BUILD_DIR/Academy.xcarchive" -exportOptionsPlist "$IOS_EXPORT_OPTIONS" -exportPath "$BUILD_DIR/export"
 fi
 echo "iOS build directory: $BUILD_DIR"
