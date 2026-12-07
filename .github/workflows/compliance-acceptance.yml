@@ -11,6 +11,9 @@ on:
       - 'scripts/communication-check.sh'
       - '.github/workflows/compliance-acceptance.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -33,7 +36,7 @@ jobs:
           nvm use 22
       - name: Run session security regression tests
         run: |
-          node --test web/tests/session.test.js web/tests/secure-session.test.js mobile/tests/session-store.test.mjs
+          node --test web/tests/session.test.js web/tests/secure-session.test.js mobile/tests/session-store.test.mjs web/tests/automatic-sync.test.js web/tests/automatic-sync-resume.test.js
       - run: |
           python -m venv .venv
           .venv/bin/pip install -r backend/requirements.txt
