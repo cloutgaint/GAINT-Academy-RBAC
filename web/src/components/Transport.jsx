@@ -3,7 +3,8 @@ import React,{useEffect,useState,useRef} from "react";
 import {api} from "../api";
 import {session} from "../session.js";
 import {backgroundTracking} from "../background-tracking.js";
-export default function Transport({user}){
+export default function Transport({user}){return <TransportContent key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}`} user={user}/>}
+function TransportContent({user}){
  const root="/api/v1/transport",admin=["Institution Admin","Campus Admin"].includes(user.role);
  const [vehicles,V]=useState([]),[selected,S]=useState(""),[history,H]=useState([]),[events,E]=useState([]),[stops,T]=useState([]),[drivers,D]=useState([]),[error,X]=useState(""),[busy,B]=useState(false);
  const [tracking,track]=useState(false),[child,childId]=useState("");const active=useRef(false);
@@ -18,19 +19,20 @@ export default function Transport({user}){
  useEffect(()=>{if(!busState.active)setBusConsent(false)},[busState.active]);
  async function startBus(){
   if(!selected||!busConsent||busy)return;
+  const token=session.getToken();
   B(true);X("");track(false);
   try{
    await api.get(`${root}/vehicles/${selected}/tracking-policy`);
-   if(!mounted.current)return;
-   const result=await backgroundTracking.startVehicle({token:session.getToken(),user,vehicleId:Number(selected),consent:busConsent});
+   if(!mounted.current||!token||session.getToken()!==token)return;
+   const result=await backgroundTracking.startVehicle({token,user,vehicleId:Number(selected),consent:busConsent});
    if(mounted.current)setBusState({active:true,state:result.state||"authorizing",mode:"vehicle",vehicleId:Number(selected)});
   }catch(error){if(mounted.current)X(typeof error.response?.data?.detail==="string"?error.response.data.detail:error.message||"Unable to start continuous bus tracking")}
   finally{if(mounted.current)B(false)}
  }
  async function stopBus(){if(busy)return;B(true);try{await backgroundTracking.stop();if(mounted.current){setBusState(await backgroundTracking.status());setBusConsent(false)}}catch{X("Unable to stop tracking. Retry or use the native tracking controls.")}finally{if(mounted.current)B(false)}}
- useEffect(()=>{if(!tracking||!selected||!admin)return;let timer;let stopped=false;let pending=null;let previous=null;const id=selected;active.current=true;
+ useEffect(()=>{if(!tracking||!selected||!admin)return;let timer;let stopped=false;let pending=null;let previous=null;const id=selected,token=session.getToken();active.current=true;
  async function tick(){let delay=30000;try{if(!pending){const p=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:10000}));if(stopped)return;pending={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy};}
- if(stopped)return;await api.post(root+"/vehicles/"+id+"/position",pending);if(stopped)return;if(previous&&Math.abs(previous.latitude-pending.latitude)+Math.abs(previous.longitude-pending.longitude)<0.0001)delay=90000;previous=pending;pending=null;await refresh(id);
+ if(stopped||!token||session.getToken()!==token)return;await api.post(root+"/vehicles/"+id+"/position",pending);if(stopped)return;if(previous&&Math.abs(previous.latitude-pending.latitude)+Math.abs(previous.longitude-pending.longitude)<0.0001)delay=90000;previous=pending;pending=null;await refresh(id);
  }catch(e){pending=null;if(!stopped)X("Tracking paused or retrying: "+(e.response?.status||e.message));if(e.response){track(false);return}}
  if(!stopped)timer=setTimeout(tick,delay)}
  tick();return()=>{stopped=true;active.current=false;clearTimeout(timer);pending=null}
