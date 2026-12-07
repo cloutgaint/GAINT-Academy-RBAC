@@ -8,6 +8,7 @@ import org.json.JSONObject;
 @CapacitorPlugin(name="AcademyPayments")
 public class AcademyPaymentsPlugin extends Plugin {
     private static PluginCall pending;
+    private static String pendingOrder;
     @PluginMethod public void open(PluginCall call) {
         String key=call.getString("key"), order=call.getString("order_id");
         Integer amount=call.getInt("amount");
@@ -17,6 +18,7 @@ public class AcademyPaymentsPlugin extends Plugin {
         synchronized(AcademyPaymentsPlugin.class){
             if(pending!=null){call.reject("Checkout already active");return;}
             pending=call;
+            pendingOrder=order;
         }
         getActivity().runOnUiThread(()->{
             try{
@@ -34,7 +36,8 @@ public class AcademyPaymentsPlugin extends Plugin {
     static synchronized void finish(String id,PaymentData data){
         if(pending==null)return;
         PluginCall call=pending;pending=null;
-        if(data==null || id==null || data.getOrderId()==null || data.getSignature()==null){call.reject("Payment confirmation unavailable. Refresh status.");return;}
+        String expected=pendingOrder;pendingOrder=null;
+        if(data==null || id==null || !id.matches("pay_[A-Za-z0-9]+") || !expected.equals(data.getOrderId()) || data.getSignature()==null || !data.getSignature().matches("[a-fA-F0-9]{64}")){call.reject("Payment confirmation unavailable. Refresh status.");return;}
         JSObject result=new JSObject();
         result.put("payment_id",id);
         result.put("order_id",data.getOrderId());
@@ -42,7 +45,7 @@ public class AcademyPaymentsPlugin extends Plugin {
         call.resolve(result);
     }
     static synchronized void fail(String message){
-        if(pending!=null){PluginCall call=pending;pending=null;call.reject(message);}
+        if(pending!=null){PluginCall call=pending;pending=null;pendingOrder=null;call.reject(message);}
     }
     @Override protected void handleOnDestroy(){fail("Checkout interrupted. Refresh payment status.");super.handleOnDestroy();}
 }
