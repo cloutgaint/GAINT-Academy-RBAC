@@ -9,7 +9,7 @@ test("student identity QR, administrator verification and document lifecycle",as
  async function open(role){await page.goto(process.env.COMM_WEB_URL);await page.getByLabel("Email address").fill(role+"@gaintacademy.com");await page.locator("#login-password").fill("Password@123");await page.getByRole("button",{name:"Sign in",exact:true}).click();await page.getByRole("button",{name:"Identity & Documents",exact:true}).first().click();await expect(page.getByRole("heading",{name:"Identity & Documents",exact:true})).toBeVisible()}
  await open("admin");
  await page.getByLabel("Identity code").fill(token);
- await page.getByRole("button",{name:"Verify identity",exact:true}).click();
+ await page.getByRole("button",{name:"Verify identity or certificate",exact:true}).click();
  await expect(page.getByText(/ — Student$/)).toBeVisible();
  await page.close();
  const context=await browser.newContext();
@@ -22,7 +22,7 @@ test("student identity QR, administrator verification and document lifecycle",as
  await p.getByRole("button",{name:"Generate temporary identity code"}).click();
  await expect(p.getByAltText("Temporary identity QR")).toBeVisible();
  await expect(p.getByRole("button",{name:"Print identity"})).toBeVisible();
- await expect(p.getByRole("button",{name:"Verify identity"})).toHaveCount(0);
+ await expect(p.getByRole("button",{name:"Verify identity or certificate"})).toHaveCount(0);
  await p.getByLabel("Category").selectOption("Academic");
  await p.getByLabel("Document",{exact:true}).setInputFiles({name:"capture.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=","base64")});
  const upload=p.waitForResponse(r=>r.url().endsWith("/identity-documents/documents")&&r.request().method()==="POST");
