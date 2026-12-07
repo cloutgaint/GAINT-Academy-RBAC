@@ -172,6 +172,7 @@ class AttendanceEntry(Base):
     day: Mapped[str]=mapped_column(String(10))
     status: Mapped[str]=mapped_column(String(20))
     revision: Mapped[int]=mapped_column(default=1,server_default="1")
+    __mapper_args__={"version_id_col":revision}
 
 class AcademicItem(Base):
     __tablename__="academic_items"

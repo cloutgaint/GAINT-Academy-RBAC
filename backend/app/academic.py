@@ -99,9 +99,9 @@ def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.att
     if "expected_status" in p.model_fields_set and (row.status if row else None)!=p.expected_status:raise HTTPException(409,"Attendance changed on the server. Review the latest record before submitting again")
     if "expected_revision" in p.model_fields_set and (row.revision if row else None)!=p.expected_revision:raise HTTPException(409,"Attendance revision changed; review the latest record")
     if row:
-        if "expected_status" in p.model_fields_set:
+        if "expected_status" in p.model_fields_set or "expected_revision" in p.model_fields_set:
             from sqlalchemy import update
-            changed=db.execute(update(AttendanceEntry).where(AttendanceEntry.id==row.id,AttendanceEntry.status==p.expected_status,AttendanceEntry.revision==row.revision).values(status=status,revision=AttendanceEntry.revision+1))
+            changed=db.execute(update(AttendanceEntry).where(AttendanceEntry.id==row.id,AttendanceEntry.status==row.status,AttendanceEntry.revision==row.revision).values(status=status,revision=AttendanceEntry.revision+1))
             if changed.rowcount!=1:raise HTTPException(409,"Attendance changed during synchronization")
         else:
             from sqlalchemy import update
