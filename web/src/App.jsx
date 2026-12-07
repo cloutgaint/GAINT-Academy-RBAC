@@ -1,4 +1,5 @@
 import {stopPush} from "./push-registration.js";
+import {backgroundTracking} from "./background-tracking.js";
 import React, { useEffect, useState } from "react";
 import { api } from "./api";
 import { session } from "./session.js";
@@ -31,6 +32,7 @@ export default function App() {
     }
   }
   async function logout() {
+    await backgroundTracking.stop().catch(()=>{});
     setLoading(true);
     setUser(null);
     setError("");

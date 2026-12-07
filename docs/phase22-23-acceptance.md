@@ -2,6 +2,14 @@
 
 ## Verification record: 2026-12-06
 
+The 2026-12-07 mobile follow-up expanded final regression to **35 browser tests,
+613 SQLite passes plus one PostgreSQL-only skip, 614 PostgreSQL passes and 20 web
+unit passes**. Android student background GPS, form/table improvements and native
+compile/lint evidence are documented in
+[mobile acceptance](mobile-parity-background-acceptance.md) and
+`artifacts/mobile-final-summary.json`. The record below preserves the earlier
+Phase 22–23 baseline; overall release acceptance remains open.
+
 This record supersedes the planning-only evidence below. Work was performed on
 `main` using isolated local fixtures; the deployed server was not modified.
 

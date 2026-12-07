@@ -1,13 +1,36 @@
 import React,{useEffect,useState,useRef} from "react";
 import {api} from "../api";
+import {session} from "../session.js";
+import {backgroundTracking} from "../background-tracking.js";
 export default function Transport({user}){
  const root="/api/v1/transport",admin=["Institution Admin","Campus Admin"].includes(user.role);
  const [vehicles,V]=useState([]),[selected,S]=useState(""),[history,H]=useState([]),[events,E]=useState([]),[stops,T]=useState([]),[drivers,D]=useState([]),[error,X]=useState(""),[busy,B]=useState(false);
  const [tracking,track]=useState(false),[child,childId]=useState("");const active=useRef(false);
+ const [busConsent,setBusConsent]=useState(false),[busState,setBusState]=useState({active:false,state:"stopped"});
+ const mounted=useRef(false);
+ useEffect(()=>{
+  mounted.current=true;
+  const poll=()=>backgroundTracking.status().then(value=>{if(mounted.current){setBusState(value);if(value.active&&value.mode==="vehicle"&&value.vehicleId)S(String(value.vehicleId))}}).catch(()=>{});
+  if(admin)poll();const timer=admin?setInterval(poll,3000):null;
+  return()=>{mounted.current=false;clearInterval(timer)};
+ },[admin]);
+ useEffect(()=>{if(!busState.active)setBusConsent(false)},[busState.active]);
+ async function startBus(){
+  if(!selected||!busConsent||busy)return;
+  B(true);X("");track(false);
+  try{
+   await api.get(`${root}/vehicles/${selected}/tracking-policy`);
+   if(!mounted.current)return;
+   const result=await backgroundTracking.startVehicle({token:session.getToken(),user,vehicleId:Number(selected),consent:busConsent});
+   if(mounted.current)setBusState({active:true,state:result.state||"authorizing",mode:"vehicle",vehicleId:Number(selected)});
+  }catch(error){if(mounted.current)X(typeof error.response?.data?.detail==="string"?error.response.data.detail:error.message||"Unable to start continuous bus tracking")}
+  finally{if(mounted.current)B(false)}
+ }
+ async function stopBus(){try{await backgroundTracking.stop();if(mounted.current){setBusState(await backgroundTracking.status());setBusConsent(false)}}catch{X("Use Stop sharing in the Android notification to end tracking")}}
  useEffect(()=>{if(!tracking||!selected||!admin)return;let timer;let stopped=false;let pending=null;let previous=null;const id=selected;active.current=true;
  async function tick(){let delay=30000;try{if(!pending){const p=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:10000}));if(stopped)return;pending={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy};}
  if(stopped)return;await api.post(root+"/vehicles/"+id+"/position",pending);if(previous&&Math.abs(previous.latitude-pending.latitude)+Math.abs(previous.longitude-pending.longitude)<0.0001)delay=90000;previous=pending;pending=null;await refresh(id);
- }catch(e){if(!stopped)X("Tracking paused or retrying: "+(e.response?.status||e.message));if(e.response){track(false);return}}
+ }catch(e){pending=null;if(!stopped)X("Tracking paused or retrying: "+(e.response?.status||e.message));if(e.response){track(false);return}}
  if(!stopped)timer=setTimeout(tick,delay)}
  tick();return()=>{stopped=true;active.current=false;clearTimeout(timer);pending=null}
  },[tracking,selected,admin]);
@@ -20,8 +43,9 @@ export default function Transport({user}){
  {admin&&<><h3>Vehicle registration</h3><form onSubmit={e=>form(e,"/vehicles")}>{["registration","driver","route","capacity"].map(k=><label key={k}>{k}<input name={k} required type={k==="capacity"?"number":"text"}/></label>)}<button disabled={busy}>Add vehicle</button></form>
  <h3>Driver master</h3><form onSubmit={e=>form(e,"/drivers")}><input name="name" placeholder="Driver name" required/><input name="licence" placeholder="Licence number" required/><button disabled={busy}>Register driver</button></form><h3>Student allocation</h3><form onSubmit={e=>form(e,"/allocation","put")}><label>Student ID<input name="student_id" type="number" required/></label><label>Vehicle<select name="vehicle_id" required>{vehicles.map(v=><option key={v.id} value={v.id}>{v.registration}</option>)}</select></label><button disabled={busy}>Allocate</button></form>
  <h3>Geofence</h3><form onSubmit={e=>form(e,"/fences")}>{["name","latitude","longitude","radius"].map(k=><label key={k}>{k}<input name={k} required type={k==="name"?"text":"number"} step="any"/></label>)}<button disabled={busy}>Create boundary</button></form></>}
- {user.role==="Parent / Guardian"&&<><h3>Child tracking consent</h3><input aria-label="Linked student ID" value={child} onChange={e=>childId(e.target.value)} type="number"/>{[true,false].map(enabled=><button key={String(enabled)} disabled={!child||busy} onClick={()=>run(async()=>{await api.put(root+"/students/"+child+"/consent",{enabled});X(enabled?"Consent granted for eight hours":"Consent revoked")})}>{enabled?"Grant consent":"Revoke consent"}</button>)}</>}<h3>Vehicles</h3><label>Vehicle<select value={selected} onChange={e=>{track(false);S(e.target.value);H([]);run(()=>refresh(e.target.value))}}><option value="">Select vehicle</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.registration} — {v.route}</option>)}</select></label><button disabled={busy||!selected} onClick={()=>run(()=>refresh())}>Refresh location</button>
- {admin&&selected&&<button onClick={()=>track(!tracking)}>{tracking?"Stop foreground tracking":"Start foreground tracking"}</button>}{admin&&selected&&<button disabled={busy||tracking} onClick={()=>run(async()=>{const p=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000}));await api.post(root+"/vehicles/"+selected+"/position",{latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy});await refresh()})}>Share current device as vehicle location</button>}
+ {user.role==="Parent / Guardian"&&<><h3>Child tracking consent</h3><input aria-label="Linked student ID" value={child} onChange={e=>childId(e.target.value)} type="number"/>{[true,false].map(enabled=><button key={String(enabled)} disabled={!child||busy} onClick={()=>run(async()=>{await api.put(root+"/students/"+child+"/consent",{enabled});X(enabled?"Consent granted for eight hours":"Consent revoked")})}>{enabled?"Grant consent":"Revoke consent"}</button>)}</>}<h3>Vehicles</h3><label>Vehicle<select disabled={busState.active} value={selected} onChange={e=>{track(false);S(e.target.value);H([]);run(()=>refresh(e.target.value))}}><option value="">Select vehicle</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.registration} — {v.route}</option>)}</select></label><button disabled={busy||!selected} onClick={()=>run(()=>refresh())}>Refresh location</button>
+ {admin&&<div className="bus-tracking"><h3>Continuous school bus tracking</h3><p>Use this Android device on the selected bus. Tracking continues with an ongoing notification while the screen is locked, for up to four hours or until the session expires. GPS pauses during network outages and resumes after live authorization succeeds. No stale coordinates are replayed.</p><p role="status">Bus tracking: {busState.state}{busState.reason?` — ${busState.reason}`:""}{busState.active&&busState.vehicleId?` · Vehicle #${busState.vehicleId}`:""}</p>{backgroundTracking.available()?<><label><input type="checkbox" checked={busConsent} disabled={busy||busState.active} onChange={e=>setBusConsent(e.target.checked)}/> I authorize sharing this bus device's location for this trip.</label><button disabled={busy||busState.active||!selected||!busConsent} onClick={startBus}>Start continuous bus tracking</button><button onClick={stopBus}>Stop continuous bus tracking</button></>:<p>Continuous screen-off tracking is available in the GAINT Android app. Foreground tracking below requires this page to stay open.</p>}</div>}
+ {admin&&selected&&<button disabled={busState.active} onClick={()=>track(!tracking)}>{tracking?"Stop foreground tracking":"Start foreground tracking"}</button>}{admin&&selected&&<button disabled={busy||tracking||busState.active} onClick={()=>run(async()=>{const p=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000}));await api.post(root+"/vehicles/"+selected+"/position",{latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy});await refresh()})}>Share current device as vehicle location</button>}
  {admin&&selected&&<><h3>Assign driver</h3>{drivers.map(d=><button key={d.id} disabled={busy} onClick={()=>run(async()=>{await api.put(root+"/vehicles/"+selected+"/driver/"+d.id);await load()})}>{d.name}</button>)}<h3>Route stops</h3><form onSubmit={e=>form(e,"/vehicles/"+selected+"/stops")}>{["name","sequence","latitude","longitude"].map(k=><label key={k}>{k}<input name={k} required type={k==="name"?"text":"number"} step="any"/></label>)}<button disabled={busy}>Add stop</button></form></>}{stops.map(t=><p key={t.id}>{t.sequence}. {t.name} — {t.estimated_minutes==null?"ETA unavailable":t.estimated_minutes+" min (road estimate)"}</p>)}{history.map((p,i)=><article key={i}><p>{p.latitude}, {p.longitude} — {p.stale?"Stale":"Recent"}</p><small>{p.recorded_at}</small></article>)}
  {admin&&<><h3>SOS incidents</h3>{events.map(e=><article key={e.id}><p>Student {e.student_id}: {e.message} — {e.status}</p>{e.status!=="RESOLVED"&&<button disabled={busy} onClick={()=>run(async()=>{await api.put(root+"/sos/"+e.id,{status:e.status==="OPEN"?"ACKNOWLEDGED":"RESOLVED"});await load()})}>{e.status==="OPEN"?"Acknowledge":"Resolve"}</button>}</article>)}</>}
  </section>

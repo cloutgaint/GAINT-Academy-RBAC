@@ -1,0 +1,10 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="117.19033">
+<testsuite name="mobile-a11y.spec.cjs" timestamp="2026-12-06T18:37:13.919Z" hostname="" tests="1" failures="0" skipped="0" time="100.378" errors="0">
+<testcase name="admin: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="100.378">
+</testcase>
+</testsuite>
+<testsuite name="mobile-functionality.spec.cjs" timestamp="2026-12-06T18:37:13.919Z" hostname="" tests="1" failures="0" skipped="0" time="3.015" errors="0">
+<testcase name="mobile functional student: update profile and enforce one-time/background consent" classname="mobile-functionality.spec.cjs" time="3.015">
+</testcase>
+</testsuite>
+</testsuites>

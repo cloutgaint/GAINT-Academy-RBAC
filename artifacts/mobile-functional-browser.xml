@@ -1,0 +1,189 @@
+<testsuites id="" name="" tests="16" failures="1" skipped="0" errors="2" time="216.445757">
+<testsuite name="mobile-functionality.spec.cjs" timestamp="2026-12-06T18:11:00.329Z" hostname="" tests="8" failures="1" skipped="0" time="149.1" errors="2">
+<testcase name="mobile functional admin: create event and persist table row" classname="mobile-functionality.spec.cjs" time="3.504">
+</testcase>
+<testcase name="mobile functional teacher: create event and persist table row" classname="mobile-functionality.spec.cjs" time="3.006">
+</testcase>
+<testcase name="mobile functional student: update profile and enforce one-time/background consent" classname="mobile-functionality.spec.cjs" time="60.259">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-d7ddf-one-time-background-consent\test-failed-1.png]]
+
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-d7ddf-one-time-background-consent\error-context.md]]
+
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-d7ddf-one-time-background-consent\trace.zip]]
+]]>
+</system-out>
+<error message="Test timeout of 60000ms exceeded." type="Error">
+<![CDATA[  mobile-functionality.spec.cjs:37:1 › mobile functional student: update profile and enforce one-time/background consent 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Role navigation' }).getByRole('button', { name: 'Profile', exact: true })
+
+
+       9 |  await expect(page.getByRole("navigation",{name:"Mobile shortcuts"})).toBeVisible();
+      10 |  await page.getByRole("button",{name:"Open navigation",exact:true}).click();
+    > 11 |  await page.getByRole("navigation",{name:"Role navigation"}).getByRole("button",{name:module,exact:true}).click();
+         |                                                                                                           ^
+      12 |  await expect(page.locator("#main-content")).toHaveAttribute("aria-label",module);
+      13 | }
+      14 | async function auth(request,role){
+        at enter (E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\mobile-functionality.spec.cjs:11:107)
+        at E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\mobile-functionality.spec.cjs:38:2
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\mobile-functionality-mobil-d7ddf-one-time-background-consent\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\mobile-functionality-mobil-d7ddf-one-time-background-consent\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\mobile-functionality-mobil-d7ddf-one-time-background-consent\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\mobile-functionality-mobil-d7ddf-one-time-background-consent\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+<testcase name="mobile functional parent: submit linked child leave" classname="mobile-functionality.spec.cjs" time="3.116">
+</testcase>
+<testcase name="mobile functional accounts: create fee structure" classname="mobile-functionality.spec.cjs" time="3.127">
+</testcase>
+<testcase name="mobile functional HR: create department" classname="mobile-functionality.spec.cjs" time="2.942">
+</testcase>
+<testcase name="mobile functional campus: register and read vehicle" classname="mobile-functionality.spec.cjs" time="12.774">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-44b66-s-register-and-read-vehicle\test-failed-1.png]]
+
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-44b66-s-register-and-read-vehicle\error-context.md]]
+
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-44b66-s-register-and-read-vehicle\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toHaveCount(expected) failed" type="expect.toHaveCount">
+<![CDATA[  mobile-functionality.spec.cjs:80:1 › mobile functional campus: register and read vehicle ─────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByLabel('Vehicle', { exact: true }).last().locator('option').filter({ hasText: 'MC-1796580741512' })
+    Expected: 1
+    Received: 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" getByLabel('Vehicle', { exact: true }).last().locator('option').filter({ hasText: 'MC-1796580741512' }) with timeout 10000ms
+      - waiting for getByLabel('Vehicle', { exact: true }).last().locator('option').filter({ hasText: 'MC-1796580741512' })
+        23 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      83 |  for(const [label,value] of [["registration",registration],["driver","Mobile driver"],["route","Mobile route"],["capacity","20"]])await page.getByLabel(label,{exact:true}).fill(value);
+      84 |  await page.getByRole("button",{name:"Add vehicle",exact:true}).click();
+    > 85 |  await expect(page.getByLabel("Vehicle",{exact:true}).last().locator("option").filter({hasText:registration})).toHaveCount(1);
+         |                                                                                                                ^
+      86 |  const response=await request.get(api+"/transport/vehicles",{headers:await auth(request,"campus")});
+      87 |  expect((await response.json()).some(row=>row.registration===registration)).toBeTruthy();await fits(page);
+      88 | });
+        at E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\mobile-functionality.spec.cjs:85:112
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\mobile-functionality-mobil-44b66-s-register-and-read-vehicle\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\mobile-functionality-mobil-44b66-s-register-and-read-vehicle\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\mobile-functionality-mobil-44b66-s-register-and-read-vehicle\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\mobile-functionality-mobil-44b66-s-register-and-read-vehicle\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="mobile functional auditor: read control, export PDF and deny mutation" classname="mobile-functionality.spec.cjs" time="60.372">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-5d911-xport-PDF-and-deny-mutation\test-failed-1.png]]
+
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-5d911-xport-PDF-and-deny-mutation\error-context.md]]
+
+[[ATTACHMENT|..\web\test-results\mobile-functionality-mobil-5d911-xport-PDF-and-deny-mutation\trace.zip]]
+]]>
+</system-out>
+<error message="Test timeout of 60000ms exceeded." type="Error">
+<![CDATA[  mobile-functionality.spec.cjs:89:1 › mobile functional auditor: read control, export PDF and deny mutation 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.waitForEvent: Test timeout of 60000ms exceeded.
+    =========================== logs ===========================
+    waiting for event "download"
+    ============================================================
+
+       95 |  const denied=await request.post(api+"/compliance/controls",{headers:await auth(request,"auditor"),data:{code:"denied",title:"denied",framework:"Institution",requirement:"denied"}});
+       96 |  expect(denied.status()).toBe(403);
+    >  97 |  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download compliance PDF",exact:true}).click();expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+          |                      ^
+       98 |  await fits(page);
+       99 | });
+      100 |
+        at E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\mobile-functionality.spec.cjs:97:22
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Download compliance PDF', exact: true })
+
+
+       95 |  const denied=await request.post(api+"/compliance/controls",{headers:await auth(request,"auditor"),data:{code:"denied",title:"denied",framework:"Institution",requirement:"denied"}});
+       96 |  expect(denied.status()).toBe(403);
+    >  97 |  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download compliance PDF",exact:true}).click();expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+          |                                                                                                                          ^
+       98 |  await fits(page);
+       99 | });
+      100 |
+        at E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\mobile-functionality.spec.cjs:97:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\mobile-functionality-mobil-5d911-xport-PDF-and-deny-mutation\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\mobile-functionality-mobil-5d911-xport-PDF-and-deny-mutation\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\mobile-functionality-mobil-5d911-xport-PDF-and-deny-mutation\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\mobile-functionality-mobil-5d911-xport-PDF-and-deny-mutation\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="mobile-parity.spec.cjs" timestamp="2026-12-06T18:11:00.329Z" hostname="" tests="8" failures="0" skipped="0" time="47.764" errors="0">
+<testcase name="mobile navigation parity: admin" classname="mobile-parity.spec.cjs" time="11.687">
+</testcase>
+<testcase name="mobile navigation parity: teacher" classname="mobile-parity.spec.cjs" time="6.728">
+</testcase>
+<testcase name="mobile navigation parity: student" classname="mobile-parity.spec.cjs" time="5.874">
+</testcase>
+<testcase name="mobile navigation parity: parent" classname="mobile-parity.spec.cjs" time="5.114">
+</testcase>
+<testcase name="mobile navigation parity: accounts" classname="mobile-parity.spec.cjs" time="4.807">
+</testcase>
+<testcase name="mobile navigation parity: hr" classname="mobile-parity.spec.cjs" time="4.383">
+</testcase>
+<testcase name="mobile navigation parity: campus" classname="mobile-parity.spec.cjs" time="5.084">
+</testcase>
+<testcase name="mobile navigation parity: auditor" classname="mobile-parity.spec.cjs" time="4.087">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "branch": "main",
+  "scope": "latest continuous bus, QR fallback and native download implementation",
+  "web_unit": {
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0
+  },
+  "production_web_build": "passed",
+  "tracking_rules_jvm": {
+    "passed": 33,
+    "failed": 0
+  },
+  "python_helper_unit": {
+    "passed": 5,
+    "failed": 0
+  },
+  "latest_api_test": "blocked: temporary Python 3.12 runtime unavailable; terminal command provided",
+  "latest_android_build_and_device": "pending user terminal/device validation with JDK 21 and approved HTTPS API",
+  "full_browser_regression": "not repeated for latest source, as requested; prior 35-pass report is baseline",
+  "commands": "docs/mobile-bus-qr-downloads.md",
+  "native_script": "scripts/mobile-native-check.ps1",
+  "deployed_server_modified": false
+}

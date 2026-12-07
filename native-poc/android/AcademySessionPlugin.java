@@ -42,7 +42,9 @@ public class AcademySessionPlugin extends Plugin {
         return new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8);
     }
     @PluginMethod public synchronized void save(PluginCall call){
+        BackgroundTrackingService.stop(getContext(),"Session changed; restart sharing to authorize this session");
         try {
+            AcademyDownloadsPlugin.clear(getContext());
             String value=call.getString("token");
             String refresh=call.getString("refreshToken");
             if(value==null||value.isEmpty()||value.length()>16384) throw new IllegalArgumentException();
@@ -64,9 +66,11 @@ public class AcademySessionPlugin extends Plugin {
         }catch(Exception e){call.reject("Secure session restore failed");}
     }
     @PluginMethod public synchronized void clear(PluginCall call){
+        BackgroundTrackingService.stop(getContext(),"Signed out");
         try {
             store().deleteEntry(ALIAS);
             if(!prefs().edit().clear().commit()) throw new IllegalStateException();
+            AcademyDownloadsPlugin.clear(getContext());
             call.resolve();
         }catch(Exception e){call.reject("Secure session removal failed");}
     }

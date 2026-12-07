@@ -9,8 +9,8 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
   nvm use 22
   set -u
 fi
-: "${VITE_API_URL:?Set VITE_API_URL to a local test backend URL}"
-node -e 'const u=new URL(process.env.VITE_API_URL); if(!["http:","https:"].includes(u.protocol)||u.username||u.password||u.pathname!=="/"||u.search||u.hash) throw Error("Use an API origin only")'
+: "${VITE_API_URL:?Set VITE_API_URL to a trusted HTTPS API origin}"
+node -e 'const u=new URL(process.env.VITE_API_URL); if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/"||u.search||u.hash) throw Error("Use a trusted HTTPS API origin only")'
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-native.XXXXXXXX")"
 echo "Native build directory: $BUILD_DIR"
 (cd web && npm ci && VITE_NATIVE_APP=true npm run build -- --outDir "$BUILD_DIR/dist")
@@ -34,6 +34,7 @@ for permission in ("CAMERA","ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","POS
 s=s.replace("<application", "<application android:allowBackup=\"false\"",1) if "android:allowBackup=" not in s else s.replace('android:allowBackup="true"','android:allowBackup="false"')
 p.write_text(s)
 PY
+python3 "$ROOT/scripts/android-background-config.py" "$BUILD_DIR" "$VITE_API_URL"
 # Pin native payment SDK in the generated project.
 printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40" }\n' >> android/app/build.gradle
 npx cap sync android

@@ -5,6 +5,8 @@ public class MainActivity extends BridgeActivity implements com.razorpay.Payment
     @Override public void onCreate(Bundle savedInstanceState){
         registerPlugin(AcademySessionPlugin.class);
         registerPlugin(AcademyPaymentsPlugin.class);
+        registerPlugin(AcademyTrackingPlugin.class);
+        registerPlugin(AcademyDownloadsPlugin.class);
         super.onCreate(savedInstanceState);
     }
     @Override public void onPaymentSuccess(String id, com.razorpay.PaymentData data) {

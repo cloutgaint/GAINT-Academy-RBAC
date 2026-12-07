@@ -2,7 +2,7 @@
 from datetime import datetime,timezone,timedelta
 from math import radians,sin,cos,asin,sqrt
 from typing import Literal
-from fastapi import APIRouter,Depends,HTTPException
+from fastapi import APIRouter,Depends,HTTPException,Response
 from pydantic import BaseModel,Field
 from sqlalchemy import select,String,UniqueConstraint
 from sqlalchemy.orm import Mapped,mapped_column
@@ -120,6 +120,14 @@ def fence(p:FenceIn,u=Depends(require_op("transport.manage")),db=Depends(get_db)
 def distance(a,b,c,d):
     x=radians(c-a);y=radians(d-b)
     return 12742000*asin(sqrt(min(1,sin(x/2)**2+cos(radians(a))*cos(radians(c))*sin(y/2)**2)))
+@router.get("/vehicles/{id}/tracking-policy")
+def vehicle_tracking_policy(id:int,response:Response,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
+    manage(db,u)
+    v=vehicle(db,u,id)
+    response.headers["Cache-Control"]="no-store"
+    return {"operator_id":u.id,"tenant_id":u.tenant_id,"campus_id":v.campus_id,
+            "vehicle_id":v.id,"max_session_seconds":14400,"min_interval_seconds":30,"contexts":["TRANSPORT"]}
+
 @router.post("/vehicles/{id}/position",status_code=201)
 def position(id:int,p:Point,u=Depends(require_op("transport.manage")),db=Depends(get_db)):
     manage(db,u);v=vehicle(db,u,id)
@@ -284,9 +292,11 @@ def consent(id:int,p:ConsentIn,u=Depends(require_op("transport.consent")),db=Dep
     audit(db,u,"TRACKING_CONSENT_GRANT" if p.enabled else "TRACKING_CONSENT_REVOKE",id);db.commit()
     return {"enabled":p.enabled}
 def require_tracking_consent(db,u):
-    ids=set(db.scalars(select(TrackingConsent.actor_id).where(TrackingConsent.tenant_id==u.tenant_id,TrackingConsent.student_id==u.id,TrackingConsent.expires_at>now())))
+    grants={row.actor_id:row.expires_at for row in db.scalars(select(TrackingConsent).where(TrackingConsent.tenant_id==u.tenant_id,TrackingConsent.student_id==u.id,TrackingConsent.expires_at>now()))}
+    ids=set(grants)
     linked=set(guardians(db,u.tenant_id,[u.id]))
     if u.id not in ids or (linked and not linked.intersection(ids)):raise HTTPException(403,"Active student and linked guardian consent required")
+    return min(grants[u.id], max(grants[actor] for actor in linked.intersection(ids))) if linked else grants[u.id]
 class Escalation(Base):
     __tablename__="transport_sos_escalation"
     sos_id:Mapped[int]=mapped_column(primary_key=True)

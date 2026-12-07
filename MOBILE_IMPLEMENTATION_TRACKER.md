@@ -1,25 +1,31 @@
 # Mobile parity implementation tracker
 
 Target: Capacitor shared web frontend; legacy Expo retained unchanged.
-Verified 2026-12-06; no deployment. Local browser, session and export results below
+Verified 2026-12-07; no deployment. Local browser, session and export results below
 do not replace physical-device acceptance.
 
 | Requirement | Status | Evidence / next action |
 |---|---|---|
-| M01 module parity | Browser navigation verified; full device parity pending | Full 26-test browser suite passed, including all eight roles and responsive/accessibility checks |
+| M01 module parity | Expanded functionality verified; institution/device parity pending | 35-test browser suite passed: all eight roles, every authorized module's API loads, eight real role workflows and merged-table keyboard checks |
 | M02 institution/campus isolation | API isolation verified; device scope switching pending | PostgreSQL 611-test suite and 24 role/institution cases passed; device remount/cache behavior still needs acceptance |
-| M03 mobile forms and responsiveness | Partially Implemented | Audit every module on Android |
+| M03 mobile forms and responsiveness | Implemented and browser verified; device acceptance pending | Seven viewport sizes, constrained fields, 16px form text, touch targets, merged-table scrolling, updated table labels and guarded profile submission verified |
 | M04 native payments | Implemented – Testing Pending | Android SDK bridge and server confirmation; Gradle build and real checkout not verified |
-| M05 background tracking | Partially Implemented | Android lifecycle and consent |
-| M06 camera QR downloads | Partially Implemented | Native QR fallback and file handling |
+| M05 background tracking | Android student and continuous bus source implemented; latest device/native acceptance pending | Bus operator/vehicle policy, four-hour bound, paused-network reauthorization and fresh-only uploads added. Earlier student APK compiled; latest native changes handed to terminal checks. 33 tracking-rule checks passed. iOS remains open |
+| M06 camera QR downloads | Android source implemented; physical acceptance pending | Google scanner → Camera/bundled ML Kit → local jsQR fallback; native private document/PDF viewing, scoped cache cleanup and stale-session checks wired across modules. 41 web unit tests and build passed; latest APK/device checks handed off |
 | M07 push and deep links | Partially Implemented | Provider/device acceptance |
 | M08 offline sync | Source implemented; device acceptance pending | Encrypted scoped cache, limited replay queue and conflict UI exist in web/src/offline.js; physical transition/replay checks remain open |
 | M09 languages | Common navigation verified; domain review pending | English/Telugu/Hindi navigation unit test passed; full copy review remains open |
-| M10 security | Automated checks passed; independent/device assessment pending | Web 14 tests, Expo session 3 tests; backend and npm audits report no known vulnerabilities |
+| M10 security | Automated checks passed; independent/device assessment pending | Web 20 tests; backend SQLite 613 pass + 1 PostgreSQL-only skip; PostgreSQL 614/614. Live consent expiry/no-store, route/RBAC and pending-start invalidation verified; prior dependency audits retained |
 | M11 performance | Local API/database baseline verified; device profiling pending | SQLite/PostgreSQL concurrency and query-plan baselines recorded; device memory/startup/offline budgets remain open |
-| M12 E2E | Browser regression verified; native acceptance pending | 26/26 browser tests passed; Android/iOS Hermes exports passed; ADB has no attached device |
+| M12 E2E | Browser regression and Android compilation verified; device acceptance pending | 35/35 browser tests; Android debug assembly and application lint passed (0 errors, 17 template/dependency warnings). No attached ADB device; screen-off/OEM behavior remains open |
 | M13 release | Blocked | Signing approval and device acceptance |
 
 Resume from [Phase 22–23 acceptance](docs/phase22-23-acceptance.md).
+Mobile follow-up details: [functionality, layouts and background GPS](docs/mobile-parity-background-acceptance.md),
+with final results in `artifacts/mobile-final-summary.json`.
+Latest bus/QR/download additions and exact terminal commands:
+[implementation and test handoff](docs/mobile-bus-qr-downloads.md).
+The earlier `mobile-final-summary.json` records the student/layout baseline;
+`mobile-fast-implementation-summary.json` records the latest quick checks.
 Keep provider checkout/delivery, physical hardware, native builds/signing and
 institution UAT open. Navigation checks alone do not establish feature parity.

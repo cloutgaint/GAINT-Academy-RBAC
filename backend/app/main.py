@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi import FastAPI, Depends, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, desc, text, func
 from sqlalchemy.exc import SQLAlchemyError
@@ -249,6 +249,16 @@ def _latest_location(db:Session, student_id:int, tenant_id:int):
         .order_by(desc(StudentLocation.recorded_at),desc(StudentLocation.id))
         .limit(1)
     )
+
+@app.get("/api/v1/location/tracking-policy")
+def tracking_policy(response:Response, user:User=Depends(require_op("safety.location.share")), db:Session=Depends(get_db)):
+    from .models import utcnow
+    expires = require_tracking_consent(db,user)
+    response.headers["Cache-Control"]="no-store"
+    return {"student_id":user.id,"tenant_id":user.tenant_id,"campus_id":user.campus_id,
+            "max_session_seconds":max(0,min(3600,int((expires-utcnow()).total_seconds()))),
+            "min_interval_seconds":30,"contexts":["TRANSPORT","SCHOOL_HOURS","FIELD_TRIP"]}
+
 
 @app.post("/api/v1/location/update")
 def update_location(

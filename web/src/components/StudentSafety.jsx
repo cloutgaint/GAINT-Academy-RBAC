@@ -2,10 +2,47 @@ import React,{useEffect,useState,useRef} from "react";
 import {api} from "../api";
 import {session} from "../session.js";
 import {currentLocation} from "../location.js";
+import {backgroundTracking} from "../background-tracking.js";
 export default function StudentSafety(){
   const [loc,setLoc]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[consent,setConsent]=useState(false),[context,setContext]=useState("SCHOOL_HOURS");
   const mounted=useRef(false);
   const [history,setHistory]=useState([]);
+  const [backgroundConsent,setBackgroundConsent]=useState(false),[tracking,setTracking]=useState({active:false,state:"stopped"});
+  useEffect(()=>{if(!tracking.active)setBackgroundConsent(false)},[tracking.active]);
+  useEffect(()=>{
+    let live=true;
+    const update=()=>backgroundTracking.status().then(value=>{if(live)setTracking(value)}).catch(()=>{if(live)setError("Unable to read background sharing status")});
+    update();const timer=setInterval(update,3000);
+    return()=>{live=false;clearInterval(timer)};
+  },[]);
+  async function startBackground(){
+    if(busy||!backgroundConsent)return;
+    setBusy(true);setError("");setNotice("");
+    try{
+      const me=(await api.get("/api/v1/auth/me")).data;
+      await api.put(`/api/v1/transport/students/${me.id}/consent`,{enabled:true});
+      await api.get("/api/v1/location/tracking-policy");
+      if(!mounted.current)return;
+      const result=await backgroundTracking.start({token:session.getToken(),user:me,context,consent:backgroundConsent});
+      setTracking({active:true,state:result.state||"authorizing"});
+      setNotice("Background sharing requested. Check the ongoing Android notification for its status.");
+    }catch(e){if(mounted.current)setError(typeof e.response?.data?.detail==="string"?e.response.data.detail:e.message||"Unable to start background sharing")}
+    finally{if(mounted.current)setBusy(false)}
+  }
+  async function stopBackground(){
+    try{await backgroundTracking.stop();setTracking(await backgroundTracking.status());setNotice("Background sharing stopped on this device.")}
+    catch{setError("Unable to stop sharing. Use Stop sharing in the Android notification.")}
+  }
+  async function revokeConsent(){
+    setBusy(true);setError("");
+    try{
+      await backgroundTracking.stop();setTracking(await backgroundTracking.status());
+      const me=(await api.get("/api/v1/auth/me")).data;
+      await api.put(`/api/v1/transport/students/${me.id}/consent`,{enabled:false});
+      setConsent(false);setBackgroundConsent(false);setNotice("Tracking consent revoked and device sharing stopped.");
+    }catch{setError("Device sharing was stopped where available; consent revocation could not be confirmed. Retry.")}
+    finally{if(mounted.current)setBusy(false)}
+  }
   useEffect(()=>{mounted.current=true;api.get("/api/v1/location/me").then(r=>{if(mounted.current)setLoc(r.data)}).catch(()=>{if(mounted.current)setError("Unable to load location status")});return()=>{mounted.current=false}},[]);
   async function share(sos=false){
     if(busy||!consent)return;
@@ -28,10 +65,16 @@ export default function StudentSafety(){
   {error&&<div role="alert" className="error">{error}</div>}{notice&&<p role="status">{notice}</p>}
   <section className="panel"><h3>Location Sharing</h3><p><b>Last reported status:</b> {loc?.available?loc.status:"Unavailable"}</p>
   {loc?.available&&<><p>Context: {loc.tracking_context}</p><p>Recorded: {loc.recorded_at||"Unknown"}</p></>}
-  <p>One-time location sharing sends your coordinates to the institution and authorized linked guardians. No background tracking is enabled.</p>
-  <label>Tracking context <select disabled={busy} value={context} onChange={e=>setContext(e.target.value)}><option value="SCHOOL_HOURS">School hours</option><option value="TRANSPORT">Transport</option><option value="FIELD_TRIP">Field trip</option></select></label>
+  <p>One-time location sharing sends your coordinates to the institution and authorized linked guardians. Continuous sharing starts only with the separate consent below.</p>
+  <label>Tracking context <select disabled={busy||tracking.active} value={context} onChange={e=>setContext(e.target.value)}><option value="SCHOOL_HOURS">School hours</option><option value="TRANSPORT">Transport</option><option value="FIELD_TRIP">Field trip</option></select></label>
   <p><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> I agree to share my current location for this request.</label></p>
   <button type="button" disabled={!consent||busy} onClick={()=>share(false)}>Share current location</button>{" "}
   <button type="button" disabled={!consent||busy} onClick={()=>share(true)}>Send SOS</button>
-  <button onClick={async()=>{try{const me=(await api.get("/api/v1/auth/me")).data;await api.put("/api/v1/transport/students/"+me.id+"/consent",{enabled:false});setConsent(false);setNotice("Tracking consent revoked")}catch(e){setError("Unable to revoke consent")}}}>Revoke tracking consent</button><p>For immediate danger, contact local emergency services directly.</p><button onClick={async()=>{try{const me=(await api.get("/api/v1/auth/me")).data;setHistory((await api.get("/api/v1/transport/students/"+me.id+"/history")).data)}catch(e){setError("Unable to load location history")}}}>Load my location history</button>{history.map((p,i)=><p key={i}>{p.recorded_at}: {p.latitude}, {p.longitude}</p>)}</section></>
+  <button disabled={busy} onClick={revokeConsent}>Revoke tracking consent</button><p>For immediate danger, contact local emergency services directly.</p><button onClick={async()=>{try{const me=(await api.get("/api/v1/auth/me")).data;setHistory((await api.get("/api/v1/transport/students/"+me.id+"/history")).data)}catch(e){setError("Unable to load location history")}}}>Load my location history</button>{history.map((p,i)=><p key={i}>{p.recorded_at}: {p.latitude}, {p.longitude}</p>)}</section>
+  <section className="panel"><h2>Background location sharing</h2>
+  <p>On Android, sharing can continue while the screen is locked or another app is open, for up to one hour. An ongoing notification includes Stop sharing. Start while this app is open. Student consent and any linked guardian consent must remain active.</p>
+  <p>Sharing stops on sign-out, scope or session changes, closing the app task, expiry, denied permissions or failed network/authorization checks. Locations are not queued offline and sharing does not restart after reboot. Device power settings can delay GPS updates.</p>
+  <p role="status">Status: {tracking.state}{tracking.reason?` — ${tracking.reason}`:""}</p>
+  {backgroundTracking.available()?<><label><input type="checkbox" checked={backgroundConsent} disabled={busy||tracking.active} onChange={e=>setBackgroundConsent(e.target.checked)}/> I agree to continuous location sharing with my institution and authorized guardians for this session.</label><div className="actions"><button disabled={busy||tracking.active||!backgroundConsent} onClick={startBackground}>Start background sharing</button><button onClick={stopBackground}>Stop background sharing</button></div></>:<p>Background sharing is available in the GAINT Android app. You can still share a one-time location here.</p>}
+  </section></>
 }

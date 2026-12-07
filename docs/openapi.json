@@ -248,6 +248,7 @@
             "title": "Expires On"
           },
           "upload": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "Upload",
             "type": "string"
@@ -262,6 +263,7 @@
       "Body_upload_material_api_v1_workflows_MATERIAL__workflow_id__attachment_post": {
         "properties": {
           "upload": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "Upload",
             "type": "string"
@@ -667,6 +669,23 @@
           "semesters"
         ],
         "title": "CourseIn",
+        "type": "object"
+      },
+      "Decision": {
+        "properties": {
+          "status": {
+            "enum": [
+              "Approved",
+              "Rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Decision",
         "type": "object"
       },
       "DecisionIn": {
@@ -2390,6 +2409,13 @@
       },
       "ValidationError": {
         "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
           "loc": {
             "items": {
               "anyOf": [
@@ -2823,23 +2849,6 @@
           "name"
         ],
         "title": "MasterIn",
-        "type": "object"
-      },
-      "app__identity_documents__Decision": {
-        "properties": {
-          "status": {
-            "enum": [
-              "Approved",
-              "Rejected"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "title": "Decision",
         "type": "object"
       },
       "app__operations__LeaveIn": {
@@ -11368,7 +11377,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__identity_documents__Decision"
+                "$ref": "#/components/schemas/Decision"
               }
             }
           },
@@ -11891,6 +11900,50 @@
         "summary": "My Location"
       }
     },
+    "/api/v1/location/tracking-policy": {
+      "get": {
+        "operationId": "tracking_policy_api_v1_location_tracking_policy_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tracking Policy"
+      }
+    },
     "/api/v1/location/update": {
       "post": {
         "operationId": "update_location_api_v1_location_update_post",
@@ -12408,7 +12461,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__identity_documents__Decision"
+                "$ref": "#/components/schemas/Decision"
               }
             }
           },
@@ -14558,6 +14611,59 @@
           }
         },
         "summary": "Add Stop"
+      }
+    },
+    "/api/v1/transport/vehicles/{id}/tracking-policy": {
+      "get": {
+        "operationId": "vehicle_tracking_policy_api_v1_transport_vehicles__id__tracking_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Vehicle Tracking Policy"
       }
     },
     "/api/v1/users": {

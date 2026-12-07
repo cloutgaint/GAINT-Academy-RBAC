@@ -1,4 +1,19 @@
 .mobile-nav-toggle,.mobile-back{display:none}
+.content form,.content fieldset,.content form label{min-width:0;min-inline-size:0}
+.content input,.content select,.content textarea{box-sizing:border-box;scroll-margin-block:100px}
+.table-scroll:focus-visible{outline:2px solid #4338ca;outline-offset:2px}
+.content .table-scroll[data-scroll-only]{overflow-x:auto}
+@media(max-width:720px){
+  .content form{max-width:100%}
+  .content fieldset{margin-inline:0;max-width:100%}
+  .content form label{overflow-wrap:anywhere}
+  .content .panel input:not([type=checkbox]):not([type=radio]),.content .panel select,.content .panel textarea{min-width:0;font-size:16px;min-height:44px}
+  .content textarea{resize:vertical;max-width:100%}
+  .content input[type=color]{flex:0 0 44px;width:44px;min-width:44px;min-height:44px}
+  .content form button,.content .actions button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .content .actions{display:flex;flex-wrap:wrap;gap:8px}
+}
+@media(max-width:480px){.content .record-form,.content .inline-form{grid-template-columns:minmax(0,1fr)}.content .record-form>h3{grid-column:1/-1}}
 @media(max-width:720px){
   .shell{display:flex;flex-direction:column;min-height:100dvh}
   .main{display:contents}

@@ -1,5 +1,15 @@
 # Resume Phase 22–23 acceptance
 
+Latest mobile implementation (2026-12-07): Android continuous bus tracking with
+live operator/vehicle policy and network pause/resume; native QR + camera/ML Kit
+and local jsQR fallback; private native PDF/document/media viewing and session
+cleanup are implemented. Latest quick checks: 41 web unit tests, production web
+build, 33 JVM rule checks and 5 Python build-helper tests passed. Long checks were
+handed to the user at their request; use docs/mobile-bus-qr-downloads.md and
+scripts/mobile-native-check.ps1. The old temporary Python 3.12/JDK 21 runtimes are
+unavailable. Prior APK/browser/backend reports below are baseline evidence,
+not verification of these latest bus/QR/download additions. Stay on main; no deployment.
+
 Verified 2026-12-06 on main without modifying the deployed server. Do not restart
 completed work unless source/dependencies/configuration change or new evidence
 requires retesting. Final reports: browser 26 passed; SQLite 610 passed with one

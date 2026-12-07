@@ -11,6 +11,8 @@ for(const role of roles){
   expect(response.ok()).toBeTruthy();
   const {items}=await response.json();
   await page.setViewportSize({width:390,height:844});
+  const failed=[];
+  page.on("response",response=>{if(response.url().startsWith(api+"/api/v1/")&&response.status()>=400)failed.push(`${response.status()} ${new URL(response.url()).pathname}`)});
   await page.goto(process.env.COMM_WEB_URL||"http://127.0.0.1:5479");
   await page.getByLabel("Email address").fill(email);
   await page.locator("#login-password").fill("Password@123");
@@ -23,7 +25,9 @@ for(const role of roles){
    if(await toggle.isVisible())await toggle.click();
    await nav.getByRole("button",{name:item,exact:true}).click();
    await expect(page.locator("#main-content")).toHaveAttribute("aria-label",item);
+   await page.waitForLoadState("networkidle");
   }
+  expect(failed,"Authorized modules must load without failed API requests").toEqual([]);
   await page.getByRole("navigation",{name:"Mobile shortcuts"}).getByRole("button",{name:"Logout"}).click();
   await expect(page.getByRole("button",{name:"Sign in",exact:true})).toBeVisible();
  });

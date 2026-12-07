@@ -1,10 +1,11 @@
 import React,{useEffect,useState} from "react";
 import {api} from "../api";
+import {saveDownload} from "../downloads.js";
 export default function ReportCards({gid}){
  const [cards,setCards]=useState([]),[selected,setSelected]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(true);
  useEffect(()=>{let live=true;api.get("/api/v1/academic/groups/"+gid+"/report-cards").then(r=>{if(live){setCards(r.data);setSelected(String(r.data[0]?.student_id||""))}}).catch(()=>{if(live)setError("Unable to load report cards")}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[gid]);
  const c=cards.find(x=>String(x.student_id)===selected);
- async function download(){try{const response=await api.get("/api/v1/academic/groups/"+gid+"/report-cards/"+c.student_id+"/pdf",{responseType:"blob"});const url=URL.createObjectURL(response.data);const a=document.createElement("a");a.href=url;a.download="report-card-"+c.student_id+".pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{setError("Unable to download report card")}}
+ async function download(){try{const response=await api.get("/api/v1/academic/groups/"+gid+"/report-cards/"+c.student_id+"/pdf",{responseType:"blob"});await saveDownload(response.data,"report-card-"+c.student_id+".pdf",{expectedToken:response.config?.headers?.Authorization?.replace(/^Bearer /,"")})}catch(error){setError(error.message||"Unable to download report card")}}
  function print(){
   const node=document.getElementById("academy-report-card");
   const w=window.open("","_blank");

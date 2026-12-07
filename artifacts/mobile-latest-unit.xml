@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="browser and iOS cannot silently fall back to browser background GPS" time="0.003201" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\background-tracking.test.js"/>
+	<testcase name="consent, student identity and context are checked before native collection" time="0.001938" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\background-tracking.test.js"/>
+	<testcase name="native service receives bounded identity inputs and exposes stop/status" time="0.003084" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\background-tracking.test.js"/>
+	<testcase name="permission and native start failures are surfaced" time="0.000416" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\background-tracking.test.js"/>
+	<testcase name="continuous bus tracking requires explicit operator authorization and exact vehicle" time="0.000664" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\background-tracking.test.js"/>
+	<testcase name="document filenames and MIME types reject paths, executable content and mismatches" time="0.004285" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="native PDF handling passes bytes and type without URLs or credentials" time="0.010611" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="native failures never fall back to an unsupported WebView anchor" time="0.001080" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="invalid or oversized bytes cannot reach a native viewer" time="0.000606" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="stale API responses are refused on both native and browser platforms" time="0.000525" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="logout during asynchronous blob conversion cannot open a document" time="0.000441" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="browser downloads use a temporary Blob URL and revoke it after clicking" time="0.000699" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="learning material MP4 and MP3 files retain native support with signature checks" time="0.001064" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\downloads.test.js"/>
+	<testcase name="English, Telugu and Hindi contain the common mobile navigation" time="0.006638" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\i18n.test.js"/>
+	<testcase name="native permission denial does not collect coordinates" time="0.002782" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\location.test.js"/>
+	<testcase name="native coordinates validated" time="0.001987" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\location.test.js"/>
+	<testcase name="camera requires native plugin" time="0.002643" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="camera returns local preview" time="0.000394" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="QR data returned as text" time="0.001921" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="notification denial respected" time="0.000459" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="missing BarcodeDetector decodes an actual independently encoded QR image" time="0.048681" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="unsupported BarcodeDetector falls back to actual local QR decoding" time="0.010909" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="fallback returns no code for an image without QR data" time="0.000617" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="missing Google scan module uses native camera and bundled ML Kit image reader" time="0.000554" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="native scan availability errors fall back without requiring BarcodeDetector" time="0.000645" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="native scan cancellation never opens a second camera" time="0.000643" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="native camera denial stops scanning and fallback" time="0.000258" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="QR file bitmap is closed after real QR decoding" time="0.006349" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="QR bitmap resources are closed on decoding failure" time="0.000580" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="old WebView image loading needs neither createImageBitmap nor Image.decode and revokes its URL" time="0.005404" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="unsupported bitmap creation falls back to Image load events" time="0.007231" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="failed Image load revokes the local file URL" time="0.000485" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\native-tools.test.js"/>
+	<testcase name="cells receive header labels and roles" time="0.003103" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\responsive-tables.test.js"/>
+	<testcase name="report card tables are excluded" time="0.001756" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\responsive-tables.test.js"/>
+	<testcase name="merged headers retain table semantics instead of misleading card labels" time="0.000434" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\responsive-tables.test.js"/>
+	<testcase name="updated headers replace existing card labels" time="0.000399" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\responsive-tables.test.js"/>
+	<testcase name="secure persistence restores and clears token" time="0.001839" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\secure-session.test.js"/>
+	<testcase name="failed secure save does not authenticate" time="0.001668" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\secure-session.test.js"/>
+	<testcase name="stale secure clear preserves newer token" time="0.000394" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\secure-session.test.js"/>
+	<testcase name="native token never persists and old tokens are removed" time="0.001337" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\session.test.js"/>
+	<testcase name="browser session persists and stale expiry cannot clear newer token" time="0.000208" classname="test" file="E:\Gaint projects\GAINT-Academy-RBAC\web\tests\session.test.js"/>
+	<!-- tests 41 -->
+	<!-- suites 0 -->
+	<!-- pass 41 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 276.6286 -->
+</testsuites>

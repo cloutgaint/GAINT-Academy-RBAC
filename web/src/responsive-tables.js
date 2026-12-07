@@ -5,16 +5,33 @@ const SKIP = "#academy-report-card, [data-no-cards]";
 
 export function labelTable(table) {
   if (table.closest(SKIP)) return false;
-  const headers = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim());
+  const headingCells = [...table.querySelectorAll("thead th")];
+  const headers = headingCells.map(th => th.textContent.trim());
   if (!headers.length) return false;
   const scrollContainer = table.closest(".table-scroll");
   if (scrollContainer && !scrollContainer.hasAttribute("tabindex")) {
     scrollContainer.setAttribute("tabindex", "0");
   }
+  if (scrollContainer && !scrollContainer.hasAttribute("aria-label")) {
+    const caption = table.querySelector?.("caption")?.textContent?.trim();
+    const heading = table.closest("section,.panel")?.querySelector?.("h1,h2,h3")?.textContent?.trim();
+    scrollContainer.setAttribute("role", "region");
+    scrollContainer.setAttribute("aria-label", `${caption || heading || "Records"} table`);
+  }
+  const rows = [...table.querySelectorAll("tr")];
+  // Flattening spanning/multi-row headers into cards changes their meaning.
+  // Keep those tables as keyboard-accessible scrollable tables instead.
+  if (new Set(headingCells.map(cell => cell.parentElement)).size > 1 ||
+      rows.some(row => [...row.children].some(cell => Number(cell.getAttribute("colspan") || 1) > 1 || Number(cell.getAttribute("rowspan") || 1) > 1))) {
+    table.removeAttribute("data-cards");
+    scrollContainer?.setAttribute("data-scroll-only", "");
+    return false;
+  }
+  scrollContainer?.removeAttribute("data-scroll-only");
   table.setAttribute("data-cards", "");
   table.setAttribute("role", "table");
   table.querySelectorAll("thead th").forEach(th => th.setAttribute("role", "columnheader"));
-  table.querySelectorAll("tr").forEach(tr => {
+  rows.forEach(tr => {
     tr.setAttribute("role", "row");
     if (tr.parentElement?.tagName === "THEAD") return;
     [...tr.children].forEach((cell, i) => {
@@ -28,10 +45,10 @@ export function labelTable(table) {
 
 export function observeTables(root) {
   if (!root || typeof MutationObserver === "undefined") return () => {};
-  let queued = false;
-  const run = () => { queued = false; root.querySelectorAll("table").forEach(labelTable); };
+  let queued = false, disposed = false, frame;
+  const run = () => { queued = false; if(!disposed)root.querySelectorAll("table").forEach(labelTable); };
   run();
-  const observer = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
-  observer.observe(root, { childList: true, subtree: true });
-  return () => observer.disconnect();
+  const observer = new MutationObserver(() => { if (!queued) { queued = true; frame=requestAnimationFrame(run); } });
+  observer.observe(root, { childList: true, characterData: true, subtree: true });
+  return () => { disposed=true; observer.disconnect(); if(frame!==undefined)cancelAnimationFrame(frame); };
 }

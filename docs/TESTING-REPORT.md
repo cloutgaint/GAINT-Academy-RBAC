@@ -1,5 +1,36 @@
 # Verification and testing report
 
+## Latest bus/QR/download implementation handoff
+
+Latest quick checks passed: **41 web unit tests**, production web build,
+**33 JVM tracking-rule checks**, **5 Python helper/backup tests**, and PowerShell
+syntax checks. The latest native bus/download integration and backend bus API
+test still require the user-run commands in
+[mobile test handoff](mobile-bus-qr-downloads.md). The old temporary Python 3.12
+and JDK 21 runtimes are unavailable; no new API/native compilation pass is claimed.
+Earlier full regression and APK results below are preserved snapshots.
+
+## Mobile follow-up: 2026-12-07
+
+Final browser regression: **35 passed, 0 failed, 0 skipped**. Web unit tests:
+**20 passed**. Backend regression: **613 passed with one PostgreSQL-only skip**
+on SQLite; **614 passed with no skips** on a separate local PostgreSQL 17 cluster.
+The cluster was stopped and its temporary password removed after testing.
+
+The Android student background service and plugin compiled successfully in a
+debug APK. Final application lint passed with **0 errors and 17 template/dependency
+warnings**; no application lint suppression was introduced. **31 native safety
+rule checks** and **5 Python build-helper/backup tests** passed. Signature,
+private foreground-service declarations, manifest backup settings, dex contents,
+source hashes and bundled web assets were verified. No physical ADB device is
+attached. The compiled APK uses an isolated loopback HTTPS fixture and is not a
+handset deployment. The original versioned APK remains unchanged.
+
+See [mobile acceptance](mobile-parity-background-acceptance.md) and
+`artifacts/mobile-final-summary.json`. iOS background implementation,
+screen-off/OEM/permission behavior, full institution/device parity and provider
+acceptance remain open. Earlier records below are dated verification snapshots.
+
 ## Phase 22–23 verification: 2026-12-06
 
 | Check | Final local result |

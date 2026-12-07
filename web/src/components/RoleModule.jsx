@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { saveDownload } from "../downloads.js";
 
 function csvEscape(value) {
   const raw = String(value ?? "");
@@ -198,7 +199,7 @@ export default function RoleModule({ title, user }) {
     }
   }
 
-  function handleExport() {
+  async function handleExport() {
     if (!canExport) return;
 
     const headers = ["Name / Item", "Code / Value", "Category", "Status", "Notes"];
@@ -214,15 +215,12 @@ export default function RoleModule({ title, user }) {
       .join("\n");
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${title.replaceAll(/[^a-zA-Z0-9]+/g, "_")}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    setSuccess("Current page CSV export generated.");
+    try {
+      await saveDownload(blob, `${title.replaceAll(/[^a-zA-Z0-9]+/g, "_")}.csv`);
+      setSuccess("Current page CSV export generated.");
+    } catch (error) {
+      setError(error.message || "Unable to export CSV.");
+    }
   }
 
   async function runModuleAction(action, label) {

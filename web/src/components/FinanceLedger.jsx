@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {api} from "../api";
+import {saveDownload} from "../downloads.js";
 const root="/api/v1/finance";
 const money=n=>(Number(n||0)/100).toLocaleString("en-IN",{style:"currency",currency:"INR"});
 const field=(key,label,type="text",options)=>({key,label,type,options});
@@ -15,7 +16,7 @@ export default function FinanceLedger({user,title}){
  useEffect(()=>{load()},[user.tenant_id,user.id]);
  async function run(path,payload,method="post"){setBusy(true);setMessage("");try{const r=await api[method](root+path,payload);await load();setMessage("Saved: "+JSON.stringify(r.data));return true}catch(e){setMessage(typeof e.response?.data?.detail==="string"?e.response.data.detail:"Request failed");return false}finally{setBusy(false)}}
  async function gatewayRefund(id){setBusy(true);setMessage("");try{const r=await api.post("/api/v1/gateway/refunds/"+id+"/execute");await load();setMessage(r.data.status)}catch(e){setMessage(e.response?.data?.detail||"Refund verification failed")}finally{setBusy(false)}}
- async function download(id){try{const r=await api.get(root+"/payments/"+id+"/receipt.pdf",{responseType:"blob"});const url=URL.createObjectURL(r.data);const a=document.createElement("a");a.href=url;a.download="fee-receipt-"+id+".pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{setMessage("Receipt download failed")}}
+ async function download(id){try{const r=await api.get(root+"/payments/"+id+"/receipt.pdf",{responseType:"blob"});await saveDownload(r.data,"fee-receipt-"+id+".pdf",{expectedToken:r.config?.headers?.Authorization?.replace(/^Bearer /,"")})}catch(error){setMessage(error.message||"Receipt download failed")}}
  const rows=k=>Array.isArray(data[k])?data[k]:[], structures=rows("structures"),groups=rows("groups"),invoices=rows("invoices"),payments=rows("payments"),refunds=rows("refunds");
  const invoice=invoices.find(x=>String(x.id)===selected);
  const invoiceField=field("invoice_id","Invoice","id",invoices.map(x=>({id:x.id,name:x.title+" #"+x.id+" — "+money(x.outstanding_paise)})));

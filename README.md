@@ -116,3 +116,7 @@ on Unix, run `bash scripts/phase22-23-acceptance.sh`. These commands run local
 fixtures and do not establish physical-device, live-provider or institution UAT
 acceptance.
 
+For the latest continuous bus, QR fallback and native PDF/document implementation,
+see [mobile implementation and terminal checks](docs/mobile-bus-qr-downloads.md).
+Windows native build: `./scripts/mobile-native-check.ps1 -ApiOrigin <approved-HTTPS-API> -Python <Python-3.12-executable>`.
+

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {api} from "../api";
+import {saveDownload} from "../downloads.js";
 const root="/api/v1/hr";
 const f=(key,label,type="text",options)=>({key,label,type,options});
 function Form({title,fields,submit,busy}){
@@ -15,7 +16,7 @@ export default function HRWorkspace({user,title}){
  async function load(){try{const r=await Promise.all(paths.map(p=>api.get(root+"/"+p)));setData(Object.fromEntries(paths.map((p,i)=>[p,r[i].data])))}catch(e){setMsg("Unable to load HR records")}}
  useEffect(()=>{load()},[user.id,user.tenant_id]);
  async function run(path,p,method="post"){setBusy(true);try{await api[method](root+"/"+path,p);await load();setMsg("Saved successfully");return true}catch(e){setMsg(typeof e.response?.data?.detail==="string"?e.response.data.detail:"Unable to save");return false}finally{setBusy(false)}}
- async function download(path){try{const r=await api.get(root+"/"+path,{responseType:"blob"});const url=URL.createObjectURL(r.data);const a=document.createElement("a");a.href=url;a.download=path.replaceAll("/","-")+".pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{setMsg("Download failed")}}
+ async function download(path){try{const r=await api.get(root+"/"+path,{responseType:"blob"});await saveDownload(r.data,path.replaceAll("/","-")+".pdf",{expectedToken:r.config?.headers?.Authorization?.replace(/^Bearer /,"")})}catch(error){setMsg(error.message||"Download failed")}}
  const rows=k=>Array.isArray(data[k])?data[k]:[];
  const emp=f("employee_id","Employee","number",rows("employees").map(x=>({id:x.id,name:x.code+" — "+(rows("staff-accounts").find(a=>a.id===x.user_id)?.name||x.user_id)})));
  const master=k=>f(k.toLowerCase()+"_id",k,"number",rows("masters").filter(x=>x.kind===k));

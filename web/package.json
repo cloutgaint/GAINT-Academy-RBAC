@@ -14,6 +14,7 @@
     "@react-google-maps/api": "^2.20.8",
     "@vitejs/plugin-react": "latest",
     "axios": "^1.7.9",
+    "jsqr": "1.4.0",
     "lucide-react": "^0.468.0",
     "react": "latest",
     "react-dom": "latest",
