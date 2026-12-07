@@ -178,7 +178,7 @@ export async function syncOffline(send, {online = navigator.onLine} = {}) {
       } catch (error) {
         requireLive(ctx);
         const status = error?.response?.status;
-        const conflict = [400, 401, 403, 404, 409, 410, 422].includes(status);
+        const conflict = [400, 404, 409, 410, 422].includes(status);
         if (conflict) blocked.add(entity);
         request.attempts++;
         const cipher = await encrypt(ctx, request, row.id);
@@ -186,11 +186,10 @@ export async function syncOffline(send, {online = navigator.onLine} = {}) {
         if (!conflict || status === 401 || status === 403) break;
       }
     }
-    await emitStatus();
   };
   // Web Locks serialize replay across tabs sharing the same encrypted queue.
   ctx.syncing = navigator.locks?.request ? navigator.locks.request(`gaint-offline:${ctx.id}`, {ifAvailable:true}, lock => lock && live(ctx) ? replay() : undefined) : replay();
-  try { await ctx.syncing; } finally { ctx.syncing = null; }
+  try { await ctx.syncing; } finally { ctx.syncing = null; if (live(ctx)) await emitStatus().catch(() => {}); }
 }
 export async function clearOfflineScope() {
   const ctx = context;
@@ -215,6 +214,8 @@ export async function clearOfflineScope() {
 export async function resolveOfflineConflicts(strategy = "server") {
   if (!["server", "retry"].includes(strategy)) throw new Error("Invalid conflict strategy");
   const ctx = context;
+  if (ctx?.syncing) await ctx.syncing;
+  requireLive(ctx);
   for (const row of (await queueRows(ctx)).filter(row => row.status === "Conflict")) {
     await transact("queue", "readwrite", s => strategy === "retry" ? s.put({...row, status: "Pending"}) : s.delete(row.id), ctx);
   }
