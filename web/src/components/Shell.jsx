@@ -1,3 +1,4 @@
+import {attachNativeLinks} from "../native-links.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
@@ -64,9 +65,10 @@ export default function Shell({ user, onLogout, onUserChange }) {
       const target = ["Notifications", "Messages", "Communication"].find(item => menu.includes(item));
       if (target && consumePushNavigation()) { setActive(target); setMobileMenu(false); }
     };
+    const detach = attachNativeLinks({plugin: globalThis.Capacitor?.getPlatform?.() === "ios" ? globalThis.Capacitor?.Plugins?.App : null, authorized: () => !!session.getToken(), open: () => { const target = ["Notifications", "Messages", "Communication"].find(item => menu.includes(item)); if (target) { setActive(target); setMobileMenu(false); } }});
     window.addEventListener("gaint:notification-open", open);
     open();
-    return () => window.removeEventListener("gaint:notification-open", open);
+    return () => { detach(); window.removeEventListener("gaint:notification-open", open); };
   }, [menu]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
