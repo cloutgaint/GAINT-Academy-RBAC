@@ -15,12 +15,12 @@ export function startAutomaticSync({sync, events, document, network, interval = 
     run();
   };
   document?.addEventListener("visibilitychange", visibility);
-  if (network?.addListener) Promise.resolve(network.addListener("networkStatusChange", state => {nativeConnected = state.connected; if (state.connected) run()})).then(handle => {if (stopped) return handle.remove(); nativeHandle = handle}).catch(onError);
+  if (network?.addListener) Promise.resolve().then(() => {if (!stopped) return network.addListener("networkStatusChange", state => {if (stopped) return; nativeConnected = state.connected; if (state.connected) run()})}).then(handle => {if (stopped) return handle?.remove(); nativeHandle = handle}).catch(error => {if (!stopped) onError(error)});
   visibility();
   return () => {
     stopped = true; pause();
     for (const name of ["online", "focus", "pageshow"]) events.removeEventListener(name, run);
     document?.removeEventListener("visibilitychange", visibility);
-    Promise.resolve(nativeHandle?.remove()).catch(onError);
+    Promise.resolve().then(() => nativeHandle?.remove()).catch(() => {});
   };
 }
