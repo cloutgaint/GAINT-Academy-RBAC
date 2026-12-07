@@ -191,3 +191,22 @@ def test_published_exam_integrity(role_scenario):
     assert report.status_code == 200, report.text
     assert report.json()["rows"] == []
     assert report.json()["offset"] == 50
+
+
+def test_exam_report_tenant_scope(role_scenario):
+    from app.models import RoleWorkflow
+    client, h, users, gid = role_scenario
+    with SessionLocal() as db:
+        teacher = db.get(User, users["teacher"][0])
+        foreign_exam = RoleWorkflow(
+            tenant_id=teacher.tenant_id + 100000000, campus_id=1,
+            kind="ONLINE_EXAM", created_by=teacher.id, title="Isolation fixture",
+            status="Published", data_json="{}")
+        db.add(foreign_exam)
+        db.commit()
+        eid = foreign_exam.id
+    for role in ("teacher", "admin"):
+        response = client.get(f"/api/v1/online-exams/{eid}/results", headers=h[role])
+        assert response.status_code == 404
+    assert client.put(f"/api/v1/workflows/ONLINE_EXAM/{eid}", headers=h["admin"],
+                      json={"title": "Changed"}).status_code == 404
