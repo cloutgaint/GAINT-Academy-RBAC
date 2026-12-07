@@ -195,6 +195,31 @@ def validate_operation(kind, data):
         raise HTTPException(422, "Invalid operational date or date range")
 
 
+def validate_operation_uniqueness(db, user, kind, data, status, subject_id=None, exclude_id=None):
+    if kind not in {"HOSTEL", "ASSET"} or status in {"Cancelled", "Completed", "Rejected"}:
+        return
+    # Serialize institutional allocation changes using the tenant's stable admin row.
+    admin_id = db.scalar(select(User.id).where(User.tenant_id == user.tenant_id,
+        User.role == "Institution Admin").order_by(User.id).limit(1))
+    if admin_id is None:
+        raise HTTPException(409, "Institution administrator is required")
+    db.execute(update(User).where(User.id == admin_id).values(id=User.id))
+    rows = db.scalars(select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id,
+        RoleWorkflow.kind == kind, RoleWorkflow.status.notin_(["Cancelled", "Completed", "Rejected"]))).all()
+    keys = ("building", "room", "bed") if kind == "HOSTEL" else ("asset_code",)
+    def normalized(values):
+        return tuple(str(values.get(key, "")).strip().casefold() for key in keys)
+    for row in rows:
+        if row.id == exclude_id:
+            continue
+        if kind == "HOSTEL" and row.subject_user_id == subject_id:
+            raise HTTPException(409, "Student already has an active hostel allocation")
+        if kind == "HOSTEL" and row.campus_id != user.campus_id:
+            continue
+        if normalized(json.loads(row.data_json or "{}")) == normalized(data):
+            raise HTTPException(409, "Hostel bed already allocated" if kind == "HOSTEL" else "Asset code already exists")
+
+
 @router.get("/workflow-recipients")
 def workflow_recipients(user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
     q = select(User).where(User.tenant_id == user.tenant_id, User.is_active.is_(True), User.id != user.id)
@@ -222,6 +247,7 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
         raise HTTPException(422, "Invalid workflow status")
     validate_refs(db, user, payload)
     validate_operation(kind, payload.data)
+    validate_operation_uniqueness(db, user, kind, payload.data, payload.status, payload.subject_user_id)
     if kind in {"HOSTEL", "HEALTH"}:
         student = db.get(User, payload.subject_user_id) if payload.subject_user_id else None
         if not student or student.role != "Student":
@@ -330,6 +356,9 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
         student = db.get(User, changes["subject_user_id"]) if changes["subject_user_id"] else None
         if not student or student.role != "Student":
             raise HTTPException(422, "Student account is required")
+    if kind in {"HOSTEL", "ASSET"}:
+        validate_operation_uniqueness(db, user, kind, changes.get("data", json.loads(row.data_json or "{}")),
+            changes.get("status", row.status), changes.get("subject_user_id", row.subject_user_id), row.id)
     if changes.get("status") and changes["status"] not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
     if row.kind in {"MATERIAL", "ONLINE_EXAM"}:
