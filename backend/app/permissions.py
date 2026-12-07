@@ -145,7 +145,7 @@ OPERATIONS = {
                           ("Grievance", "create_grievance"), summary="Create and update permitted role workflows"),
     "workflow.profile": _op({STUDENT}, ("My Profile", "view"), summary="Read and update the signed-in student profile"),
     "workflow.push": _op({ADMIN, TEACHER, STUDENT, PARENT}, DASH, summary="Register or remove the signed-in user's notification device"),
-    "workflow.admin": _op({ADMIN}, ("Reports", "export"), summary="Institution workflow reporting and administration"),
+    "workflow.admin": _op({ADMIN, CAMPUS}, ("Reports", "export"), summary="Institution workflow reporting and administration"),
 }
 
 # Item kinds -> pages a creator needs "create" on (teacher page, admin page).
