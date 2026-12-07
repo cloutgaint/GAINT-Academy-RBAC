@@ -362,7 +362,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
     (user.role === "Institution Admin" && active === "Audit")
   ) {
     content = <><Audit />{user.role==="Institution Admin"&&<ComplianceWorkspace user={user} title="Audit"/>}</>;
-  } else if (user.role === "Campus Admin" && ["Inventory","Assets","Visitors","Events","Grievance","Hostel","Health","Online Exams","Learning Materials"].includes(active)) {
+  } else if (user.role === "Campus Admin" && ["Inventory","Assets","Visitors","Events","Grievance","Hostel","Health","Online Exams","Learning Materials","Reports"].includes(active)) {
     content = <RoleWorkflows key={active} title={["Inventory","Assets"].includes(active)?"Inventory & Assets":active} user={user}/>;
   } else if (
     [
