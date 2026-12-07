@@ -39,3 +39,24 @@ test("partial secure-storage failure fails closed",async()=>{
   assert.equal(store.getRefreshToken(),null);
   assert.equal(storage.values.size,0);
 });
+
+test("failed restore clears an existing in-memory session",async()=>{
+ const storage=memoryStorage();const store=createSessionStore({storage});
+ await store.setTokens("access","refresh");
+ storage.get=async()=>{throw Error("read failed")};
+ await assert.rejects(store.restore(),/read failed/);
+ assert.equal(store.getAccessToken(),null);assert.equal(store.getRefreshToken(),null);
+});
+test("failed deletion immediately clears in-memory credentials",async()=>{
+ const storage=memoryStorage();const store=createSessionStore({storage});
+ await store.setTokens("access","refresh");
+ storage.delete=async()=>{throw Error("delete failed")};
+ await assert.rejects(store.clear(),/delete failed/);
+ assert.equal(store.getAccessToken(),null);assert.equal(store.getRefreshToken(),null);
+});
+test("malformed persisted token pair is rejected",async()=>{
+ const storage=memoryStorage();storage.values.set("gaint_access_token",123);
+ storage.values.set("gaint_refresh_token","refresh");
+ const store=createSessionStore({storage});assert.equal(await store.restore(),null);
+ assert.equal(store.getRefreshToken(),null);
+});
