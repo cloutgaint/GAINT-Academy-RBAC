@@ -44,7 +44,7 @@ export async function saveDownload(blob, filename, options = {}) {
   const platform = options.platform ?? globalThis.Capacitor;
   const native = platform?.isNativePlatform?.() === true;
   const plugin = platform?.Plugins?.AcademyDownloads;
-  if (native && (platform.getPlatform?.() !== "android" || !plugin?.open)) throw new Error("Native document handling is unavailable on this platform");
+  if (native && (!["android", "ios"].includes(platform.getPlatform?.()) || !plugin?.open)) throw new Error("Native document handling is unavailable on this platform");
   const getToken = options.getToken ?? (() => session?.getToken?.() ?? null);
   const expected = options.expectedToken ?? getToken();
   const assertSession = () => {
