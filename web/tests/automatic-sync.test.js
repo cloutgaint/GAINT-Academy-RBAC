@@ -37,3 +37,20 @@ test("native reconnect can override a stale WebView offline flag and listener is
   const f = fixture(async option => options.push(option), {network: {addListener: async (_, fn) => {listener = fn; return {remove: async () => {removed = true}}}}});
   await tick(); listener({connected: true}); await tick(); assert.deepEqual(options.at(-1), {online: true}); f.stop(); await tick(); assert.equal(removed, true);
 });
+
+test("synchronous native registration failure does not disable periodic retries", async () => {
+  let calls=0, errors=0;
+  const f=fixture(async()=>{calls++},{network:{addListener(){throw new Error("unavailable")}},onError:()=>errors++});
+  await tick(); assert.equal(errors,1); f.timer(); await tick(); assert.equal(calls,2); f.stop();
+});
+test("stopping before native registration prevents registration", async () => {
+  let registrations=0;
+  const f=fixture(async()=>{}, {network:{addListener(){registrations++;return {remove(){}}}}});
+  f.stop(); await tick(); assert.equal(registrations,0);
+});
+test("late native registration is removed and callbacks after stop are ignored", async () => {
+  let finish, listener, removed=0, calls=0;
+  const f=fixture(async()=>{calls++},{network:{addListener(_,fn){listener=fn;return new Promise(resolve=>{finish=resolve})}}});
+  await tick(); f.stop(); listener({connected:true}); finish({remove(){removed++}}); await tick();
+  assert.equal(calls,1); assert.equal(removed,1);
+});
