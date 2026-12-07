@@ -19,7 +19,7 @@ permissions:
 jobs:
   acceptance:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,6 +45,18 @@ jobs:
       - run: bash scripts/compliance-check.sh
       - run: bash scripts/communication-check.sh
         if: success() || failure()
+      - name: Run existing full web unit and browser regression suite
+        if: success() || failure()
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npx playwright install chromium
+          npm run test:e2e
+      - name: Run existing local performance baseline
+        if: success() || failure()
+        run: |
+          .venv/bin/python scripts/phase23-local-performance.py --output "$HOME/gaint-compliance-evidence.performance.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,4 +64,5 @@ jobs:
           path: |
             ~/gaint-compliance-evidence.*
             ~/gaint-communication-evidence.*
+            web/test-results/
           retention-days: 7
