@@ -73,14 +73,16 @@ export default function Shell({ user, onLogout, onUserChange }) {
   const [query, setQuery] = useState("");
   const [institution, setInstitution] = useState(null);
   useEffect(() => {
+    const controller = new AbortController();
     let live = true;
     api
-      .get("/api/v1/institutions")
+      .get("/api/v1/institutions", { signal: controller.signal })
       .then((r) => {
         if (live) setInstitution(r.data[0]);
       })
       .catch(() => {});
     return () => {
+      controller.abort();
       live = false;
     };
   }, [user.id, user.tenant_id]);
@@ -114,9 +116,10 @@ export default function Shell({ user, onLogout, onUserChange }) {
   const [switching, setSwitching] = useState(false);
   const switchLock = useRef(false);
   useEffect(() => {
+    const controller = new AbortController();
     let live = true;
     api
-      .get("/api/v1/institutions/current/branding")
+      .get("/api/v1/institutions/current/branding", { signal: controller.signal })
       .then((r) => {
         if (live) {
           setBranding(r.data);
@@ -125,28 +128,32 @@ export default function Shell({ user, onLogout, onUserChange }) {
       })
       .catch(() => {});
     return () => {
+      controller.abort();
       live = false;
       applyBranding(null);
     };
   }, [user.tenant_id]);
   useEffect(() => {
+    const controller = new AbortController();
     let live = true;
     api
-      .get("/api/v1/session/scopes")
+      .get("/api/v1/session/scopes", { signal: controller.signal })
       .then((r) => {
         if (live) setScopes(r.data.scopes || []);
       })
       .catch(() => {});
     return () => {
+      controller.abort();
       live = false;
     };
   }, [user.id, user.tenant_id, user.campus_id]);
   // A remembered institution/campus may differ from the login response; trust the token.
   useEffect(() => {
+    const controller = new AbortController();
     let live = true;
     const expected = session.getToken();
     api
-      .get("/api/v1/auth/me")
+      .get("/api/v1/auth/me", { signal: controller.signal })
       .then((r) => {
         const m = r.data;
         if (
@@ -158,7 +165,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
           onUserChange(m);
       })
       .catch(() => {});
-    return () => { live = false; };
+    return () => { live = false; controller.abort(); };
   }, []);
   async function switchScope(tenant_id, campus_id) {
     if (switchLock.current) return;
@@ -210,10 +217,11 @@ export default function Shell({ user, onLogout, onUserChange }) {
   const scopeKey = (s) => `${s.tenant_id}:${s.campus_id}`;
 
   useEffect(() => {
+    const controller = new AbortController();
     let cancelled = false;
 
     api
-      .get("/api/v1/navigation")
+      .get("/api/v1/navigation", { signal: controller.signal })
       .then((response) => {
         if (cancelled) return;
         const items = response.data.items || ["Dashboard"];
@@ -231,6 +239,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
       });
 
     return () => {
+      controller.abort();
       cancelled = true;
     };
   }, [user.id, user.tenant_id, user.campus_id, user.role, revision]);
