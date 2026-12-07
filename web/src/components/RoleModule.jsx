@@ -53,7 +53,7 @@ export default function RoleModule({ title, user }) {
     setEditingId(null);
   };
 
-  async function fetchRows(accessData) {
+  async function fetchRows() {
     const response = await api.get("/api/v1/records", {
       params: { module: title,q:query,offset:page*50,limit:50 },
     });
@@ -73,7 +73,7 @@ export default function RoleModule({ title, user }) {
         `/api/v1/module-access/${encodeURIComponent(title)}`
       );
       setAccess(accessResponse.data);
-      await fetchRows(accessResponse.data);
+      await fetchRows();
     } catch (err) {
       setError(
         err?.response?.data?.detail ||
@@ -96,6 +96,7 @@ export default function RoleModule({ title, user }) {
   }
 
   async function handleSave() {
+    if (saving || loading) return;
     const name = form.name.trim();
 
     if (!name) {
@@ -134,7 +135,7 @@ export default function RoleModule({ title, user }) {
 
       resetForm();
       const response = await api.get("/api/v1/records", {
-        params: { module: title },
+        params: { module: title, q: query, offset: page * 50, limit: 50 },
       });
       setRows(response.data);
     } catch (err) {
@@ -374,7 +375,7 @@ export default function RoleModule({ title, user }) {
                 type="button"
                 className="primary"
                 onClick={handleSave}
-                disabled={saving}
+                disabled={saving || loading}
               >
                 {saving ? "Saving..." : editingId !== null ? "Update" : "Add"}
               </button>
