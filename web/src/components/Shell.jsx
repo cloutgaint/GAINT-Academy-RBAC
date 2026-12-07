@@ -162,11 +162,13 @@ export default function Shell({ user, onLogout, onUserChange }) {
     setSwitching(true);
     setScopeError("");
     const expected = session.getToken();
+    let transitionStarted = false;
     try {
       if (!navigator.onLine) throw new Error("Connect to the internet before switching institution");
       const queued = await offlineStatus();
       if ((queued.pending || queued.conflicts) && !window.confirm("Unsynchronized records will be removed when switching institution. Continue?")) return;
       if (session.getToken() !== expected) throw new Error("Session changed");
+      transitionStarted = true;
       await backgroundTracking.stop();
       await stopPush();
       const { data } = await api.post("/api/v1/session/switch", {
@@ -184,6 +186,13 @@ export default function Shell({ user, onLogout, onUserChange }) {
       configurePush(data.user);
       onUserChange?.(data.user);
     } catch (e) {
+      if (transitionStarted && session.getToken() === expected) {
+        try { await session.clearToken(expected); }
+        catch { window.dispatchEvent(new Event("gaint:session-storage-error")); }
+        configurePush(null);
+        await clearOfflineScope().catch(()=>{});
+        window.dispatchEvent(new Event("gaint:session-expired"));
+      }
       setScopeError(
         typeof e?.response?.data?.detail === "string"
           ? e.response.data.detail
