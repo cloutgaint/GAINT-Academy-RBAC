@@ -243,6 +243,34 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
     return decode(row, user)
 
 
+@router.get("/online-exams/{exam_id}/results")
+def online_exam_results(exam_id: int, user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
+    if user.role not in {"Institution Admin", "Teacher"}:
+        raise HTTPException(403, "Examination reporting access denied")
+    exam = db.scalar(scoped_query(db, user, "ONLINE_EXAM").where(RoleWorkflow.id == exam_id))
+    if not exam or (user.role == "Teacher" and exam.created_by != user.id):
+        raise HTTPException(404, "Examination not found")
+    attempts = db.scalars(select(RoleWorkflow).where(
+        RoleWorkflow.tenant_id == user.tenant_id,
+        RoleWorkflow.kind == "EXAM_ATTEMPT",
+        RoleWorkflow.group_id == exam.group_id,
+    ).order_by(RoleWorkflow.id)).all()
+    rows = []
+    for attempt in attempts:
+        data = json.loads(attempt.data_json)
+        if data.get("exam_id") != exam.id:
+            continue
+        student = db.get(User, attempt.created_by)
+        rows.append({"id": attempt.id, "student_id": attempt.created_by,
+                     "student_name": student.name if student and student.tenant_id == user.tenant_id else "",
+                     "score": data.get("score", 0), "total": data.get("total", 0),
+                     "submitted_at": attempt.created_at})
+    percentages = [100 * row["score"] / row["total"] for row in rows if row["total"] > 0]
+    return {"exam_id": exam.id, "title": exam.title, "attempt_count": len(rows),
+            "average_percentage": round(sum(percentages) / len(percentages), 2) if percentages else None,
+            "rows": rows}
+
+
 @router.put("/workflows/{kind}/{workflow_id}")
 def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
     kind = kind.upper()
