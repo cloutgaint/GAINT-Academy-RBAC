@@ -32,6 +32,7 @@ KINDS = {
 }
 CREATABLE = {
     "Institution Admin": KINDS - {"EXAM_ATTEMPT", "MATERIAL_PROGRESS"},
+    "Campus Admin": {"ASSET", "VISITOR", "EVENT"},
     "Teacher": {"MATERIAL", "TEACHER_NOTE", "MESSAGE", "PTM", "ONLINE_EXAM", "EVENT"},
     "Student": {"GRIEVANCE", "EXAM_ATTEMPT"},
     "Parent / Guardian": {"GRIEVANCE", "MESSAGE", "PTM"},
@@ -98,6 +99,10 @@ def scoped_query(db: Session, user: User, kind: str):
     q = select(RoleWorkflow).where(RoleWorkflow.tenant_id == user.tenant_id, RoleWorkflow.kind == kind)
     if user.role == "Institution Admin":
         return q
+    if user.role == "Campus Admin":
+        if kind not in {"ASSET", "VISITOR", "EVENT", "GRIEVANCE"}:
+            raise HTTPException(403, "Campus workflow access denied")
+        return q.where(RoleWorkflow.campus_id == user.campus_id)
     if user.role == "Teacher":
         if kind in {"EVENT", "TRANSPORT"}:
             return q.where(RoleWorkflow.campus_id == user.campus_id)
@@ -223,7 +228,7 @@ def validate_operation_uniqueness(db, user, kind, data, status, subject_id=None,
 @router.put("/institution-operations/{kind}/{workflow_id}/complete")
 def complete_operation(kind: str, workflow_id: int, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
     kind = kind.upper()
-    if user.role != "Institution Admin" or kind not in {"VISITOR", "HEALTH"}:
+    if kind not in {"VISITOR", "HEALTH"} or (user.role != "Institution Admin" and not (user.role == "Campus Admin" and kind == "VISITOR")):
         raise HTTPException(403, "Operation completion is not permitted")
     row = db.scalar(scoped_query(db, user, kind).where(RoleWorkflow.id == workflow_id))
     if not row:
@@ -246,7 +251,8 @@ def complete_operation(kind: str, workflow_id: int, user: User = Depends(require
 @router.get("/workflow-recipients")
 def workflow_recipients(user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
     q = select(User).where(User.tenant_id == user.tenant_id, User.is_active.is_(True), User.id != user.id)
-    if user.role == "Parent / Guardian": q = q.where(User.role == "Teacher")
+    if user.role == "Campus Admin": q = q.where(User.campus_id == user.campus_id)
+    elif user.role == "Parent / Guardian": q = q.where(User.role == "Teacher")
     elif user.role == "Teacher": q = q.where(User.role.in_(["Student", "Parent / Guardian"]))
     elif user.role == "Student": q = q.where(User.role == "Teacher")
     return [{"id": x.id, "name": x.name, "role": x.role} for x in db.scalars(q.order_by(User.name).limit(500)).all()]
@@ -268,6 +274,8 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
         raise HTTPException(403, "This role cannot create this workflow")
     if payload.status not in STATUSES:
         raise HTTPException(422, "Invalid workflow status")
+    if user.role == "Campus Admin" and any(v is not None for v in (payload.assigned_to, payload.subject_user_id, payload.group_id)):
+        raise HTTPException(403, "Campus workflow references are not supported")
     validate_refs(db, user, payload)
     validate_operation(kind, payload.data)
     validate_operation_uniqueness(db, user, kind, payload.data, payload.status, payload.subject_user_id)
@@ -369,7 +377,9 @@ def update_workflow(kind: str, workflow_id: int, payload: WorkflowUpdate, user: 
         (payload.status == "Read" and row.kind in {"MESSAGE", "NOTIFICATION"}) or
         (payload.status in {"Approved", "Rejected"} and row.kind == "PTM")
     )
-    if user.role != "Institution Admin" and not creator_edit and not recipient_action:
+    if user.role == "Campus Admin" and any(k in payload.model_fields_set for k in {"assigned_to", "subject_user_id", "group_id"}):
+        raise HTTPException(403, "Campus workflow references cannot be reassigned")
+    if user.role not in {"Institution Admin", "Campus Admin"} and not creator_edit and not recipient_action:
         raise HTTPException(403, "Workflow cannot be changed")
     validate_refs(db, user, payload)
     changes = payload.model_dump(exclude_unset=True)
