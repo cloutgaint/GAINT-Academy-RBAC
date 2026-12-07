@@ -30,7 +30,7 @@ ROLE_MENUS = {
     ],
     "Campus Admin": [
         "Dashboard", "Students", "Staff", "Campus Attendance", "Transport",
-        "Live Safety Map", "Visitors", "Inventory", "Assets", "Events",
+        "Live Safety Map", "Visitors", "Inventory", "Assets", "Events", "Hostel", "Health", "Online Exams", "Learning Materials",
         "Grievance", "Reports",
     ],
     "Auditor": [
@@ -142,6 +142,10 @@ PAGE_POLICY = {
         "Students": {"view", "update"},
         "Staff": {"view", "update"},
         "Campus Attendance": {"create", "update"},
+        "Hostel": {"create", "update"},
+        "Health": {"create", "update"},
+        "Online Exams": {"create", "update", "publish"},
+        "Learning Materials": {"create", "update", "publish"},
         "Transport": {"create", "update"},
         "Live Safety Map": {"view", "track"},
         "Visitors": {"create", "update"},
