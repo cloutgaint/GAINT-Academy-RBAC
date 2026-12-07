@@ -1,3 +1,4 @@
+import {t,getLanguage,setLanguage} from "../i18n.js";
 import React, { useEffect, useState } from "react";
 import {
   GraduationCap,
@@ -24,6 +25,7 @@ const features = [
 ];
 
 export default function Login({ onLogin }) {
+  const [language,setLocalLanguage]=useState(getLanguage);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -145,13 +147,12 @@ export default function Login({ onLogin }) {
             GAINT <span className="text-orange-500">Academy</span>
           </h1>
           <h3 className="mt-3 text-base font-semibold leading-relaxed text-black">
-            Intelligent education.
+            {t("Intelligent education.")}
             <br />
-            Connected campuses.
+            {t("Connected campuses.")}
           </h3>
           <p className="mt-2 text-xs leading-relaxed text-gray-600">
-            AI-powered unified education and campus management platform for
-            schools, colleges and universities.
+            {t("AI-powered unified education and campus management platform for schools, colleges and universities.")}
           </p>
           {/* Compact feature grid */}
           <div className="mt-5 grid grid-cols-2 gap-2">
@@ -165,13 +166,13 @@ export default function Login({ onLogin }) {
                   strokeWidth={1.8}
                   className="shrink-0 text-black"
                 />
-                <span className="text-xs font-medium text-black">{name}</span>
+                <span className="text-xs font-medium text-black">{t(name)}</span>
               </div>
             ))}
           </div>
           <div className="mt-5 flex items-center gap-2 text-xs text-gray-600">
             <ShieldCheck size={15} />
-            One platform. Every institution.
+            {t("One platform. Every institution.")}
           </div>
         </section>
         {/* Login section */}
@@ -182,13 +183,14 @@ export default function Login({ onLogin }) {
           <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50">
             <LockKeyhole size={22} className="text-orange-500" />
           </div>
+          <select aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
           <h2 className="m-0 text-2xl font-bold tracking-tight text-black">
-            {recoveryMode ? "Recover access" : "Welcome back"}
+            {recoveryMode ? t("Recover access") : t("Welcome back")}
           </h2>
           <p className="mb-6 mt-1 text-xs text-gray-500">
             {recoveryMode
-              ? "Reset your institution password"
-              : "Sign in to your institution workspace"}
+              ? t("Reset your institution password")
+              : t("Sign in to your institution workspace")}
           </p>
           {/* Email field */}
           {recoveryMode !== "reset" && (
@@ -197,7 +199,7 @@ export default function Login({ onLogin }) {
                 htmlFor="login-email"
                 className="mb-1.5 block text-xs font-semibold text-black"
               >
-                Email address
+                {t("Email address")}
               </label>
               <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
                 <Mail size={17} className="shrink-0 text-gray-500" />
@@ -207,7 +209,7 @@ export default function Login({ onLogin }) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder={t("Enter your email")}
                   autoComplete="username"
                   required
                   className="min-w-0 w-full border-0 bg-transparent py-3 text-sm text-black outline-none"
@@ -222,7 +224,7 @@ export default function Login({ onLogin }) {
                 htmlFor="mfa-code"
                 className="mb-1.5 block text-xs font-semibold text-black"
               >
-                Verification code
+                {t("Verification code")}
               </label>
               <input
                 id="mfa-code"
@@ -232,7 +234,7 @@ export default function Login({ onLogin }) {
                 }
                 inputMode="numeric"
                 pattern="[0-9]{6}"
-                placeholder="Six-digit email code"
+                placeholder={t("Six-digit email code")}
                 required
                 className="w-full rounded-lg border border-gray-200 px-3 py-3 text-sm text-black outline-none"
               />
@@ -245,7 +247,7 @@ export default function Login({ onLogin }) {
                 htmlFor="login-password"
                 className="mb-1.5 block text-xs font-semibold text-black"
               >
-                Password
+                {t("Password")}
               </label>
               <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
                 <LockKeyhole size={17} className="shrink-0 text-gray-500" />
@@ -254,7 +256,7 @@ export default function Login({ onLogin }) {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t("Enter your password")}
                   autoComplete="current-password"
                   required
                   className="min-w-0 w-full border-0 bg-transparent py-3 text-sm text-black outline-none"
@@ -262,7 +264,7 @@ export default function Login({ onLogin }) {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("Hide password") : t("Show password")}
                   className="shrink-0 border-0 bg-transparent p-0 text-gray-500 hover:text-black"
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -276,7 +278,7 @@ export default function Login({ onLogin }) {
                 htmlFor="reset-token"
                 className="mb-1.5 block text-xs font-semibold text-black"
               >
-                Recovery token
+                {t("Recovery token")}
               </label>
               <input
                 id="reset-token"
@@ -289,7 +291,7 @@ export default function Login({ onLogin }) {
                 htmlFor="new-password"
                 className="mb-1.5 block text-xs font-semibold text-black"
               >
-                New password
+                {t("New password")}
               </label>
               <input
                 id="new-password"
@@ -308,7 +310,7 @@ export default function Login({ onLogin }) {
               role="alert"
               className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600"
             >
-              {error}
+              {t(error)}
             </div>
           )}
           {message && (
@@ -316,7 +318,7 @@ export default function Login({ onLogin }) {
               role="status"
               className="mb-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700"
             >
-              {message}
+              {t(message)}
             </div>
           )}
           {/* Sign-in button */}
@@ -326,14 +328,14 @@ export default function Login({ onLogin }) {
             className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy
-              ? "Please wait..."
+              ? t("Please wait...")
               : recoveryMode === "forgot"
-                ? "Send recovery email"
+                ? t("Send recovery email")
                 : recoveryMode === "reset"
-                  ? "Reset password"
+                  ? t("Reset password")
                   : challenge
-                    ? "Verify code"
-                    : "Sign in"}
+                    ? t("Verify code")
+                    : t("Sign in")}
 
             {!busy && <ArrowRight size={17} />}
           </button>
@@ -347,7 +349,7 @@ export default function Login({ onLogin }) {
               }}
               className="mt-3 border-0 bg-transparent text-xs font-semibold text-gray-600"
             >
-              Back to sign in
+              {t("Back to sign in")}
             </button>
           )}
           {!challenge && !recoveryMode && (
@@ -360,7 +362,7 @@ export default function Login({ onLogin }) {
               }}
               className="mt-3 border-0 bg-transparent text-xs font-semibold text-gray-600"
             >
-              Forgot password?
+              {t("Forgot password?")}
             </button>
           )}
           {recoveryMode && (
@@ -372,13 +374,13 @@ export default function Login({ onLogin }) {
               }}
               className="mt-3 border-0 bg-transparent text-xs font-semibold text-gray-600"
             >
-              Back to sign in
+              {t("Back to sign in")}
             </button>
           )}
 
           <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
             <ShieldCheck size={14} />
-            Secure institution access
+            {t("Secure institution access")}
           </div>
         </form>
       </div>
