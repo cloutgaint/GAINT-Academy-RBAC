@@ -131,3 +131,44 @@ def test_concurrent_exam_submission(role_scenario):
     attempts = client.get("/api/v1/workflows/EXAM_ATTEMPT", headers=h["student"])
     assert attempts.status_code == 200
     assert len([row for row in attempts.json() if row["data"]["exam_id"] == exam_id]) == 1
+
+
+def test_exam_schedule_results_and_access(role_scenario):
+    from datetime import datetime, timezone
+    client, h, users, gid = role_scenario
+    now = datetime.now(timezone.utc)
+    def create(start, end):
+        return client.post("/api/v1/workflows/ONLINE_EXAM", headers=h["teacher"], json={
+            "title": "Scheduled quiz", "group_id": gid, "status": "Published",
+            "starts_at": start.isoformat(timespec="seconds"), "ends_at": end.isoformat(timespec="seconds"),
+            "data": {"questions": [{"prompt": "2+2", "choices": ["3", "4"], "correct_answer": "4"}]}
+        })
+    def submit(exam_id, answers):
+        return client.post("/api/v1/workflows/EXAM_ATTEMPT", headers=h["student"], json={
+            "title": "Submission", "data": {"exam_id": exam_id, "answers": answers}
+        })
+    assert create(now + timedelta(hours=2), now + timedelta(hours=1)).status_code == 422
+    for start, end in [(now + timedelta(hours=1), now + timedelta(hours=2)),
+                       (now - timedelta(hours=2), now - timedelta(hours=1))]:
+        exam = create(start, end)
+        assert exam.status_code == 201, exam.text
+        assert submit(exam.json()["id"], ["4"]).status_code == 409
+    exam = create(now - timedelta(hours=1), now + timedelta(hours=1))
+    assert exam.status_code == 201, exam.text
+    exam_id = exam.json()["id"]
+    for answers in ([], ["invalid"], ["4", "4"]):
+        assert submit(exam_id, answers).status_code == 422
+    assert submit(exam_id, ["4"]).status_code == 201
+    assert submit(exam_id, ["4"]).status_code == 409
+    path = f"/api/v1/online-exams/{exam_id}/results"
+    for role in ("teacher", "admin"):
+        report = client.get(path, headers=h[role])
+        assert report.status_code == 200, report.text
+        assert report.json()["attempt_count"] == 1
+        assert report.json()["average_percentage"] == 100
+        assert report.json()["rows"][0]["student_id"] == users["student"][0]
+    for role in ("student", "parent"):
+        assert client.get(path, headers=h[role]).status_code == 403
+    history = client.get("/api/v1/workflows/EXAM_ATTEMPT", headers=h["student"])
+    assert history.status_code == 200
+    assert any(row["data"]["exam_id"] == exam_id and row["data"]["score"] == 1 for row in history.json())
