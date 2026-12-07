@@ -140,8 +140,8 @@ OPERATIONS = {
     "guardian.children": _op({PARENT}, ("My Children", "view"), summary="List linked children for requests"),
     # Phase 08–11 dedicated role workflows. Handler-level kind rules provide
     # the second authorization layer after these configurable page grants.
-    "workflow.read": _op({ADMIN, TEACHER, STUDENT, PARENT}, ("Events", "view"), summary="Read scoped operational workflows"),
-    "workflow.write": _op({ADMIN, TEACHER, STUDENT, PARENT}, ("Events", "create"), ("Communication", "create"),
+    "workflow.read": _op({ADMIN, TEACHER, STUDENT, PARENT, CAMPUS}, ("Events", "view"), summary="Read scoped operational workflows"),
+    "workflow.write": _op({ADMIN, TEACHER, STUDENT, PARENT, CAMPUS}, ("Events", "create"), ("Communication", "create"),
                           ("Grievance", "create_grievance"), summary="Create and update permitted role workflows"),
     "workflow.profile": _op({STUDENT}, ("My Profile", "view"), summary="Read and update the signed-in student profile"),
     "workflow.push": _op({ADMIN, TEACHER, STUDENT, PARENT}, DASH, summary="Register or remove the signed-in user's notification device"),
