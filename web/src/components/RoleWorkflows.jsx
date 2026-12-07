@@ -53,7 +53,7 @@ function Reports({user}){
 export default function RoleWorkflows({title,user}){
  if(title==="My Profile")return <Profile/>;
  if(title==="Reports")return <Reports user={user}/>;
- return <WorkflowContent key={title} title={title} user={user}/>;
+ return <WorkflowContent key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${title}`} title={title} user={user}/>;
 }
 function WorkflowContent({title,user}){
  const cfg=CONFIG[title];
