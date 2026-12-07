@@ -45,10 +45,10 @@ if "PBXFileSystemSynchronizedRootGroup" not in s:
             if marker not in s:
                 raise RuntimeError("Unsupported Xcode project structure")
             s = s.replace(marker, marker + line, 1)
-        s, n = re.subn(r'(children = \(\s*)([^\n]*AppDelegate.swift[^\n]*\n)', lambda m: m[1] + f"{ref} /* {name} */,\n" + m[2], s, count=1)
+        s, n = re.subn(r'(children = \([^)]*?)([^\n]*AppDelegate.swift[^\n]*\n)', lambda m: m[1] + f"{ref} /* {name} */,\n" + m[2], s, count=1)
         if n != 1:
             raise RuntimeError("App source group missing")
-        s, n = re.subn(r'(files = \(\s*)([^\n]*AppDelegate.swift in Sources[^\n]*\n)', lambda m: m[1] + f"{build} /* {name} in Sources */,\n" + m[2], s, count=1)
+        s, n = re.subn(r'(files = \([^)]*?)([^\n]*AppDelegate.swift in Sources[^\n]*\n)', lambda m: m[1] + f"{build} /* {name} in Sources */,\n" + m[2], s, count=1)
         if n != 1:
             raise RuntimeError("App sources phase missing")
     project.write_text(s)
