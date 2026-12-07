@@ -78,8 +78,8 @@ function WorkflowContent({title,user}){
    const [{data}]=await Promise.all([api.get(`/api/v1/workflows/${cfg.kind}`)]);setRows(data);
    if(cfg.kind==="ONLINE_EXAM"&&user.role==="Student"){await loadHistory();}
    if(cfg.kind==="MATERIAL"&&user.role==="Student"){const {data}=await api.get("/api/v1/workflows/MATERIAL_PROGRESS");setMaterialProgress(data.map(row=>row.data.material_id));}
-   if(cfg.group)api.get("/api/v1/academic/groups").then(r=>setGroups(r.data)).catch(()=>{});
-   if(cfg.recipient||cfg.subject)api.get("/api/v1/workflow-recipients").then(r=>setRecipients(r.data)).catch(()=>{});
+   if(cfg.group&&canCreate){try{setGroups((await api.get("/api/v1/academic/groups")).data)}catch(e){setGroups([]);throw e}}
+   if(canCreate&&(cfg.recipient||cfg.subject)){try{setRecipients((await api.get("/api/v1/workflow-recipients")).data)}catch(e){setRecipients([]);throw e}}
  }
  useEffect(()=>{if(cfg)load().catch(e=>setMessage(e.response?.data?.detail||"Unable to load workflow"))},[title,user.role]);
  const set=(k,v)=>setForm(f=>({...f,[k]:v}));
@@ -87,13 +87,13 @@ function WorkflowContent({title,user}){
    let data={};if(cfg.exam){if(questions.some(q=>!q.prompt.trim()||q.choices.some(c=>!c.trim())||new Set(q.choices.map(c=>c.trim())).size!==q.choices.length))throw new Error("Enter a question and distinct nonempty choices");data={questions:questions.map(q=>({prompt:q.prompt.trim(),choices:q.choices.map(c=>c.trim()),correct_answer:q.choices[q.correct].trim()}))};}else if(OPERATION_FIELDS[cfg.kind])data=operationData;else if(form.data.trim())data=JSON.parse(form.data);
    const payload={title:form.title,details:form.details,status:cfg.exam||cfg.kind==="MATERIAL"?"Draft":form.status,group_id:form.group_id?Number(form.group_id):null,assigned_to:form.assigned_to?Number(form.assigned_to):null,subject_user_id:form.subject_user_id?Number(form.subject_user_id):null,starts_at:form.starts_at,ends_at:form.ends_at,data};
    const created=editingMaterial?await api.put(`/api/v1/workflows/MATERIAL/${editingMaterial}`,payload):editingExam?await api.put(`/api/v1/workflows/ONLINE_EXAM/${editingExam}`,payload):await api.post(`/api/v1/workflows/${cfg.kind}`,payload);
-   if(cfg.kind==="MATERIAL"&&materialFile){const upload=new FormData();upload.append("upload",materialFile);await api.post(`/api/v1/workflows/MATERIAL/${created.data.id}/attachment`,upload)}
+   if(cfg.kind==="MATERIAL"&&materialFile){setEditingMaterial(created.data.id);const upload=new FormData();upload.append("upload",materialFile);await api.post(`/api/v1/workflows/MATERIAL/${created.data.id}/attachment`,upload)}
    setOperationData({});setEditingMaterial(null);setEditingExam(null);setMaterialFile(null);setQuestions([{prompt:"",choices:["",""],correct:0}]);
    setForm({title:"",details:"",status:"Active",group_id:"",assigned_to:"",subject_user_id:"",starts_at:"",ends_at:"",data:""});setMessage(`${cfg.label} saved`);await load();
  }catch(x){setMessage(x instanceof SyntaxError?"Additional data must be valid JSON":x.response?.data?.detail||x.message||"Request failed")}finally{setBusy(false)}}
  async function completeOperation(row){if(busy)return;setBusy(true);setMessage("");try{await api.put(`/api/v1/institution-operations/${cfg.kind}/${row.id}/complete`);await load();setMessage("Operation completed")}catch(e){setMessage(e.response?.data?.detail||"Completion failed")}finally{setBusy(false)}}
- async function transition(row,status){setBusy(true);setMessage("");try{await api.put(`/api/v1/workflows/${cfg.kind}/${row.id}`,{status});await load()}catch(x){setMessage(x.response?.data?.detail||"Update failed")}finally{setBusy(false)}}
- async function remove(row){if(!confirm(`Delete ${row.title}?`))return;try{await api.delete(`/api/v1/workflows/${cfg.kind}/${row.id}`);await load()}catch(x){setMessage(x.response?.data?.detail||"Delete failed")}}
+ async function transition(row,status){if(busy)return;setBusy(true);setMessage("");try{await api.put(`/api/v1/workflows/${cfg.kind}/${row.id}`,{status});await load()}catch(x){setMessage(x.response?.data?.detail||"Update failed")}finally{setBusy(false)}}
+ async function remove(row){if(busy||!confirm(`Delete ${row.title}?`))return;setBusy(true);try{await api.delete(`/api/v1/workflows/${cfg.kind}/${row.id}`);await load()}catch(x){setMessage(x.response?.data?.detail||"Delete failed")}finally{setBusy(false)}}
  async function submitExam(e){e.preventDefault();if(busy||!attempt)return;if(deadline!==null&&Date.now()>=deadline){setMessage("Examination time has expired");return;}const questions=attempt.data?.questions||[];const selected=examAnswers(questions,answers);if(!selected){setMessage("Answer every question before submitting");return;}setBusy(true);try{const response=await api.post("/api/v1/workflows/EXAM_ATTEMPT",{title:attempt.title,data:{exam_id:attempt.id,answers:selected}});setResult(response.data);await loadHistory(0).catch(()=>{});setAttempt(null);setAnswers({});setMessage("Online exam submitted")}catch(x){setMessage(x.response?.data?.detail||"Unable to submit online exam")}finally{setBusy(false)}}
  async function downloadAttachment(row,a){try{const response=await api.get(`/api/v1/workflows/MATERIAL/${row.id}/attachment/${a.id}`,{responseType:"blob"});await saveDownload(response.data,a.filename,{expectedToken:response.config?.headers?.Authorization?.replace(/^Bearer /,"")})}catch(x){setMessage(x.response?.data?.detail||x.message||"Download failed")}}
  if(!cfg)return null;
