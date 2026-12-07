@@ -12,11 +12,12 @@ export function createSessionStore({storage,persistent=true}){
     getRefreshToken:()=>refreshToken,
     restore:()=>run(async()=>{
       if(!persistent){accessToken=null;refreshToken=null;return null;}
-      [accessToken,refreshToken]=await Promise.all([
+      accessToken=null;refreshToken=null;
+      const [access,refresh]=await Promise.all([
         storage.get("gaint_access_token"),
         storage.get("gaint_refresh_token"),
       ]);
-      if(!accessToken||!refreshToken){accessToken=null;refreshToken=null;}
+      if(typeof access==="string"&&access&&typeof refresh==="string"&&refresh){accessToken=access;refreshToken=refresh;}
       return accessToken;
     }),
     setTokens:(access,refresh)=>run(async()=>{
@@ -38,11 +39,11 @@ export function createSessionStore({storage,persistent=true}){
     }),
     clear:(expected)=>run(async()=>{
       if(expected!==undefined&&accessToken!==expected) return false;
+      accessToken=null;refreshToken=null;
       if(persistent) await Promise.all([
         storage.delete("gaint_access_token"),
         storage.delete("gaint_refresh_token"),
       ]);
-      accessToken=null;refreshToken=null;
       return true;
     }),
   };
