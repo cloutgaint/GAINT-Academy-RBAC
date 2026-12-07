@@ -24,6 +24,8 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
     private var task: URLSessionDataTask?
     private var sessionToken: String?
     private var context = ""
+    private var vehicleId = 0
+    private var lastSentAt: Double = 0
     private var origin: URL?
     private var lastSent: TimeInterval = -1000
     private var interval: Double = 30
@@ -42,15 +44,17 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
     }
     @objc public func start(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard self.state == "stopped", self.pending == nil,
+            let vehicle = call.getInt("vehicleId") ?? 0
+            guard vehicle >= 0, self.state == "stopped", self.pending == nil,
                   UIApplication.shared.applicationState == .active,
                   call.getBool("consent") == true,
                   let token = call.getString("token"), !token.isEmpty,
                   token.utf8.count <= 16384,
                   let tenant = call.getInt("tenantId"), tenant > 0,
-                  let student = call.getInt("studentId"), student > 0,
+                  let student = call.getInt(vehicle > 0 ? "operatorId" : "studentId"), student > 0,
                   let context = call.getString("context"),
-                  ["TRANSPORT", "SCHOOL_HOURS", "FIELD_TRIP"].contains(context) else {
+                  ["TRANSPORT", "SCHOOL_HOURS", "FIELD_TRIP"].contains(context),
+                  vehicle == 0 || context == "TRANSPORT" else {
                 call.reject("Invalid tracking session or consent"); return
             }
             guard let raw = Bundle.main.object(forInfoDictionaryKey: "AcademyAPIOrigin") as? String,
@@ -66,10 +70,12 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
             self.origin = url
             self.sessionToken = token
             self.context = context
+            self.vehicleId = vehicle
             self.pending = call
             self.state = "authorizing"
-            self.request("api/v1/location/tracking-policy", body: nil) { policy in
-                guard let policy = policy, policy["student_id"] as? Int == student,
+            self.request(vehicle > 0 ? "api/v1/transport/vehicles/\(vehicle)/tracking-policy" : "api/v1/location/tracking-policy", body: nil) { policy in
+                guard let policy = policy, policy[vehicle > 0 ? "operator_id" : "student_id"] as? Int == student,
+                      vehicle == 0 || policy["vehicle_id"] as? Int == vehicle,
                       policy["tenant_id"] as? Int == tenant,
                       let seconds = policy["max_session_seconds"] as? Int, seconds > 0,
                       let contexts = policy["contexts"] as? [String], contexts.contains(context) else {
@@ -87,21 +93,23 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
               (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?.contains("location") == true else {
             end("Background location permission unavailable"); return
         }
-        deadline = ProcessInfo.processInfo.systemUptime + Double(min(seconds, 3600))
+        deadline = ProcessInfo.processInfo.systemUptime + Double(min(seconds, vehicleId > 0 ? 14400 : 3600))
         lastSent = -1000
+        lastSentAt = 0
         state = "sharing"
         reason = ""
         manager.allowsBackgroundLocationUpdates = true
         manager.startUpdatingLocation()
         let work = DispatchWorkItem { [weak self] in self?.end("Sharing consent expired") }
         expiry = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + Double(min(seconds, 3600)), execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + Double(min(seconds, vehicleId > 0 ? 14400 : 3600)), execute: work)
     }
     private func end(_ message: String) {
         generation = UUID()
         task?.cancel()
         task = nil
         sessionToken = nil
+        vehicleId = 0
         expiry?.cancel()
         expiry = nil
         manager.stopUpdatingLocation()
@@ -117,7 +125,7 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
         DispatchQueue.main.async { self.end("Stopped by user"); call.resolve() }
     }
     @objc public func status(_ call: CAPPluginCall) {
-        DispatchQueue.main.async { call.resolve(["active": self.state == "sharing", "state": self.state, "reason": self.reason]) }
+        DispatchQueue.main.async { call.resolve(["active": self.state == "sharing", "state": self.state, "reason": self.reason, "vehicleId": self.vehicleId, "mode": self.vehicleId > 0 ? "vehicle" : "student", "lastSentAt": self.lastSentAt]) }
     }
     public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         if state == "sharing" && manager.authorizationStatus != .authorizedAlways { end("Location permission removed") }
@@ -130,8 +138,11 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
               abs(fix.timestamp.timeIntervalSinceNow) <= 30 else { return }
         guard task == nil, ProcessInfo.processInfo.systemUptime - lastSent >= interval else { return }
         lastSent = ProcessInfo.processInfo.systemUptime
-        request("api/v1/location/update", body: ["latitude": fix.coordinate.latitude, "longitude": fix.coordinate.longitude, "accuracy": fix.horizontalAccuracy, "source": "IOS_BACKGROUND", "tracking_context": context, "status": "ACTIVE"]) { result in
+        var body: [String: Any] = ["latitude": fix.coordinate.latitude, "longitude": fix.coordinate.longitude, "accuracy": fix.horizontalAccuracy]
+        if vehicleId == 0 { body["source"] = "IOS_BACKGROUND"; body["tracking_context"] = context; body["status"] = "ACTIVE" }
+        request(vehicleId > 0 ? "api/v1/transport/vehicles/\(vehicleId)/position" : "api/v1/location/update", body: body) { result in
             if result == nil { self.end("Location upload or authorization failed") }
+            else { self.lastSentAt = Date().timeIntervalSince1970 * 1000 }
         }
     }
     public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
