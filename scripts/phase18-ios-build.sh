@@ -11,17 +11,27 @@ BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-ios.XXXXXXXX")"
 cd "$BUILD_DIR"
 cp "$ROOT/native-app/package.json" "$ROOT/native-app/capacitor.config.json" .
 npm install @capacitor/ios@8.6.3 @capacitor/app@^8.0.0
-npx cap add ios
+npx cap add ios --packagemanager CocoaPods
 cp "$ROOT/native-poc/ios/"*.swift ios/App/App/
 python3 "$ROOT/scripts/ios-native-config.py" "$BUILD_DIR" "$VITE_API_URL"
 npx cap sync ios
-xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ios/App/Podfile')
+s=p.read_text()
+marker="target 'App' do"
+if marker not in s: raise RuntimeError('Missing App pod target')
+p.write_text(s.replace(marker, marker+"\n  pod 'razorpay-pod', '~> 1.3'",1))
+PY
+(cd ios/App && pod install)
+
+xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 if [[ "${EXPORT_IPA:-0}" == 1 ]]; then
   : "${IOS_EXPORT_OPTIONS:?Provide export options plist}"
   : "${IOS_TEAM_ID:?Provide Apple development team}"
   : "${IOS_APS_ENVIRONMENT:=production}"
   [[ "$IOS_APS_ENVIRONMENT" == production || "$IOS_APS_ENVIRONMENT" == development ]] || exit 1
-  xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release ACADEMY_APS_ENVIRONMENT="$IOS_APS_ENVIRONMENT" -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" -archivePath "$BUILD_DIR/Academy.xcarchive" archive
+  xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release ACADEMY_APS_ENVIRONMENT="$IOS_APS_ENVIRONMENT" -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" -archivePath "$BUILD_DIR/Academy.xcarchive" archive
   xcodebuild -exportArchive -archivePath "$BUILD_DIR/Academy.xcarchive" -exportOptionsPlist "$IOS_EXPORT_OPTIONS" -exportPath "$BUILD_DIR/export"
 fi
 echo "iOS build directory: $BUILD_DIR"
