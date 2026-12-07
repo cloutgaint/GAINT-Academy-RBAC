@@ -101,7 +101,7 @@ def bulk_generate(p:BulkFeeIn,user:User=Depends(require_op("finance.manage")),db
     if db.bind.dialect.name=="postgresql":db.execute(text("SELECT pg_advisory_xact_lock(74130, :tenant)"),{"tenant":user.tenant_id})
     structure=db.scalar(select(FeeStructure).join(FeeGroupAllocation,FeeGroupAllocation.structure_id==FeeStructure.id).where(FeeStructure.id==p.structure_id,FeeStructure.active.is_(True),FeeStructure.tenant_id==user.tenant_id,FeeGroupAllocation.group_id==p.group_id,FeeGroupAllocation.tenant_id==user.tenant_id))
     if not structure:raise HTTPException(404,"Allocated fee structure not found")
-    student_ids=db.scalars(select(AcademicAllocation.user_id).join(User,User.id==AcademicAllocation.user_id).where(AcademicAllocation.tenant_id==user.tenant_id,AcademicAllocation.group_id==p.group_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))).all()
+    student_ids=db.scalars(select(AcademicAllocation.user_id).join(User,User.id==AcademicAllocation.user_id).where(AcademicAllocation.tenant_id==user.tenant_id,AcademicAllocation.group_id==p.group_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True)).distinct()).all()
     generated=0
     for student_id in student_ids:
         duplicate=db.scalar(select(FeeInvoice.id).where(FeeInvoice.tenant_id==user.tenant_id,FeeInvoice.student_id==student_id,FeeInvoice.title==structure.name,FeeInvoice.due_date==p.first_due_date.isoformat()))
@@ -210,13 +210,13 @@ def reconcile(p:ReconcileIn,user:User=Depends(require_op("finance.manage")),db:S
 
 @router.get("/reports/summary")
 def finance_report(user:User=Depends(require_op("finance.report")),db:Session=Depends(get_db)):
-    invoices=db.scalars(select(FeeInvoice).where(FeeInvoice.tenant_id==user.tenant_id)).all();billed=sum(x.amount_paise for x in invoices)
-    legacy=sum(db.scalars(select(FeeInvoice.amount_paise).join(FeeReceipt,FeeReceipt.invoice_id==FeeInvoice.id).where(FeeInvoice.tenant_id==user.tenant_id,FeeReceipt.tenant_id==user.tenant_id)).all())
+    invoice_count,billed=db.execute(select(func.count(FeeInvoice.id),func.coalesce(func.sum(FeeInvoice.amount_paise),0)).where(FeeInvoice.tenant_id==user.tenant_id)).one()
+    legacy=db.scalar(select(func.coalesce(func.sum(FeeInvoice.amount_paise),0)).join(FeeReceipt,FeeReceipt.invoice_id==FeeInvoice.id).where(FeeInvoice.tenant_id==user.tenant_id,FeeReceipt.tenant_id==user.tenant_id)) or 0
     collected=db.scalar(select(func.coalesce(func.sum(FeePayment.amount_paise),0)).where(FeePayment.tenant_id==user.tenant_id,FeePayment.status=="Captured")) or 0
     adjusted=db.scalar(select(func.coalesce(func.sum(FeeAdjustment.amount_paise),0)).where(FeeAdjustment.tenant_id==user.tenant_id,FeeAdjustment.status=="Approved")) or 0
     refunded=db.scalar(select(func.coalesce(func.sum(FeeRefund.amount_paise),0)).where(FeeRefund.tenant_id==user.tenant_id,FeeRefund.status=="Completed")) or 0
     collected+=legacy
-    return {"invoice_count":len(invoices),"billed_paise":billed,"collected_paise":int(collected),"adjusted_paise":int(adjusted),"refunded_paise":int(refunded),"net_outstanding_paise":billed-int(adjusted)-int(collected)+int(refunded)}
+    return {"invoice_count":invoice_count,"billed_paise":billed,"collected_paise":int(collected),"adjusted_paise":int(adjusted),"refunded_paise":int(refunded),"net_outstanding_paise":billed-int(adjusted)-int(collected)+int(refunded)}
 
 @router.get("/payments/{payment_id}/receipt.pdf")
 def official_receipt(payment_id:int,user:User=Depends(require_op("finance.invoices.read")),db:Session=Depends(get_db)):
