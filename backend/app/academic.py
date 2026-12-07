@@ -379,17 +379,18 @@ def report_cards(gid:int,user:User=Depends(require_op("academic.reports.read")),
     if user.role=="Student":st=st.where(User.id==user.id)
     elif user.role=="Parent / Guardian":st=st.where(User.id.in_(linked_students(user)))
     institution=db.get(Institution,user.tenant_id)
+    term=None
+    if term_id is not None:
+        term=db.scalar(select(AcademicTerm).where(AcademicTerm.id==term_id,AcademicTerm.tenant_id==user.tenant_id))
+        if not term:raise HTTPException(404,"Academic term not found")
+    bands=[(x.minimum_percent,x.label) for x in db.scalars(select(GradingBand).where(GradingBand.tenant_id==user.tenant_id).order_by(GradingBand.minimum_percent.desc())).all()]
     cards=[]
-    for student in db.scalars(st.order_by(User.name,User.id)).all():
+    for student in db.scalars(st.order_by(User.name,User.id)).unique().all():
         entries_q=select(AcademicSubmission,AcademicItem).join(AcademicItem,AcademicItem.id==AcademicSubmission.item_id).where(AcademicSubmission.tenant_id==user.tenant_id,AcademicSubmission.student_id==student.id,AcademicSubmission.published.is_(True),AcademicSubmission.marks.is_not(None),AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind=="Exams")
-        term=None
-        if term_id:
-            term=db.scalar(select(AcademicTerm).where(AcademicTerm.id==term_id,AcademicTerm.tenant_id==user.tenant_id))
-            if not term:raise HTTPException(404,"Academic term not found")
+        if term is not None:
             entries_q=entries_q.where(AcademicItem.day>=term.start_day,AcademicItem.day<=term.end_day)
         entries=db.execute(entries_q.order_by(AcademicItem.subject,AcademicItem.day,AcademicItem.id)).all()
         rows=[{"subject":i.subject,"exam":i.title,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in entries]
-        bands=[(x.minimum_percent,x.label) for x in db.scalars(select(GradingBand).where(GradingBand.tenant_id==user.tenant_id).order_by(GradingBand.minimum_percent.desc())).all()]
         if rows:cards.append({"student_id":student.id,"student_name":student.name,"institution":institution.name if institution else "GAINT Academy","group":g.name,"academic_year":g.academic_year,"term":term.name if term else "All terms","rows":rows,**report_summary(rows,bands)})
     return cards
 
@@ -535,14 +536,14 @@ def leave_children(user:User=Depends(require_op("guardian.children")),db:Session
     return [{"id":x.id,"name":x.name} for x in db.scalars(select(User).where(User.id.in_(linked_students(user)))).all()]
 
 @router.get("/groups/{gid}/report-cards/{student_id}/pdf")
-def report_card_pdf(gid:int,student_id:int,user:User=Depends(require_op("academic.reports.read")),db:Session=Depends(get_db)):
+def report_card_pdf(gid:int,student_id:int,user:User=Depends(require_op("academic.reports.read")),db:Session=Depends(get_db),term_id:int|None=None):
     from io import BytesIO
     from xml.sax.saxutils import escape
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.lib import colors
     from fastapi.responses import Response
-    card=next((c for c in report_cards(gid,user,db) if c["student_id"]==student_id),None)
+    card=next((c for c in report_cards(gid,user,db,term_id=term_id) if c["student_id"]==student_id),None)
     if not card:raise HTTPException(404,"Published report card not found")
     buf=BytesIO()
     styles=getSampleStyleSheet()
@@ -551,6 +552,6 @@ def report_card_pdf(gid:int,student_id:int,user:User=Depends(require_op("academi
     rows.extend([p(r[k]) for k in ("subject","exam","day","marks","feedback")] for r in card["rows"])
     table=Table(rows,colWidths=[90,100,65,65,150],repeatRows=1)
     table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.lightgrey),("GRID",(0,0),(-1,-1),0.4,colors.grey),("VALIGN",(0,0),(-1,-1),"TOP")]))
-    story=[Paragraph(escape(card["institution"]),styles["Title"]),Paragraph("Academic report card",styles["Heading2"]),p(card["student_name"]+" | "+card["group"]+" | "+card["academic_year"]),Spacer(1,12),table,Spacer(1,12),p(f'Total: {card["total"]} / {card["maximum"]} | Percentage: {card["percentage"]}% | Grade: {card["grade"]}'),p("Published exams only; equal weighting.")]
+    story=[Paragraph(escape(card["institution"]),styles["Title"]),Paragraph("Academic report card",styles["Heading2"]),p(card["student_name"]+" | "+card["group"]+" | "+card["academic_year"]+" | "+card["term"]),Spacer(1,12),table,Spacer(1,12),p(f'Total: {card["total"]} / {card["maximum"]} | Percentage: {card["percentage"]}% | Grade: {card["grade"]}'),p("Published exams only; equal weighting.")]
     SimpleDocTemplate(buf).build(story)
     return Response(buf.getvalue(),media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="report-card-{student_id}.pdf"',"Cache-Control":"no-store"})
