@@ -10,6 +10,21 @@ export const api = axios.create({
   },
 });
 
+const refreshFlights = new Map();
+function refreshOnce(expected, refreshToken) {
+  if (refreshFlights.has(expected)) return refreshFlights.get(expected);
+  const flight = (async () => {
+    const {data}=await axios.post(`${api.defaults.baseURL}/api/v1/auth/refresh`,{refresh_token:refreshToken},{timeout:15000});
+    if (session.getToken() !== expected) throw new Error("Session changed during refresh");
+    await session.setTokens(data.access_token,data.refresh_token);
+    refreshOfflineToken(expected,data.access_token);
+    return data.access_token;
+  })();
+  refreshFlights.set(expected,flight);
+  flight.finally(()=>{if(refreshFlights.get(expected)===flight)refreshFlights.delete(expected);}).catch(()=>{});
+  return flight;
+}
+
 api.interceptors.request.use((config) => {
   config._offlineGuard?.();
   const token = session.getToken();
@@ -39,11 +54,9 @@ api.interceptors.response.use(
       const refreshToken=session.getRefreshToken?.();
       if(refreshToken){
         try{
-          const {data}=await axios.post(`${api.defaults.baseURL}/api/v1/auth/refresh`,{refresh_token:refreshToken},{timeout:15000});
-          if (session.getToken() !== expected) throw new Error("Session changed during refresh");
-          await session.setTokens(data.access_token,data.refresh_token);
-          refreshOfflineToken(expected, data.access_token);
-          request.headers.Authorization=`Bearer ${data.access_token}`;
+          const access=await refreshOnce(expected,refreshToken);
+          if(session.getToken()!==access) throw new Error("Session changed after refresh");
+          request.headers.Authorization=`Bearer ${access}`;
           return api(request);
         }catch{}
       }
