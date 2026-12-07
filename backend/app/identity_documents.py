@@ -36,6 +36,10 @@ class DocumentMetadata(Base):
     document_id:Mapped[int]=mapped_column(primary_key=True)
     category:Mapped[str]=mapped_column(String(40))
     expires_on:Mapped[str|None]=mapped_column(String(10),nullable=True)
+class DocumentRenewal(Base):
+    __tablename__="identity_document_renewals"
+    replacement_id:Mapped[int]=mapped_column(primary_key=True)
+    previous_id:Mapped[int]=mapped_column(index=True)
 def audit(db,u,action,resource):
     db.add(Audit(tenant_id=u.tenant_id,actor=u.email,action=action,resource=str(resource),details="Identity and documents"))
 @router.post("/credential")
@@ -72,9 +76,12 @@ def item(db,u,id):
     return d
 def meta(d,db):
     m=db.get(DocumentMetadata,d.id)
-    return {"id":d.id,"owner_id":d.owner_id,"mime":d.mime,"status":d.status,"created_at":d.created_at,"category":m.category if m else "Other","expires_on":m.expires_on if m else None,"expired":bool(m and m.expires_on and m.expires_on<date.today().isoformat())}
+    renewal=db.get(DocumentRenewal,d.id)
+    expiry=date.fromisoformat(m.expires_on) if m and m.expires_on else None
+    lifecycle="Expired" if expiry and expiry<date.today() else "Expiring" if expiry and expiry<=date.today()+timedelta(days=30) else "Current"
+    return {"lifecycle":lifecycle,"previous_id":renewal.previous_id if renewal else None,"id":d.id,"owner_id":d.owner_id,"mime":d.mime,"status":d.status,"created_at":d.created_at,"category":m.category if m else "Other","expires_on":m.expires_on if m else None,"expired":bool(m and m.expires_on and m.expires_on<date.today().isoformat())}
 @router.get("/documents")
-def listing(u=Depends(require_op("documents.read")),db=Depends(get_db),offset:int=Query(0,ge=0),limit:int=Query(100,ge=1,le=100),category:Literal["Identity","Academic","Employment","Other","Certificate"]|None=None,status:Literal["Pending","Approved","Rejected","Revoked"]|None=None,reference:int|None=Query(None,ge=1),owner_id:int|None=Query(None,ge=1)):
+def listing(u=Depends(require_op("documents.read")),db=Depends(get_db),offset:int=Query(0,ge=0),limit:int=Query(100,ge=1,le=100),category:Literal["Identity","Academic","Employment","Other","Certificate"]|None=None,status:Literal["Pending","Approved","Rejected","Revoked","Archived"]|None=None,reference:int|None=Query(None,ge=1),owner_id:int|None=Query(None,ge=1)):
     q=scope(u)
     if category=="Other":
         q=q.outerjoin(DocumentMetadata,DocumentMetadata.document_id==Document.id).where((DocumentMetadata.category=="Other") | (DocumentMetadata.document_id.is_(None)))
@@ -85,7 +92,7 @@ def listing(u=Depends(require_op("documents.read")),db=Depends(get_db),offset:in
     if owner_id:q=q.where(Document.owner_id==owner_id)
     return [meta(d,db) for d in db.scalars(q.order_by(Document.id.desc()).offset(offset).limit(limit))]
 @router.post("/documents",status_code=201)
-async def upload(upload:UploadFile=File(...),category:Literal["Identity","Academic","Employment","Other"]=Form("Other"),expires_on:date|None=Form(None),u=Depends(require_op("documents.submit")),db=Depends(get_db)):
+async def upload(upload:UploadFile=File(...),category:Literal["Identity","Academic","Employment","Other"]=Form("Other"),expires_on:date|None=Form(None),previous_id:int|None=Form(None),u=Depends(require_op("documents.submit")),db=Depends(get_db)):
     data=await upload.read(5*1024*1024+1)
     if not data or len(data)>5*1024*1024:raise HTTPException(413,"Document size must be 1 byte to 5 MiB")
     if expires_on and expires_on<date.today():raise HTTPException(422,"Expiry is in the past")
@@ -113,8 +120,20 @@ async def upload(upload:UploadFile=File(...),category:Literal["Identity","Academ
             if result.returncode==1:raise HTTPException(422,"Unsafe document")
             if result.returncode!=0:raise HTTPException(503,"Document scanner unavailable")
         except (OSError,subprocess.TimeoutExpired):raise HTTPException(503,"Document scanner unavailable")
+    if previous_id is not None:
+        from sqlalchemy import update
+        previous=item(db,u,previous_id)
+        m=db.get(DocumentMetadata,previous_id)
+        if previous.owner_id!=u.id or previous.status!="Approved" or not m or m.category!=category or not expires_on or (m.expires_on and expires_on.isoformat()<=m.expires_on):
+            raise HTTPException(422,"Renewal requires an approved owned document and a later expiry")
+        db.execute(update(Document).where(Document.id==previous_id).values(status=Document.status))
+        db.refresh(previous)
+        if previous.status!="Approved" or db.scalar(select(DocumentRenewal.replacement_id).join(Document,Document.id==DocumentRenewal.replacement_id).where(DocumentRenewal.previous_id==previous_id,Document.status=="Pending")):
+            raise HTTPException(409,"Renewal already pending or document no longer active")
     d=Document(tenant_id=u.tenant_id,campus_id=u.campus_id,owner_id=u.id,mime="application/pdf",digest=hashlib.sha256(data).hexdigest(),content=data)
-    db.add(d);db.flush();db.add(DocumentMetadata(document_id=d.id,category=category,expires_on=expires_on.isoformat() if expires_on else None));audit(db,u,"DOCUMENT_UPLOAD",d.id);db.commit();return meta(d,db)
+    db.add(d);db.flush();db.add(DocumentMetadata(document_id=d.id,category=category,expires_on=expires_on.isoformat() if expires_on else None));
+    if previous_id is not None:db.add(DocumentRenewal(replacement_id=d.id,previous_id=previous_id))
+    audit(db,u,"DOCUMENT_RENEW" if previous_id is not None else "DOCUMENT_UPLOAD",d.id);db.commit();return meta(d,db)
 @router.get("/documents/{id}/download")
 def download(id:int,u=Depends(require_op("documents.read")),db=Depends(get_db)):
     d=item(db,u,id)
@@ -128,14 +147,22 @@ def review(id:int,p:Decision,u=Depends(require_op("documents.review")),db=Depend
     d=db.scalar(scope(u).where(Document.id==id).with_for_update())
     if not d:raise HTTPException(404,"Document unavailable")
     if d.owner_id==u.id or d.status!="Pending":raise HTTPException(409,"Independent review of pending documents required")
+    renewal=db.get(DocumentRenewal,id)
+    if renewal and p.status=="Approved":
+        from sqlalchemy import update
+        changed=db.execute(update(Document).where(Document.id==renewal.previous_id,Document.tenant_id==d.tenant_id,Document.owner_id==d.owner_id,Document.status=="Approved").values(status="Archived"))
+        if changed.rowcount!=1:raise HTTPException(409,"Previous document no longer active")
+        audit(db,u,"DOCUMENT_ARCHIVE",renewal.previous_id)
     d.status=p.status;audit(db,u,"DOCUMENT_"+p.status.upper(),id);db.commit();return meta(d,db)
 @router.delete("/documents/{id}")
 def remove(id:int,u=Depends(require_op("documents.submit")),db=Depends(get_db)):
     d=db.scalar(scope(u).where(Document.id==id,Document.owner_id==u.id).with_for_update())
     if not d:raise HTTPException(404,"Document unavailable")
-    if d.status in {"Approved","Revoked"}:raise HTTPException(409,"Issued documents require retention review")
+    if d.status in {"Approved","Revoked","Archived"}:raise HTTPException(409,"Issued documents require retention review")
     m=db.get(DocumentMetadata,d.id)
     if m:db.delete(m)
+    renewal=db.get(DocumentRenewal,id)
+    if renewal:db.delete(renewal)
     db.delete(d);audit(db,u,"DOCUMENT_DELETE",id);db.commit();return {"deleted":True}
 
 class AttendanceScan(Verify):
