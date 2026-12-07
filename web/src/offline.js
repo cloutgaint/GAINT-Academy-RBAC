@@ -147,12 +147,14 @@ export async function syncOffline(send, {online = navigator.onLine} = {}) {
   const ctx = context;
   if (!live(ctx) || !online) return;
   if (ctx.syncing) return ctx.syncing;
-  ctx.syncing = (async () => {
+  const replay = async () => {
     const blocked = new Set();
     const entries = await Promise.all((await queueRows(ctx)).map(async row => ({row, request: await queuedRequest(ctx, row)})));
     entries.sort((a, b) => a.request.createdAt - b.request.createdAt);
     for (const {row, request} of entries) {
       requireLive(ctx);
+      const latest = await transact("queue", "readonly", s => s.get(row.id), ctx);
+      if (!latest || latest.status !== row.status) continue;
       const entity = request.url.endsWith("/attendance") ? `${request.url}:${request.data.student_id}:${request.data.day}` : row.id;
       if (row.status === "Conflict") { blocked.add(entity); continue; }
       if (blocked.has(entity)) continue;
@@ -179,7 +181,9 @@ export async function syncOffline(send, {online = navigator.onLine} = {}) {
       }
     }
     await emitStatus();
-  })();
+  };
+  // Web Locks serialize replay across tabs sharing the same encrypted queue.
+  ctx.syncing = navigator.locks?.request ? navigator.locks.request(`gaint-offline:${ctx.id}`, {ifAvailable:true}, lock => lock && live(ctx) ? replay() : undefined) : replay();
   try { await ctx.syncing; } finally { ctx.syncing = null; }
 }
 export async function clearOfflineScope() {

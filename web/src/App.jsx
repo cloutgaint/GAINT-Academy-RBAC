@@ -5,7 +5,7 @@ import { api } from "./api";
 import { session } from "./session.js";
 import Login from "./components/Login";
 import Shell from "./components/Shell";
-import { clearOfflineScope, configureOffline, syncOffline } from "./offline.js";
+import { clearOfflineScope, configureOffline, syncOffline, offlineStatus } from "./offline.js";
 import {startAutomaticSync} from "./automatic-sync.js";
 
 export default function App() {
@@ -33,6 +33,12 @@ export default function App() {
     }
   }
   async function logout() {
+    if(user){
+      try {
+        const queued=await offlineStatus();
+        if((queued.pending||queued.conflicts)&&!window.confirm("Unsynchronized records will be removed from this device when you sign out. Sign out anyway?"))return;
+      }catch{if(!window.confirm("Unable to check unsynchronized records. Sign out anyway?"))return;}
+    }
     // Capture and invalidate the scope before React unmounts the signed-in UI.
     const offlineCleanup = clearOfflineScope().then(() => null, error => error);
     await backgroundTracking.stop().catch(()=>{});
