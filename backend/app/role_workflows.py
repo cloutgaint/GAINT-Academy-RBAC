@@ -566,3 +566,48 @@ def institution_summary(start: date | None = None, end: date | None = None, user
     by_status = counts(RoleWorkflow, RoleWorkflow.status)
     audit(db, user, "INSTITUTION_REPORT", "workflow-summary"); db.commit()
     return {"users_by_role": by_role, "workflows_by_kind": by_kind, "workflows_by_status": by_status}
+
+
+@router.get("/institution-reports/export")
+def export_institution_report(format: Literal["pdf", "xlsx"], start: date | None = None, end: date | None = None, user: User = Depends(require_op("workflow.admin")), db: Session = Depends(get_db)):
+    from io import BytesIO
+    summary = institution_summary(start=start, end=end, user=user, db=db)
+    scope = "Campus" if user.role == "Campus Admin" else "Institution"
+    rows = [["Report", "Category", "Count"]]
+    for section, values in summary.items():
+        for category, count in sorted(values.items()):
+            rows.append([section.replace("_", " "), category, count])
+    period = f"Workflow dates (UTC): {start or 'All'} to {end or 'All'}; user counts are current."
+    output = BytesIO()
+    if format == "pdf":
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.lib import colors
+        from xml.sax.saxutils import escape
+        styles = getSampleStyleSheet()
+        table = Table([[Paragraph(escape(str(cell)), styles["BodyText"]) for cell in row] for row in rows], colWidths=[170, 230, 70], repeatRows=1)
+        table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.lightgrey), ("GRID", (0,0), (-1,-1), 0.25, colors.grey), ("VALIGN", (0,0), (-1,-1), "TOP")]))
+        SimpleDocTemplate(output).build([Paragraph(f"{scope} report", styles["Title"]), Paragraph(period, styles["BodyText"]), Spacer(1,12), table])
+        mime = "application/pdf"
+    else:
+        from openpyxl import Workbook
+        from openpyxl.styles import Font
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Summary"
+        sheet.append([f"{scope} report"])
+        sheet.append([period])
+        for row in rows:
+            sheet.append(row)
+            for cell in sheet[sheet.max_row]:
+                if isinstance(cell.value, str):
+                    cell.data_type = "s"
+        for cell in sheet[3]:
+            cell.font = Font(bold=True)
+        sheet.freeze_panes = "A4"
+        sheet.column_dimensions["A"].width = 28
+        sheet.column_dimensions["B"].width = 32
+        sheet.column_dimensions["C"].width = 14
+        workbook.save(output)
+        mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    return Response(output.getvalue(), media_type=mime, headers={"Content-Disposition": f'attachment; filename="{scope.lower()}-report.{format}"', "Cache-Control": "private, no-store"})
