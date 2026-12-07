@@ -4,5 +4,6 @@ import Capacitor
 public class AcademyBridgeViewController: CAPBridgeViewController {
     public override func capacitorDidLoad() {
         bridge?.registerPluginInstance(AcademySessionPlugin())
+        bridge?.registerPluginInstance(AcademyTrackingPlugin())
     }
 }
