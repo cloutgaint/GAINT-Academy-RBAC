@@ -153,6 +153,11 @@ class CertificateIn(BaseModel):
 
 @router.post("/certificates",status_code=201)
 def issue_certificate(p:CertificateIn,u=Depends(require_op("documents.review")),db=Depends(get_db)):
+    result = build_certificate(p,u,db)
+    db.commit()
+    return result
+
+def build_certificate(p,u,db):
     if u.role!="Institution Admin":
         raise HTTPException(403,"Certificate issuance requires institution administrator")
     student=db.get(User,p.student_id)
@@ -164,10 +169,16 @@ def issue_certificate(p:CertificateIn,u=Depends(require_op("documents.review")),
     d=Document(tenant_id=u.tenant_id,campus_id=student.campus_id,owner_id=student.id,mime="application/pdf",digest="",content=b"",status="Approved")
     db.add(d);db.flush()
     out=BytesIO();styles=getSampleStyleSheet()
-    SimpleDocTemplate(out).build([Paragraph("GAINT Academy",styles["Title"]),Spacer(1,24),Paragraph(escape(p.title),styles["Title"]),Paragraph(p.template+" certificate",styles["Heading2"]),Spacer(1,24),Paragraph(escape(student.name),styles["Heading1"]),Paragraph(escape(p.description),styles["BodyText"]),Spacer(1,24),Paragraph(f"Certificate reference: {d.id} | Issued: {now().date()}",styles["BodyText"])])
+    from reportlab.graphics.barcode.qr import QrCodeWidget
+    from reportlab.graphics.shapes import Drawing
+    qr=QrCodeWidget(f"gaintacademy:certificate:{d.id}")
+    x,y,x2,y2=qr.getBounds()
+    drawing=Drawing(100,100,transform=[100/(x2-x),0,0,100/(y2-y),0,0])
+    drawing.add(qr)
+    SimpleDocTemplate(out).build([Paragraph("GAINT Academy",styles["Title"]),Spacer(1,24),Paragraph(escape(p.title),styles["Title"]),Paragraph(p.template+" certificate",styles["Heading2"]),Spacer(1,24),Paragraph(escape(student.name),styles["Heading1"]),Paragraph(escape(p.description),styles["BodyText"]),Spacer(1,24),Paragraph(f"Certificate reference: {d.id} | Issued: {now().date()}",styles["BodyText"]),Spacer(1,12),drawing,Paragraph("Scan in GAINT Academy to verify",styles["BodyText"])])
     d.content=out.getvalue();d.digest=hashlib.sha256(d.content).hexdigest()
     db.add(DocumentMetadata(document_id=d.id,category="Certificate",expires_on=None))
-    audit(db,u,"CERTIFICATE_ISSUE",d.id);db.commit()
+    audit(db,u,"CERTIFICATE_ISSUE",d.id);db.flush()
     return meta(d,db)
 
 @router.get("/certificates/{id}/verify")
@@ -199,3 +210,24 @@ def revoke_certificate(id:int,p:CertificateRevocation,u=Depends(require_op("docu
     db.add(Audit(tenant_id=u.tenant_id,actor=u.email,action="CERTIFICATE_REVOKE",resource=str(id),details=p.reason))
     db.commit()
     return {"id":id,"status":"Revoked","valid":False}
+
+
+class BulkCertificateIn(BaseModel):
+    student_ids: list[int] = Field(min_length=1,max_length=50)
+    title: str = Field(min_length=1,max_length=120)
+    description: str = Field(default="",max_length=1000)
+    template: Literal["Academic","Achievement","Participation","Completion"] = "Academic"
+
+@router.post("/certificates/bulk",status_code=201)
+def bulk_certificates(p:BulkCertificateIn,u=Depends(require_op("documents.review")),db=Depends(get_db)):
+    if u.role!="Institution Admin":
+        raise HTTPException(403,"Certificate issuance requires institution administrator")
+    if len(set(p.student_ids))!=len(p.student_ids):
+        raise HTTPException(422,"Duplicate student IDs")
+    try:
+        rows=[build_certificate(CertificateIn(student_id=student_id,title=p.title,description=p.description,template=p.template),u,db) for student_id in p.student_ids]
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return {"count":len(rows),"certificates":rows}
