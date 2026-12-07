@@ -370,12 +370,12 @@ export default function Shell({ user, onLogout, onUserChange }) {
         <div className="institution">
           <b>{institution?.name || "GAINT Academy"}</b>
           <small>
-            {institution?.kind || "Institution"}{" "}
+            {t(institution?.kind || "Institution")}{" "}
             {institution?.academic_year || ""}
           </small>
           {scopes.length > 1 && (
             <label className="scope-switch">
-              <span>Institution / campus</span>
+              <span>{t("Institution / campus")}</span>
               <select
                 disabled={switching}
                 value={`${user.tenant_id}:${user.campus_id}`}
@@ -386,7 +386,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
               >
                 {scopes.map((s) => (
                   <option key={scopeKey(s)} value={scopeKey(s)}>
-                    {s.institution} — {s.campus} ({s.role})
+                    {s.institution} — {s.campus} ({t(s.role)})
                     {s.status !== "Active" ? " · onboarding" : ""}
                   </option>
                 ))}
@@ -403,13 +403,13 @@ export default function Shell({ user, onLogout, onUserChange }) {
         {menuError && (
           <div className="sidebar-error" role="alert">
             {menuError}
-            <button onClick={() => setRevision((v) => v + 1)}>Retry</button>
+            <button onClick={() => setRevision((v) => v + 1)}>{t("Retry")}</button>
           </div>
         )}
         <label className="nav-search">
           <Search size={16} />
           <input
-            aria-label="Filter modules"
+            aria-label={t("Filter modules")}
             placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -418,10 +418,10 @@ export default function Shell({ user, onLogout, onUserChange }) {
 
         <nav className="menu" aria-label="Role navigation">
           {menu
-            .filter((item) => item.toLowerCase().includes(query.toLowerCase()))
+            .filter((item) => [item,t(item)].some(label=>label.toLowerCase().includes(query.toLowerCase())))
             .map((item) => (
               <button
-                key={item}
+                key={t(item)}
                 type="button"
                 className={active === item ? "active" : ""}
                 aria-current={active === item ? "page" : undefined}
@@ -441,7 +441,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
           <button
             type="button"
             className="mobile-nav-toggle"
-            aria-label={mobileMenu ? "Close navigation" : "Open navigation"}
+            aria-label={t(mobileMenu ? "Close navigation" : "Open navigation")}
             aria-expanded={mobileMenu}
             aria-controls="academy-navigation"
             onClick={() => setMobileMenu((v) => !v)}
@@ -450,7 +450,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
           </button>
           <div className="workspace-heading">
             <b>GAINT Academy</b>
-            <small>{active}</small>
+            <small>{t(active)}</small>
           </div>
           <div className="topuser">
             <button type="button" className={`network-status ${network.online ? "online" : "offline"}`} onClick={() => network.conflicts ? window.alert(t("Review conflicts in the relevant module")) : network.online && syncOffline((config) => api(config))} title={t("Synchronization status")}>
@@ -465,7 +465,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
             <div className="avatar">{initials}</div>
             <div>
               <b>{user.name}</b>
-              <small>{user.role}</small>
+              <small>{t(user.role)}</small>
             </div>
             <button type="button" className="text-btn" onClick={onLogout}>
               {t("logout")}
@@ -489,10 +489,10 @@ export default function Shell({ user, onLogout, onUserChange }) {
                 setMobileMenu(false);
               }}
             >
-              <ArrowLeft size={18} /> Dashboard
+              <ArrowLeft size={18} /> {t("Dashboard")}
             </button>
           )}
-          <Suspense fallback={<div className="center" role="status">Loading module...</div>}>
+          <Suspense fallback={<div className="center" role="status">{t("Loading module...")}</div>}>
             {content}
           </Suspense>
           {active === "Dashboard" && <Notices user={user} />}
