@@ -214,12 +214,17 @@ def validate_operation_uniqueness(db, user, kind, data, status, subject_id=None,
     keys = ("building", "room", "bed") if kind == "HOSTEL" else ("asset_code",)
     def normalized(values):
         return tuple(str(values.get(key, "")).strip().casefold() for key in keys)
+    target_campus = user.campus_id
+    if exclude_id is not None:
+        existing = db.get(RoleWorkflow, exclude_id)
+        if existing and existing.tenant_id == user.tenant_id:
+            target_campus = existing.campus_id
     for row in rows:
         if row.id == exclude_id:
             continue
         if kind == "HOSTEL" and row.subject_user_id == subject_id:
             raise HTTPException(409, "Student already has an active hostel allocation")
-        if kind == "HOSTEL" and row.campus_id != user.campus_id:
+        if kind == "HOSTEL" and row.campus_id != target_campus:
             continue
         if normalized(json.loads(row.data_json or "{}")) == normalized(data):
             raise HTTPException(409, "Hostel bed already allocated" if kind == "HOSTEL" else "Asset code already exists")
