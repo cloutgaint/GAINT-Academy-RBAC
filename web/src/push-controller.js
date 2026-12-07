@@ -1,5 +1,5 @@
 // Provider payloads may open the inbox, never URLs or other accounts.
-export function createPushController({plugin, post, getToken, navigate, received = () => {}, storage, timeoutMs = 20000}) {
+export function createPushController({plugin, post, getToken, navigate, received = () => {}, storage, platform = () => "android", timeoutMs = 20000}) {
   let user = null, generation = 0, token = null, initializing, pending, registering, waiter, enabled = false;
   const handles = [];
   const identity = u => u ? `${u.tenant_id}:${u.id}:${u.campus_id ?? ""}:${u.role}` : "";
@@ -26,7 +26,7 @@ export function createPushController({plugin, post, getToken, navigate, received
           if (typeof event.value !== "string" || event.value.length < 20 || event.value.length > 255) throw new Error("Invalid push token");
           const old = token || (await storage?.read())?.token;
           guard();
-          await post("/api/v1/communication/device", {token: event.value}, guard);
+          await post("/api/v1/communication/device", {token: event.value, ...(platform() === "ios" ? {platform: "ios"} : {})}, guard);
           guard();
           token = event.value;
           await storage?.save({token, owner});
@@ -35,7 +35,7 @@ export function createPushController({plugin, post, getToken, navigate, received
           waiting?.resolve();
         })().catch(error => waiting?.reject(error));
       }));
-      handles.push(await p.addListener("registrationError", () => waiter?.reject(new Error("Firebase registration failed"))));
+      handles.push(await p.addListener("registrationError", () => waiter?.reject(new Error("Push registration failed"))));
     })().catch(async error => { await Promise.all(handles.splice(0).map(h => h.remove())); initializing = null; throw error; });
     return initializing;
   }
@@ -55,7 +55,7 @@ export function createPushController({plugin, post, getToken, navigate, received
   }
   async function start() {
     const p = plugin();
-    if (!p) throw new Error("Android push unavailable");
+    if (!p) throw new Error("Native push unavailable");
     if (!user || !getToken()) throw new Error("Sign in before registering push");
     if (registering) return registering;
     const epoch = generation;
