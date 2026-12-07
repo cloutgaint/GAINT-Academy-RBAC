@@ -263,7 +263,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
   } else if ((user.role === "HR" && ["Staff","Attendance","Leave","Documents","Recruitment","Performance","HR Reports","Payroll"].includes(active)) || (user.role === "Institution Admin" && ["Staff","Payroll"].includes(active))) {
     content = <><HRWorkspace key={active+user.tenant_id} user={user} title={active}/>{active==="Leave"&&<Operations key="staff-leave" user={user} title={active}/>}</>;
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
-    content = <Academic key={active} user={user} title={active} />;
+    content = <Academic key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`} user={user} title={active} />;
   } else if (user.role === "Auditor" && ["Compliance","Exception Reports","Evidence","Export Reports"].includes(active)) {
     content = <><ComplianceWorkspace key={active} user={user} title={active}/>{active==="Compliance"&&<PermissionMatrix readOnly/>}</>;
   } else if (active === "Admissions" && user.role === "Institution Admin") {
@@ -283,7 +283,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
   ) {
     content = <AcademicResults />;
   } else if (["Communication","Messages","Notifications"].includes(active)) {
-    content = <><Communication key={active+user.tenant_id+user.campus_id} user={user}/>{["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)&&<RoleWorkflows key={active} title={active} user={user}/>}</>;
+    content = <><Communication key={active+user.tenant_id+user.campus_id} user={user}/>{["Institution Admin","Teacher","Student","Parent / Guardian"].includes(user.role)&&<RoleWorkflows key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`} title={active} user={user}/>}</>;
   } else if (active === "Dashboard") {
     content = (
       <Dashboard
