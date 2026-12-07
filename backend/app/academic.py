@@ -338,10 +338,15 @@ def add_slot(gid:int,p:SlotIn,user:User=Depends(require_op("academic.timetable.m
 def edit_slot(gid:int,slot_id:int,p:SlotIn,user:User=Depends(require_op("academic.timetable.manage")),db:Session=Depends(get_db)):
     g=group(db,user,gid);x=db.scalar(select(TimetableSlot).where(TimetableSlot.id==slot_id,TimetableSlot.group_id==gid,TimetableSlot.tenant_id==user.tenant_id))
     if not x:raise HTTPException(404,"Timetable slot not found")
-    if p.start_time.tzinfo or p.end_time.tzinfo or p.start_time.second or p.end_time.second or p.start_time>=p.end_time:raise HTTPException(422,"Invalid period")
+    if p.start_time.tzinfo or p.end_time.tzinfo or p.start_time.second or p.end_time.second or p.start_time.microsecond or p.end_time.microsecond or p.start_time>=p.end_time:raise HTTPException(422,"Invalid period")
     if not db.scalar(select(AcademicSubject.id).where(AcademicSubject.id==p.subject_id,AcademicSubject.tenant_id==user.tenant_id)):raise HTTPException(404,"Subject not found")
     allocated=db.scalar(select(AcademicAllocation.id).where(AcademicAllocation.user_id==p.teacher_id,AcademicAllocation.group_id==gid,AcademicAllocation.tenant_id==user.tenant_id))
-    if not allocated:raise HTTPException(404,"Teacher not allocated")
+    from .tenancy import tenant_role_of, campuses_of
+    if not allocated or tenant_role_of(db,p.teacher_id,user.tenant_id)!="Teacher" or g.campus_id not in campuses_of(db,p.teacher_id,user.tenant_id):raise HTTPException(404,"Teacher not allocated")
+    if db.get_bind().dialect.name=="postgresql":
+        from sqlalchemy import text
+        db.execute(text("SELECT pg_advisory_xact_lock(74129, :tenant)"),{"tenant":user.tenant_id})
+        db.refresh(x)
     start=p.start_time.strftime("%H:%M");end=p.end_time.strftime("%H:%M")
     conflict=db.scalar(select(TimetableSlot.id).where(TimetableSlot.id!=slot_id,TimetableSlot.tenant_id==user.tenant_id,TimetableSlot.day==p.day,or_(TimetableSlot.group_id==gid,TimetableSlot.teacher_id==p.teacher_id),TimetableSlot.start_time<end,TimetableSlot.end_time>start))
     if conflict:raise HTTPException(409,"Timetable conflict")
