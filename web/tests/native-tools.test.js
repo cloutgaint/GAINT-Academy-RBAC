@@ -70,3 +70,17 @@ test("failed Image load revokes the local file URL",async()=>{
  await assert.rejects(decodeQRFile({}, {bitmapDecoder:null,ImageClass:BrokenImage,urlApi:{createObjectURL:()=>"blob:broken",revokeObjectURL:()=>{revoked=true}},Detector:null}),/Unable to read/);
  assert.equal(revoked,true);
 });
+
+test("iOS QR camera cancellation never invokes Google scanner",async()=>{
+ let captures=0;
+ const ios={isNativePlatform:()=>true,getPlatform:()=>"ios",Plugins:{
+  BarcodeScanner:{requestPermissions:async()=>assert.fail("Unexpected scanner permission"),scan:async()=>assert.fail("Unexpected scanner")},
+  Camera:{getPhoto:async options=>{captures++;assert.equal(options.saveToGallery,false);throw new Error("User cancelled");}}
+ }};
+ await assert.rejects(scanQR(ios),/cancelled/);
+ assert.equal(captures,1);
+});
+test("iOS QR camera rejects missing local preview",async()=>{
+ const ios={isNativePlatform:()=>true,getPlatform:()=>"ios",Plugins:{Camera:{getPhoto:async()=>({})}}};
+ await assert.rejects(scanQR(ios),/No readable camera image/);
+});
