@@ -171,6 +171,7 @@ class AttendanceEntry(Base):
     student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
     day: Mapped[str]=mapped_column(String(10))
     status: Mapped[str]=mapped_column(String(20))
+    revision: Mapped[int]=mapped_column(default=1,server_default="1")
 
 class AcademicItem(Base):
     __tablename__="academic_items"

@@ -72,7 +72,7 @@ export default function Academic({ user, title }) {
     setObserved(null);
     if (!gid || !student || !day || !write || !showAttendance) return;
     api.get(`/api/v1/academic/groups/${gid}/attendance`,{params:{student_id:Number(student),day}}).then(({data})=>{
-      if(active)setObserved({gid,student,day,status:data.find(row=>row.student_id===Number(student)&&row.day===day)?.status??null});
+      if(active)setObserved({gid,student,day,status:data.find(row=>row.student_id===Number(student)&&row.day===day)?.status??null,revision:data.find(row=>row.student_id===Number(student)&&row.day===day)?.revision??null});
     }).catch(()=>{});
     return ()=>{active=false;};
   },[gid,student,day,write,showAttendance,rows]);
@@ -87,17 +87,17 @@ export default function Academic({ user, title }) {
       if(response.headers?.["x-gaint-offline"] || !navigator.onLine) throw new Error("Online server review required");
       if(selectedGroup.current!==groupId)return;
       const record=response.data.find(row=>row.student_id===item.student_id&&row.day===item.day);
-      setReview({item,groupId,expected:record?.status??null,requestKey:crypto.randomUUID()});
+      setReview({item,groupId,expected:record?.status??null,revision:record?.revision??null,requestKey:crypto.randomUUID()});
     } catch(e){setMsg(e.message||"Request failed");} finally{setBusy(false);}
   }
   async function submitReview(){
     if(!review || review.groupId!==gid || !navigator.onLine)return;
     setBusy(true);
     try{
-      const {item,expected,requestKey}=review;
+      const {item,expected,revision,requestKey}=review;
       const current=await pendingAttendance(gid);
       if(!current.some(row=>row.id===item.id&&row.sync_status==="Conflict")) {setReview(null);throw new Error("Pending conflict no longer exists");}
-      const response=await api.post("/api/v1/academic/groups/"+gid+"/attendance",validateAttendancePayload({student_id:item.student_id,day:item.day,status:item.status,expected_status:expected}),{headers:{"Idempotency-Key":requestKey},_offlineReplay:true});
+      const response=await api.post("/api/v1/academic/groups/"+gid+"/attendance",validateAttendancePayload({student_id:item.student_id,day:item.day,status:item.status,expected_status:expected,expected_revision:revision}),{headers:{"Idempotency-Key":requestKey},_offlineReplay:true});
       if(response.data?.offline_queued)throw new Error("Online server confirmation required");
       await discardOfflineEntry(item.id);
       setReview(null); await detail(gid);setMsg("Saved successfully");
@@ -227,6 +227,7 @@ export default function Academic({ user, title }) {
                 day,
                 status,
                 expected_status: exactBaseline ? observed.status : listedBaseline.status,
+                expected_revision: exactBaseline ? observed.revision : listedBaseline.revision,
               }), {headers: {"Idempotency-Key": crypto.randomUUID()}}),
             );
           }}
