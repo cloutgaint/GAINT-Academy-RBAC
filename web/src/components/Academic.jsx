@@ -17,6 +17,7 @@ export default function Academic({ user, title }) {
     [busy, setBusy] = useState(false);
   const [pending, setPending] = useState([]), [baselineReady, setBaselineReady] = useState(false);
   const [review,setReview] = useState(null);
+  const [observed,setObserved] = useState(null);
   const selectedGroup = useRef(gid);
   selectedGroup.current = gid;
   const [form, setForm] = useState({
@@ -40,6 +41,7 @@ export default function Academic({ user, title }) {
     const members = roster ? (await api.get("/api/v1/academic/groups/" + id + "/students")).data : [];
     if (selectedGroup.current !== id) return;
     setRows(attendance);
+    setObserved(null);
     setBaselineReady(true);
     setPending(queued);
     if (roster) setStudents(members);
@@ -65,6 +67,18 @@ export default function Academic({ user, title }) {
     refresh();
     return () => {active = false; window.removeEventListener("gaint:offline-status", refresh); window.removeEventListener("gaint:offline-synced", synced);};
   }, [gid]);
+  useEffect(() => {
+    let active=true;
+    setObserved(null);
+    if (!gid || !student || !day || !write || !showAttendance) return;
+    api.get(`/api/v1/academic/groups/${gid}/attendance`,{params:{student_id:Number(student),day}}).then(({data})=>{
+      if(active)setObserved({gid,student,day,status:data.find(row=>row.student_id===Number(student)&&row.day===day)?.status??null});
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  },[gid,student,day,write,showAttendance,rows]);
+  const exactBaseline=observed?.gid===gid&&observed?.student===student&&observed?.day===day;
+  const listedBaseline=rows.find(row=>row.student_id===Number(student)&&row.day===day);
+  const canMark=baselineReady&&(exactBaseline||Boolean(listedBaseline));
   async function reviewConflict(item) {
     setBusy(true); setReview(null); setMsg("");
     try {
@@ -206,12 +220,13 @@ export default function Academic({ user, title }) {
           className="record-form"
           onSubmit={(e) => {
             e.preventDefault();
+            if(!canMark)return;
             run(() =>
               api.post("/api/v1/academic/groups/" + gid + "/attendance", validateAttendancePayload({
                 student_id: Number(student),
                 day,
                 status,
-                expected_status: rows.find(row => row.student_id === Number(student) && row.day === day)?.status ?? null,
+                expected_status: exactBaseline ? observed.status : listedBaseline.status,
               }), {headers: {"Idempotency-Key": crypto.randomUUID()}}),
             );
           }}
@@ -248,8 +263,8 @@ export default function Academic({ user, title }) {
               ))}
             </select>
           </label>
-          <button disabled={busy || !baselineReady || pending.some(item => item.student_id === Number(student) && item.day === day)}>{t("Save attendance")}</button>
-          {!baselineReady && <p>{t("Open this group's attendance while connected before recording offline.")}</p>}
+          <button disabled={busy || !canMark || pending.some(item => item.student_id === Number(student) && item.day === day)}>{t("Save attendance")}</button>
+          {!canMark && <p>{t("Open this group's attendance while connected before recording offline.")}</p>}
           {pending.some(item => item.student_id === Number(student) && item.day === day) && <p>{t("This mark is pending. Synchronize or review it before entering another change.")}</p>}
         </form>
       )}
