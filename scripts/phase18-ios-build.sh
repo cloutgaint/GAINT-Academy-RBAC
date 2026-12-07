@@ -10,6 +10,8 @@ BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-ios.XXXXXXXX")"
 (cd web && npm ci && VITE_NATIVE_APP=true npm run build -- --outDir "$BUILD_DIR/dist")
 cd "$BUILD_DIR"
 cp "$ROOT/native-app/package.json" "$ROOT/native-app/capacitor.config.json" .
+ # iOS QR scanning uses Camera + local jsQR; ML Kit is Android-only here.
+npm pkg delete 'dependencies.@capacitor-mlkit/barcode-scanning' 'devDependencies.@capacitor-mlkit/barcode-scanning'
 npm install @capacitor/ios@8.6.3 @capacitor/app@^8.0.0
 npx cap add ios --packagemanager CocoaPods
 cp "$ROOT/native-poc/ios/"*.swift ios/App/App/
