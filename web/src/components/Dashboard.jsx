@@ -3,7 +3,8 @@ import React, { useEffect, useState } from "react";
 import { api } from "../api";
 import { Users, CalendarCheck, Wallet, UserPlus, FolderOpen, ChartNoAxesCombined } from "lucide-react";
 const hrIcons={Staff:Users,Attendance:CalendarCheck,Leave:CalendarCheck,Payroll:Wallet,Recruitment:UserPlus,Documents:FolderOpen,Performance:ChartNoAxesCombined};
-const money=n=>(n/100).toLocaleString("en-IN",{style:"currency",currency:"INR"});
+const currencyFormatter=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
+const money=n=>currencyFormatter.format(n/100);
 function HRDetails({sections={},asOf}){return <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Object.entries(sections).map(([key,rows])=><section className="panel" key={key}><h3>{t({departments:"Department headcount",attendance:"Attendance — last 7 days",payroll:"Current month payroll",recruitment:"Recruitment pipeline"}[key])}</h3>{!rows.length?<p>{t("No records yet")}</p>:key==="attendance"?<div className="table-scroll"><table><thead><tr>{["Date","Present","Absent","Leave","Holiday"].map(x=><th key={x}>{t(x)}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.day}>{["day","Present","Absent","Leave","Holiday"].map(x=><td key={x}>{r[x]}</td>)}</tr>)}</tbody></table></div>:rows.map(r=><div className="flex items-center justify-between gap-3 py-2" key={r.name||r.status}><span>{r.name||r.status}</span><strong>{r.count}{key==="payroll"?" · "+money(r.amount_paise):""}</strong></div>)}</section>)}</div>}
 
 export default function Dashboard({ user, onNavigate }) {
@@ -12,10 +13,11 @@ export default function Dashboard({ user, onNavigate }) {
     [retry, setRetry] = useState(0);
   useEffect(() => {
     let live = true;
+    const controller = new AbortController();
     setError("");
     setData(null);
     api
-      .get("/api/v1/dashboard")
+      .get("/api/v1/dashboard", { signal: controller.signal })
       .then((r) => {
         if (live) setData(r.data);
       })
@@ -24,6 +26,7 @@ export default function Dashboard({ user, onNavigate }) {
       });
     return () => {
       live = false;
+      controller.abort();
     };
   }, [user.id, user.tenant_id, user.campus_id, user.role, retry]);
   if (error)
