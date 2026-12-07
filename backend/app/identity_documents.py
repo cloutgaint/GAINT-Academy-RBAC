@@ -331,3 +331,60 @@ def expiry_reminders(u=Depends(require_op("documents.read")),db=Depends(get_db),
     cutoff=(date.today()+timedelta(days=days)).isoformat()
     q=scope(u).join(DocumentMetadata,DocumentMetadata.document_id==Document.id).where(Document.status=="Approved",DocumentMetadata.expires_on.is_not(None),DocumentMetadata.expires_on<=cutoff)
     return [meta(d,db) for d in db.scalars(q.order_by(DocumentMetadata.expires_on,Document.id).offset(offset).limit(100))]
+
+
+class DocumentPolicy(Base):
+    __tablename__="identity_document_policies"
+    tenant_id:Mapped[int]=mapped_column(primary_key=True)
+    reminder_days:Mapped[int]=mapped_column(default=30)
+    retention_days:Mapped[int]=mapped_column(default=365)
+
+class DocumentReminder(Base):
+    __tablename__="identity_document_reminders"
+    document_id:Mapped[int]=mapped_column(primary_key=True)
+    expiry:Mapped[str]=mapped_column(String(10),primary_key=True)
+    stage:Mapped[str]=mapped_column(String(12),primary_key=True)
+
+class PolicyIn(BaseModel):
+    reminder_days:int=Field(default=30,ge=1,le=90)
+    retention_days:int=Field(default=365,ge=30,le=3650)
+
+@router.get("/policy")
+def document_policy(u=Depends(require_op("documents.review")),db=Depends(get_db)):
+    if u.role!="Institution Admin":raise HTTPException(403,"Administrator required")
+    p=db.get(DocumentPolicy,u.tenant_id)
+    return {"reminder_days":p.reminder_days,"retention_days":p.retention_days} if p else PolicyIn().model_dump()
+
+@router.put("/policy")
+def update_document_policy(p:PolicyIn,u=Depends(require_op("documents.review")),db=Depends(get_db)):
+    if u.role!="Institution Admin":raise HTTPException(403,"Administrator required")
+    db.merge(DocumentPolicy(tenant_id=u.tenant_id,**p.model_dump()))
+    audit(db,u,"DOCUMENT_POLICY_UPDATE",u.tenant_id)
+    db.commit()
+    return p.model_dump()
+
+def queue_expiry_notifications(db):
+    from .communication import Message,Delivery,Preference
+    from sqlalchemy.exc import IntegrityError
+    today=date.today()
+    q=select(Document,DocumentMetadata).join(DocumentMetadata,DocumentMetadata.document_id==Document.id).where(Document.status=="Approved",DocumentMetadata.expires_on.is_not(None),DocumentMetadata.expires_on<=(today+timedelta(days=90)).isoformat())
+    for d,m in db.execute(q).yield_per(100):
+        policy=db.get(DocumentPolicy,d.tenant_id)
+        expiry=date.fromisoformat(m.expires_on)
+        if expiry>today+timedelta(days=policy.reminder_days if policy else 30):continue
+        stage="expired" if expiry<today else "expiring"
+        if db.get(DocumentReminder,(d.id,m.expires_on,stage)):continue
+        owner=db.get(User,d.owner_id)
+        if not owner or not owner.is_active or owner.tenant_id!=d.tenant_id:continue
+        try:
+            with db.begin_nested():
+                db.add(DocumentReminder(document_id=d.id,expiry=m.expires_on,stage=stage));db.flush()
+                msg=Message(tenant_id=d.tenant_id,sender_id=owner.id,title="Document expiry reminder",body=f"Document {d.id} is {stage}. Please review your documents.",due=now())
+                db.add(msg);db.flush()
+                db.add(Delivery(tenant_id=d.tenant_id,message_id=msg.id,user_id=owner.id,channel="app",status="Pending"))
+                pref=db.scalar(select(Preference).where(Preference.tenant_id==d.tenant_id,Preference.user_id==owner.id))
+                for channel in ("email","push"):
+                    if pref and getattr(pref,channel):db.add(Delivery(tenant_id=d.tenant_id,message_id=msg.id,user_id=owner.id,channel=channel,status="Pending"))
+                db.flush()
+        except IntegrityError:continue
+    db.commit()
