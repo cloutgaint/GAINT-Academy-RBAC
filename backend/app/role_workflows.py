@@ -542,7 +542,11 @@ def unregister_push(subscription_id: int, user: User = Depends(require_op("workf
 
 
 @router.get("/institution-reports/summary")
-def institution_summary(user: User = Depends(require_op("workflow.admin")), db: Session = Depends(get_db)):
+def institution_summary(start: date | None = None, end: date | None = None, user: User = Depends(require_op("workflow.admin")), db: Session = Depends(get_db)):
+    if start and end and start > end:
+        raise HTTPException(422, "Start date must not follow end date")
+    if end == date.max:
+        raise HTTPException(422, "End date is outside supported range")
     if user.role not in {"Institution Admin", "Campus Admin"}:
         raise HTTPException(403, "Reporting access denied")
     def counts(model, column):
@@ -551,6 +555,11 @@ def institution_summary(user: User = Depends(require_op("workflow.admin")), db: 
             query = query.where(model.campus_id == user.campus_id)
             if model is RoleWorkflow:
                 query = query.where(model.kind.in_(CREATABLE["Campus Admin"] | {"GRIEVANCE"}))
+        if model is RoleWorkflow:
+            if start:
+                query = query.where(model.created_at >= datetime.combine(start, datetime.min.time()))
+            if end:
+                query = query.where(model.created_at < datetime.combine(end + timedelta(days=1), datetime.min.time()))
         return dict(db.execute(query.group_by(column)).all())
     by_role = counts(User, User.role)
     by_kind = counts(RoleWorkflow, RoleWorkflow.kind)
