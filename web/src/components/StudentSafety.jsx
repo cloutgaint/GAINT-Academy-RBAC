@@ -18,27 +18,35 @@ export default function StudentSafety(){
   },[]);
   async function startBackground(){
     if(busy||!backgroundConsent)return;
+    const token=session.getToken();
+    const valid=()=>mounted.current&&token&&session.getToken()===token;
     setBusy(true);setError("");setNotice("");
     try{
       const me=(await api.get("/api/v1/auth/me")).data;
+      if(!valid())return;
       await api.put(`/api/v1/transport/students/${me.id}/consent`,{enabled:true});
+      if(!valid())return;
       await api.get("/api/v1/location/tracking-policy");
-      if(!mounted.current)return;
-      const result=await backgroundTracking.start({token:session.getToken(),user:me,context,consent:backgroundConsent});
+      if(!valid())return;
+      const result=await backgroundTracking.start({token,user:me,context,consent:backgroundConsent});
+      if(!valid())return;
       setTracking({active:true,state:result.state||"authorizing"});
-      setNotice("Background sharing requested. Check the ongoing Android notification for its status.");
+      setNotice("Background sharing requested. Check the device tracking controls for its status.");
     }catch(e){if(mounted.current)setError(typeof e.response?.data?.detail==="string"?e.response.data.detail:e.message||"Unable to start background sharing")}
     finally{if(mounted.current)setBusy(false)}
   }
   async function stopBackground(){
     try{await backgroundTracking.stop();setTracking(await backgroundTracking.status());setNotice("Background sharing stopped on this device.")}
-    catch{setError("Unable to stop sharing. Use Stop sharing in the Android notification.")}
+    catch{setError("Unable to stop sharing. Use the native device tracking controls.")}
   }
   async function revokeConsent(){
+    if(busy)return;
+    const token=session.getToken();
     setBusy(true);setError("");
     try{
       await backgroundTracking.stop();setTracking(await backgroundTracking.status());
       const me=(await api.get("/api/v1/auth/me")).data;
+      if(!mounted.current||!token||session.getToken()!==token)return;
       await api.put(`/api/v1/transport/students/${me.id}/consent`,{enabled:false});
       setConsent(false);setBackgroundConsent(false);setNotice("Tracking consent revoked and device sharing stopped.");
     }catch{setError("Device sharing was stopped where available; consent revocation could not be confirmed. Retry.")}
@@ -54,7 +62,7 @@ export default function StudentSafety(){
       const position=await currentLocation();
       if(!mounted.current||!token||session.getToken()!==token)return;
       if(sos)await api.post("/api/v1/sos",{latitude:position.latitude,longitude:position.longitude,message:"Student requested assistance"});
-      else {const me=(await api.get("/api/v1/auth/me")).data;await api.put("/api/v1/transport/students/"+me.id+"/consent",{enabled:true});await api.post("/api/v1/location/update",{...position,source:"MOBILE",tracking_context:context,status:"ACTIVE"});}
+      else {const me=(await api.get("/api/v1/auth/me")).data;if(!mounted.current||session.getToken()!==token)return;await api.put("/api/v1/transport/students/"+me.id+"/consent",{enabled:true});if(!mounted.current||session.getToken()!==token)return;await api.post("/api/v1/location/update",{...position,source:"MOBILE",tracking_context:context,status:"ACTIVE"});}
       if(!mounted.current)return;
       setNotice(sos?"SOS recorded. This does not guarantee emergency response.":"Location shared successfully.");
       setConsent(false);
@@ -76,6 +84,6 @@ export default function StudentSafety(){
   <p>On Android, sharing can continue while the screen is locked or another app is open, for up to one hour. An ongoing notification includes Stop sharing. Start while this app is open. Student consent and any linked guardian consent must remain active.</p>
   <p>Sharing stops on sign-out, scope or session changes, closing the app task, expiry, denied permissions or failed network/authorization checks. Locations are not queued offline and sharing does not restart after reboot. Device power settings can delay GPS updates.</p>
   <p role="status">Status: {tracking.state}{tracking.reason?` — ${tracking.reason}`:""}</p>
-  {backgroundTracking.available()?<><label><input type="checkbox" checked={backgroundConsent} disabled={busy||tracking.active} onChange={e=>setBackgroundConsent(e.target.checked)}/> I agree to continuous location sharing with my institution and authorized guardians for this session.</label><div className="actions"><button disabled={busy||tracking.active||!backgroundConsent} onClick={startBackground}>{t("Start background sharing")}</button><button onClick={stopBackground}>{t("Stop background sharing")}</button></div></>:<p>Background sharing is available in the GAINT Android app. You can still share a one-time location here.</p>}
+  {backgroundTracking.available()?<><label><input type="checkbox" checked={backgroundConsent} disabled={busy||tracking.active} onChange={e=>setBackgroundConsent(e.target.checked)}/> I agree to continuous location sharing with my institution and authorized guardians for this session.</label><div className="actions"><button disabled={busy||tracking.active||!backgroundConsent} onClick={startBackground}>{t("Start background sharing")}</button><button onClick={stopBackground}>{t("Stop background sharing")}</button></div></>:<p>Background sharing requires a supported GAINT mobile app. You can still share a one-time location here.</p>}
   </section></>
 }
