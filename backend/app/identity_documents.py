@@ -302,3 +302,32 @@ def download_certificates(p:CertificateDownloadIn,u=Depends(require_op("document
             audit(db,u,"CERTIFICATE_DOWNLOAD",id)
     db.commit()
     return Response(out.getvalue(),media_type="application/zip",headers={"Content-Disposition":'attachment; filename="certificates.zip"',"Cache-Control":"private, no-store"})
+
+
+@router.get("/documents/{id}/history")
+def document_history(id:int,u=Depends(require_op("documents.read")),db=Depends(get_db)):
+    current=item(db,u,id)
+    seen={current.id}
+    while True:
+        link=db.get(DocumentRenewal,current.id)
+        if not link or link.previous_id in seen:break
+        current=item(db,u,link.previous_id)
+        seen.add(current.id)
+    pending=[current.id]
+    visited=set()
+    rows=[]
+    while pending:
+        reference=pending.pop()
+        if reference in visited:continue
+        if len(visited)>=500:raise HTTPException(409,"Document history exceeds supported limit")
+        d=item(db,u,reference)
+        visited.add(reference)
+        rows.append(meta(d,db))
+        pending.extend(db.scalars(select(DocumentRenewal.replacement_id).where(DocumentRenewal.previous_id==reference)))
+    return sorted(rows,key=lambda row:row["id"],reverse=True)
+
+@router.get("/expiry-reminders")
+def expiry_reminders(u=Depends(require_op("documents.read")),db=Depends(get_db),days:int=Query(30,ge=1,le=90),offset:int=Query(0,ge=0)):
+    cutoff=(date.today()+timedelta(days=days)).isoformat()
+    q=scope(u).join(DocumentMetadata,DocumentMetadata.document_id==Document.id).where(Document.status=="Approved",DocumentMetadata.expires_on.is_not(None),DocumentMetadata.expires_on<=cutoff)
+    return [meta(d,db) for d in db.scalars(q.order_by(DocumentMetadata.expires_on,Document.id).offset(offset).limit(100))]
