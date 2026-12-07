@@ -220,6 +220,29 @@ def validate_operation_uniqueness(db, user, kind, data, status, subject_id=None,
             raise HTTPException(409, "Hostel bed already allocated" if kind == "HOSTEL" else "Asset code already exists")
 
 
+@router.put("/institution-operations/{kind}/{workflow_id}/complete")
+def complete_operation(kind: str, workflow_id: int, user: User = Depends(require_op("workflow.write")), db: Session = Depends(get_db)):
+    kind = kind.upper()
+    if user.role != "Institution Admin" or kind not in {"VISITOR", "HEALTH"}:
+        raise HTTPException(403, "Operation completion is not permitted")
+    row = db.scalar(scoped_query(db, user, kind).where(RoleWorkflow.id == workflow_id))
+    if not row:
+        raise HTTPException(404, "Operation not found")
+    db.execute(update(RoleWorkflow).where(RoleWorkflow.id == row.id).values(updated_at=RoleWorkflow.updated_at))
+    db.refresh(row)
+    if row.status == "Completed":
+        return decode(row, user)
+    if row.status not in {"Active", "Approved", "Pending"}:
+        raise HTTPException(409, "Operation cannot be completed from its current status")
+    data = json.loads(row.data_json or "{}")
+    data["check_out" if kind == "VISITOR" else "follow_up_completed_at"] = datetime.now(timezone.utc).isoformat()
+    row.data_json = json.dumps(data)
+    row.status = "Completed"
+    audit(db, user, f"{kind}_COMPLETE", f"workflow:{row.id}")
+    db.commit(); db.refresh(row)
+    return decode(row, user)
+
+
 @router.get("/workflow-recipients")
 def workflow_recipients(user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
     q = select(User).where(User.tenant_id == user.tenant_id, User.is_active.is_(True), User.id != user.id)
