@@ -143,3 +143,38 @@ def scan_attendance(p:AttendanceScan,u=Depends(require_op("academic.attendance.m
     existing=db.scalar(select(AttendanceEntry).where(AttendanceEntry.tenant_id==u.tenant_id,AttendanceEntry.group_id==g.id,AttendanceEntry.student_id==c.user_id,AttendanceEntry.day==day.isoformat()))
     if existing:return {"ok":True,"status":existing.status,"already_recorded":True}
     return attendance(g.id,AttendanceIn(student_id=c.user_id,day=day,status="Present"),u,db)
+
+
+class CertificateIn(BaseModel):
+    student_id: int
+    title: str = Field(min_length=1,max_length=120)
+    description: str = Field(default="",max_length=1000)
+
+@router.post("/certificates",status_code=201)
+def issue_certificate(p:CertificateIn,u=Depends(require_op("documents.review")),db=Depends(get_db)):
+    if u.role!="Institution Admin":
+        raise HTTPException(403,"Certificate issuance requires institution administrator")
+    student=db.get(User,p.student_id)
+    if not student or student.tenant_id!=u.tenant_id or student.role!="Student" or not student.is_active:
+        raise HTTPException(404,"Student unavailable")
+    from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer
+    from reportlab.lib.styles import getSampleStyleSheet
+    from xml.sax.saxutils import escape
+    d=Document(tenant_id=u.tenant_id,campus_id=student.campus_id,owner_id=student.id,mime="application/pdf",digest="",content=b"",status="Approved")
+    db.add(d);db.flush()
+    out=BytesIO();styles=getSampleStyleSheet()
+    SimpleDocTemplate(out).build([Paragraph("GAINT Academy",styles["Title"]),Spacer(1,24),Paragraph(escape(p.title),styles["Title"]),Spacer(1,24),Paragraph(escape(student.name),styles["Heading1"]),Paragraph(escape(p.description),styles["BodyText"]),Spacer(1,24),Paragraph(f"Certificate reference: {d.id} | Issued: {now().date()}",styles["BodyText"])])
+    d.content=out.getvalue();d.digest=hashlib.sha256(d.content).hexdigest()
+    db.add(DocumentMetadata(document_id=d.id,category="Certificate",expires_on=None))
+    audit(db,u,"CERTIFICATE_ISSUE",d.id);db.commit()
+    return meta(d,db)
+
+@router.get("/certificates/{id}/verify")
+def verify_certificate(id:int,u=Depends(require_op("documents.read")),db=Depends(get_db)):
+    d=item(db,u,id)
+    m=db.get(DocumentMetadata,d.id)
+    if not m or m.category!="Certificate":
+        raise HTTPException(404,"Certificate unavailable")
+    valid=d.status=="Approved" and secrets.compare_digest(hashlib.sha256(d.content).hexdigest(),d.digest)
+    audit(db,u,"CERTIFICATE_VERIFY",id);db.commit()
+    return {"id":id,"valid":valid,"status":d.status,"issued_at":d.created_at}
