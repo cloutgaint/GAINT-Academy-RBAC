@@ -7,6 +7,10 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 if (-not $Python) { $Python = Join-Path $root '.venv/Scripts/python.exe' }
 if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) { throw 'Pass -Python with the Python 3.12 executable containing backend requirements.' }
+& $Python -c "import sys; assert sys.version_info[:2] == (3, 12), 'Python 3.12 is required'; import pytest, pip_audit, fastapi, sqlalchemy, uvicorn"
+if ($LASTEXITCODE -ne 0) {
+    throw 'Acceptance environment is not ready. Install Python 3.12, create .backups/acceptance-venv with it, and install backend/requirements-testing.txt before running this script.'
+}
 if (-not $EvidenceDirectory) {
     $EvidenceDirectory = Join-Path $root ('artifacts/acceptance-' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff'))
 }
