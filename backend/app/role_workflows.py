@@ -244,7 +244,7 @@ def create_workflow(kind: str, payload: WorkflowIn, user: User = Depends(require
 
 
 @router.get("/online-exams/{exam_id}/results")
-def online_exam_results(exam_id: int, user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
+def online_exam_results(exam_id: int, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), user: User = Depends(require_op("workflow.read")), db: Session = Depends(get_db)):
     if user.role not in {"Institution Admin", "Teacher"}:
         raise HTTPException(403, "Examination reporting access denied")
     exam = db.scalar(scoped_query(db, user, "ONLINE_EXAM").where(RoleWorkflow.id == exam_id))
@@ -268,7 +268,7 @@ def online_exam_results(exam_id: int, user: User = Depends(require_op("workflow.
     percentages = [100 * row["score"] / row["total"] for row in rows if row["total"] > 0]
     return {"exam_id": exam.id, "title": exam.title, "attempt_count": len(rows),
             "average_percentage": round(sum(percentages) / len(percentages), 2) if percentages else None,
-            "rows": rows}
+            "offset": offset, "limit": limit, "rows": rows[offset:offset+limit]}
 
 
 @router.put("/workflows/{kind}/{workflow_id}")
