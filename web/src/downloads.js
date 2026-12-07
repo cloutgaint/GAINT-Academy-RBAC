@@ -2,7 +2,7 @@ import { session } from "./session.js";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const TYPES = Object.freeze({
-  pdf: "application/pdf", csv: "text/csv", txt: "text/plain", json: "application/json",
+  zip: "application/zip", pdf: "application/pdf", csv: "text/csv", txt: "text/plain", json: "application/json",
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
   mp4: "video/mp4", mp3: "audio/mpeg",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -28,7 +28,7 @@ function contentMatches(bytes, mime) {
   if (mime === "video/mp4") return bytes.length >= 12 && [102, 116, 121, 112].every((value, index) => bytes[index + 4] === value);
   if (mime === "audio/mpeg") return bytes.length >= 10 && starts([73, 68, 51]) && [2, 3, 4].includes(bytes[3]) && [6, 7, 8, 9].every(index => bytes[index] < 128) ||
     bytes.length >= 4 && bytes[0] === 255 && (bytes[1] & 224) === 224 && (bytes[1] & 24) !== 8 && (bytes[1] & 6) !== 0 && (bytes[2] & 240) !== 240 && (bytes[2] & 12) !== 12;
-  if (mime.includes("openxmlformats")) return starts([80, 75, 3, 4]);
+  if (mime === "application/zip" || mime.includes("openxmlformats")) return starts([80, 75, 3, 4]);
   return true;
 }
 
@@ -56,6 +56,7 @@ export async function saveDownload(blob, filename, options = {}) {
   assertSession();
   if (!blob || typeof blob.arrayBuffer !== "function" || !Number.isFinite(blob.size) || blob.size <= 0 || blob.size > MAX_BYTES) throw new Error("Document must be between 1 byte and 20 MB");
   const mimeType = documentType(filename, options.mimeType ?? blob.type ?? "");
+  if (native && mimeType === "application/zip") throw new Error("ZIP downloads are available on the web only");
   const bytes = new Uint8Array(await blob.arrayBuffer());
   assertSession();
   if (bytes.byteLength !== blob.size || !contentMatches(bytes, mimeType)) throw new Error("Document content does not match its type");
