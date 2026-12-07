@@ -12,8 +12,8 @@ do not replace physical-device acceptance.
 | M04 native payments | Implemented – Testing Pending | Android SDK bridge and server confirmation; Gradle build and real checkout not verified |
 | M05 background tracking | Android student and continuous bus source implemented; latest device/native acceptance pending | Bus operator/vehicle policy, four-hour bound, paused-network reauthorization and fresh-only uploads added. Earlier student APK compiled; latest native changes handed to terminal checks. 33 tracking-rule checks passed. iOS remains open |
 | M06 camera QR downloads | Android source implemented; physical acceptance pending | Google scanner → Camera/bundled ML Kit → local jsQR fallback; native private document/PDF viewing, scoped cache cleanup and stale-session checks wired across modules. 41 web unit tests and build passed; latest APK/device checks handed off |
-| M07 push and deep links | Partially Implemented | Provider/device acceptance |
-| M08 offline sync | Source implemented; device acceptance pending | Encrypted scoped cache, limited replay queue and conflict UI exist in web/src/offline.js; physical transition/replay checks remain open |
+| M07 push and deep links | Android source implemented; provider/device acceptance pending | Scoped inbox actions, cold-start routing, token rotation, Keystore persistence/revocation and Firebase build configuration; actual FCM receipt and iOS remain open |
+| M08 offline sync | Scope/race hardening and Android Keystore source implemented; device acceptance pending | Tenant/user/campus/role/session isolation, authenticated AES-GCM, logout invalidation and guarded replay verified by focused unit tests; native/device and legacy pending-mutation review remain open |
 | M09 languages | Common navigation verified; domain review pending | English/Telugu/Hindi navigation unit test passed; full copy review remains open |
 | M10 security | Automated checks passed; independent/device assessment pending | Web 20 tests; backend SQLite 613 pass + 1 PostgreSQL-only skip; PostgreSQL 614/614. Live consent expiry/no-store, route/RBAC and pending-start invalidation verified; prior dependency audits retained |
 | M11 performance | Local API/database baseline verified; device profiling pending | SQLite/PostgreSQL concurrency and query-plan baselines recorded; device memory/startup/offline budgets remain open |
@@ -29,3 +29,5 @@ The earlier `mobile-final-summary.json` records the student/layout baseline;
 `mobile-fast-implementation-summary.json` records the latest quick checks.
 Keep provider checkout/delivery, physical hardware, native builds/signing and
 institution UAT open. Navigation checks alone do not establish feature parity.
+
+Latest push/offline follow-up: [implementation, verified results and terminal commands](docs/mobile-push-offline-acceptance.md). 65 web unit tests and build passed; native/API/provider/device/iOS acceptance remains open.

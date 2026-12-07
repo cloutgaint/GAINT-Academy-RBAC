@@ -34,7 +34,8 @@ import Operations from "./Operations";
 import AccessControl, { PermissionMatrix } from "./AccessControl";
 import RoleWorkflows from "./RoleWorkflows";
 import { session } from "../session.js";
-import { emitStatus, offlineStatus, resolveOfflineConflicts, syncOffline } from "../offline.js";
+import {stopPush, configurePush, consumePushNavigation} from "../push-registration.js";
+import { clearOfflineScope, emitStatus, offlineStatus, resolveOfflineConflicts, syncOffline } from "../offline.js";
 import { getLanguage, setLanguage, t } from "../i18n.js";
 
 const ParentTracking = lazy(() => import("./ParentTracking"));
@@ -56,6 +57,15 @@ function applyBranding(b) {
 export default function Shell({ user, onLogout, onUserChange }) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
+  useEffect(() => {
+    const open = () => {
+      const target = ["Notifications", "Messages", "Communication"].find(item => menu.includes(item));
+      if (target && consumePushNavigation()) { setActive(target); setMobileMenu(false); }
+    };
+    window.addEventListener("gaint:notification-open", open);
+    open();
+    return () => window.removeEventListener("gaint:notification-open", open);
+  }, [menu]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
   const [query, setQuery] = useState("");
@@ -148,14 +158,17 @@ export default function Shell({ user, onLogout, onUserChange }) {
     setSwitching(true);
     setScopeError("");
     try {
+      await stopPush();
       const { data } = await api.post("/api/v1/session/switch", {
         tenant_id: Number(tenant_id),
         ...(campus_id ? { campus_id: Number(campus_id) } : {}),
       });
+      await clearOfflineScope();
       const refresh = session.getRefreshToken?.();
       if (refresh && session.setTokens)
         await session.setTokens(data.access_token, refresh);
       else await session.setToken(data.access_token);
+      configurePush(data.user);
       onUserChange?.(data.user);
     } catch (e) {
       setScopeError(

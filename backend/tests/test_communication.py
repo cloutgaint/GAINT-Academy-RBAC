@@ -99,3 +99,42 @@ def test_callback_signature(monkeypatch):
         path="/api/v1/communication/callbacks/sms"
         assert c.post(path,content=raw,headers={"X-Timestamp":ts,"X-Signature":"bad"}).status_code==401
         assert c.post(path,content=raw,headers={"X-Timestamp":ts,"X-Signature":sig}).status_code==404
+
+def test_push_provider_payload_and_invalid_token_cleanup(monkeypatch):
+    """Provider adapter contract; real FCM/device receipt remains a separate gate."""
+    import sys
+    from types import SimpleNamespace
+    from app.communication_worker import deliver
+    from sqlalchemy import create_engine, select
+    from sqlalchemy.orm import Session
+    from app.database import Base
+    from app.models import PushSubscription
+    from app.communication import Preference
+
+    class UnregisteredError(Exception):
+        pass
+
+    submitted = []
+    def send(message):
+        submitted.append(message)
+        if message.token == "expired-token":
+            raise UnregisteredError()
+
+    messaging = SimpleNamespace(UnregisteredError=UnregisteredError, send=send,
+        Message=lambda **kw: SimpleNamespace(**kw), Notification=lambda **kw: SimpleNamespace(**kw))
+    monkeypatch.setitem(sys.modules, "firebase_admin", SimpleNamespace(_apps=[True], messaging=messaging))
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        db.add(Preference(tenant_id=1, user_id=7, push=True))
+        for tid, uid, token in [(1, 7, "valid-token"), (1, 7, "expired-token"), (2, 7, "other-tenant-token"), (1, 8, "other-user-token")]:
+            db.add(PushSubscription(tenant_id=tid, user_id=uid, device_token=token, platform="android", active=True))
+        db.commit()
+        result = deliver(db, SimpleNamespace(channel="push", tenant_id=1), SimpleNamespace(body="Private content"), SimpleNamespace(id=7))
+        assert result is None
+        assert {m.token for m in submitted} == {"valid-token", "expired-token"}
+        assert submitted[0].data == {"target": "inbox", "tenant_id": "1", "user_id": "7"}
+        assert "Private content" not in submitted[0].notification.body
+        assert not db.scalar(select(PushSubscription).where(PushSubscription.device_token == "expired-token")).active
+        assert db.scalar(select(PushSubscription).where(PushSubscription.device_token == "valid-token")).active
+    engine.dispose()

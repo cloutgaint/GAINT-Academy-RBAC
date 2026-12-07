@@ -24,7 +24,15 @@ def deliver(db,d,m,u):
         if not firebase_admin._apps:firebase_admin.initialize_app()
         tokens=list(db.scalars(select(PushSubscription.device_token).where(PushSubscription.tenant_id==d.tenant_id,PushSubscription.user_id==u.id,PushSubscription.active.is_(True),PushSubscription.platform=="android")))
         if not tokens:return "Skipped"
-        for token in tokens:messaging.send(messaging.Message(token=token,notification=messaging.Notification(title=subject,body=body)))
+        submitted=False
+        for token in tokens:
+            try:
+                messaging.send(messaging.Message(token=token,notification=messaging.Notification(title=subject,body=body),data={"target":"inbox","tenant_id":str(d.tenant_id),"user_id":str(u.id)}))
+                submitted=True
+            except messaging.UnregisteredError:
+                for subscription in db.scalars(select(PushSubscription).where(PushSubscription.device_token==token)):
+                    subscription.active=False
+        if not submitted:return "Skipped"
     elif d.channel=="sms":
         # Explicitly configured, verified destination mapping; never infer phone from profile.
         import json,urllib.request

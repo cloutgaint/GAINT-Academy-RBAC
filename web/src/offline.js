@@ -1,178 +1,202 @@
 const DB_NAME = "gaint-academy-offline-v1";
-const DB_VERSION = 1;
-let scope = null;
-
-const CACHEABLE = [
-  /^\/api\/v1\/(dashboard|navigation|notices|institutions(?:\/|$)|academic\/groups(?:\/|$)|records(?:\?|$)|communication\/inbox)/,
-];
-const QUEUEABLE = [
-  /^\/api\/v1\/academic\/groups\/\d+\/attendance$/,
-  /^\/api\/v1\/academic\/groups\/\d+\/items\/\d+\/submission$/,
-];
-
+let context = null;
+const CACHEABLE = /^\/api\/v1\/(?:dashboard|navigation|notices|institutions|academic\/groups|records|communication\/inbox)(?:\/|\?|$)/;
+const QUEUEABLE = /^\/api\/v1\/academic\/groups\/\d+\/(?:attendance|items\/\d+\/submission)$/;
+const encoder = new TextEncoder();
+function nativeCipher() {
+  const nativeBuild = import.meta.env?.VITE_NATIVE_APP === "true" || import.meta.env?.VITE_NATIVE_POC === "true";
+  if (!nativeBuild && !globalThis.Capacitor?.isNativePlatform?.()) return null;
+  const plugin = globalThis.Capacitor?.Plugins?.AcademySession;
+  if (!plugin?.encryptOffline || !plugin?.decryptOffline) throw new Error("Native offline secure storage unavailable");
+  return plugin;
+}
+const live = ctx => ctx && context === ctx && Boolean(ctx.token) && ctx.token === ctx.getToken();
+function requireLive(ctx) { if (!live(ctx)) throw new Error("Offline session changed"); }
 function openDb() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(DB_NAME, 1);
     request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains("cache")) db.createObjectStore("cache", { keyPath: "id" });
-      if (!db.objectStoreNames.contains("queue")) db.createObjectStore("queue", { keyPath: "id" });
-      if (!db.objectStoreNames.contains("keys")) db.createObjectStore("keys", { keyPath: "id" });
+      for (const name of ["cache", "queue", "keys"]) if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name, {keyPath: "id"});
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
 }
-
-async function transact(store, mode, action) {
+async function transact(store, mode, action, ctx) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(store, mode);
-    const result = action(tx.objectStore(store));
-    tx.oncomplete = () => { db.close(); resolve(result); };
-    tx.onerror = () => { db.close(); reject(tx.error); };
+    let tx;
+    try {
+      if (ctx) requireLive(ctx);
+      tx = db.transaction(store, mode);
+      const request = action(tx.objectStore(store));
+      tx.oncomplete = () => { db.close(); resolve(request?.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error("Offline transaction aborted")); };
+    } catch (error) { db.close(); reject(error); }
   });
 }
-
-async function key() {
-  if (!scope) throw new Error("Offline scope is unavailable");
-  const existing = await new Promise(async (resolve, reject) => {
-    try { const db = await openDb(); const request = db.transaction("keys").objectStore("keys").get(scope); request.onsuccess = () => { db.close(); resolve(request.result?.key); }; request.onerror = () => reject(request.error); } catch (e) { reject(e); }
-  });
-  if (existing) return existing;
-  const generated = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-  await transact("keys", "readwrite", (s) => s.put({ id: scope, key: generated }));
-  return generated;
+async function key(ctx) {
+  requireLive(ctx);
+  if (!ctx.key) ctx.key = (async () => {
+    const existing = await transact("keys", "readonly", s => s.get(ctx.id), ctx);
+    if (existing) return existing.key;
+    const generated = await crypto.subtle.generateKey({name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+    // A readwrite transaction also serializes key creation across app tabs.
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      try {
+        requireLive(ctx);
+        const tx = db.transaction("keys", "readwrite"), store = tx.objectStore("keys"), request = store.get(ctx.id);
+        let result;
+        request.onsuccess = () => { result = request.result?.key || generated; if (!request.result) store.put({id: ctx.id, key: result}); };
+        tx.oncomplete = () => { db.close(); resolve(result); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error("Offline key transaction aborted")); };
+      } catch (error) { db.close(); reject(error); }
+    });
+  })().catch(error => { ctx.key = null; throw error; });
+  return ctx.key;
 }
-
-async function encrypt(value) {
+async function encrypt(ctx, value, id) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const bytes = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(), new TextEncoder().encode(JSON.stringify(value)));
-  return { iv: Array.from(iv), data: Array.from(new Uint8Array(bytes)) };
+  const bytes = encoder.encode(JSON.stringify(value));
+  if (bytes.length > 2 * 1024 * 1024) throw new Error("Offline item exceeds storage limit");
+  const native = nativeCipher();
+  if (native) {
+    requireLive(ctx);
+    const cipher = await native.encryptOffline({value: JSON.stringify(value), record: id});
+    requireLive(ctx);
+    return {native: true, data: cipher.data};
+  }
+  const data = await crypto.subtle.encrypt({name: "AES-GCM", iv, additionalData: encoder.encode(id)}, await key(ctx), bytes);
+  requireLive(ctx);
+  return {iv: Array.from(iv), data: Array.from(new Uint8Array(data))};
 }
-
-async function decrypt(value) {
-  const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(value.iv) }, await key(), new Uint8Array(value.data));
+async function decrypt(ctx, cipher, id) {
+  const native = nativeCipher();
+  if (native) {
+    if (!cipher.native) throw new Error("Untrusted native offline record");
+    const result = await native.decryptOffline({data: cipher.data, record: id});
+    requireLive(ctx);
+    return JSON.parse(result.value);
+  }
+  if (cipher.native) throw new Error("Native offline record requires secure storage");
+  const bytes = await crypto.subtle.decrypt({name: "AES-GCM", iv: new Uint8Array(cipher.iv), additionalData: encoder.encode(id)}, await key(ctx), new Uint8Array(cipher.data));
+  requireLive(ctx);
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-
 function urlOf(config) {
   const params = new URLSearchParams(config.params || {}).toString();
   return `${config.url || ""}${params ? `?${params}` : ""}`;
 }
-
 export function configureOffline(user, getToken) {
-  scope = user ? `${user.tenant_id}:${user.id}` : null;
-  emitStatus();
+  const id = user ? `v2:${user.tenant_id}:${user.id}:${user.campus_id ?? ""}:${user.role}` : null;
+  if (context?.id !== id || context?.token !== getToken?.()) context = id ? {id, getToken, token: getToken(), key: null, syncing: null} : null;
+  emitStatus().catch(() => {});
 }
-
+export function refreshOfflineToken(expected, next) {
+  if (context?.token === expected && context.getToken() === next) context.token = next;
+}
+function authorized(config) {
+  return live(context) && config.headers?.Authorization === `Bearer ${context.getToken()}`;
+}
 export function canCache(config) {
-  return scope && String(config.method || "get").toLowerCase() === "get" && CACHEABLE.some((r) => r.test(config.url || ""));
+  return authorized(config) && String(config.method || "get").toLowerCase() === "get" && CACHEABLE.test(config.url || "");
 }
-
 export async function cacheResponse(config, data) {
   if (!canCache(config)) return;
-  const id = `${scope}:${urlOf(config)}`;
-  const cipher = await encrypt(data);
-  await transact("cache", "readwrite", (s) => s.put({ id, scope, savedAt: Date.now(), cipher }));
+  const ctx = context, id = `${ctx.id}:${urlOf(config)}`;
+  const cipher = await encrypt(ctx, data, id);
+  await transact("cache", "readwrite", s => s.put({id, scope: ctx.id, savedAt: Date.now(), cipher}), ctx);
 }
-
 export async function cachedResponse(config) {
   if (!canCache(config)) return null;
-  const id = `${scope}:${urlOf(config)}`;
-  const row = await new Promise(async (resolve, reject) => {
-    try {
-      const db = await openDb();
-      const request = db.transaction("cache").objectStore("cache").get(id);
-      request.onsuccess = () => { db.close(); resolve(request.result); };
-      request.onerror = () => { db.close(); reject(request.error); };
-    } catch (e) { reject(e); }
-  });
-  if (!row || row.scope !== scope) return null;
-  return { data: await decrypt(row.cipher), savedAt: row.savedAt };
+  const ctx = context, id = `${ctx.id}:${urlOf(config)}`;
+  const row = await transact("cache", "readonly", s => s.get(id), ctx);
+  if (!row || row.scope !== ctx.id || Date.now() - row.savedAt > 86400000) return null;
+  return {data: await decrypt(ctx, row.cipher, id), savedAt: row.savedAt};
 }
-
 export function canQueue(config) {
-  return scope && String(config.method || "").toLowerCase() === "post" && QUEUEABLE.some((r) => r.test(config.url || ""));
+  return authorized(config) && String(config.method || "").toLowerCase() === "post" && QUEUEABLE.test(config.url || "");
 }
-
 export async function queueRequest(config) {
-  if (!canQueue(config)) return null;
-  const id = `${scope}:${crypto.randomUUID()}`;
-  const payload = {
-    method: String(config.method).toLowerCase(), url: config.url, data: config.data,
-    headers: { "Idempotency-Key": id }, createdAt: Date.now(), attempts: 0,
-  };
-  const cipher = await encrypt(payload);
-  await transact("queue", "readwrite", (s) => s.put({ id, scope, status: "Pending", cipher }));
+  if (!canQueue(config)) throw new Error("Request cannot be queued in this session");
+  const ctx = context, id = `${ctx.id}:${crypto.randomUUID()}`;
+  const payload = {method: "post", url: config.url, data: config.data, headers: {"Idempotency-Key": id}, createdAt: Date.now(), attempts: 0};
+  const cipher = await encrypt(ctx, payload, id);
+  await transact("queue", "readwrite", s => s.put({id, scope: ctx.id, status: "Pending", cipher}), ctx);
   await emitStatus();
   return id;
 }
-
-async function queueRows() {
-  if (!scope) return [];
-  const rows = await new Promise(async (resolve, reject) => {
-    try {
-      const db = await openDb();
-      const request = db.transaction("queue").objectStore("queue").getAll();
-      request.onsuccess = () => { db.close(); resolve(request.result || []); };
-      request.onerror = () => { db.close(); reject(request.error); };
-    } catch (e) { reject(e); }
-  });
-  return rows.filter((x) => x.scope === scope);
+async function queueRows(ctx = context) {
+  if (!live(ctx)) return [];
+  const rows = await transact("queue", "readonly", s => s.getAll(), ctx);
+  requireLive(ctx);
+  return rows.filter(row => row.scope === ctx.id);
 }
-
 export async function syncOffline(send) {
-  if (!scope || !navigator.onLine) return;
-  for (const row of await queueRows()) {
-    if (row.status === "Conflict") continue;
-    try {
-      const request = await decrypt(row.cipher);
-      await send({ ...request, _offlineReplay: true });
-      await transact("queue", "readwrite", (s) => s.delete(row.id));
-    } catch (error) {
-      const conflict = error?.response?.status === 409 || error?.response?.status === 422;
-      let request;
-      try { request = await decrypt(row.cipher); } catch { request = {}; }
-      request.attempts = (request.attempts || 0) + 1;
-      const cipher = await encrypt(request);
-      await transact("queue", "readwrite", (s) => s.put({ ...row, status: conflict ? "Conflict" : "Failed", cipher }));
-      if (!error?.response) break;
-    }
-  }
-  await emitStatus();
-}
-
-export async function clearOfflineScope() {
-  if (!scope) return;
-  for (const store of ["cache", "queue"]) {
-    const rows = store === "queue" ? await queueRows() : await new Promise(async (resolve, reject) => {
+  const ctx = context;
+  if (!live(ctx) || !navigator.onLine) return;
+  if (ctx.syncing) return ctx.syncing;
+  ctx.syncing = (async () => {
+    for (const row of await queueRows(ctx)) {
+      if (row.status === "Conflict") continue;
+      requireLive(ctx);
+      const request = await decrypt(ctx, row.cipher, row.id);
+      if (Date.now() - request.createdAt > 7 * 86400000) {
+        await transact("queue", "readwrite", s => s.put({...row, status: "Conflict"}), ctx);
+        continue;
+      }
       try {
-        const db = await openDb(); const request = db.transaction(store).objectStore(store).getAll();
-        request.onsuccess = () => { db.close(); resolve(request.result || []); }; request.onerror = () => reject(request.error);
-      } catch (e) { reject(e); }
-    });
-    await transact(store, "readwrite", (s) => rows.filter((x) => x.scope === scope).forEach((x) => s.delete(x.id)));
-  }
-  await transact("keys", "readwrite", (s) => s.delete(scope));
-  scope = null;
+        requireLive(ctx);
+        // The API interceptor verifies this guard immediately before attaching credentials.
+        await send({...request, _offlineReplay: true, _offlineGuard: () => requireLive(ctx)});
+        await transact("queue", "readwrite", s => s.delete(row.id), ctx);
+      } catch (error) {
+        requireLive(ctx);
+        const status = error?.response?.status;
+        const conflict = [401, 403, 409, 422].includes(status);
+        request.attempts++;
+        const cipher = await encrypt(ctx, request, row.id);
+        await transact("queue", "readwrite", s => s.put({...row, status: conflict ? "Conflict" : "Failed", cipher}), ctx);
+        if (!error?.response || status === 401 || status === 403) break;
+      }
+    }
+    await emitStatus();
+  })();
+  try { await ctx.syncing; } finally { ctx.syncing = null; }
+}
+export async function clearOfflineScope() {
+  const ctx = context;
+  context = null; // Invalidate pending crypto/replay operations before any await.
+  if (!ctx) return;
+  const userPrefix = ctx.id.split(":").slice(0, 3).join(":") + ":";
+  const legacyScope = ctx.id.split(":").slice(1, 3).join(":");
+  const db = await openDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(["cache", "queue", "keys"], "readwrite");
+    for (const name of ["cache", "queue"]) {
+      const store = tx.objectStore(name), cursor = store.openCursor();
+      cursor.onsuccess = () => { const item = cursor.result; if (item) { if (item.value.scope?.startsWith(userPrefix) || item.value.scope === legacyScope) item.delete(); item.continue(); } };
+    }
+    const keys = tx.objectStore("keys").openCursor();
+    keys.onsuccess = () => { const item = keys.result; if (item) { if (item.key.startsWith(userPrefix) || item.key === legacyScope) item.delete(); item.continue(); } };
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error("Offline clear failed")); };
+  });
   await emitStatus();
 }
-
 export async function resolveOfflineConflicts(strategy = "server") {
-  const rows = await queueRows();
-  for (const row of rows.filter((x) => x.status === "Conflict")) {
-    if (strategy === "retry") await transact("queue", "readwrite", (s) => s.put({ ...row, status: "Pending" }));
-    else await transact("queue", "readwrite", (s) => s.delete(row.id));
+  if (!["server", "retry"].includes(strategy)) throw new Error("Invalid conflict strategy");
+  const ctx = context;
+  for (const row of (await queueRows(ctx)).filter(row => row.status === "Conflict")) {
+    await transact("queue", "readwrite", s => strategy === "retry" ? s.put({...row, status: "Pending"}) : s.delete(row.id), ctx);
   }
   await emitStatus();
 }
-
 export async function offlineStatus() {
-  const rows = await queueRows().catch(() => []);
-  return { online: navigator.onLine, pending: rows.filter((x) => x.status !== "Conflict").length, conflicts: rows.filter((x) => x.status === "Conflict").length };
+  const rows = await queueRows();
+  return {online: navigator.onLine, pending: rows.filter(row => row.status !== "Conflict").length, conflicts: rows.filter(row => row.status === "Conflict").length};
 }
-
 export async function emitStatus() {
-  window.dispatchEvent(new CustomEvent("gaint:offline-status", { detail: await offlineStatus() }));
+  window.dispatchEvent(new CustomEvent("gaint:offline-status", {detail: await offlineStatus()}));
 }

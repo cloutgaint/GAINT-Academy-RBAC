@@ -28,3 +28,5 @@ College and University. Read docs/phase22-23-acceptance.md and final.xml artifac
 intermediate failing reports are remediation history, not final status. Stay on
 main, preserve concurrent changes, and do not deploy. Overall acceptance remains
 open until those requirements are implemented and evidenced.
+
+Push/offline follow-up (2026-12-07): 65 web unit tests and build passed. Android push lifecycle, authenticated inbox deep links, scoped offline replay and Keystore encryption source added. Native/API/provider/iOS acceptance stays open; resume with docs/mobile-push-offline-acceptance.md commands. No deployment.

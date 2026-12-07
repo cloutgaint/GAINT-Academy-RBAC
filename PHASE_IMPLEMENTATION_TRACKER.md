@@ -33,3 +33,5 @@ Latest mobile bus/QR/native-download source changes and quick checks are in
 [the terminal testing handoff](docs/mobile-bus-qr-downloads.md). Latest full API,
 APK and browser regression are pending user execution; the earlier full results
 above must not be applied to later source changes.
+
+Latest M07/M08 follow-up: Android push/deep-link lifecycle and scoped offline/Keystore source implemented; 65 web unit tests and build passed. Full native compilation, new backend provider test, actual FCM receipt, physical Keystore validation and iOS remain pending. See [acceptance handoff](docs/mobile-push-offline-acceptance.md); Phase 22-23 is not complete.

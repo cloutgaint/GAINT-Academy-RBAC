@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory=$true)][string]$ApiOrigin,
     [string]$Python = 'python',
     [string]$JavaHome = $env:JAVA_HOME,
-    [string]$AndroidSdk = $env:ANDROID_HOME
+    [string]$AndroidSdk = $env:ANDROID_HOME,
+    [string]$GoogleServicesJson
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
@@ -30,6 +31,15 @@ try{
     try{
         Run 'npm.cmd' @('ci')
         if(-not(Test-Path -LiteralPath "$build/android")){Run 'npx.cmd' @('--no-install','cap','add','android')}
+        if ($GoogleServicesJson) {
+            $firebase = Get-Content -LiteralPath $GoogleServicesJson -Raw | ConvertFrom-Json
+            $packages = @($firebase.client | ForEach-Object { $_.client_info.android_client_info.package_name })
+            $appId = (Get-Content -LiteralPath "$root/native-app/capacitor.config.json" -Raw | ConvertFrom-Json).appId
+            if (-not $firebase.project_info.project_id -or $appId -notin $packages) { throw 'Firebase configuration must include the GAINT Android application ID.' }
+            Copy-Item -LiteralPath $GoogleServicesJson -Destination "$build/android/app/google-services.json" -Force
+        } elseif (-not (Test-Path -LiteralPath "$build/android/app/google-services.json")) {
+            Write-Warning 'Firebase configuration is absent: APK build cannot verify push delivery. Supply -GoogleServicesJson for push acceptance.'
+        }
         Run $Python @("$root/scripts/android-release-config.py",$build,"$root/native-app/release.json")
         Run $Python @("$root/scripts/android-background-config.py",$build,$env:VITE_API_URL)
         Run $Python @("$root/scripts/android-assets.py","$build/android/app/src/main/res","$root/mobile/assets/icon.png","$root/mobile/assets/adaptive-icon.png")

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "branch": "main",
+  "deployed_server_modified": false,
+  "web_unit": {
+    "passed": 65,
+    "failed": 0,
+    "skipped": 0,
+    "new_push_offline_cases": 24
+  },
+  "web_build": "passed",
+  "python_syntax_files": 2,
+  "powershell_parse": "passed",
+  "focused_java_compile": {
+    "status": "failed_dependency_resolution",
+    "errors": 2,
+    "dependency": "AcademyDownloadsPlugin prior compiled output missing"
+  },
+  "backend_push_adapter_test": "pending Python 3.12 environment",
+  "full_regressions": "terminal handoff requested; historical passes not reapplied",
+  "native_apk_lint": "pending JDK 21/full dependency build",
+  "real_push_and_android_keystore": "blocked on provider configuration, native build and physical handset",
+  "ios": "pending native implementation, macOS, APNs/signing and device validation",
+  "overall_acceptance": "open"
+}

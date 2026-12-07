@@ -1,6 +1,6 @@
 import axios from "axios";
 import { session } from "./session.js";
-import { cacheResponse, cachedResponse, canQueue, queueRequest, syncOffline } from "./offline.js";
+import { cacheResponse, cachedResponse, canQueue, queueRequest, syncOffline, refreshOfflineToken } from "./offline.js";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000",
@@ -11,6 +11,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  config._offlineGuard?.();
   const token = session.getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -37,7 +38,9 @@ api.interceptors.response.use(
       if(refreshToken){
         try{
           const {data}=await axios.post(`${api.defaults.baseURL}/api/v1/auth/refresh`,{refresh_token:refreshToken},{timeout:15000});
+          if (session.getToken() !== expected) throw new Error("Session changed during refresh");
           await session.setTokens(data.access_token,data.refresh_token);
+          refreshOfflineToken(expected, data.access_token);
           request.headers.Authorization=`Bearer ${data.access_token}`;
           return api(request);
         }catch{}

@@ -1,4 +1,4 @@
-import {stopPush} from "./push-registration.js";
+import {stopPush, configurePush, initializePush} from "./push-registration.js";
 import {backgroundTracking} from "./background-tracking.js";
 import React, { useEffect, useState } from "react";
 import { api } from "./api";
@@ -40,8 +40,8 @@ export default function App() {
       // Clear local credentials first so leaving the page mid-request cannot keep the session alive.
       const refreshToken = session.getRefreshToken?.();
       await stopPush().catch(()=>{});
-      await clearOfflineScope();
-      await session.clearToken();
+      try { await clearOfflineScope(); }
+      finally { await session.clearToken(); configurePush(null); }
       if (refreshToken)
         await api
           .post("/api/v1/auth/logout", { refresh_token: refreshToken })
@@ -54,9 +54,13 @@ export default function App() {
   }
   useEffect(() => {
     const expired = () => {
+      configurePush(null);
+      clearOfflineScope().catch(() => {});
       setUser(null);
     };
     const storageError = () => {
+      configurePush(null);
+      clearOfflineScope().catch(() => {});
       setUser(null);
       setError(
         "Secure session removal failed. Clear the saved session before signing in.",
@@ -64,6 +68,7 @@ export default function App() {
     };
     window.addEventListener("gaint:session-expired", expired);
     window.addEventListener("gaint:session-storage-error", storageError);
+    initializePush().catch(() => {});
     restore();
     return () => {
       window.removeEventListener("gaint:session-expired", expired);
@@ -71,8 +76,9 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    if (user) configureOffline(user, () => session.getToken());
-  }, [user?.id, user?.tenant_id]);
+    configureOffline(user, () => session.getToken());
+    configurePush(user);
+  }, [user?.id, user?.tenant_id, user?.campus_id, user?.role]);
   if (loading) return <div className="center">Loading GAINT Academy...</div>;
   if (error)
     return (

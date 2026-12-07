@@ -1,5 +1,10 @@
 # Verification and testing report
 
+## Latest push/offline follow-up: 2026-12-07
+
+65 web unit tests passed (0 failed, 0 skipped), including 24 new push/offline cases; production build, two Python syntax parses and PowerShell parsing passed. A focused Java compile failed to resolve the prior download plugin dependency; full APK/lint is pending. New backend provider-adapter test awaits Python 3.12. FCM/device/Keystore and iOS acceptance remain open. See [results and commands](mobile-push-offline-acceptance.md). Earlier totals below are historical snapshots.
+
+
 ## Latest bus/QR/download implementation handoff
 
 Latest quick checks passed: **41 web unit tests**, production web build,

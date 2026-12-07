@@ -74,4 +74,50 @@ public class AcademySessionPlugin extends Plugin {
             call.resolve();
         }catch(Exception e){call.reject("Secure session removal failed");}
     }
+    @PluginMethod public synchronized void savePush(PluginCall call){
+        try {
+            JSObject value=call.getObject("value");
+            if(value==null||value.toString().length()>2048) throw new IllegalArgumentException();
+            if(!prefs().edit().putString("push_ciphertext",encrypt(value.toString())).commit()) throw new IllegalStateException();
+            call.resolve();
+        }catch(Exception e){call.reject("Secure push storage failed");}
+    }
+    @PluginMethod public synchronized void readPush(PluginCall call){
+        try {
+            JSObject result=new JSObject();
+            String value=prefs().getString("push_ciphertext",null);
+            if(value!=null) result.put("value",new JSObject(decrypt(value)));
+            call.resolve(result);
+        }catch(Exception e){call.reject("Secure push restore failed");}
+    }
+    @PluginMethod public synchronized void clearPush(PluginCall call){
+        if(prefs().edit().remove("push_ciphertext").commit()) call.resolve();
+        else call.reject("Secure push removal failed");
+    }
+    // The encryption key stays in Android Keystore; record identity is authenticated.
+    @PluginMethod public synchronized void encryptOffline(PluginCall call){
+        try {
+            String value=call.getString("value"),record=call.getString("record");
+            if(value==null||value.length()>2097152||record==null||record.length()>4096) throw new IllegalArgumentException();
+            Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE,key(true));
+            cipher.updateAAD(record.getBytes(StandardCharsets.UTF_8));
+            JSObject result=new JSObject();
+            result.put("data",Base64.encodeToString(cipher.getIV(),Base64.NO_WRAP)+":"+Base64.encodeToString(cipher.doFinal(value.getBytes(StandardCharsets.UTF_8)),Base64.NO_WRAP));
+            call.resolve(result);
+        }catch(Exception e){call.reject("Offline encryption failed");}
+    }
+    @PluginMethod public synchronized void decryptOffline(PluginCall call){
+        try {
+            String value=call.getString("data"),record=call.getString("record");
+            if(value==null||value.length()>12582912||record==null||record.length()>4096) throw new IllegalArgumentException();
+            String[] parts=value.split(":",2);
+            Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Base64.decode(parts[0],Base64.NO_WRAP)));
+            cipher.updateAAD(record.getBytes(StandardCharsets.UTF_8));
+            JSObject result=new JSObject();
+            result.put("value",new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8));
+            call.resolve(result);
+        }catch(Exception e){call.reject("Offline decryption failed");}
+    }
 }

@@ -7,7 +7,8 @@ export default function Communication({user}){
  const can=["Institution Admin","Teacher","Parent / Guardian"].includes(user.role);
  async function load(){try{const [i,p]=await Promise.all([api.get(root+"/inbox"),api.get(root+"/preferences")]);I(i.data);F(p.data);if(can){const [r,s]=await Promise.all([api.get(root+"/recipients"),api.get(root+"/sent")]);P(r.data);S(s.data)}}catch{M("Unable to load communication records")}}
  useEffect(()=>{load()},[user.id,user.tenant_id,user.campus_id]);
- async function act(fn){Q(true);try{await fn();await load();M("Saved successfully")}catch(e){M(typeof e.response?.data?.detail==="string"?e.response.data.detail:"Request failed")}finally{Q(false)}}
+ useEffect(()=>{const refresh=()=>load();window.addEventListener("gaint:notification-open",refresh);window.addEventListener("gaint:notification-received",refresh);return()=>{window.removeEventListener("gaint:notification-open",refresh);window.removeEventListener("gaint:notification-received",refresh)}},[user.id,user.tenant_id,user.campus_id]);
+ async function act(fn){Q(true);try{await fn();await load();M("Saved successfully")}catch(e){M(typeof e.response?.data?.detail==="string"?e.response.data.detail:e.message||"Request failed")}finally{Q(false)}}
  const toggle=(xs,x)=>xs.includes(x)?xs.filter(y=>y!==x):[...xs,x];
  return <section className="panel"><h1>Communication centre</h1><p role="status">{msg}</p><button onClick={load}>Refresh</button>
  <h2>Inbox</h2>{!inbox.length&&<p>No messages</p>}{inbox.map(x=><article key={x.id} className="rounded-xl border p-3 my-2"><strong>{x.title}</strong><p className="whitespace-pre-wrap">{x.body}</p><small>{new Date(x.scheduled_at).toLocaleString()}</small>{!x.read&&<button disabled={busy} onClick={()=>act(()=>api.put(root+"/inbox/"+x.id+"/read"))}>Mark as read</button>}</article>)}
