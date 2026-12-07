@@ -12,7 +12,7 @@ ROLE_MENUS = {
         "Learning Materials", "Communication", "Parent-Teacher Meetings", "Events", "Leave",
     ],
     "Student": [
-        "Dashboard", "My Profile", "Timetable", "Attendance", "Courses",
+        "Dashboard", "My Profile", "Timetable", "Attendance", "Courses", "Learning Materials",
         "Homework", "Assignments", "Exams", "Online Exams", "Results", "Fees", "Transport",
         "Library", "Events", "Grievance", "Notifications", "My Safety",
     ],
@@ -90,6 +90,7 @@ PAGE_POLICY = {
         "Timetable": {"view"},
         "Attendance": {"view"},
         "Courses": {"view"},
+        "Learning Materials": {"view"},
         "Homework": {"view", "submit"},
         "Assignments": {"view", "submit"},
         "Exams": {"view"},
