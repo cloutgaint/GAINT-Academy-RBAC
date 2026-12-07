@@ -107,3 +107,27 @@ def test_private_messaging_ptm_notifications_and_scope(role_scenario):
     registered = client.post("/api/v1/push-subscriptions", headers=h["parent"], json={"platform": "android", "device_token": token})
     assert registered.status_code == 201
     assert client.delete(f"/api/v1/push-subscriptions/{registered.json()['id']}", headers=h["parent"]).json()["active"] is False
+
+
+def test_concurrent_exam_submission(role_scenario):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    client, h, users, gid = role_scenario
+    exam = client.post("/api/v1/workflows/ONLINE_EXAM", headers=h["teacher"], json={
+        "title": "Concurrent quiz", "group_id": gid, "status": "Published",
+        "data": {"questions": [{"prompt": "2+2", "choices": ["3", "4"], "correct_answer": "4"}]}
+    })
+    assert exam.status_code == 201, exam.text
+    exam_id = exam.json()["id"]
+    barrier = Barrier(2)
+    def submit():
+        barrier.wait(timeout=10)
+        return client.post("/api/v1/workflows/EXAM_ATTEMPT", headers=h["student"], json={
+            "title": "Concurrent submission", "data": {"exam_id": exam_id, "answers": ["4"]}
+        })
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: submit(), range(2)))
+    assert sorted(r.status_code for r in responses) == [201, 409], [r.text for r in responses]
+    attempts = client.get("/api/v1/workflows/EXAM_ATTEMPT", headers=h["student"])
+    assert attempts.status_code == 200
+    assert len([row for row in attempts.json() if row["data"]["exam_id"] == exam_id]) == 1
