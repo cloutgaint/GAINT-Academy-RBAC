@@ -84,16 +84,16 @@ def attendance(gid:int,p:AttendanceIn,user:User=Depends(require_op("academic.att
     if p.day>date.today():raise HTTPException(422,"Future attendance not allowed")
     if idempotency_key and "expected_status" not in p.model_fields_set:raise HTTPException(422,"Attendance sync requires the last observed server status")
     fingerprint=hashlib.sha256(json.dumps({"group":gid,**p.model_dump(mode="json",exclude={"expected_revision"} if "expected_revision" not in p.model_fields_set else set())},sort_keys=True).encode()).hexdigest()
+    # Serialize both online and offline attendance writers for this group.
+    db.scalar(select(AcademicGroup).where(AcademicGroup.id==gid,AcademicGroup.tenant_id==user.tenant_id).with_for_update())
     if idempotency_key:
-        # Serialize attendance writers for this group; SQLite also uses the conditional update below.
-        db.scalar(select(AcademicGroup).where(AcademicGroup.id==gid,AcademicGroup.tenant_id==user.tenant_id).with_for_update())
         receipt=db.scalar(select(AttendanceSyncReceipt).where(AttendanceSyncReceipt.tenant_id==user.tenant_id,AttendanceSyncReceipt.user_id==user.id,AttendanceSyncReceipt.request_key==idempotency_key))
         if receipt:
             if receipt.fingerprint!=fingerprint:raise HTTPException(409,"Attendance request key was already used for different data")
             return json.loads(receipt.response_json)
     day=p.day.isoformat()
     from .models import StudentLeave
-    approved_leave=db.scalar(select(StudentLeave.id).where(StudentLeave.tenant_id==user.tenant_id,StudentLeave.student_id==p.student_id,StudentLeave.status=="Approved",StudentLeave.start_day<=day,StudentLeave.end_day>=day))
+    approved_leave=db.scalar(select(StudentLeave.id).where(StudentLeave.tenant_id==user.tenant_id,StudentLeave.student_id==p.student_id,StudentLeave.status=="Approved",StudentLeave.start_day<=day,StudentLeave.end_day>=day).limit(1))
     status="Excused" if approved_leave else p.status
     row=db.scalar(select(AttendanceEntry).where(AttendanceEntry.tenant_id==user.tenant_id,AttendanceEntry.group_id==gid,AttendanceEntry.student_id==p.student_id,AttendanceEntry.day==day))
     if "expected_status" in p.model_fields_set and (row.status if row else None)!=p.expected_status:raise HTTPException(409,"Attendance changed on the server. Review the latest record before submitting again")
@@ -128,7 +128,7 @@ def read_attendance(gid:int,user:User=Depends(require_op("academic.attendance.re
         st=st.where(AttendanceEntry.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
     if student_id is not None:st=st.where(AttendanceEntry.student_id==student_id)
     if day is not None:st=st.where(AttendanceEntry.day==day.isoformat())
-    return [{"student_id":a.student_id,"day":a.day,"status":a.status,"revision":a.revision} for a in db.scalars(st.order_by(AttendanceEntry.day.desc()).limit(500)).all()]
+    return [{"student_id":a.student_id,"day":a.day,"status":a.status,"revision":a.revision} for a in db.scalars(st.order_by(AttendanceEntry.day.desc(),AttendanceEntry.student_id,AttendanceEntry.id).limit(500)).all()]
 
 from .models import AcademicItem
 
@@ -217,7 +217,7 @@ def results(gid:int,user:User=Depends(require_op("academic.read")),db:Session=De
     if user.role=="Student":st=st.where(AcademicSubmission.student_id==user.id)
     elif user.role=="Parent / Guardian":
         st=st.where(AcademicSubmission.student_id.in_(select(ParentStudentLink.student_user_id).join(User,User.id==ParentStudentLink.student_user_id).where(ParentStudentLink.parent_user_id==user.id,ParentStudentLink.tenant_id==user.tenant_id,User.tenant_id==user.tenant_id,User.role=="Student",User.is_active.is_(True))))
-    return [{"student_id":r.student_id,"title":i.title,"subject":i.subject,"kind":i.kind,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in db.execute(st.order_by(AcademicItem.day.desc()).limit(500)).all()]
+    return [{"student_id":r.student_id,"title":i.title,"subject":i.subject,"kind":i.kind,"day":i.day,"marks":r.marks,"feedback":r.feedback} for r,i in db.execute(st.order_by(AcademicItem.day.desc(),AcademicItem.id.desc(),AcademicSubmission.student_id).limit(500)).all()]
 
 from .models import StudentLeave, AcademicSubject, AcademicCourse, AdmissionApplication, TimetableSlot
 from sqlalchemy import update, or_
