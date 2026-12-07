@@ -38,10 +38,10 @@ def role_scenario():
 def test_admin_operational_workflows(role_scenario):
     client, h, users, gid = role_scenario
     samples = {
-        "HOSTEL": {"title": "Room A-12", "subject_user_id": users["student"][0], "data": {"building": "A", "room": "12"}},
-        "ASSET": {"title": "Projector", "data": {"asset_tag": "AST-1", "quantity": 1}},
-        "VISITOR": {"title": "Guest visit", "data": {"phone": "9999999999", "purpose": "Meeting"}},
-        "HEALTH": {"title": "Annual screening", "subject_user_id": users["student"][0], "data": {"summary": "Fit"}},
+        "HOSTEL": {"title": "Room A-12", "subject_user_id": users["student"][0], "data": {"building": "A", "room": "12", "bed": "1"}},
+        "ASSET": {"title": "Projector", "data": {"asset_code": "AST-1", "category": "Equipment", "condition": "Good", "quantity": 1}},
+        "VISITOR": {"title": "Guest visit", "data": {"phone": "9999999999", "purpose": "Meeting", "visitor_name": "Test visitor", "host": "Office", "check_in": "2026-01-01T10:00:00"}},
+        "HEALTH": {"title": "Annual screening", "subject_user_id": users["student"][0], "data": {"summary": "Fit", "visit_date": "2026-01-01", "symptoms": "None", "care": "Screening"}},
         "TRANSPORT": {"title": "Route A", "data": {"vehicle": "BUS-1", "latitude": 16.5, "longitude": 80.6}},
         "EVENT": {"title": "Science day", "starts_at": "2027-01-10T10:00", "ends_at": "2027-01-10T16:00"},
         "REPORT": {"title": "Monthly governance report", "data": {"period": "2026-12"}},
