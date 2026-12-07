@@ -3,7 +3,7 @@ import hashlib,secrets,os
 from datetime import datetime,timedelta,timezone,date
 from io import BytesIO
 from typing import Literal
-from fastapi import APIRouter,Depends,HTTPException,UploadFile,File,Form
+from fastapi import APIRouter,Depends,HTTPException,UploadFile,File,Form,Query
 from fastapi.responses import Response
 from sqlalchemy import select,String,LargeBinary
 from sqlalchemy.orm import Mapped,mapped_column
@@ -74,8 +74,16 @@ def meta(d,db):
     m=db.get(DocumentMetadata,d.id)
     return {"id":d.id,"owner_id":d.owner_id,"mime":d.mime,"status":d.status,"created_at":d.created_at,"category":m.category if m else "Other","expires_on":m.expires_on if m else None,"expired":bool(m and m.expires_on and m.expires_on<date.today().isoformat())}
 @router.get("/documents")
-def listing(u=Depends(require_op("documents.read")),db=Depends(get_db)):
-    return [meta(d,db) for d in db.scalars(scope(u).order_by(Document.id.desc()).limit(100))]
+def listing(u=Depends(require_op("documents.read")),db=Depends(get_db),offset:int=Query(0,ge=0),limit:int=Query(100,ge=1,le=100),category:Literal["Identity","Academic","Employment","Other","Certificate"]|None=None,status:Literal["Pending","Approved","Rejected","Revoked"]|None=None,reference:int|None=Query(None,ge=1),owner_id:int|None=Query(None,ge=1)):
+    q=scope(u)
+    if category=="Other":
+        q=q.outerjoin(DocumentMetadata,DocumentMetadata.document_id==Document.id).where((DocumentMetadata.category=="Other") | (DocumentMetadata.document_id.is_(None)))
+    elif category:
+        q=q.join(DocumentMetadata,DocumentMetadata.document_id==Document.id).where(DocumentMetadata.category==category)
+    if status:q=q.where(Document.status==status)
+    if reference:q=q.where(Document.id==reference)
+    if owner_id:q=q.where(Document.owner_id==owner_id)
+    return [meta(d,db) for d in db.scalars(q.order_by(Document.id.desc()).offset(offset).limit(limit))]
 @router.post("/documents",status_code=201)
 async def upload(upload:UploadFile=File(...),category:Literal["Identity","Academic","Employment","Other"]=Form("Other"),expires_on:date|None=Form(None),u=Depends(require_op("documents.submit")),db=Depends(get_db)):
     data=await upload.read(5*1024*1024+1)
