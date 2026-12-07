@@ -4,7 +4,7 @@ import Capacitor
 import UIKit
 
 @objc(AcademyTrackingPlugin)
-public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate {
+public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate, URLSessionTaskDelegate {
     public let identifier = "AcademyTrackingPlugin"
     public let jsName = "AcademyTracking"
     public let pluginMethods = [
@@ -19,6 +19,14 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
     private var expiry: DispatchWorkItem?
     private var latestFix: CLLocation?
     private var pending: CAPPluginCall?
+    private var task: URLSessionDataTask?
+    private var sessionToken: String?
+    private var context = ""
+    private var origin: URL?
+    private var lastSent: TimeInterval = -1000
+    private var interval: Double = 30
+    private var generation = UUID()
+    private lazy var network = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
     public override func load() {
         DispatchQueue.main.async {
             self.manager.delegate = self
@@ -40,9 +48,32 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
                   ["TRANSPORT", "SCHOOL_HOURS", "FIELD_TRIP"].contains(context) else {
                 call.reject("Invalid tracking session or consent"); return
             }
-            // Do not collect coordinates until server policy and upload integration
-            // are installed. Permission preparation alone is not authorization.
-            call.reject("iOS tracking server authorization is not configured")
+            guard let raw = Bundle.main.object(forInfoDictionaryKey: "AcademyAPIOrigin") as? String,
+                  let url = URL(string: raw), url.scheme == "https", url.host != nil,
+                  url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
+                  ["", "/"].contains(url.path), !token.contains("\\r"), !token.contains("\\n") else {
+                call.reject("Trusted API origin required"); return
+            }
+            guard self.manager.authorizationStatus == .authorizedAlways else {
+                self.manager.requestAlwaysAuthorization()
+                call.reject("Allow background location in Settings, then start again"); return
+            }
+            self.origin = url
+            self.sessionToken = token
+            self.context = context
+            self.pending = call
+            self.state = "authorizing"
+            self.request("api/v1/location/tracking-policy", body: nil) { policy in
+                guard let policy = policy, policy["student_id"] as? Int == student,
+                      policy["tenant_id"] as? Int == tenant,
+                      let seconds = policy["max_session_seconds"] as? Int, seconds > 0,
+                      let contexts = policy["contexts"] as? [String], contexts.contains(context) else {
+                    self.end("Tracking authorization denied"); return
+                }
+                self.interval = Double(max(30, policy["min_interval_seconds"] as? Int ?? 30))
+                self.beginAuthorizedTracking(seconds: seconds)
+                if self.state == "sharing" { self.pending?.resolve(["state": "sharing"]); self.pending = nil }
+            }
         }
     }
     // Called only after a verified server policy, never directly from JavaScript.
@@ -61,6 +92,10 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
         DispatchQueue.main.asyncAfter(deadline: .now() + Double(min(seconds, 3600)), execute: work)
     }
     private func end(_ message: String) {
+        generation = UUID()
+        task?.cancel()
+        task = nil
+        sessionToken = nil
         expiry?.cancel()
         expiry = nil
         manager.stopUpdatingLocation()
@@ -87,9 +122,42 @@ public class AcademyTrackingPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManag
         guard let fix = locations.last, CLLocationCoordinate2DIsValid(fix.coordinate),
               fix.horizontalAccuracy >= 0, fix.horizontalAccuracy <= 100,
               abs(fix.timestamp.timeIntervalSinceNow) <= 30 else { return }
-        latestFix = fix
+        guard task == nil, ProcessInfo.processInfo.systemUptime - lastSent >= interval else { return }
+        lastSent = ProcessInfo.processInfo.systemUptime
+        request("api/v1/location/update", body: ["latitude": fix.coordinate.latitude, "longitude": fix.coordinate.longitude, "accuracy": fix.horizontalAccuracy, "source": "IOS_BACKGROUND", "tracking_context": context, "status": "ACTIVE"]) { result in
+            if result == nil { self.end("Location upload or authorization failed") }
+        }
     }
     public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         end("Location services unavailable")
+    }
+    private func request(_ path: String, body: [String: Any]?, completion: @escaping ([String: Any]?) -> Void) {
+        guard let origin = origin, let token = sessionToken else { completion(nil); return }
+        var request = URLRequest(url: origin.appendingPathComponent(path))
+        request.timeoutInterval = 10
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        if let body = body {
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        }
+        let epoch = generation
+        task = network.dataTask(with: request) { [weak self] data, response, error in
+            DispatchQueue.main.async {
+                guard let self = self, self.generation == epoch else { return }
+                self.task = nil
+                guard error == nil, let http = response as? HTTPURLResponse,
+                      [200, 201].contains(http.statusCode), let data = data, data.count <= 16384,
+                      let result = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                    completion(nil); return
+                }
+                completion(result)
+            }
+        }
+        task?.resume()
+    }
+    public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 }
