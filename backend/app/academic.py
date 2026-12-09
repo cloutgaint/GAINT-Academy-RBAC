@@ -555,3 +555,27 @@ def report_card_pdf(gid:int,student_id:int,user:User=Depends(require_op("academi
     story=[Paragraph(escape(card["institution"]),styles["Title"]),Paragraph("Academic report card",styles["Heading2"]),p(card["student_name"]+" | "+card["group"]+" | "+card["academic_year"]+" | "+card["term"]),Spacer(1,12),table,Spacer(1,12),p(f'Total: {card["total"]} / {card["maximum"]} | Percentage: {card["percentage"]}% | Grade: {card["grade"]}'),p("Published exams only; equal weighting.")]
     SimpleDocTemplate(buf).build(story)
     return Response(buf.getvalue(),media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="report-card-{student_id}.pdf"',"Cache-Control":"no-store"})
+
+
+@router.get("/groups/{gid}/hall-ticket/pdf")
+def hall_ticket_pdf(gid:int,user:User=Depends(require_op("academic.read")),db:Session=Depends(get_db)):
+    from io import BytesIO
+    from xml.sax.saxutils import escape
+    from fastapi.responses import Response
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet
+    from .models import Institution
+    if user.role!="Student" or not user.is_active:
+        raise HTTPException(403,"Student access required")
+    g=group(db,user,gid)
+    exams=list(db.scalars(select(AcademicItem).where(AcademicItem.tenant_id==user.tenant_id,AcademicItem.group_id==gid,AcademicItem.kind=="Exams",AcademicItem.day>=date.today().isoformat()).order_by(AcademicItem.day,AcademicItem.id)))
+    if not exams:raise HTTPException(404,"No upcoming examinations")
+    institution=db.get(Institution,user.tenant_id)
+    styles=getSampleStyleSheet()
+    def p(value):return Paragraph(escape(str(value)),styles["BodyText"])
+    story=[Paragraph(escape(institution.name if institution else "GAINT Academy"),styles["Title"]),Paragraph("Examination hall ticket",styles["Heading2"]),p(f"Student: {user.name} | ID: {user.id}"),p(f"Group: {g.name} | Academic year: {g.academic_year}"),Spacer(1,12)]
+    for exam in exams:
+        story.extend([p(f"{exam.day} | {exam.subject} | {exam.title}"),p(exam.details),Spacer(1,8)])
+    buf=BytesIO()
+    SimpleDocTemplate(buf).build(story)
+    return Response(buf.getvalue(),media_type="application/pdf",headers={"Content-Disposition":f'attachment; filename="hall-ticket-{gid}.pdf"',"Cache-Control":"no-store"})
