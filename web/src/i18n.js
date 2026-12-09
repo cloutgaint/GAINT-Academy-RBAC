@@ -218,3 +218,9 @@ for(const [en,te,hi] of [["Register device notifications","పరికర న�
 for(const [en,te,hi] of [
  ["K-Links","కె-లింకులు","के-लिंक्स"],["Webinars","వెబినార్లు","वेबिनार"],["Campus Tube","క్యాంపస్ ట్యూబ్","कैंपस ट्यूब"],["Photo Gallery","ఫోటో గ్యాలరీ","फोटो गैलरी"],["Feedback Surveys","అభిప్రాయ సర్వేలు","प्रतिक्रिया सर्वेक्षण"],["Extra Curricular","పాఠ్యేతర కార్యకలాపాలు","पाठ्येतर गतिविधियाँ"],["Discussion Forum","చర్చా వేదిక","चर्चा मंच"],["Question Banks","ప్రశ్నల నిధి","प्रश्न बैंक"],["Campus News","క్యాంపస్ వార్తలు","परिसर समाचार"],["E-Circulars","ఈ-సర్క్యులర్లు","ई-परिपत्र"],["Mailing Groups","మెయిల్ సమూహాలు","मेल समूह"],["Birthday Greetings","పుట్టినరోజు శుభాకాంక్షలు","जन्मदिन की शुभकामनाएँ"]
 ]){words.en[en]=en;words.te[en]=te;words.hi[en]=hi;}
+
+for(const [en,te,hi] of [
+ ["Download hall ticket","హాల్ టికెట్ డౌన్‌లోడ్ చేయండి","प्रवेश पत्र डाउनलोड करें"],
+ ["No upcoming examinations","రాబోయే పరీక్షలు లేవు","कोई आगामी परीक्षा नहीं है"],
+ ["Unable to download hall ticket","హాల్ టికెట్ డౌన్‌లోడ్ చేయలేకపోయాము","प्रवेश पत्र डाउनलोड नहीं हो सका"]
+]){words.en[en]=en;words.te[en]=te;words.hi[en]=hi;}
