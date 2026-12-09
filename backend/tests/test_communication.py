@@ -138,3 +138,36 @@ def test_push_provider_payload_and_invalid_token_cleanup(monkeypatch):
         assert not db.scalar(select(PushSubscription).where(PushSubscription.device_token == "expired-token")).active
         assert db.scalar(select(PushSubscription).where(PushSubscription.device_token == "valid-token")).active
     engine.dispose()
+
+
+def test_birthday_scheduler_private_and_idempotent():
+    from datetime import date
+    from sqlalchemy import create_engine, select
+    from sqlalchemy.orm import Session
+    from app.database import Base
+    from app.models import User, StudentProfile, Audit
+    from app.communication import Message, Delivery, Preference
+    from app.communication_worker import queue_birthday_notifications
+    engine=create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        ids=[]
+        for i,(tenant,profile_tenant,birth,active) in enumerate([
+            (1,1,"2010-12-09",True),(2,2,"2011-12-09",True),
+            (1,2,"2010-12-09",True),(1,1,"2010-12-10",True),
+            (1,1,"2010-12-09",False),(1,1,"invalid-12-09",True)
+        ]):
+            u=User(name=f"Student {i}",email=f"birthday-{i}@example.test",role="Student",password_hash="unused",tenant_id=tenant,campus_id=1,is_active=active)
+            db.add(u);db.flush();ids.append(u.id)
+            db.add(StudentProfile(user_id=u.id,tenant_id=profile_tenant,date_of_birth=birth))
+        db.add(Preference(tenant_id=1,user_id=ids[0],push=True))
+        db.commit()
+        day=date(2026,12,9)
+        assert queue_birthday_notifications(db,day)==2
+        assert queue_birthday_notifications(db,day)==0
+        deliveries=list(db.scalars(select(Delivery)))
+        assert {(d.tenant_id,d.user_id,d.channel) for d in deliveries}=={(1,ids[0],"app"),(1,ids[0],"push"),(2,ids[1],"app")}
+        assert len(list(db.scalars(select(Message))))==2
+        assert len(list(db.scalars(select(Audit).where(Audit.action=="BIRTHDAY_GREETING"))))==2
+        assert queue_birthday_notifications(db,date(2027,12,9))==2
+    engine.dispose()
