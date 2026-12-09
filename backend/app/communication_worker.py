@@ -63,16 +63,52 @@ def run_once(factory=SessionLocal,provider=deliver):
                     retry.next_attempt=now()+timedelta(seconds=60*2**(retry.attempts-1))
                     d.status="Failed" if retry.attempts>=3 else "Pending"
             db.commit()
+def queue_birthday_notifications(db, day=None):
+    from datetime import date
+    from zoneinfo import ZoneInfo
+    from datetime import datetime
+    from .models import StudentProfile, Audit
+    day=day or datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    candidates=db.execute(select(StudentProfile,User).join(User,User.id==StudentProfile.user_id).where(User.tenant_id==StudentProfile.tenant_id,User.role=="Student",User.is_active.is_(True),StudentProfile.date_of_birth.endswith(day.strftime("-%m-%d")))).all()
+    count=0
+    for profile,user in candidates:
+        try:birth=date.fromisoformat(profile.date_of_birth)
+        except ValueError:continue
+        if birth>=day:continue
+        # The supervised worker is single-instance; lock the recipient for PostgreSQL concurrency.
+        locked=db.scalar(select(User).where(User.id==user.id,User.tenant_id==user.tenant_id,User.is_active.is_(True)).with_for_update())
+        if not locked:continue
+        resource=f"birthday:{user.id}:{day.year}"
+        if db.scalar(select(Audit.id).where(Audit.tenant_id==user.tenant_id,Audit.action=="BIRTHDAY_GREETING",Audit.resource==resource).limit(1)):continue
+        m=Message(tenant_id=user.tenant_id,sender_id=user.id,title="Happy birthday!",body="Wishing you a wonderful birthday and a successful year ahead. — GAINT Academy",due=now())
+        db.add(m);db.flush()
+        db.add(Delivery(tenant_id=user.tenant_id,message_id=m.id,user_id=user.id,channel="app",status="Pending"))
+        pref=db.scalar(select(Preference).where(Preference.tenant_id==user.tenant_id,Preference.user_id==user.id))
+        if pref and pref.push:db.add(Delivery(tenant_id=user.tenant_id,message_id=m.id,user_id=user.id,channel="push",status="Pending"))
+        db.add(Audit(tenant_id=user.tenant_id,actor="system",action="BIRTHDAY_GREETING",resource=resource,details="Scheduled private greeting"))
+        count+=1
+    db.commit()
+    return count
+
 if __name__=="__main__":
     logging.basicConfig(level=logging.INFO)
     from .identity_documents import queue_expiry_notifications
     last_scan=None
+    last_birthday_scan=None
     while True:
         try:
             if last_scan!=now().date():
                 with SessionLocal() as db:queue_expiry_notifications(db)
                 last_scan=now().date()
         except Exception:logging.exception("Document expiry scan failed")
+        try:
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            today=datetime.now(ZoneInfo("Asia/Kolkata")).date()
+            if last_birthday_scan!=today:
+                with SessionLocal() as db:queue_birthday_notifications(db,today)
+                last_birthday_scan=today
+        except Exception:logging.exception("Birthday notification scan failed")
         try:run_once()
         except Exception:logging.exception("Communication worker failed")
         time.sleep(15)
