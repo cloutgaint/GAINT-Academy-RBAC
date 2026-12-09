@@ -185,3 +185,28 @@ def test_timetable_edit_delete_term_grading_and_leave_attendance(scenario):
     call("PUT",f"/student-leave/{leave}",body={"status":"Approved"})
     saved=call("POST",f"/groups/{gid}/attendance","teacher",{"student_id":users["student"][0],"day":today,"status":"Absent"})
     assert saved["status"]=="Excused" and saved["approved_leave"] is True
+
+
+def test_student_hall_ticket_pdf_and_scope(scenario):
+    from io import BytesIO
+    from pypdf import PdfReader
+    call,gid,users,tag=scenario
+    path=f"/groups/{gid}/hall-ticket/pdf"
+    call("GET",path,"student",status=404)
+    call("POST",f"/groups/{gid}/items","teacher",{"kind":"Exams","title":"Upcoming exam","subject":"Mathematics","day":(date.today()+timedelta(days=1)).isoformat(),"details":"Room 12, 09:00"},201)
+    call("POST",f"/groups/{gid}/items","teacher",{"kind":"Exams","title":"Past exam","subject":"History","day":(date.today()-timedelta(days=1)).isoformat()},201)
+    with TestClient(app) as c:
+        for role in ("student","other","parent","teacher","outsider"):
+            token=c.post("/api/v1/auth/login",json={"email":users[role][1],"password":PASSWORD}).json()["access_token"]
+            pdf=c.get(ROOT+path,headers={"Authorization":"Bearer "+token})
+            if role not in ("student","other"):
+                assert pdf.status_code==403
+                continue
+            assert pdf.status_code==200
+            assert pdf.headers["content-type"]=="application/pdf"
+            assert pdf.headers["cache-control"]=="no-store"
+            content=" ".join(p.extract_text() for p in PdfReader(BytesIO(pdf.content)).pages)
+            assert f"ID: {users[role][0]}" in content
+            assert "Upcoming exam" in content and "Room 12" in content
+            assert "Past exam" not in content
+        assert c.get(ROOT+path).status_code==401
