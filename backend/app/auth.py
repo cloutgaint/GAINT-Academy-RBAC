@@ -207,11 +207,18 @@ def request_account_deletion(
     Access is suspended and all credentials invalidated; a designated institution
     privacy administrator must process retained records under an approved schedule.
     """
+    from .tenancy import home_user
+    from .tenancy_models import InstitutionMembership
+    user = home_user(user)
     if not verify_password(payload.password, user.password_hash):
         raise HTTPException(401, "Invalid password")
-    if user.role == "Institution Admin":
+    admin_membership = db.scalar(select(InstitutionMembership.id).where(
+        InstitutionMembership.user_id == user.id,
+        InstitutionMembership.role == "Institution Admin",
+        InstitutionMembership.is_active.is_(True),
+    ).limit(1))
+    if user.role == "Institution Admin" or admin_membership is not None:
         raise HTTPException(403, "Institution administrator accounts require verified ownership transfer before deletion")
-    from .models import AuthChallenge, PasswordResetToken
     user.is_active = False
     user.password_hash = hash_password(secrets.token_urlsafe(48))
     now = utcnow()
