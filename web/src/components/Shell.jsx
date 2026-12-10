@@ -723,7 +723,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
             )
             .map((item) => (
               <button
-                key={t(item)}
+                key={item}
                 type="button"
                 className={active === item ? "active" : ""}
                 aria-current={active === item ? "page" : undefined}
@@ -732,7 +732,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
                   setMobileMenu(false);
                 }}
               >
-                {item}
+                {t(item)}
               </button>
             ))}
         </nav>
@@ -836,7 +836,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
               </div>
             }
           >
-            {content}
+            <React.Fragment key={`${user.tenant_id}:${user.campus_id}:${user.id}:${user.role}:${active}`}>{content}</React.Fragment>
           </Suspense>
           {active === "Dashboard" && <Notices user={user} />}
           {active === "Dashboard" && <NativeTools />}
