@@ -1,4 +1,4 @@
-import os, json, hmac, hashlib, base64
+import os, json, hmac, hashlib, base64, re
 from urllib.request import Request, urlopen
 from urllib.error import URLError
 from fastapi import APIRouter, Depends, HTTPException, Request as IncomingRequest
@@ -67,7 +67,9 @@ def order(iid:int,p:OrderRequest|None=None,u:User=Depends(require_op("finance.pa
     paid,adjusted,refunded=invoice_totals(db,u.tenant_id,iid)
     if amount>i.amount_paise-paid-adjusted+refunded:raise HTTPException(409,"Balance changed; refresh invoice")
     data=gateway("orders",{"amount":amount,"currency":"INR","receipt":f"academy-{i.id}"})
-    oid=data["id"];db.add(GatewayOrder(id=oid,tenant_id=u.tenant_id,invoice_id=i.id,amount_paise=amount));db.commit()
+    oid=data.get("id","")
+    if not isinstance(oid,str) or not re.fullmatch(r"order_[A-Za-z0-9]+",oid) or data.get("amount")!=amount or data.get("currency")!="INR":raise HTTPException(502,"Invalid provider order")
+    db.add(GatewayOrder(id=oid,tenant_id=u.tenant_id,invoice_id=i.id,amount_paise=amount));db.commit()
     return {"order_id":oid,"key":key,"amount":amount,"currency":"INR"}
 
 def valid_signature(raw,signature,secret):
@@ -78,6 +80,7 @@ async def webhook(request:IncomingRequest,db:Session=Depends(get_db)):
     secret=os.getenv("RAZORPAY_WEBHOOK_SECRET","")
     if not secret:raise HTTPException(503,"Webhook not configured")
     raw=await request.body()
+    if len(raw)>262144:raise HTTPException(413,"Webhook too large")
     if not valid_signature(raw,request.headers.get("X-Razorpay-Signature",""),secret):raise HTTPException(401,"Invalid signature")
     try:data=json.loads(raw)
     except ValueError:raise HTTPException(400,"Invalid JSON")
@@ -85,7 +88,11 @@ async def webhook(request:IncomingRequest,db:Session=Depends(get_db)):
     p=data.get("payload",{}).get("payment",{}).get("entity",{})
     o=db.get(GatewayOrder,p.get("order_id",""))
     if not o:return {"ignored":True}
-    return settle(db,o,p)
+    pid=p.get("id","")
+    if not isinstance(pid,str) or not re.fullmatch(r"pay_[A-Za-z0-9]+",pid):raise HTTPException(400,"Invalid payment identifier")
+    verified=gateway("payments/"+pid)
+    if verified.get("id")!=pid:raise HTTPException(409,"Provider payment mismatch")
+    return settle(db,o,verified)
 
 def settle(db,o,p):
     i=db.scalar(select(FeeInvoice).where(FeeInvoice.id==o.invoice_id).with_for_update())

@@ -12,7 +12,7 @@ public class AcademyPaymentsPlugin extends Plugin {
     @PluginMethod public void open(PluginCall call) {
         String key=call.getString("key"), order=call.getString("order_id");
         Integer amount=call.getInt("amount");
-        if(key==null || !key.matches("rzp_(test|live)_[A-Za-z0-9]+") || order==null || !order.matches("order_[A-Za-z0-9]+") || amount==null || amount<=0 || !"INR".equals(call.getString("currency"))) {
+        if(key==null || !key.matches("rzp_test_[A-Za-z0-9]+") || order==null || !order.matches("order_[A-Za-z0-9]+") || amount==null || amount<=0 || !"INR".equals(call.getString("currency"))) {
             call.reject("Invalid payment order");return;
         }
         synchronized(AcademyPaymentsPlugin.class){

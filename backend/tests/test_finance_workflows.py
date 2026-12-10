@@ -43,3 +43,14 @@ def test_finance_lifecycle(scenario):
         assert call("GET",path+"/balance")["outstanding_paise"]==55000
         assert call("POST","/reconcile",{"statement_reference":tag,"payment_references":[p["reference"],"unknown"]},status=201)["matched"]==1
         assert call("GET","/reports/summary")["net_outstanding_paise"]==155000
+
+
+def test_phase5d_signature_rejects_tampering():
+    import hashlib,hmac
+    from app.gateway import valid_signature
+    raw=b"order_test|pay_test"
+    signature=hmac.new(b"test-secret",raw,hashlib.sha256).hexdigest()
+    assert valid_signature(raw,signature,"test-secret")
+    assert not valid_signature(raw+b"x",signature,"test-secret")
+    assert not valid_signature(raw,signature,"wrong-secret")
+    assert not valid_signature(raw,"","test-secret")
