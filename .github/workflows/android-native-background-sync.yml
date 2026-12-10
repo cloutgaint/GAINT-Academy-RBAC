@@ -17,7 +17,7 @@ permissions:
   contents: read
 concurrency:
   group: android-native-sync-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   android-native:
     runs-on: ubuntu-24.04
@@ -52,7 +52,11 @@ jobs:
       - name: Install Android icon build dependency
         run: python -m pip install Pillow==11.3.0
       - name: Compile generated Android application
-        run: bash scripts/phase03-05-native.sh
+        env:
+          GRADLE_OPTS: -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2
+        run: |
+          # Keep the first failure intact; avoid hiding actual compiler errors behind retries.
+          bash scripts/phase03-05-native.sh
       - name: Publish debug APK and native reports
         if: always()
         uses: actions/upload-artifact@v4
