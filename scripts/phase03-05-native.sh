@@ -39,7 +39,7 @@ p.write_text(s)
 PY
 python3 "$ROOT/scripts/android-background-config.py" "$BUILD_DIR" "$VITE_API_URL"
 # Pin native payment SDK in the generated project.
-printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40" }\n' >> android/app/build.gradle
+printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40"; implementation "androidx.work:work-runtime:2.10.5" }\n' >> android/app/build.gradle
 npx cap sync android
 npx cap doctor
 if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
