@@ -1,7 +1,7 @@
 import {t} from "../i18n.js";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
-import { Users, CalendarCheck, Wallet, UserPlus, FolderOpen, ChartNoAxesCombined, ArrowUpRight, Sparkles, BookOpenCheck } from "lucide-react";
+import { Users, CalendarCheck, Wallet, UserPlus, FolderOpen, ChartNoAxesCombined, ArrowUpRight, BookOpenCheck } from "lucide-react";
 const hrIcons={Staff:Users,Attendance:CalendarCheck,Leave:CalendarCheck,Payroll:Wallet,Recruitment:UserPlus,Documents:FolderOpen,Performance:ChartNoAxesCombined};
 const currencyFormatter=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
 const money=n=>currencyFormatter.format(n/100);
