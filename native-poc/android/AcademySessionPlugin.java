@@ -41,6 +41,38 @@ public class AcademySessionPlugin extends Plugin {
         cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Base64.decode(parts[0],Base64.NO_WRAP)));
         return new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8);
     }
+    // Shared, synchronized Keystore bridge for WorkManager, never exposes raw secrets to disk.
+    static synchronized String sealForWorker(android.content.Context context,String plain) throws Exception {
+        KeyStore ks=KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        SecretKey secret=(SecretKey)ks.getKey(ALIAS,null);
+        if(secret==null)throw new IllegalStateException("No authenticated session key");
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE,secret);
+        return Base64.encodeToString(cipher.getIV(),Base64.NO_WRAP)+":"+Base64.encodeToString(cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8)),Base64.NO_WRAP);
+    }
+    static synchronized String openForWorker(android.content.Context context,String stored) throws Exception {
+        KeyStore ks=KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        SecretKey secret=(SecretKey)ks.getKey(ALIAS,null);
+        if(secret==null)throw new IllegalStateException("No authenticated session key");
+        String[] parts=stored.split(":",2);
+        if(parts.length!=2)throw new IllegalArgumentException("Invalid ciphertext");
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE,secret,new GCMParameterSpec(128,Base64.decode(parts[0],Base64.NO_WRAP)));
+        return new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8);
+    }
+    static synchronized String[] workerCredentials(android.content.Context context) throws Exception {
+        SharedPreferences p=context.getSharedPreferences("academy_secure_session",0);
+        String token=p.getString("ciphertext",null),refresh=p.getString("refresh_ciphertext",null);
+        if(token==null||refresh==null)throw new IllegalStateException("No authenticated refresh session");
+        return new String[]{openForWorker(context,token),openForWorker(context,refresh)};
+    }
+    static synchronized void rotateForWorker(android.content.Context context,String previousRefresh,String access,String refresh) throws Exception {
+        SharedPreferences p=context.getSharedPreferences("academy_secure_session",0);
+        String current=p.getString("refresh_ciphertext",null);
+        if(current==null||!previousRefresh.equals(openForWorker(context,current)))throw new IllegalStateException("Session changed");
+        if(!p.edit().putString("ciphertext",sealForWorker(context,access))
+            .putString("refresh_ciphertext",sealForWorker(context,refresh)).commit()) throw new IllegalStateException("Session update failed");
+    }
     @PluginMethod public synchronized void save(PluginCall call){
         BackgroundTrackingService.stop(getContext(),"Session changed; restart sharing to authorize this session");
         try {
@@ -68,6 +100,8 @@ public class AcademySessionPlugin extends Plugin {
     }
     @PluginMethod public synchronized void clear(PluginCall call){
         BackgroundTrackingService.stop(getContext(),"Signed out");
+        AcademySyncWorker.cancel(getContext());
+        AcademySyncStore.wipe(getContext());
         try {
             store().deleteEntry(ALIAS);
             if(!prefs().edit().clear().commit()) throw new IllegalStateException();
