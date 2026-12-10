@@ -145,7 +145,7 @@ export default function Academic({ user, title }) {
         >
           {Object.keys(form).map((k) => (
             <label key={k}>
-              {k.replaceAll("_", " ")}
+              {t(k.replaceAll("_", " "))}
               <input
                 required
                 value={form[k]}
@@ -153,7 +153,7 @@ export default function Academic({ user, title }) {
               />
             </label>
           ))}
-          <button disabled={busy}>Create academic group</button>
+          <button disabled={busy}>{t("Create academic group")}</button>
         </form>
       )}
       <label>
@@ -179,25 +179,25 @@ export default function Academic({ user, title }) {
           }}
         >
           <label>
-            Allocate teacher or student
+            {t("Allocate teacher or student")}
             <select
               required
               value={uid}
               onChange={(e) => setUid(e.target.value)}
             >
-              <option value="">Select account</option>
+              <option value="">{t("Select account")}</option>
               {users
                 .filter(
                   (u) => u.is_active && ["Teacher", "Student"].includes(u.role),
                 )
                 .map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.name} — {u.role}
+                    {u.name} — {t(u.role)}
                   </option>
                 ))}
             </select>
           </label>
-          <button disabled={busy}>Allocate</button>
+          <button disabled={busy}>{t("Allocate")}</button>
         </form>
       )}
       {gid && admin && title === "Academics" && <GroupPlacement gid={gid} />}
@@ -269,7 +269,7 @@ export default function Academic({ user, title }) {
           {pending.some(item => item.student_id === Number(student) && item.day === day) && <p>{t("This mark is pending. Synchronize or review it before entering another change.")}</p>}
         </form>
       )}
-      {gid && pending.length > 0 && <section aria-label="Pending attendance"><h3>{t("Attendance awaiting synchronization")}</h3><p>{t("These marks are stored on this device and are not yet confirmed by the server. Conflicts require reviewing the latest server record. Removing a local copy does not undo a mark that may already have reached the server.")}</p><ul>{pending.map(item => <li key={item.id}>{students.find(s => s.id === item.student_id)?.name || `Student ${item.student_id}`} · {item.day} · {t(item.status)} — {t(item.sync_status)}{item.sync_status==="Conflict"&&<button disabled={busy} onClick={()=>reviewConflict(item)}>{t("Review server record")}</button>}<button disabled={busy} onClick={async()=>{if(!window.confirm(t("Remove local copy")+"?"))return;try{await discardOfflineEntry(item.id);setReview(null);setPending(await pendingAttendance(gid));}catch(e){setMsg(e.message);}}}>{t("Remove local copy")}</button></li>)}</ul>{review&&<div role="group"><p>{t("Server status")}: {t(review.expected??"Not recorded")} · {t(review.item.status)}</p><button disabled={busy} onClick={submitReview}>{t("Submit reviewed change")}</button><button disabled={busy} onClick={async()=>{try{await discardOfflineEntry(review.item.id);setReview(null);await detail(gid);}catch(e){setMsg(e.message);}}}>{t("Keep server record")}</button></div>}</section>}
+      {gid && pending.length > 0 && <section aria-label={t("Pending attendance")}><h3>{t("Attendance awaiting synchronization")}</h3><p>{t("These marks are stored on this device and are not yet confirmed by the server. Conflicts require reviewing the latest server record. Removing a local copy does not undo a mark that may already have reached the server.")}</p><ul>{pending.map(item => <li key={item.id}>{students.find(s => s.id === item.student_id)?.name || `${t("Student")} ${item.student_id}`} · {item.day} · {t(item.status)} — {t(item.sync_status)}{item.sync_status==="Conflict"&&<button disabled={busy} onClick={()=>reviewConflict(item)}>{t("Review server record")}</button>}<button disabled={busy} onClick={async()=>{if(!window.confirm(t("Remove local copy")+"?"))return;try{await discardOfflineEntry(item.id);setReview(null);setPending(await pendingAttendance(gid));}catch(e){setMsg(e.message);}}}>{t("Remove local copy")}</button></li>)}</ul>{review&&<div role="group"><p>{t("Server status")}: {t(review.expected??"Not recorded")} · {t(review.item.status)}</p><button disabled={busy} onClick={submitReview}>{t("Submit reviewed change")}</button><button disabled={busy} onClick={async()=>{try{await discardOfflineEntry(review.item.id);setReview(null);await detail(gid);}catch(e){setMsg(e.message);}}}>{t("Keep server record")}</button></div>}</section>}
       {gid && showAttendance && (
         <div className="table-scroll">
           <table>
@@ -288,7 +288,7 @@ export default function Academic({ user, title }) {
                     {students.find((s) => s.id === a.student_id)?.name ||
                       (a.student_id === user.id
                         ? user.name
-                        : "Student " + a.student_id)}
+                        : t("Student") + " " + a.student_id)}
                   </td>
                   <td>{a.day}</td>
                   <td>{t(a.status)}</td>
@@ -355,9 +355,9 @@ function GroupPlacement({ gid }) {
       }}
     >
       <label>
-        {leaf} in hierarchy
+        {t(leaf)} {t("in hierarchy")}
         <select value={node} onChange={(e) => setNode(e.target.value)}>
-          <option value="">Not placed</option>
+          <option value="">{t("Not placed")}</option>
           {h.nodes
             .filter((n) => n.level === leaf)
             .map((n) => (
@@ -368,9 +368,9 @@ function GroupPlacement({ gid }) {
         </select>
       </label>
       <div className="form-actions">
-        <button disabled={busy}>Save placement</button>
+        <button disabled={busy}>{t("Save placement")}</button>
       </div>
-      {msg && <p role="status">{msg}</p>}
+      {msg && <p role="status">{t(msg)}</p>}
     </form>
   );
 }
