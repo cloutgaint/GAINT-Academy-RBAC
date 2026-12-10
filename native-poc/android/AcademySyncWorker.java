@@ -12,6 +12,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import androidx.work.WorkManager;
 import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -70,9 +71,10 @@ public final class AcademySyncWorker extends Worker {
             int status=c.getResponseCode();
             String data="";
             InputStream stream=status>=400?c.getErrorStream():c.getInputStream();
-            if(stream!=null){try(InputStream in=stream){byte[] bytes=in.readNBytes(131073);
-                if(bytes.length>131072)throw new SecurityException("Response too large");
-                data=new String(bytes,StandardCharsets.UTF_8);}}
+            if(stream!=null){try(InputStream in=stream; ByteArrayOutputStream buffer=new ByteArrayOutputStream()){
+                byte[] chunk=new byte[4096];int count;
+                while((count=in.read(chunk))!=-1){if(buffer.size()+count>131072)throw new SecurityException("Response too large");buffer.write(chunk,0,count);}
+                data=new String(buffer.toByteArray(),StandardCharsets.UTF_8);}}
             return new Response(status,data);
         } finally {c.disconnect();}
     }
@@ -83,6 +85,7 @@ public final class AcademySyncWorker extends Worker {
             current.optString("role").equals(entry.optString("role"));
     }
     @NonNull @Override public Result doWork(){
+      synchronized(AcademySyncWorker.class) {
         Context ctx=getApplicationContext();
         try {
             String base=apiBase();
@@ -140,5 +143,6 @@ public final class AcademySyncWorker extends Worker {
             return Result.success();
         } catch(java.io.IOException e){return Result.retry();}
           catch(Exception e){return Result.failure();}
+      }
     }
 }
