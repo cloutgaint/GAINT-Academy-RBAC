@@ -57,6 +57,16 @@ if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
   mkdir -p "$ROOT/artifacts"
   cp android/app/build/outputs/apk/debug/app-debug.apk "$ROOT/artifacts/gaint-academy-debug.apk"
   echo "APK: $ROOT/artifacts/gaint-academy-debug.apk"
+  if [[ "${VERIFY_ANDROID:-0}" == 1 ]]; then
+    mkdir -p "$ROOT/artifacts/android-reports"
+    (cd android && ./gradlew --version && ./gradlew :app:dependencies --configuration debugRuntimeClasspath) > "$ROOT/artifacts/android-reports/gradle-dependencies.txt"
+    status=0
+    (cd android && ./gradlew :app:lintDebug :app:testDebugUnitTest --continue) || status=$?
+    cp -a android/app/build/reports/. "$ROOT/artifacts/android-reports/"
+    if [[ -d android/app/build/test-results ]]; then cp -a android/app/build/test-results "$ROOT/artifacts/android-reports/"; fi
+    sha256sum "$ROOT/artifacts/gaint-academy-debug.apk" > "$ROOT/artifacts/android-reports/apk-sha256.txt"
+    [[ "$status" == 0 ]] || exit "$status"
+  fi
 fi
 echo "Native project generated at $BUILD_DIR"
 echo "Package: com.gaint.academy"
