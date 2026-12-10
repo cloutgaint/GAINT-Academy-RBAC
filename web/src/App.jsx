@@ -73,6 +73,25 @@ export default function App() {
       setLoading(false);
     }
   }
+  async function requestDeletion() {
+    const queued = await offlineStatus().catch(() => null);
+    if (!queued || queued.pending || queued.conflicts) {
+      window.alert("Resolve pending or conflicting offline records before requesting account deletion.");
+      return;
+    }
+    if (!window.confirm("Request account deletion and disable your sign-in access? Your institution will review records that must be retained.")) return;
+    const confirmation = window.prompt("Type DELETE MY ACCOUNT to confirm");
+    if (confirmation !== "DELETE MY ACCOUNT") return;
+    const password = window.prompt("Enter your current password");
+    if (!password) return;
+    try {
+      await api.post("/api/v1/auth/account/deletion-request", { password, confirmation });
+      await logout();
+      window.alert("Deletion request accepted. Account access is disabled pending records review.");
+    } catch (error) {
+      window.alert(typeof error?.response?.data?.detail === "string" ? error.response.data.detail : "Request failed. Account not changed.");
+    }
+  }
   useEffect(() => {
     const expired = () => {
       configurePush(null);
@@ -128,6 +147,7 @@ export default function App() {
       key={`${user.tenant_id}:${user.campus_id}:${user.role}`}
       user={user}
       onLogout={logout}
+      onDeleteAccount={requestDeletion}
       onUserChange={setUser}
     />
   );
