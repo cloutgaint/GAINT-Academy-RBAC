@@ -73,30 +73,49 @@ export default function App() {
       setLoading(false);
     }
   }
-  async function requestDeletion() {
+  const [deletionOpen, setDeletionOpen] = useState(false);
+  const [deletionBusy, setDeletionBusy] = useState(false);
+  async function requestDeletion(event) {
+    event.preventDefault();
+    if (deletionBusy) return;
+    const form = event.currentTarget;
+    const {password, confirmation} = Object.fromEntries(new FormData(form));
+    if (!password || confirmation !== "DELETE MY ACCOUNT") return;
+    setDeletionBusy(true);
+    try {
     const queued = await offlineStatus().catch(() => null);
     if (!queued || queued.pending || queued.conflicts) {
       window.alert("Resolve pending or conflicting offline records before requesting account deletion.");
       return;
     }
-    if (!window.confirm("Request account deletion and disable your sign-in access? Your institution will review records that must be retained.")) return;
-    const confirmation = window.prompt("Type DELETE MY ACCOUNT to confirm");
-    if (confirmation !== "DELETE MY ACCOUNT") return;
-    const password = window.prompt("Enter your current password");
-    if (!password) return;
     try {
       await api.post("/api/v1/auth/account/deletion-request", { password, confirmation });
-      await cancelNativeSync().catch(() => {});
-      await backgroundTracking.stop().catch(() => {});
-      await stopPush().catch(() => {});
-      await biometric.disable();
-      await clearOfflineScope();
-      await session.clearToken();
-      configurePush(null);
-      setUser(null);
-      window.alert("Deletion request accepted. Account access is disabled pending records review.");
     } catch (error) {
-      window.alert(typeof error?.response?.data?.detail === "string" ? error.response.data.detail : "Request failed. Account not changed.");
+      window.alert(typeof error?.response?.data?.detail === "string" ? error.response.data.detail : "Unable to confirm request outcome. Contact your institution before retrying.");
+      return;
+    }
+    form.reset();
+    setDeletionOpen(false);
+    setLoading(true);
+    const cleanup = await Promise.allSettled([
+      Promise.resolve().then(() => cancelNativeSync()),
+      Promise.resolve().then(() => backgroundTracking.stop()),
+      Promise.resolve().then(() => stopPush()),
+      Promise.resolve().then(() => biometric.disable()),
+      Promise.resolve().then(() => clearOfflineScope())
+    ]);
+    let credentialsCleared = true;
+    try { await session.clearToken(); } catch { credentialsCleared = false; }
+    configurePush(null);
+    setUser(null);
+    setLoading(false);
+    if (!credentialsCleared || cleanup.some(result => result.status === "rejected")) {
+      setError("Account deletion request accepted, but device cleanup failed. Clear the saved session before continuing.");
+    } else {
+      window.alert("Deletion request accepted. Account access is disabled pending records review.");
+    }
+    } finally {
+      setDeletionBusy(false);
     }
   }
   useEffect(() => {
@@ -150,12 +169,23 @@ export default function App() {
     );
   if (!user) return <Login onLogin={setUser} />;
   return (
+    <>
     <Shell
       key={`${user.tenant_id}:${user.campus_id}:${user.role}`}
       user={user}
       onLogout={logout}
-      onDeleteAccount={requestDeletion}
+      onDeleteAccount={() => setDeletionOpen(true)}
       onUserChange={setUser}
     />
+    {deletionOpen && <section role="dialog" aria-label={t("Request account deletion")}>
+      <form onSubmit={requestDeletion}>
+        <p>{t("Your account access will be disabled pending institution records review.")}</p>
+        <label>{t("Current password")}<input name="password" type="password" autoComplete="current-password" required maxLength={72} disabled={deletionBusy} /></label>
+        <label>{t("Type DELETE MY ACCOUNT to confirm")}<input name="confirmation" required pattern="DELETE MY ACCOUNT" autoComplete="off" disabled={deletionBusy} /></label>
+        <button type="submit" disabled={deletionBusy}>{t("Request account deletion")}</button>
+        <button type="button" disabled={deletionBusy} onClick={() => setDeletionOpen(false)}>{t("Cancel")}</button>
+      </form>
+    </section>}
+    </>
   );
 }
