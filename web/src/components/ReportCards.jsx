@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 import { saveDownload, printContent } from "../downloads.js";
@@ -77,7 +78,7 @@ function ReportCardContent({ gid, termId }) {
     setError("");
     try {
       await printContent(document.getElementById("academy-report-card"), {
-        title: "Academic report card",
+        title: t("Academic report card"),
       });
     } catch (error) {
       setError(error.message || "Unable to print report card");
@@ -88,16 +89,16 @@ function ReportCardContent({ gid, termId }) {
 
   return (
     <section className="panel">
-      <h2>Report cards</h2>
-      {error && <p role="alert">{error}</p>}
+      <h2>{t("Report cards")}</h2>
+      {error && <p role="alert">{t(error)}</p>}
       {loading ? (
-        <p>Loading report cards…</p>
+        <p>{t("Loading report cards…")}</p>
       ) : !cards.length ? (
-        <p>No published exam marks available.</p>
+        <p>{t("No published exam marks available.")}</p>
       ) : (
         <>
           <label>
-            Student
+            {t("Student")}
             <select
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
@@ -113,9 +114,9 @@ function ReportCardContent({ gid, termId }) {
             <>
               <div id="academy-report-card">
                 <h2>{c.institution}</h2>
-                <h3>Academic report card — published exams</h3>
+                <h3>{t("Academic report card — published exams")}</h3>
                 <p>
-                  {c.student_name} | Student ID: {c.student_id}
+                  {c.student_name} | {t("Student ID")}: {c.student_id}
                 </p>
                 <p>
                   {c.group} | {c.academic_year} | {c.term}
@@ -124,11 +125,11 @@ function ReportCardContent({ gid, termId }) {
                   <table>
                     <thead>
                       <tr>
-                        <th>Subject</th>
-                        <th>Exam</th>
-                        <th>Date</th>
-                        <th>Marks / 100</th>
-                        <th>Feedback</th>
+                        <th>{t("Subject")}</th>
+                        <th>{t("Exam")}</th>
+                        <th>{t("Date")}</th>
+                        <th>{t("Marks / 100")}</th>
+                        <th>{t("Feedback")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -145,19 +146,18 @@ function ReportCardContent({ gid, termId }) {
                   </table>
                 </div>
                 <p>
-                  Total: {c.total} / {c.maximum} | Percentage: {c.percentage}% |
-                  Grade: {c.grade}
+                  {t("Total")}: {c.total} / {c.maximum} | {t("Percentage")}: {c.percentage}% |
+                  {t("Grade")}: {c.grade}
                 </p>
                 <p>
-                  Based on published exams only. Equal weighting; provisional
-                  grading scale.
+                  {t("Based on published exams only. Equal weighting; provisional grading scale.")}
                 </p>
               </div>
               <button disabled={downloading} onClick={print}>
-                Print / Save as PDF
+                {t("Print / Save as PDF")}
               </button>
               <button disabled={downloading} onClick={download}>
-                {downloading ? "Downloading…" : "Download PDF"}
+                {t(downloading ? "Downloading…" : "Download PDF")}
               </button>
             </>
           )}
