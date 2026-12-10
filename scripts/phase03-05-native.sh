@@ -15,8 +15,8 @@ BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-native.XXXXXXXX")"
 echo "Native build directory: $BUILD_DIR"
 (cd web && npm ci && VITE_NATIVE_APP=true npm run build -- --outDir "$BUILD_DIR/dist")
 cd "$BUILD_DIR"
-cp "$ROOT/native-app/package.json" "$ROOT/native-app/capacitor.config.json" .
-npm install
+cp "$ROOT/native-app/package.json" "$ROOT/native-app/package-lock.json" "$ROOT/native-app/capacitor.config.json" .
+npm ci
 npm audit --audit-level=high
 npx cap add android
 python3 "$ROOT/scripts/android-release-config.py" "$BUILD_DIR" "$ROOT/native-app/release.json"
