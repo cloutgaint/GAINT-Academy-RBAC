@@ -35,6 +35,13 @@ def configure(project, origin):
     if service is None:
         service = ET.SubElement(application, "service", {attr("name"): name})
     service.attrib.update({attr("exported"): "false", attr("foregroundServiceType"): "location", attr("stopWithTask"): "true"})
+    activity = next(node for node in application.findall("activity") if node.get(attr("name"), "").endswith("MainActivity"))
+    for host in ("inbox", "documents", "exams"):
+        intent = ET.SubElement(activity, "intent-filter")
+        ET.SubElement(intent, "action", {attr("name"): "android.intent.action.VIEW"})
+        for category in ("DEFAULT", "BROWSABLE"):
+            ET.SubElement(intent, "category", {attr("name"): "android.intent.category." + category})
+        ET.SubElement(intent, "data", {attr("scheme"): "gaintacademy", attr("host"): host})
     root.remove(application)
     root.append(application)
     tree.write(manifest_path, encoding="utf-8", xml_declaration=True)

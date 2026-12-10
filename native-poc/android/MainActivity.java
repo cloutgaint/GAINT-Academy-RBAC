@@ -3,6 +3,7 @@ import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity implements com.razorpay.PaymentResultWithDataListener {
     @Override public void onCreate(Bundle savedInstanceState){
+        registerPlugin(AcademyLinksPlugin.class);
         registerPlugin(AcademySessionPlugin.class);
         registerPlugin(AcademySyncPlugin.class);
         registerPlugin(AcademyPaymentsPlugin.class);

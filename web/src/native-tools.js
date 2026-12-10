@@ -100,3 +100,12 @@ export async function notificationPermission(platform=globalThis.Capacitor){
  const status=await plugin.requestPermissions();
  return status.receive==="granted";
 }
+
+export async function pickDocument(platform=globalThis.Capacitor){
+ const plugin=platform?.Plugins?.AcademyDownloads;
+ if(platform?.getPlatform?.()!=="android"||!plugin?.pick)throw new Error("Native document picker unavailable");
+ const result=await plugin.pick();
+ if(result.cancelled)return null;
+ const bytes=Uint8Array.from(atob(result.base64),c=>c.charCodeAt(0));
+ return new File([bytes],result.filename,{type:result.mimeType});
+}

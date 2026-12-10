@@ -100,10 +100,11 @@ export default function Shell({ user, onLogout, onUserChange }) {
       plugin:
         globalThis.Capacitor?.getPlatform?.() === "ios"
           ? globalThis.Capacitor?.Plugins?.App
-          : null,
+          : globalThis.Capacitor?.Plugins?.AcademyLinks,
       authorized: () => !!session.getToken(),
-      open: () => {
-        const target = ["Notifications", "Messages", "Communication"].find(
+      open: (route) => {
+        const candidates = route === "exams" ? ["Exams", "Exams & Results", "Online Exams"] : route === "documents" ? ["Identity & Documents"] : ["Notifications", "Messages", "Communication"];
+        const target = candidates.find(
           (item) => menu.includes(item),
         );
         if (target) {

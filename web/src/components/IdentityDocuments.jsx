@@ -1,5 +1,5 @@
 import { t } from "../i18n.js";
-import { captureDocument, decodeQRFile, scanQR } from "../native-tools.js";
+import { captureDocument, decodeQRFile, scanQR, pickDocument } from "../native-tools.js";
 import React, { useEffect, useState, useRef } from "react";
 import { api } from "../api";
 import { saveDownload, printContent } from "../downloads.js";
@@ -307,7 +307,8 @@ function IdentityContent({ user }) {
             e.preventDefault();
             const form = e.currentTarget;
             const f = new FormData(form);
-            if (photo) f.set("upload", photo, "capture.jpg");
+            if (photo) f.set("upload", photo, photo.name || "capture.jpg");
+            if (!f.get("upload")?.size) { E("Select a document first"); return; }
             if (renewal) {
               f.set("previous_id", String(renewal.id));
               f.set("category", renewal.category);
@@ -338,12 +339,7 @@ function IdentityContent({ user }) {
           )}
           <label>
             {t("Document")}
-            <input
-              type="file"
-              name="upload"
-              accept="application/pdf,image/jpeg,image/png"
-              required={!photo}
-            />
+            {globalThis.Capacitor?.getPlatform?.()==="android" ? <button type="button" disabled={busy} onClick={()=>run(async()=>{const file=await pickDocument();if(file)P(file);})}>Select document</button> : <input type="file" name="upload" accept="application/pdf,image/jpeg,image/png" required={!photo}/ >}
           </label>
           <label>
             {t("Category")}
@@ -375,7 +371,7 @@ function IdentityContent({ user }) {
           )}
           {photo && (
             <p>
-              {t("Camera capture ready")}
+              {photo.name || t("Camera capture ready")}
               <button type="button" onClick={() => P(null)}>
                 {t("Clear")}
               </button>

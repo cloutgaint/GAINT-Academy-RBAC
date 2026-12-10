@@ -1,12 +1,13 @@
 export function parseNativeLink(raw) {
   if (typeof raw !== "string" || raw.length > 256) return null;
   // No tokens, arbitrary URLs, account identifiers or privileged actions.
-  return raw === "gaintacademy://inbox" || raw === "gaintacademy://inbox/" ? "inbox" : null;
+  return /^gaintacademy:\/\/(inbox|documents|exams)\/?$/.exec(raw)?.[1] ?? null;
 }
 export function attachNativeLinks({plugin, authorized, open}) {
   let disposed = false, handle;
   const accept = event => {
-    if (!disposed && authorized() && parseNativeLink(event?.url) === "inbox") open();
+    const route = parseNativeLink(event?.url);
+    if (!disposed && authorized() && route) open(route);
   };
   const ready = (async () => {
     if (!plugin) return;

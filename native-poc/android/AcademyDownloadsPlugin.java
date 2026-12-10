@@ -197,6 +197,32 @@ public class AcademyDownloadsPlugin extends Plugin {
             call.reject((error instanceof IllegalArgumentException||error instanceof IllegalStateException)&&error.getMessage()!=null?error.getMessage():"Unable to save document securely");
         }
     }
+    @PluginMethod public void pick(PluginCall call){
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/pdf","image/jpeg","image/png"});
+        synchronized(LOCK){call.getData().put("generation",generation);}
+        try{startActivityForResult(call,intent,"pickResult");}catch(Exception e){call.reject("Document picker unavailable");}
+    }
+    @ActivityCallback private void pickResult(PluginCall call,ActivityResult result){
+        if(call==null)return;
+        if(result.getResultCode()!=Activity.RESULT_OK||result.getData()==null||result.getData().getData()==null){call.resolve(new JSObject().put("cancelled",true));return;}
+        synchronized(LOCK){
+            try{
+                if(call.getData().optLong("generation",-1)!=generation)throw new IllegalStateException();
+                Uri uri=result.getData().getData();
+                String mime=getContext().getContentResolver().getType(uri);
+                String ext="application/pdf".equals(mime)?"pdf":"image/jpeg".equals(mime)?"jpg":"image/png".equals(mime)?"png":"";
+                if(ext.isEmpty())throw new IllegalArgumentException("Unsupported file type");
+                try(InputStream in=getContext().getContentResolver().openInputStream(uri);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+                    if(in==null)throw new java.io.IOException();
+                    byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>MAX_BYTES)throw new IllegalArgumentException("File exceeds 20 MB");out.write(buf,0,n);}
+                    byte[] bytes=out.toByteArray();
+                    if(!contentMatches(bytes,ext))throw new IllegalArgumentException("Invalid file content");
+                    call.resolve(new JSObject().put("filename","document."+ext).put("mimeType",mime).put("base64",Base64.encodeToString(bytes,Base64.NO_WRAP)));
+                }
+            }catch(Exception e){call.reject(e instanceof IllegalArgumentException?e.getMessage():"Unable to read selected document");}
+        }
+    }
     @ActivityCallback private void saveResult(PluginCall call,ActivityResult result){
         if(call==null)return;
         if(result.getResultCode()!=Activity.RESULT_OK||result.getData()==null||result.getData().getData()==null){call.resolve(new JSObject().put("cancelled",true));return;}
