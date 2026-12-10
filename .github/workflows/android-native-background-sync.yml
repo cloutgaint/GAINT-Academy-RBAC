@@ -35,7 +35,7 @@ jobs:
         working-directory: web
         run: |
           npm ci
-          node --test tests/offline.test.js tests/offline-cold-start.test.js tests/automatic-sync.test.js tests/automatic-sync-resume.test.js tests/push-controller.test.js tests/location.test.js tests/background-tracking.test.js tests/native-phase5a.test.js tests/native-sync.test.js tests/native-workmanager-source.test.js tests/secure-session.test.js
+          node --test tests/offline.test.js tests/offline-cold-start.test.js tests/automatic-sync.test.js tests/automatic-sync-resume.test.js tests/navigation-localization.test.js tests/responsive-tables.test.js tests/push-controller.test.js tests/location.test.js tests/background-tracking.test.js tests/native-phase5a.test.js tests/native-sync.test.js tests/native-workmanager-source.test.js tests/secure-session.test.js
       - name: Native tracking security rules
         run: |
           mkdir -p /tmp/tracking-rules
