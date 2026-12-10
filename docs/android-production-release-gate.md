@@ -20,3 +20,11 @@ Inventory actual collection, retention, sharing and deletion for account identif
 
 ## Release notes (candidate)
 Native session restoration, background attendance sync, document handling, location tracking, notifications, payment reconciliation and mobile parity improvements. These are candidate changes, not a statement of complete verification. Previous debug compilation passed at 12f14da; later backend regression reported failure. Latest lint, release build, device and UAT evidence remain required.
+
+
+## Phase 9 execution evidence (10 December 2026)
+- The original main commit 0487277 had Android native run 48499226715 fail during Gradle classpath dependency resolution, before Java compilation. Maven Central returned HTTP 429 for org.jetbrains.kotlin:kotlin-stdlib:2.2.0; this is a remote dependency rate limit, not evidence of a Java compile defect. A later native run must establish full compilation, lint, unit test and release outputs.
+- Backend acceptance run 48499226590 reported a failed backend regression step; detailed logs and test counts must be reviewed before a fix can be classified verified. The workflow must not be cancelled to conceal the failure.
+- Account deletion request implementation requires current-password verification, exact user confirmation, immediate account disabling, access credential invalidation and auditable institution retention review. No automatic deletion of educational, financial or safety records is promised. A privacy officer must set and document record-specific erasure/retention decisions and provide a web-accessible deletion contact path before Play submission.
+- CI workflow concurrency is configured not to cancel active test runs when additional commits arrive. CI success, physical hardware trials, signed releases, privacy/legal approval and institution UAT remain mandatory gates.
+- This document is a candidate readiness ledger only. No signed APK/AAB, publish approval, full regression pass, mobile hardware sign-off or production readiness is asserted.
