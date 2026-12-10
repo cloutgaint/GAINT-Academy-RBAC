@@ -63,6 +63,9 @@ def account_status(account_id:int,payload:AccountStatusIn,user:User=Depends(requ
     row=db.scalar(select(User).where(User.id==account_id,User.tenant_id==user.tenant_id,User.role!="Institution Admin"))
     if not row:
         raise HTTPException(404,"Account not found")
+    from .account_erasure import is_erased
+    if payload.is_active and is_erased(db,row.id):
+        raise HTTPException(409,"Erased accounts cannot be reactivated")
     if row.is_active and not payload.is_active:
         import secrets
         row.password_hash=hash_password(secrets.token_urlsafe(32))

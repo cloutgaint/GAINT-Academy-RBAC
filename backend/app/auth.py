@@ -253,13 +253,18 @@ def list_deletion_requests(user: User = Depends(current_user), db: Session = Dep
         Audit.tenant_id == user.tenant_id,
         Audit.action == "ACCOUNT_DELETION_REQUEST",
     ).order_by(Audit.id.desc()).limit(100)).all()
+    from .account_erasure import case_status, latest_review_decision
+
+    def request_status(request_id: int) -> str:
+        erasure = case_status(db, request_id)
+        if erasure:
+            return f"erasure_{erasure}"
+        return "review_recorded" if latest_review_decision(db, user.tenant_id, request_id) else "pending_retention_review"
+
     return [{"request_id": row.id, "resource": row.resource,
              "requested_at": row.created_at,
-             "status": "review_recorded" if db.scalar(select(Audit.id).where(
-                 Audit.tenant_id == user.tenant_id,
-                 Audit.action == "ACCOUNT_RETENTION_REVIEW",
-                 Audit.resource == f"deletion-request:{row.id}",
-             ).limit(1)) else "pending_retention_review"} for row in rows]
+             "status": request_status(row.id),
+             "review_decision": latest_review_decision(db, user.tenant_id, row.id)} for row in rows]
 
 
 @router.post("/account/deletion-requests/{request_id}/retention-review")

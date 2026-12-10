@@ -14,6 +14,7 @@ from .permissions import require_op, allowed, visible_menu, effective_page_permi
 from .permissions import router as permissions_router
 from .tenancy import router as tenancy_router, tenant_people
 from . import tenancy_models  # noqa: F401  (registers Phase 06-07 tables before create_all)
+from . import account_erasure  # noqa: F401  (registers account_erasure_cases before create_all)
 from .rbac import ROLE_MENUS, dashboard_for, module_access_for, can
 from .seed import seed, DEMO_USERS
 from .institutions import router as institution_router
@@ -56,6 +57,8 @@ app.include_router(communication_router)
 app.include_router(transport_router)
 app.include_router(identity_documents_router)
 app.include_router(auth_router)
+from .account_erasure import router as account_erasure_router
+app.include_router(account_erasure_router)
 app.include_router(role_workflows_router)
 app.include_router(community_router)
 app.include_router(tenancy_router)
