@@ -75,3 +75,41 @@ def test_password_recovery_does_not_disclose_unknown_account():
     response = client.post("/api/v1/auth/password/forgot", json={"email": "missing@example.com"})
     assert response.status_code == 202
     assert "debug_token" not in response.json()
+
+
+def test_account_deletion_request_requires_password_and_revokes_tokens():
+    admin = login("admin@gaintacademy.com")
+    new_account = client.post(
+        "/api/v1/admin/accounts", headers=auth(admin["access_token"]),
+        json={"email": "delete-request-test@gaintacademy.com", "name": "Deletion Request Test",
+              "role": "Teacher", "campus_id": 1, "password": "DeleteTestPass@123"},
+    )
+    assert new_account.status_code == 201, new_account.text
+    account = login("delete-request-test@gaintacademy.com", "DeleteTestPass@123")
+    endpoint = "/api/v1/auth/account/deletion-request"
+    invalid = client.post(endpoint, headers=auth(account["access_token"]),
+                          json={"password": "incorrect", "confirmation": "DELETE MY ACCOUNT"})
+    assert invalid.status_code == 401
+    assert client.get("/api/v1/auth/me", headers=auth(account["access_token"])).status_code == 200
+    invalid_confirmation = client.post(endpoint, headers=auth(account["access_token"]),
+                          json={"password": "DeleteTestPass@123", "confirmation": "DELETE"})
+    assert invalid_confirmation.status_code == 422
+    requested = client.post(endpoint, headers=auth(account["access_token"]),
+                            json={"password": "DeleteTestPass@123", "confirmation": "DELETE MY ACCOUNT"})
+    assert requested.status_code == 202, requested.text
+    assert requested.json()["status"] == "pending_retention_review"
+    assert requested.json()["access_disabled"] is True
+    assert client.get("/api/v1/auth/me", headers=auth(account["access_token"])).status_code == 401
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": account["refresh_token"]}).status_code == 401
+    assert client.post("/api/v1/auth/login", json={"email": "delete-request-test@gaintacademy.com",
+                                                   "password": "DeleteTestPass@123"}).status_code == 401
+    assert client.post(endpoint, headers=auth(account["access_token"]),
+                       json={"password": "DeleteTestPass@123", "confirmation": "DELETE MY ACCOUNT"}).status_code == 401
+
+
+def test_institution_admin_cannot_self_delete_without_ownership_transfer():
+    admin = login("admin@gaintacademy.com")
+    request = client.post("/api/v1/auth/account/deletion-request", headers=auth(admin["access_token"]),
+                          json={"password": DEMO_PASSWORD, "confirmation": "DELETE MY ACCOUNT"})
+    assert request.status_code == 403
+    assert client.get("/api/v1/auth/me", headers=auth(admin["access_token"])).status_code == 200
