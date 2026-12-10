@@ -12,6 +12,52 @@ import {biometric} from "./biometric.js";
 import {t} from "./i18n.js";
 import {createOfflineGrant, verifyOfflineGrant} from "./offline-access.js";
 
+function RetentionReview({onClose}) {
+  const [rows, setRows] = useState([]);
+  const [selected, setSelected] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function load(signal) {
+    const response = await api.get("/api/v1/auth/account/deletion-requests", {signal});
+    if (response.headers?.["x-gaint-offline"]) throw new Error("Online access required");
+    setRows(response.data);
+  }
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal).catch(() => {if (!controller.signal.aborted) setMessage(t("Unable to load deletion requests"));});
+    return () => controller.abort();
+  }, []);
+  async function submit(event) {
+    event.preventDefault();
+    if (busy || !selected || !navigator.onLine) return;
+    const form = event.currentTarget;
+    setBusy(true);
+    setMessage("");
+    try {
+      await api.post(`/api/v1/auth/account/deletion-requests/${encodeURIComponent(selected)}/retention-review`, Object.fromEntries(new FormData(form)));
+      form.reset();
+      setMessage(t("Review recorded. Erasure has not been verified."));
+      await load();
+    } catch { setMessage(t("Unable to confirm review outcome. Refresh before retrying.")); }
+    finally { setBusy(false); }
+  }
+  return <section aria-label={t("Account retention review")}>
+    <h2>{t("Account retention review")}</h2>
+    <p role="status">{message}</p>
+    <form onSubmit={submit}>
+      <label>{t("Deletion request")}<select required value={selected} onChange={e => setSelected(e.target.value)} disabled={busy}>
+        <option value="">{t("Select request")}</option>
+        {rows.map(row => <option key={row.request_id} value={row.request_id}>{row.resource} — {t(row.status)}</option>)}
+      </select></label>
+      <label>{t("Decision")}<select name="decision" required disabled={busy}><option value="retain_pending">{t("Retain pending review")}</option><option value="review_complete">{t("Review complete")}</option></select></label>
+      <label>{t("Policy reference")}<input name="policy_reference" required minLength={3} maxLength={180} disabled={busy}/></label>
+      <label>{t("Rationale")}<textarea name="rationale" required minLength={10} maxLength={1000} disabled={busy}/></label>
+      <button disabled={busy || !selected || !navigator.onLine}>{t("Record review")}</button>
+      <button type="button" onClick={onClose} disabled={busy}>{t("Close")}</button>
+    </form>
+  </section>;
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -105,6 +151,7 @@ export default function App() {
     }
   }
   const [deletionOpen, setDeletionOpen] = useState(false);
+  const [retentionOpen, setRetentionOpen] = useState(false);
   const [deletionBusy, setDeletionBusy] = useState(false);
   async function requestDeletion(event) {
     event.preventDefault();
@@ -205,10 +252,11 @@ export default function App() {
       key={`${user.tenant_id}:${user.campus_id}:${user.role}`}
       user={user}
       onLogout={logout}
-      onDeleteAccount={() => setDeletionOpen(true)}
+      onDeleteAccount={() => user.role === "Institution Admin" ? setRetentionOpen(true) : setDeletionOpen(true)}
       onUserChange={setUser}
     />
-    {deletionOpen && <section role="dialog" aria-label={t("Request account deletion")}>
+    {retentionOpen && user.role === "Institution Admin" && !offlineExpiry && <RetentionReview key={`${user.id}:${user.tenant_id}:${user.campus_id}`} onClose={() => setRetentionOpen(false)} />}
+    {deletionOpen && user.role !== "Institution Admin" && <section role="dialog" aria-label={t("Request account deletion")}>
       <form onSubmit={requestDeletion}>
         <p>{t("Your account access will be disabled pending institution records review.")}</p>
         <label>{t("Current password")}<input name="password" type="password" autoComplete="current-password" required maxLength={72} disabled={deletionBusy} /></label>
