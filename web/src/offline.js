@@ -1,3 +1,4 @@
+import {scheduleNativeAttendance, nativeSyncStatus, nativeSyncPlugin} from "./native-sync.js";
 import {validateAttendancePayload} from "./attendance-input.js";
 const DB_NAME = "gaint-academy-offline-v1";
 let context = null;
@@ -135,6 +136,12 @@ export async function queueRequest(config) {
     const previous = await queuedRequest(ctx, existing);
     if (previous.url !== payload.url || JSON.stringify(previous.data) !== JSON.stringify(payload.data)) throw new Error("Offline request key already used for different data");
   }
+  // Android WorkManager owns a second, Keystore-encrypted journal. The existing
+  // encrypted IndexedDB queue remains authoritative for foreground fallback.
+  if (config.url.endsWith("/attendance")) {
+    try { await scheduleNativeAttendance(id, ctx, payload); }
+    catch { /* Foreground queue remains durable; native failures are visible in diagnostics. */ }
+  }
   await emitStatus();
   return id;
 }
@@ -149,11 +156,34 @@ async function queuedRequest(ctx, row) {
   if (typeof request.data === "string") request.data = JSON.parse(request.data);
   return request;
 }
+export async function reconcileNativeSync() {
+  const ctx = context;
+  if (!live(ctx)) return null;
+  const plugin = nativeSyncPlugin();
+  if (!plugin) return null;
+  const state = await nativeSyncStatus();
+  for (const entry of state?.entries || []) {
+    requireLive(ctx);
+    if (!entry?.id?.startsWith(ctx.id + ":") || entry.status !== "Synced") continue;
+    const row = await transact("queue", "readonly", s => s.get(entry.id), ctx);
+    if (row && row.scope === ctx.id) {
+      const request = await queuedRequest(ctx, row);
+      if (request.headers?.["Idempotency-Key"] !== entry.idempotency ||
+          request.url !== entry.url) continue;
+      await transact("queue", "readwrite", s => s.delete(entry.id), ctx);
+    }
+    await plugin.acknowledge({id: entry.id});
+    window.dispatchEvent(new CustomEvent("gaint:offline-synced", {detail: {url: entry.url}}));
+  }
+  await emitStatus();
+  return state;
+}
 export async function syncOffline(send, {online = navigator.onLine} = {}) {
   const ctx = context;
   if (!live(ctx) || !online) return;
   if (ctx.syncing) return ctx.syncing;
   const replay = async () => {
+    await reconcileNativeSync().catch(() => {});
     const blocked = new Set();
     const entries = await Promise.all((await queueRows(ctx)).map(async row => ({row, request: await queuedRequest(ctx, row)})));
     entries.sort((a, b) => a.request.createdAt - b.request.createdAt);
@@ -238,7 +268,10 @@ export async function discardOfflineEntry(id) {
 }
 export async function offlineStatus() {
   const rows = await queueRows();
-  return {online: navigator.onLine, pending: rows.filter(row => row.status !== "Conflict").length, conflicts: rows.filter(row => row.status === "Conflict").length};
+  const native = await nativeSyncStatus().catch(() => null);
+  return {online: navigator.onLine, pending: rows.filter(row => row.status !== "Conflict").length, conflicts: rows.filter(row => row.status === "Conflict").length,
+    lastSuccessfulSync: native?.lastSuccess || null,
+    nativeFailed: native?.entries?.filter(row => row.status === "Failed" || row.status === "AuthRequired").length || 0};
 }
 export async function emitStatus() {
   window.dispatchEvent(new CustomEvent("gaint:offline-status", {detail: await offlineStatus()}));

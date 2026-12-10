@@ -3,12 +3,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 export NVM_DIR="$HOME/.nvm"
-if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+# Keep an already activated Node 22 (including actions/setup-node).
+# nvm may exist on CI images without having Node 22 installed.
+if [[ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true)" != "22" ]] && [[ -s "$NVM_DIR/nvm.sh" ]]; then
   set +u
   source "$NVM_DIR/nvm.sh"
-  nvm use 22
+  nvm use 22 || { nvm install 22 && nvm use 22; }
   set -u
 fi
+[[ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null)" == "22" ]] || { echo "Node.js 22 required"; exit 1; }
 : "${VITE_API_URL:?Set VITE_API_URL to a trusted HTTPS API origin}"
 node -e 'const u=new URL(process.env.VITE_API_URL); if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/"||u.search||u.hash) throw Error("Use a trusted HTTPS API origin only")'
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-native.XXXXXXXX")"
@@ -35,8 +38,8 @@ s=s.replace("<application", "<application android:allowBackup=\"false\"",1) if "
 p.write_text(s)
 PY
 python3 "$ROOT/scripts/android-background-config.py" "$BUILD_DIR" "$VITE_API_URL"
-# Pin native payment and biometric SDKs in the generated project.
-printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40"; implementation "androidx.biometric:biometric:1.1.0" }\n' >> android/app/build.gradle
+# Pin native payment SDK in the generated project.
+printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40" }\n' >> android/app/build.gradle
 npx cap sync android
 npx cap doctor
 if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then

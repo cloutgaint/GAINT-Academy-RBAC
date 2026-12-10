@@ -1,0 +1,48 @@
+name: Capacitor Android background sync validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'native-poc/android/**'
+      - 'native-app/**'
+      - 'web/**'
+      - 'scripts/phase03-05-native.sh'
+      - 'scripts/android-background-config.py'
+      - '.github/workflows/android-native-background-sync.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-native-sync-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VITE_API_URL: https://example.invalid
+      BUILD_ANDROID: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run offline and background sync regressions
+        working-directory: web
+        run: |
+          npm ci
+          node --test tests/offline.test.js tests/offline-cold-start.test.js tests/automatic-sync.test.js tests/automatic-sync-resume.test.js tests/native-sync.test.js tests/native-workmanager-source.test.js tests/secure-session.test.js
+      - name: Install Android icon build dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile generated Android application
+        run: bash scripts/phase03-05-native.sh
+      - name: Record SDK and WorkManager dependency
+        if: always()
+        run: |
+          java -version
+          echo "Android SDK: ${ANDROID_HOME:-not-configured}"
+          echo "Native APK is a debug acceptance artifact, not a signed release."

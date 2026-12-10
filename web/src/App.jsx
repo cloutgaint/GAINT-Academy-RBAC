@@ -1,3 +1,4 @@
+import {cancelNativeSync} from "./native-sync.js";
 import {stopPush, configurePush, initializePush} from "./push-registration.js";
 import {backgroundTracking} from "./background-tracking.js";
 import React, { useEffect, useState } from "react";
@@ -50,6 +51,7 @@ export default function App() {
     }
     // Capture and invalidate the scope before React unmounts the signed-in UI.
     const offlineCleanup = clearOfflineScope().then(() => null, error => error);
+    await cancelNativeSync().catch(() => {});
     await backgroundTracking.stop().catch(()=>{});
     await biometric.disable();
     setLoading(true);

@@ -1,10 +1,18 @@
 // Retry while the application is open, including unreliable browser/native network events.
+import {session} from "./session.js";
+import {refreshOfflineToken} from "./offline.js";
 export function startAutomaticSync({sync, events, document, network, interval = setInterval, cancel = clearInterval, onError = () => {}}) {
   let stopped = false, running = false, nativeHandle, nativeConnected, timer;
   const run = async () => {
     if (stopped || running || document?.hidden) return;
     running = true;
-    try { await sync(nativeConnected === undefined ? {} : {online: nativeConnected}); } catch (error) { if (!stopped) onError(error); }
+    try {
+      if(session?.reconcileWorkerCredentials) {
+        const updated=await session.reconcileWorkerCredentials();
+        if(updated)refreshOfflineToken(updated.previous,updated.access);
+      }
+      await sync(nativeConnected === undefined ? {} : {online: nativeConnected});
+    } catch (error) { if (!stopped) onError(error); }
     finally { running = false; }
   };
   for (const name of ["online", "focus", "pageshow"]) events.addEventListener(name, run);

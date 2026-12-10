@@ -1,4 +1,5 @@
 import { attachNativeLinks } from "../native-links.js";
+import {cancelNativeSync, retryNativeFailed} from "../native-sync.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
@@ -141,6 +142,8 @@ export default function Shell({ user, onLogout, onUserChange }) {
     online: navigator.onLine,
     pending: 0,
     conflicts: 0,
+    lastSuccessfulSync: null,
+    nativeFailed: 0,
   });
   const [language, setLanguageState] = useState(getLanguage());
   useEffect(() => {
@@ -281,6 +284,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
       )
         throw new Error("Invalid institution scope response");
       await clearOfflineScope();
+      await cancelNativeSync();
       if (session.getToken() !== expected)
         throw new Error("Session changed during cleanup");
       const refresh = session.getRefreshToken?.();
@@ -758,14 +762,27 @@ export default function Shell({ user, onLogout, onUserChange }) {
                   ? window.alert(t("Review conflicts in the relevant module"))
                   : network.online && syncOffline((config) => api(config))
               }
-              title={t("Synchronization status")}
+              title={t("Synchronization status") + (network.lastSuccessfulSync ? " · Last successful synchronization: " + new Date(network.lastSuccessfulSync).toLocaleString() : "")}
             >
               {network.online ? t("online") : t("offline")}
               {network.pending ? ` · ${network.pending} ${t("pending")}` : ""}
               {network.conflicts
                 ? ` · ${network.conflicts} ${t("conflicts")}`
                 : ""}
+              {network.nativeFailed ? ` · ${network.nativeFailed} require attention` : ""}
             </button>
+            {network.nativeFailed > 0 && (
+              <button type="button" className="text-btn"
+                title="Retry failed background attendance after signing in"
+                onClick={() => retryNativeFailed().then(() => emitStatus()).catch(() => window.alert("Reconnect and authenticate before retrying background attendance."))}>
+                Retry background sync
+              </button>
+            )}
+            {network.lastSuccessfulSync && (
+              <small title={"Last successful background sync: "+new Date(network.lastSuccessfulSync).toLocaleString()}>
+                Synced {new Date(network.lastSuccessfulSync).toLocaleString()}
+              </small>
+            )}
             <label className="language-choice">
               <span className="sr-only">{t("language")}</span>
               <select

@@ -41,6 +41,38 @@ public class AcademySessionPlugin extends Plugin {
         cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Base64.decode(parts[0],Base64.NO_WRAP)));
         return new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8);
     }
+    // Shared, synchronized Keystore bridge for WorkManager, never exposes raw secrets to disk.
+    static synchronized String sealForWorker(android.content.Context context,String plain) throws Exception {
+        KeyStore ks=KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        SecretKey secret=(SecretKey)ks.getKey(ALIAS,null);
+        if(secret==null)throw new IllegalStateException("No authenticated session key");
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE,secret);
+        return Base64.encodeToString(cipher.getIV(),Base64.NO_WRAP)+":"+Base64.encodeToString(cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8)),Base64.NO_WRAP);
+    }
+    static synchronized String openForWorker(android.content.Context context,String stored) throws Exception {
+        KeyStore ks=KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        SecretKey secret=(SecretKey)ks.getKey(ALIAS,null);
+        if(secret==null)throw new IllegalStateException("No authenticated session key");
+        String[] parts=stored.split(":",2);
+        if(parts.length!=2)throw new IllegalArgumentException("Invalid ciphertext");
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE,secret,new GCMParameterSpec(128,Base64.decode(parts[0],Base64.NO_WRAP)));
+        return new String(cipher.doFinal(Base64.decode(parts[1],Base64.NO_WRAP)),StandardCharsets.UTF_8);
+    }
+    static synchronized String[] workerCredentials(android.content.Context context) throws Exception {
+        SharedPreferences p=context.getSharedPreferences("academy_secure_session",0);
+        String token=p.getString("ciphertext",null),refresh=p.getString("refresh_ciphertext",null);
+        if(token==null||refresh==null)throw new IllegalStateException("No authenticated refresh session");
+        return new String[]{openForWorker(context,token),openForWorker(context,refresh)};
+    }
+    static synchronized void rotateForWorker(android.content.Context context,String previousRefresh,String access,String refresh) throws Exception {
+        SharedPreferences p=context.getSharedPreferences("academy_secure_session",0);
+        String current=p.getString("refresh_ciphertext",null);
+        if(current==null||!previousRefresh.equals(openForWorker(context,current)))throw new IllegalStateException("Session changed");
+        if(!p.edit().putString("ciphertext",sealForWorker(context,access))
+            .putString("refresh_ciphertext",sealForWorker(context,refresh)).commit()) throw new IllegalStateException("Session update failed");
+    }
     @PluginMethod public synchronized void save(PluginCall call){
         BackgroundTrackingService.stop(getContext(),"Session changed; restart sharing to authorize this session");
         try {
@@ -68,6 +100,8 @@ public class AcademySessionPlugin extends Plugin {
     }
     @PluginMethod public synchronized void clear(PluginCall call){
         BackgroundTrackingService.stop(getContext(),"Signed out");
+        AcademySyncWorker.cancel(getContext());
+        AcademySyncStore.wipe(getContext());
         try {
             store().deleteEntry(ALIAS);
             if(!prefs().edit().clear().commit()) throw new IllegalStateException();
@@ -94,6 +128,34 @@ public class AcademySessionPlugin extends Plugin {
     @PluginMethod public synchronized void clearPush(PluginCall call){
         if(prefs().edit().remove("push_ciphertext").commit()) call.resolve();
         else call.reject("Secure push removal failed");
+    }
+    // Offline authorization snapshots are encrypted with the same Android Keystore AES-GCM key.
+    // They are not exposed in SharedPreferences or restored without the session ciphertext.
+    @PluginMethod public synchronized void saveOfflineGrant(PluginCall call) {
+        try {
+            String value = call.getString("value");
+            if (value == null || value.isEmpty() || value.length() > 8192 ||
+                prefs().getString("ciphertext", null) == null) throw new IllegalArgumentException();
+            if (!prefs().edit().putString("offline_grant_ciphertext", encrypt(value)).commit())
+                throw new IllegalStateException();
+            call.resolve();
+        } catch (Exception e) { call.reject("Offline grant save failed"); }
+    }
+    @PluginMethod public synchronized void readOfflineGrant(PluginCall call) {
+        try {
+            JSObject result = new JSObject();
+            String data = prefs().getString("offline_grant_ciphertext", null);
+            if (data != null) {
+                if (prefs().getString("ciphertext", null) == null)
+                    throw new IllegalStateException("Missing authenticated session");
+                result.put("value", decrypt(data));
+            }
+            call.resolve(result);
+        } catch (Exception e) { call.reject("Offline grant restore failed"); }
+    }
+    @PluginMethod public synchronized void clearOfflineGrant(PluginCall call) {
+        if (prefs().edit().remove("offline_grant_ciphertext").commit()) call.resolve();
+        else call.reject("Offline grant removal failed");
     }
     // The encryption key stays in Android Keystore; record identity is authenticated.
     @PluginMethod public synchronized void encryptOffline(PluginCall call){
