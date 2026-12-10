@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { saveDownload } from "../downloads.js";
+import { t } from "../i18n.js";
 
 function csvEscape(value) {
   const raw = String(value ?? "");
@@ -78,7 +79,7 @@ export default function RoleModule({ title, user }) {
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          "Unable to load module."
+          t("Unable to load module.")
       );
     } finally {
       setLoading(false);
@@ -100,7 +101,7 @@ export default function RoleModule({ title, user }) {
     const name = form.name.trim();
 
     if (!name) {
-      setError(`Please enter a ${title} record name first.`);
+      setError(t("Please enter a record name first."));
       setSuccess("");
       return;
     }
@@ -121,16 +122,16 @@ export default function RoleModule({ title, user }) {
 
       if (editingId !== null) {
         if (!canUpdate) {
-          throw new Error("You do not have permission to update this record.");
+          throw new Error(t("You do not have permission to update this record."));
         }
         await api.put(`/api/v1/records/${editingId}`, payload);
-        setSuccess(`${title} record updated successfully.`);
+        setSuccess(t("Record updated successfully."));
       } else {
         if (!canCreate) {
-          throw new Error("You do not have permission to create records in this module.");
+          throw new Error(t("You do not have permission to create records in this module."));
         }
         await api.post("/api/v1/records", payload);
-        setSuccess(`${title} record added successfully.`);
+        setSuccess(t("Record added successfully."));
       }
 
       resetForm();
@@ -142,7 +143,7 @@ export default function RoleModule({ title, user }) {
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          "Unable to save record."
+          t("Unable to save record.")
       );
     } finally {
       setSaving(false);
@@ -153,8 +154,8 @@ export default function RoleModule({ title, user }) {
     if (!canUpdate || record.isDemo) {
       setError(
         record.isDemo
-          ? "Demo rows are read-only."
-          : "You do not have permission to update this record."
+          ? t("Demo rows are read-only.")
+          : t("You do not have permission to update this record.")
       );
       return;
     }
@@ -168,7 +169,7 @@ export default function RoleModule({ title, user }) {
       notes: record.notes || "",
     });
     setError("");
-    setSuccess(`Editing "${record.name}".`);
+    setSuccess(t("Editing {{name}}.", { name: record.name }));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -176,26 +177,26 @@ export default function RoleModule({ title, user }) {
     if (!canDelete || record.isDemo) {
       setError(
         record.isDemo
-          ? "Demo rows cannot be deleted."
-          : "You do not have permission to delete this record."
+          ? t("Demo rows cannot be deleted.")
+          : t("You do not have permission to delete this record.")
       );
       return;
     }
 
-    if (!window.confirm(`Delete "${record.name}"?`)) return;
+    if (!window.confirm(t('Delete "{{name}}"?', { name: record.name }))) return;
 
     try {
       setError("");
       setSuccess("");
       await api.delete(`/api/v1/records/${record.id}`);
       setRows((current) => current.filter((item) => item.id !== record.id));
-      setSuccess("Record deleted successfully.");
+      setSuccess(t("Record deleted successfully."));
       if (editingId === record.id) resetForm();
     } catch (err) {
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          "Unable to delete record."
+          t("Unable to delete record.")
       );
     }
   }
@@ -218,9 +219,9 @@ export default function RoleModule({ title, user }) {
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     try {
       await saveDownload(blob, `${title.replaceAll(/[^a-zA-Z0-9]+/g, "_")}.csv`);
-      setSuccess("Current page CSV export generated.");
+      setSuccess(t("Current page CSV export generated."));
     } catch (error) {
-      setError(error.message || "Unable to export CSV.");
+      setError(error.message || t("Unable to export CSV."));
     }
   }
 
@@ -231,10 +232,10 @@ export default function RoleModule({ title, user }) {
 
       let details = `${label} requested from ${title}.`;
       if (["message", "create_grievance", "request_leave"].includes(action)) {
-        const entered = window.prompt(`${label}: enter details`);
+        const entered = window.prompt(`${t(label)}: ${t("Enter details")}`);
         if (entered === null) return;
         if (!entered.trim()) {
-          setError("Please enter details.");
+          setError(t("Please enter details."));
           return;
         }
         details = entered.trim();
@@ -244,35 +245,35 @@ export default function RoleModule({ title, user }) {
         `/api/v1/module-actions/${action}`,
         { page: title, details }
       );
-      setSuccess(data.message || `${label} completed.`);
+      setSuccess(data.message || t("{{action}} completed.", { action: t(label) }));
     } catch (err) {
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          `${label} failed.`
+          t("{{action}} failed.", { action: t(label) })
       );
     }
   }
 
   if (!access && error) return <div className="error">{error}</div>;
-  if (!access) return <div>Loading module...</div>;
+  if (!access) return <div>{t("Loading module...")}</div>;
 
   return (
     <div>
       <div className="page-title">
         <div>
-          <h1>{title}</h1>
+          <h1>{t(title)}</h1>
           <p>
             {access.read_only
-              ? `Read-only records for ${user.role}`
-              : `${user.role} workspace`}
+              ? t("Read-only records for {{role}}", { role: t(user.role) })
+              : t("{{role}} workspace", { role: t(user.role) })}
           </p>
         </div>
 
         <div className="page-actions">
           {canExport && (
             <button type="button" className="secondary" onClick={handleExport}>
-              Export
+              {t("Export")}
             </button>
           )}
           {canPay && (
@@ -281,7 +282,7 @@ export default function RoleModule({ title, user }) {
               className="primary"
               onClick={() => runModuleAction("pay", "Payment")}
             >
-              Pay / Payment Details
+              {t("Pay / Payment Details")}
             </button>
           )}
           {canMessage && (
@@ -290,7 +291,7 @@ export default function RoleModule({ title, user }) {
               className="primary"
               onClick={() => runModuleAction("message", "New Message")}
             >
-              New Message
+              {t("New Message")}
             </button>
           )}
           {canApprove && (
@@ -299,7 +300,7 @@ export default function RoleModule({ title, user }) {
               className="primary"
               onClick={() => runModuleAction("approve", "Approval")}
             >
-              Approvals
+              {t("Approvals")}
             </button>
           )}
           {canCreateGrievance && (
@@ -308,7 +309,7 @@ export default function RoleModule({ title, user }) {
               className="primary"
               onClick={() => runModuleAction("create_grievance", "Raise Grievance")}
             >
-              Raise Grievance
+              {t("Raise Grievance")}
             </button>
           )}
           {canRequestLeave && (
@@ -317,7 +318,7 @@ export default function RoleModule({ title, user }) {
               className="primary"
               onClick={() => runModuleAction("request_leave", "Request Leave")}
             >
-              Request Leave
+              {t("Request Leave")}
             </button>
           )}
           {canManageUsers && (
@@ -326,7 +327,7 @@ export default function RoleModule({ title, user }) {
               className="primary"
               onClick={() => runModuleAction("manage_users", "User Management")}
             >
-              Manage Users
+              {t("Manage Users")}
             </button>
           )}
         </div>
@@ -339,7 +340,7 @@ export default function RoleModule({ title, user }) {
               <input
                 type="text"
                 value={form.name}
-                placeholder={`Enter ${title} record name`} aria-label="Record name"
+                placeholder={t("Enter a record name")} aria-label={t("Record name")}
                 onChange={(e) => setField("name", e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -351,25 +352,25 @@ export default function RoleModule({ title, user }) {
               <input
                 type="text"
                 value={form.code}
-                placeholder="Code / Value" aria-label="Code or value"
+                placeholder={t("Code / Value")} aria-label={t("Code or value")}
                 onChange={(e) => setField("code", e.target.value)}
               />
               <input
                 type="text"
                 value={form.category}
-                placeholder="Category" aria-label="Category"
+                placeholder={t("Category")} aria-label={t("Category")}
                 onChange={(e) => setField("category", e.target.value)}
               />
               <select
-                aria-label="Status"
+                aria-label={t("Status")}
                 value={form.status}
                 onChange={(e) => setField("status", e.target.value)}
               >
-                <option>Active</option>
-                <option>Pending</option>
-                <option>Approved</option>
-                <option>Completed</option>
-                <option>Inactive</option>
+                <option>{t("Active")}</option>
+                <option>{t("Pending")}</option>
+                <option>{t("Approved")}</option>
+                <option>{t("Completed")}</option>
+                <option>{t("Inactive")}</option>
               </select>
               <button
                 type="button"
@@ -377,44 +378,44 @@ export default function RoleModule({ title, user }) {
                 onClick={handleSave}
                 disabled={saving || loading}
               >
-                {saving ? "Saving..." : editingId !== null ? "Update" : "Add"}
+                {saving ? t("Saving...") : editingId !== null ? t("Update") : t("Add")}
               </button>
               {editingId !== null && (
                 <button type="button" className="secondary" onClick={resetForm}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
               )}
             </div>
             <textarea
               value={form.notes}
-              placeholder="Notes (optional)" aria-label="Notes"
+              placeholder={t("Notes (optional)")} aria-label={t("Notes")}
               onChange={(e) => setField("notes", e.target.value)}
               rows={3}
             />
           </div>
         ) : (
           <div className="readonly-note">
-            No record create/edit controls are available for <b>{user.role}</b> on this page.
+            {t("No record create/edit controls are available for {{role}} on this page.", { role: t(user.role) })}
           </div>
         )}
 
         {error && <div className="error">{error}</div>}
         {success && <div className="success-message">{success}</div>}
 
-        <label>Search records <input value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>
-        <div className="page-actions"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page+1}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>Next</button></div>
+        <label>{t("Search records")} <input aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>
+        <div className="page-actions"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>
         {loading ? (
-          <div className="readonly-note">Loading records...</div>
+          <div className="readonly-note">{t("Loading records...")}</div>
         ) : (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Name / Item</th>
-                  <th>Code / Value</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  {(canUpdate || canDelete) && <th>Actions</th>}
+                  <th>{t("Name / Item")}</th>
+                  <th>{t("Code / Value")}</th>
+                  <th>{t("Category")}</th>
+                  <th>{t("Status")}</th>
+                  {(canUpdate || canDelete) && <th>{t("Actions")}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -424,7 +425,7 @@ export default function RoleModule({ title, user }) {
                       colSpan={canUpdate || canDelete ? 5 : 4}
                       className="empty-cell"
                     >
-                      No records available.
+                      {t("No records available.")}
                     </td>
                   </tr>
                 ) : (
@@ -442,7 +443,7 @@ export default function RoleModule({ title, user }) {
                               className="table-action"
                               onClick={() => handleEdit(record)}
                             >
-                              Edit
+                              {t("Edit")}
                             </button>
                           )}
                           {canDelete && !record.isDemo && (
@@ -451,7 +452,7 @@ export default function RoleModule({ title, user }) {
                               className="table-action danger"
                               onClick={() => handleDelete(record)}
                             >
-                              Delete
+                              {t("Delete")}
                             </button>
                           )}
                         </td>

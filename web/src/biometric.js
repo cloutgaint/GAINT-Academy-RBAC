@@ -1,5 +1,5 @@
-// Native fingerprint unlock for the Capacitor app (AcademyBiometric plugin).
-// The stored session is only decrypted after a successful strong-biometric prompt.
+// Native biometric unlock for the Capacitor app (AcademyBiometric plugin).
+// The stored session is encrypted with a key protected by the same biometric credential.
 export const BIOMETRIC_PREFERENCE_KEY = "gaint_biometric_unlock";
 
 const AVAILABILITY = new Set([
@@ -8,6 +8,8 @@ const AVAILABILITY = new Set([
   "no-hardware",
   "hardware-unavailable",
   "security-update-required",
+  "lockout-permanent",
+  "lockout",
   "unsupported",
   "unknown",
   "not-native",
@@ -29,7 +31,7 @@ const ERRORS = new Set([
   "unknown",
   "not-native",
 ]);
-// Codes where retrying the fingerprint prompt cannot succeed; the user must use their password.
+// Codes where retrying biometrics cannot succeed; the user must use their password.
 const PASSWORD_REQUIRED = new Set([
   "not-enrolled",
   "no-hardware",
@@ -41,27 +43,27 @@ const PASSWORD_REQUIRED = new Set([
 ]);
 
 export const biometricMessages = {
-  available: "Fingerprint unlock is available on this device",
+  available: "Biometric authentication is available on this device",
   "not-enrolled":
-    "No fingerprint is enrolled on this device. Add one in device settings",
-  "no-hardware": "This device has no supported fingerprint hardware",
+    "No fingerprint or Face ID is enrolled on this device. Add one in device settings",
+  "no-hardware": "This device has no supported biometric hardware",
   "hardware-unavailable":
-    "Fingerprint hardware is currently unavailable. Try again shortly",
+    "Biometric hardware is currently unavailable. Try again shortly",
   "security-update-required":
-    "A security update is required before fingerprints can be used",
-  unsupported: "Fingerprint unlock is not supported on this device",
-  "not-native": "Fingerprint unlock is only available in the mobile app",
-  unknown: "Fingerprint availability could not be determined",
-  cancelled: "Fingerprint unlock cancelled",
-  timeout: "Fingerprint unlock timed out",
+    "A security update is required before biometrics can be used",
+  unsupported: "Biometric unlock is not supported on this device",
+  "not-native": "Biometric unlock is only available in the mobile app",
+  unknown: "Biometric availability could not be determined",
+  cancelled: "Biometric unlock cancelled",
+  timeout: "Biometric unlock timed out",
   lockout: "Too many attempts. Try again later",
   "lockout-permanent":
-    "Fingerprint is locked. Unlock the device with its screen lock, then sign in with your password",
+    "Biometric authentication is locked. Unlock the device with its screen lock, then sign in with your password",
   "key-invalidated":
-    "Fingerprint enrollment changed. Sign in with your password to re-enable fingerprint unlock",
-  busy: "Fingerprint unlock is already in progress",
-  "invalid-options": "Fingerprint unlock could not be started",
-  failed: "Fingerprint unlock failed",
+    "Biometric enrollment changed. Sign in with your password to re-enable biometric unlock",
+  busy: "Biometric unlock is already in progress",
+  "invalid-options": "Biometric unlock could not be started",
+  failed: "Biometric unlock failed",
 };
 
 const normalize = (value, allowed, fallback) =>
@@ -80,6 +82,10 @@ export function createBiometric({
   const plugin = () =>
     platform?.isNativePlatform?.() === true
       ? platform?.Plugins?.AcademyBiometric
+      : null;
+  const sessionPlugin = () =>
+    platform?.isNativePlatform?.() === true
+      ? platform?.Plugins?.AcademySession
       : null;
   const native = () => platform?.isNativePlatform?.() === true;
 
@@ -127,39 +133,74 @@ export function createBiometric({
     }
   };
 
-  async function disable() {
+  async function disable({ clearSession = false } = {}) {
+    if (isEnabled() && !clearSession) {
+      const status = await availability();
+      if (!status.available) return failure(status.reason);
+      const authenticated = await authenticate();
+      if (!authenticated.ok) return authenticated;
+      try {
+        const configure = sessionPlugin()?.configureBiometric;
+        if (typeof configure !== "function") return failure("unsupported");
+        await configure({ enabled: false });
+      } catch {
+        return failure("failed");
+      }
+    }
     try {
       storage?.removeItem(BIOMETRIC_PREFERENCE_KEY);
     } catch {
-      /* storage unavailable */
+      return failure("failed");
     }
     try {
       await plugin()?.reset?.();
     } catch {
-      /* key already absent */
+      return failure("failed");
     }
+    return { ok: true };
   }
 
-  // Enabling requires available hardware, an enrolled fingerprint and one successful prompt.
+  // Enabling requires available hardware, enrolled biometrics and one successful prompt.
   async function enable(text) {
     const status = await availability();
     if (!status.available) return failure(status.reason);
     const result = await authenticate(text);
     if (!result.ok) {
-      if (result.code === "key-invalidated") await disable();
+      if (result.code === "key-invalidated") {
+        await sessionPlugin()?.resetBiometric?.();
+        await disable({ clearSession: true });
+      }
       return result;
+    }
+    try {
+      const configure = sessionPlugin()?.configureBiometric;
+      if (typeof configure !== "function") return failure("unsupported");
+      await configure({ enabled: true });
+    } catch {
+      return failure("failed");
     }
     storage.setItem(BIOMETRIC_PREFERENCE_KEY, "1");
     return result;
   }
 
-  // Gate for restoring the saved session at launch.
+  // The native session store also protects its ciphertext with this authenticated key.
   async function unlock(text) {
     if (!isEnabled()) return { ok: true, skipped: true };
     const status = await availability();
     if (!status.available) return failure(status.reason);
     const result = await authenticate(text);
-    if (!result.ok && result.code === "key-invalidated") await disable();
+    if (result.ok) {
+      try {
+        const configure = sessionPlugin()?.configureBiometric;
+        if (typeof configure !== "function") return failure("unsupported");
+        await configure({ enabled: true });
+      } catch {
+        return failure("failed");
+      }
+    } else if (result.code === "key-invalidated") {
+      await sessionPlugin()?.resetBiometric?.();
+      await disable({ clearSession: true });
+    }
     return result;
   }
 

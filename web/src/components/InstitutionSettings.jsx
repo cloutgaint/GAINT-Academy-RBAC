@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { t } from "../i18n.js";
 
 const detail = (e) =>
   typeof e?.response?.data?.detail === "string"
-    ? e.response.data.detail
-    : "Request failed";
+    ? t(e.response.data.detail)
+    : t("Request failed");
 const KINDS = ["School", "College", "University"];
 const MAX_LOGO = 150 * 1024;
 
@@ -18,7 +19,7 @@ function useRunner() {
     setNotice("");
     try {
       await fn();
-      if (ok) setNotice(ok);
+      if (ok) setNotice(t(ok));
     } catch (e) {
       setError(detail(e));
     } finally {
@@ -61,7 +62,7 @@ function Profile({ institution, onChange }) {
   }, [institution]);
   return (
     <section className="panel settings-section" aria-labelledby="inst-profile">
-      <h2 id="inst-profile">Institution profile</h2>
+      <h2 id="inst-profile">{t("Institution profile")}</h2>
       {messages}
       <form
         className="record-form form-grid"
@@ -74,7 +75,7 @@ function Profile({ institution, onChange }) {
         }}
       >
         <label>
-          Institution name
+          {t("Institution name")}
           <input
             required
             maxLength={180}
@@ -83,18 +84,18 @@ function Profile({ institution, onChange }) {
           />
         </label>
         <label>
-          Institution type
+          {t("Institution type")}
           <select
             value={form.kind}
             onChange={(e) => setForm({ ...form, kind: e.target.value })}
           >
             {KINDS.map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k}>{t(k)}</option>
             ))}
           </select>
         </label>
         <label>
-          Academic year
+          {t("Academic year")}
           <input
             maxLength={20}
             placeholder="2026-27"
@@ -105,7 +106,7 @@ function Profile({ institution, onChange }) {
           />
         </label>
         <label>
-          Address
+          {t("Address")}
           <input
             maxLength={250}
             value={form.address}
@@ -114,7 +115,7 @@ function Profile({ institution, onChange }) {
         </label>
         <div className="form-actions">
           <button className="primary" disabled={busy}>
-            Save institution
+            {t("Save institution")}
           </button>
         </div>
       </form>
@@ -140,24 +141,29 @@ function Onboarding({ revision, onChanged }) {
       aria-labelledby="inst-onboarding"
     >
       <h2 id="inst-onboarding">
-        Onboarding{" "}
+        {t("Onboarding")}{" "}
         <span
           className={`module-status ${data.status === "Active" ? "active" : "pending"}`}
         >
-          {data.status}
+          {t(data.status)}
         </span>
       </h2>
       {messages}
       <p>
-        {done} of {data.steps.length} steps complete.
+        {t("{{done}} of {{total}} steps complete.", { done, total: data.steps.length })}
       </p>
       <ol className="checklist">
         {data.steps.map((s) => (
           <li key={s.key} className={s.done ? "done" : ""}>
-            <span aria-hidden="true">{s.done ? "✓" : "○"}</span> {s.label}
-            {!s.required && <small> (optional)</small>}
+            <span aria-hidden="true">{s.done ? "✓" : "○"}</span>{" "}
+            {s.key === "hierarchy"
+              ? t("Hierarchy down to {{level}}", {
+                  level: t(s.label.replace("Hierarchy down to ", "")),
+                })
+              : t(s.label)}
+            {!s.required && <small> ({t("optional")})</small>}
             <span className="sr-only">
-              {s.done ? " — complete" : " — not complete"}
+              {s.done ? ` — ${t("complete")}` : ` — ${t("not complete")}`}
             </span>
           </li>
         ))}
@@ -176,7 +182,7 @@ function Onboarding({ revision, onChanged }) {
             }, "Institution activated")
           }
         >
-          Activate institution
+          {t("Activate institution")}
         </button>
       )}
     </section>
@@ -199,13 +205,13 @@ function Campuses({ revision, onChanged }) {
   }, [revision]);
   return (
     <section className="panel settings-section" aria-labelledby="inst-campuses">
-      <h2 id="inst-campuses">Campus master</h2>
+      <h2 id="inst-campuses">{t("Campus master")}</h2>
       {messages}
       <ul className="plain-list">
         {rows.map((c) => (
           <li key={c.campus_code} className="row-form">
             <label>
-              <span>Campus {c.campus_code} name</span>
+              <span>{t("Campus {{number}} name", { number: c.campus_code })}</span>
               <input
                 value={edits[c.campus_code] ?? ""}
                 onChange={(e) =>
@@ -228,12 +234,12 @@ function Campuses({ revision, onChanged }) {
                 }, "Campus renamed")
               }
             >
-              Rename
+              {t("Rename")}
             </button>
           </li>
         ))}
       </ul>
-      {!rows.length && <p>No campuses configured yet.</p>}
+      {!rows.length && <p>{t("No campuses configured yet.")}</p>}
       <form
         className="record-form form-grid"
         onSubmit={(e) => {
@@ -251,7 +257,7 @@ function Campuses({ revision, onChanged }) {
         }}
       >
         <label>
-          Campus code
+          {t("Campus code")}
           <input
             type="number"
             inputMode="numeric"
@@ -262,7 +268,7 @@ function Campuses({ revision, onChanged }) {
           />
         </label>
         <label>
-          Campus name
+          {t("Campus name")}
           <input
             required
             maxLength={180}
@@ -272,7 +278,7 @@ function Campuses({ revision, onChanged }) {
         </label>
         <div className="form-actions">
           <button className="primary" disabled={busy}>
-            Add campus
+            {t("Add campus")}
           </button>
         </div>
       </form>
@@ -322,14 +328,14 @@ function Hierarchy({ revision, onChanged }) {
         {list.map((n) => (
           <li key={n.id}>
             <span className="tree-node">
-              <span className="tree-level">{n.level}</span> <b>{n.name}</b>{" "}
+              <span className="tree-level">{t(n.level)}</span> <b>{n.name}</b>{" "}
               <small>{n.code}</small>
               <button
                 className="table-action danger"
                 disabled={busy}
-                aria-label={`Remove ${n.level} ${n.name}`}
+                aria-label={t("Remove {{level}} {{name}}", { level: t(n.level), name: n.name })}
                 onClick={() => {
-                  if (window.confirm(`Remove ${n.level} ${n.name}?`))
+                  if (window.confirm(t("Remove {{level}} {{name}}?", { level: t(n.level), name: n.name })))
                     run(async () => {
                       await api.delete(`/api/v1/hierarchy/nodes/${n.id}`);
                       await load();
@@ -337,7 +343,7 @@ function Hierarchy({ revision, onChanged }) {
                     }, "Removed");
                 }}
               >
-                Remove
+                {t("Remove")}
               </button>
             </span>
             {tree(n.id)}
@@ -351,22 +357,23 @@ function Hierarchy({ revision, onChanged }) {
       className="panel settings-section"
       aria-labelledby="inst-hierarchy"
     >
-      <h2 id="inst-hierarchy">Academic hierarchy</h2>
+      <h2 id="inst-hierarchy">{t("Academic hierarchy")}</h2>
       {messages}
       {!data.kind ? (
         <p>
-          Save the institution type first. Schools, colleges and universities
-          use different structures.
+          {t("Save the institution type first. Schools, colleges and universities use different structures.")}
         </p>
       ) : (
         <>
           <p>
-            <b>{data.kind}</b> structure: {data.levels.join(" → ")}. Academic
-            groups are placed at the {data.levels.at(-1)} level from the
-            Academics page.
+            <b>{t(data.kind)}</b>{" "}
+            {t("structure: {{levels}}. Academic groups are placed at the {{level}} level from the Academics page.", {
+              levels: data.levels.map((level) => t(level)).join(" → "),
+              level: t(data.levels.at(-1)),
+            })}
           </p>
           <label>
-            Campus
+            {t("Campus")}
             <select
               value={campus}
               onChange={(e) => {
@@ -376,7 +383,7 @@ function Hierarchy({ revision, onChanged }) {
             >
               {(campuses.length
                 ? campuses
-                : [{ campus_code: 1, name: "Campus 1" }]
+                : [{ campus_code: 1, name: t("Campus {{number}}", { number: 1 }) }]
               ).map((c) => (
                 <option key={c.campus_code} value={c.campus_code}>
                   {c.name}
@@ -386,7 +393,7 @@ function Hierarchy({ revision, onChanged }) {
           </label>
           <div className="tree-wrap">
             {tree("root") || (
-              <p>No {data.levels[0]} created on this campus yet.</p>
+              <p>{t("No {{level}} created on this campus yet.", { level: t(data.levels[0]) })}</p>
             )}
           </div>
           <form
@@ -404,18 +411,18 @@ function Hierarchy({ revision, onChanged }) {
                 setForm({ ...form, code: "", name: "" });
                 await load();
                 onChanged?.();
-              }, `${level} added`);
+              }, t("{{level}} added", { level: t(level) }));
             }}
           >
             <label>
-              Parent
+              {t("Parent")}
               <select
                 value={form.parent_id}
                 onChange={(e) =>
                   setForm({ ...form, parent_id: e.target.value })
                 }
               >
-                <option value="">Top level ({data.levels[0]})</option>
+                <option value="">{t("Top level ({{level}})", { level: t(data.levels[0]) })}</option>
                 {parents.map((n) => (
                   <option key={n.id} value={n.id}>
                     {n.level}: {n.name}
@@ -424,11 +431,11 @@ function Hierarchy({ revision, onChanged }) {
               </select>
             </label>
             <label>
-              Level
+              {t("Level")}
               <input readOnly value={level || ""} />
             </label>
             <label>
-              Code
+              {t("Code")}
               <input
                 required
                 maxLength={80}
@@ -437,7 +444,7 @@ function Hierarchy({ revision, onChanged }) {
               />
             </label>
             <label>
-              Name
+              {t("Name")}
               <input
                 required
                 maxLength={180}
@@ -447,7 +454,7 @@ function Hierarchy({ revision, onChanged }) {
             </label>
             <div className="form-actions">
               <button className="primary" disabled={busy || !level}>
-                Add {level || "node"}
+                {t("Add {{level}}", { level: t(level || "node") })}
               </button>
             </div>
           </form>
@@ -492,11 +499,11 @@ function Branding({ onBrandingChange, revision, onChanged }) {
   }
   const color = (k) => (
     <label key={k}>
-      {k === "primary_color" ? "Primary colour" : "Accent colour"}
+      {t(k === "primary_color" ? "Primary colour" : "Accent colour")}
       <span className="color-field">
         <input
           type="color"
-          aria-label={`${k === "primary_color" ? "Primary" : "Accent"} colour picker`}
+          aria-label={t("{{colour}} colour picker", { colour: t(k === "primary_color" ? "Primary" : "Accent") })}
           value={form[k]}
           onChange={(e) => setForm({ ...form, [k]: e.target.value })}
         />
@@ -510,7 +517,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
   );
   return (
     <section className="panel settings-section" aria-labelledby="inst-branding">
-      <h2 id="inst-branding">Branding</h2>
+      <h2 id="inst-branding">{t("Branding")}</h2>
       {messages}
       <form
         className="record-form form-grid"
@@ -531,7 +538,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
         }}
       >
         <label>
-          Display name
+          {t("Display name")}
           <input
             maxLength={180}
             value={form.display_name}
@@ -539,7 +546,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
           />
         </label>
         <label>
-          Tagline
+          {t("Tagline")}
           <input
             maxLength={180}
             value={form.tagline}
@@ -549,7 +556,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
         {color("primary_color")}
         {color("accent_color")}
         <label>
-          Logo (PNG, JPEG or WebP, max 150 KB)
+          {t("Logo (PNG, JPEG or WebP, max 150 KB)")}
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -562,24 +569,24 @@ function Branding({ onBrandingChange, revision, onChanged }) {
             "--preview-primary": form.primary_color,
             "--preview-accent": form.accent_color,
           }}
-          aria-label="Branding preview"
+          aria-label={t("Branding preview")}
         >
           {form.logo_data_url ? (
-            <img src={form.logo_data_url} alt="Institution logo preview" />
+            <img src={form.logo_data_url} alt={t("Institution logo preview")} />
           ) : (
             <span className="mini-mark preview-mark" aria-hidden="true">
               {(form.display_name || "G")[0]}
             </span>
           )}
           <div>
-            <b>{form.display_name || "Institution"}</b>
+            <b>{form.display_name || t("Institution")}</b>
             <small>{form.tagline}</small>
           </div>
-          <span className="preview-button">Primary action</span>
+          <span className="preview-button">{t("Primary action")}</span>
         </div>
         <div className="form-actions">
           <button className="primary" disabled={busy}>
-            Save branding
+            {t("Save branding")}
           </button>
           {form.logo_data_url && (
             <button
@@ -587,7 +594,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
               className="secondary"
               onClick={() => setForm({ ...form, logo_data_url: "" })}
             >
-              Remove logo
+              {t("Remove logo")}
             </button>
           )}
         </div>
@@ -608,11 +615,10 @@ function NewInstitution({ onSwitch }) {
     [created, setCreated] = useState(null);
   return (
     <section className="panel settings-section" aria-labelledby="inst-new">
-      <h2 id="inst-new">Onboard another institution</h2>
+      <h2 id="inst-new">{t("Onboard another institution")}</h2>
       {messages}
       <p>
-        Creates a separate institution with its own data. You become its
-        administrator; it stays in onboarding until activated.
+        {t("Creates a separate institution with its own data. You become its administrator; it stays in onboarding until activated.")}
       </p>
       <form
         className="record-form form-grid"
@@ -626,7 +632,7 @@ function NewInstitution({ onSwitch }) {
         }}
       >
         <label>
-          Name
+          {t("Name")}
           <input
             required
             maxLength={180}
@@ -635,18 +641,18 @@ function NewInstitution({ onSwitch }) {
           />
         </label>
         <label>
-          Type
+          {t("Type")}
           <select
             value={form.kind}
             onChange={(e) => setForm({ ...form, kind: e.target.value })}
           >
             {KINDS.map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k}>{t(k)}</option>
             ))}
           </select>
         </label>
         <label>
-          Academic year
+          {t("Academic year")}
           <input
             required
             maxLength={20}
@@ -658,7 +664,7 @@ function NewInstitution({ onSwitch }) {
           />
         </label>
         <label>
-          First campus name
+          {t("First campus name")}
           <input
             required
             maxLength={180}
@@ -667,7 +673,7 @@ function NewInstitution({ onSwitch }) {
           />
         </label>
         <label>
-          Address
+          {t("Address")}
           <input
             maxLength={250}
             value={form.address}
@@ -676,18 +682,18 @@ function NewInstitution({ onSwitch }) {
         </label>
         <div className="form-actions">
           <button className="primary" disabled={busy}>
-            Create institution
+            {t("Create institution")}
           </button>
         </div>
       </form>
       {created && (
         <p>
-          {created.name} is ready for setup.{" "}
+          {t("{{name}} is ready for setup.", { name: created.name })}{" "}
           <button
             className="secondary"
             onClick={() => onSwitch(created.tenant_id)}
           >
-            Switch to {created.name}
+            {t("Switch to {{name}}", { name: created.name })}
           </button>
         </p>
       )}
@@ -707,8 +713,8 @@ export default function InstitutionSettings({
     <div className="settings-page">
       <div className="page-title">
         <div>
-          <h1>Institution settings</h1>
-          <p>Profile, campuses, hierarchy, branding and onboarding.</p>
+          <h1>{t("Institution settings")}</h1>
+          <p>{t("Profile, campuses, hierarchy, branding and onboarding.")}</p>
         </div>
       </div>
       <Onboarding revision={revision} />

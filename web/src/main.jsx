@@ -5,6 +5,10 @@ import "./styles.css";
 import "./mobile-layout.css";
 import "./theme.css";
 import { restoreLanguage } from "./i18n.js";
+import AccountDeletionInfo from "./components/AccountDeletionInfo.jsx";
 restoreLanguage();
-if ("serviceWorker" in navigator && import.meta.env.PROD) navigator.serviceWorker.register("/sw.js").catch(() => {});
-createRoot(document.getElementById("root")).render(<App/>);
+if ("serviceWorker" in navigator && import.meta.env.PROD)
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+const Root =
+  window.location.pathname === "/account-deletion" ? AccountDeletionInfo : App;
+createRoot(document.getElementById("root")).render(<Root />);

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
+import { t } from "../i18n.js";
 const roles = [
   "Teacher",
   "Student",
@@ -30,7 +31,7 @@ export default function AccountAdmin({ user }) {
     setLinks((await api.get("/api/v1/admin/guardian-links")).data);
   }
   useEffect(() => {
-    load().catch(() => setMsg("Unable to load accounts"));
+    load().catch(() => setMsg(t("Unable to load accounts")));
   }, []);
   async function run(fn) {
     setBusy(true);
@@ -38,12 +39,12 @@ export default function AccountAdmin({ user }) {
     try {
       await fn();
       await load();
-      setMsg("Saved successfully");
+      setMsg(t("Saved successfully"));
     } catch (e) {
       setMsg(
         typeof e.response?.data?.detail === "string"
-          ? e.response.data.detail
-          : "Request failed",
+          ? t(e.response.data.detail)
+          : t("Request failed"),
       );
     } finally {
       setBusy(false);
@@ -51,7 +52,7 @@ export default function AccountAdmin({ user }) {
   }
   return (
     <section className="panel">
-      <h1>Users & roles</h1>
+      <h1>{t("Users & roles")}</h1>
       <p role="status">{msg}</p>
       <form
         className="record-form"
@@ -68,7 +69,7 @@ export default function AccountAdmin({ user }) {
       >
         {["name", "email", "password", "campus_id"].map((k) => (
           <label key={k}>
-            {k.replace("_", " ")}
+            {t(k.replace("_", " ").replace(/^\w/, (letter) => letter.toUpperCase()))}
             <input
               required
               type={
@@ -87,21 +88,21 @@ export default function AccountAdmin({ user }) {
           </label>
         ))}
         <label>
-          Role
+          {t("Role")}
           <select
             value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value })}
           >
             {roles.map((r) => (
-              <option key={r}>{r}</option>
+              <option key={r}>{t(r)}</option>
             ))}
           </select>
         </label>
         <button className="primary" disabled={busy}>
-          Create account
+          {t("Create account")}
         </button>
       </form>
-      <h3>Link guardian and student</h3>
+      <h3>{t("Link guardian and student")}</h3>
       <form
         className="record-form"
         onSubmit={(e) => {
@@ -121,7 +122,7 @@ export default function AccountAdmin({ user }) {
           <label key={role}>
             {role}
             <select required value={v} onChange={(e) => set(e.target.value)}>
-              <option value="">Select account</option>
+              <option value="">{t("Select account")}</option>
               {rows
                 .filter((r) => r.role === role && r.is_active)
                 .map((r) => (
@@ -132,10 +133,10 @@ export default function AccountAdmin({ user }) {
             </select>
           </label>
         ))}
-        <button disabled={busy}>Link accounts</button>
+        <button disabled={busy}>{t("Link accounts")}</button>
       </form>
-      <h3>Reset account password</h3>
-      <p>Deactivated accounts require a new password before reuse.</p>
+      <h3>{t("Reset account password")}</h3>
+      <p>{t("Deactivated accounts require a new password before reuse.")}</p>
       <form
         className="record-form"
         onSubmit={(e) => {
@@ -155,7 +156,7 @@ export default function AccountAdmin({ user }) {
             value={resetId}
             onChange={(e) => setResetId(e.target.value)}
           >
-            <option value="">Select account</option>
+            <option value="">{t("Select account")}</option>
             {rows
               .filter((r) => r.role !== "Institution Admin" && !r.membership)
               .map((r) => (
@@ -166,7 +167,7 @@ export default function AccountAdmin({ user }) {
           </select>
         </label>
         <label>
-          New password
+          {t("New password")}
           <input
             required
             type="password"
@@ -177,9 +178,9 @@ export default function AccountAdmin({ user }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <button disabled={busy}>Reset password</button>
+        <button disabled={busy}>{t("Reset password")}</button>
       </form>
-      <h3>Guardian links</h3>
+      <h3>{t("Guardian links")}</h3>
       {links.map((l) => (
         <p key={`${l.parent_id}-${l.student_id}`}>
           {rows.find((r) => r.id === l.parent_id)?.name || l.parent_id} —{" "}
@@ -187,7 +188,7 @@ export default function AccountAdmin({ user }) {
           <button
             disabled={busy}
             onClick={() => {
-              if (window.confirm("Remove guardian access?"))
+              if (window.confirm(t("Remove guardian access?")))
                 run(() =>
                   api.delete(
                     `/api/v1/admin/guardian-links/${l.parent_id}/${l.student_id}`,
@@ -195,7 +196,7 @@ export default function AccountAdmin({ user }) {
                 );
             }}
           >
-            Unlink
+            {t("Unlink")}
           </button>
         </p>
       ))}
@@ -203,12 +204,12 @@ export default function AccountAdmin({ user }) {
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Campus</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>{t("Name")}</th>
+              <th>{t("Email")}</th>
+              <th>{t("Role")}</th>
+              <th>{t("Campus")}</th>
+              <th>{t("Status")}</th>
+              <th>{t("Action")}</th>
             </tr>
           </thead>
           <tbody>
@@ -217,11 +218,11 @@ export default function AccountAdmin({ user }) {
                 <td>{r.name}</td>
                 <td>{r.email}</td>
                 <td>
-                  {r.role}
-                  {r.membership && <small> (member)</small>}
+                  {t(r.role)}
+                  {r.membership && <small> ({t("member")})</small>}
                 </td>
                 <td>{r.campus_id}</td>
-                <td>{r.is_active ? "Active" : "Inactive"}</td>
+                <td>{r.is_active ? t("Active") : t("Inactive")}</td>
                 <td>
                   {r.role !== "Institution Admin" && !r.membership && (
                     <button
@@ -229,7 +230,10 @@ export default function AccountAdmin({ user }) {
                       onClick={() => {
                         if (
                           window.confirm(
-                            `${r.is_active ? "Deactivate" : "Activate"} ${r.name}?`,
+                            t("{{action}} {{name}}?", {
+                              action: t(r.is_active ? "Deactivate" : "Activate"),
+                              name: r.name,
+                            }),
                           )
                         )
                           run(() =>
@@ -239,7 +243,7 @@ export default function AccountAdmin({ user }) {
                           );
                       }}
                     >
-                      {r.is_active ? "Deactivate" : "Activate"}
+                      {r.is_active ? t("Deactivate") : t("Activate")}
                     </button>
                   )}
                 </td>

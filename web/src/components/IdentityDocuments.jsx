@@ -49,7 +49,7 @@ function IdentityContent({ user }) {
       await fn();
     } catch (e) {
       const detail = e.response?.data?.detail;
-      E(typeof detail === "string" ? detail : e.message || "Request failed");
+      E(t(typeof detail === "string" ? detail : e.message || "Request failed"));
     } finally {
       running.current = false;
       B(false);
@@ -101,7 +101,7 @@ function IdentityContent({ user }) {
             run(async () => {
               const ids = data.getAll("student_id").map(Number);
               if (!ids.length || ids.length > 50)
-                throw Error("Select 1 to 50 students");
+                throw Error(t("Select 1 to 50 students"));
               const response = await api.post(root + "/certificates/bulk", {
                 student_ids: ids,
                 title: data.get("title"),
@@ -109,16 +109,16 @@ function IdentityContent({ user }) {
                 template: data.get("template"),
               });
               setCertificateResult(
-                response.data.count + " certificate(s) issued",
+                `${response.data.count} ${t("certificate(s) issued")}`,
               );
               form.reset();
               await load();
             });
           }}
         >
-          <h3>Issue student certificate</h3>
+          <h3>{t("Issue student certificate")}</h3>
           <label>
-            Select students (up to 50)
+            {t("Select students (up to 50)")}
             <select name="student_id" multiple required size={6}>
               {students.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -128,24 +128,24 @@ function IdentityContent({ user }) {
             </select>
           </label>
           <label>
-            Certificate type
+            {t("Certificate type")}
             <select name="template">
               {["Academic", "Achievement", "Participation", "Completion"].map(
                 (x) => (
-                  <option key={x}>{x}</option>
+                  <option key={x}>{t(x)}</option>
                 ),
               )}
             </select>
           </label>
           <label>
-            Certificate title
+            {t("Certificate title")}
             <input name="title" required maxLength={120} />
           </label>
           <label>
-            Description
+            {t("Description")}
             <textarea name="description" maxLength={1000} />
           </label>
-          <button disabled={busy}>Generate certificates</button>
+          <button disabled={busy}>{t("Generate certificates")}</button>
         </form>
       )}
       {certificateResult && <p role="status">{certificateResult}</p>}
@@ -156,10 +156,10 @@ function IdentityContent({ user }) {
           onClick={() =>
             run(async () => {
               const codes = await scanQR();
-              if (!codes.length) throw Error("No QR found");
+              if (!codes.length) throw Error(t("No QR found"));
               S(codes[0]);
               R(
-                "QR captured. Verify the identity or select an attendance group.",
+                t("QR captured. Verify the identity or select an attendance group."),
               );
             })
           }
@@ -181,14 +181,14 @@ function IdentityContent({ user }) {
           className="rounded-xl border p-4 bg-white text-black"
         >
           <h3>
-            GAINT Academy — {token.role === "Student" ? "Student" : "Member"}{" "}
-            identity
+            GAINT Academy — {t(token.role === "Student" ? "Student" : "Member")}{" "}
+            {t("identity")}
           </h3>
           <p>
             {token.name} · {token.role} · ID {token.user_id}
           </p>
           <img
-            alt="Temporary identity QR"
+            alt={t("Temporary identity QR")}
             width="180"
             height="180"
             src={
@@ -226,16 +226,16 @@ function IdentityContent({ user }) {
                   await api.get(root + "/certificates/" + match[1] + "/verify")
                 ).data;
                 R(
-                  "Certificate " +
-                    r.id +
-                    ": " +
-                    (r.valid ? "Valid" : "Invalid"),
+                  t("Certificate {{id}}: {{validity}}", {
+                    id: r.id,
+                    validity: t(r.valid ? "Valid" : "Invalid"),
+                  }),
                 );
                 return;
               }
               const r = (await api.post(root + "/verify", { token: scan }))
                 .data;
-              R(r.name + " — " + r.role);
+              R(t("{{name}} — {{role}}", { name: r.name, role: t(r.role) }));
             });
           }}
         >
@@ -260,7 +260,7 @@ function IdentityContent({ user }) {
                 if (f)
                   run(async () => {
                     const codes = await decodeQRFile(f);
-                    if (!codes.length) throw Error("No QR found");
+                    if (!codes.length) throw Error(t("No QR found"));
                     S(codes[0]);
                   });
               }}
@@ -291,7 +291,7 @@ function IdentityContent({ user }) {
                       group_id: Number(group),
                       token: scan,
                     });
-                    R("Attendance: " + r.data.status);
+                    R(t("Attendance: {{status}}", { status: t(r.data.status) }));
                   })
                 }
               >
@@ -308,12 +308,12 @@ function IdentityContent({ user }) {
             const form = e.currentTarget;
             const f = new FormData(form);
             if (photo) f.set("upload", photo, photo.name || "capture.jpg");
-            if (!f.get("upload")?.size) { E("Select a document first"); return; }
+            if (!f.get("upload")?.size) { E(t("Select a document first")); return; }
             if (renewal) {
               f.set("previous_id", String(renewal.id));
               f.set("category", renewal.category);
               if (!f.get("expires_on")) {
-                E("Renewal expiry is required");
+                E(t("Renewal expiry is required"));
                 return;
               }
             }
@@ -331,21 +331,21 @@ function IdentityContent({ user }) {
         >
           {renewal && (
             <p>
-              Renewing document {renewal.id} — {renewal.category}
+              {t("Renewing document {{id}} — {{category}}", { id: renewal.id, category: t(renewal.category) })}
               <button type="button" onClick={() => setRenewal(null)}>
-                Cancel renewal
+                {t("Cancel renewal")}
               </button>
             </p>
           )}
           <label>
             {t("Document")}
-            {globalThis.Capacitor?.getPlatform?.()==="android" ? <button type="button" disabled={busy} onClick={()=>run(async()=>{const file=await pickDocument();if(file)P(file);})}>Select document</button> : <input type="file" name="upload" accept="application/pdf,image/jpeg,image/png" required={!photo}/>}
+            {globalThis.Capacitor?.getPlatform?.()==="android" ? <button type="button" disabled={busy} onClick={()=>run(async()=>{const file=await pickDocument();if(file)P(file);})}>{t("Select document")}</button> : <input type="file" name="upload" accept="application/pdf,image/jpeg,image/png" required={!photo}/>}
           </label>
           <label>
             {t("Category")}
             <select name="category">
               {["Identity", "Academic", "Employment", "Other"].map((x) => (
-                <option key={x}>{x}</option>
+                <option key={x}>{t(x)}</option>
               ))}
             </select>
           </label>
@@ -361,7 +361,7 @@ function IdentityContent({ user }) {
                 run(async () => {
                   const path = await captureDocument();
                   const response = await fetch(path);
-                  if (!response.ok) throw Error("Capture unavailable");
+                  if (!response.ok) throw Error(t("Capture unavailable"));
                   P(await response.blob());
                 })
               }
@@ -384,7 +384,7 @@ function IdentityContent({ user }) {
         <div>
           <button onClick={() => Q("")}>{t("Close preview")}</button>
           <iframe
-            title="Document preview"
+            title={t("Document preview")}
             sandbox=""
             src={preview}
             className="w-full h-96"
@@ -410,7 +410,7 @@ function IdentityContent({ user }) {
             })
           }
         >
-          Download selected certificates ({selectedCertificates.length})
+          {t("Download selected certificates ({{number}})", { number: selectedCertificates.length })}
         </button>
       }
       <form
@@ -423,49 +423,49 @@ function IdentityContent({ user }) {
           run(() => load(filters, 0));
         }}
       >
-        <h3>Search documents</h3>
+        <h3>{t("Search documents")}</h3>
         <label>
-          Reference
+          {t("Reference")}
           <input name="reference" type="number" min="1" step="1" />
         </label>
         {admin && (
           <label>
-            Owner ID
+            {t("Owner ID")}
             <input name="owner_id" type="number" min="1" step="1" />
           </label>
         )}
         <label>
-          Category
+          {t("Category")}
           <select name="category">
-            <option value="">All categories</option>
+            <option value="">{t("All categories")}</option>
             {["Identity", "Academic", "Employment", "Certificate", "Other"].map(
               (x) => (
-                <option key={x}>{x}</option>
+                <option key={x}>{t(x)}</option>
               ),
             )}
           </select>
         </label>
         <label>
-          Status
+          {t("Status")}
           <select name="status">
-            <option value="">All statuses</option>
+            <option value="">{t("All statuses")}</option>
             {["Pending", "Approved", "Rejected", "Revoked", "Archived"].map(
               (x) => (
-                <option key={x}>{x}</option>
+                <option key={x}>{t(x)}</option>
               ),
             )}
           </select>
         </label>
-        <button disabled={busy}>Search</button>
+        <button disabled={busy}>{t("Search")}</button>
         <button
           type="reset"
           disabled={busy}
           onClick={() => run(() => load({}, 0))}
         >
-          Reset
+          {t("Reset")}
         </button>
       </form>
-      {!docs.length && !busy && <p>No documents found</p>}
+      {!docs.length && !busy && <p>{t("No documents found")}</p>}
       <button
         disabled={busy}
         onClick={() =>
@@ -474,25 +474,25 @@ function IdentityContent({ user }) {
           )
         }
       >
-        View expiry reminders
+        {t("View expiry reminders")}
       </button>
       {reminders && (
         <section>
-          <h3>Expired or expiring within 30 days</h3>
-          <button onClick={() => setReminders(null)}>Close</button>
-          {!reminders.length && <p>No expiry reminders</p>}
+          <h3>{t("Expired or expiring within 30 days")}</h3>
+          <button onClick={() => setReminders(null)}>{t("Close")}</button>
+          {!reminders.length && <p>{t("No expiry reminders")}</p>}
           {reminders.map((d) => (
             <p key={d.id}>
               Document {d.id} — {d.category} — {d.expires_on} — {d.lifecycle}
             </p>
           ))}
-          {reminders.length === 100 && <p>Showing first 100 reminders</p>}
+          {reminders.length === 100 && <p>{t("Showing first 100 reminders")}</p>}
         </section>
       )}
       {history && (
         <section>
-          <h3>Document version history</h3>
-          <button onClick={() => setHistory(null)}>Close history</button>
+          <h3>{t("Document version history")}</h3>
+          <button onClick={() => setHistory(null)}>{t("Close history")}</button>
           {history.map((d) => (
             <article key={d.id}>
               <p>
@@ -516,7 +516,7 @@ function IdentityContent({ user }) {
                   })
                 }
               >
-                Download version
+                {t("Download version")}
               </button>
             </article>
           ))}
@@ -535,7 +535,7 @@ function IdentityContent({ user }) {
               )
             }
           >
-            Version history
+            {t("Version history")}
           </button>
           {d.category === "Certificate" && d.status === "Approved" && (
             <label>
@@ -555,19 +555,23 @@ function IdentityContent({ user }) {
                   )
                 }
               />
-              Select certificate {d.id}
+              {t("Select certificate {{id}}", { id: d.id })}
             </label>
           )}
           <p>
-            Document {d.id} — {d.category} — {d.status}{" "}
-            {d.lifecycle || (d.expired ? "Expired" : "Current")}
+            {t("Document {{id}} — {{category}} — {{status}} {{lifecycle}}", {
+              id: d.id,
+              category: t(d.category),
+              status: t(d.status),
+              lifecycle: t(d.lifecycle || (d.expired ? "Expired" : "Current")),
+            })}
           </p>
-          {d.previous_id && <p>Replaces document {d.previous_id}</p>}
+          {d.previous_id && <p>{t("Replaces document {{id}}", { id: d.previous_id })}</p>}
           {d.owner_id === user.id &&
             d.status === "Approved" &&
             d.category !== "Certificate" && (
               <button disabled={busy} onClick={() => setRenewal(d)}>
-                Renew document
+                {t("Renew document")}
               </button>
             )}
           <button
@@ -583,7 +587,7 @@ function IdentityContent({ user }) {
                   "",
                 );
                 if (!expectedToken || session.getToken() !== expectedToken)
-                  throw Error("Session changed; request this document again");
+                  throw Error(t("Session changed; request this document again"));
                 if (globalThis.Capacitor?.isNativePlatform?.())
                   await saveDownload(r.data, "document-" + d.id + ".pdf", {
                     expectedToken,
@@ -641,15 +645,15 @@ function IdentityContent({ user }) {
                     root + "/certificates/" + d.id + "/verify",
                   );
                   setCertificateResult(
-                    "Certificate " +
-                      d.id +
-                      ": " +
-                      (response.data.valid ? "Valid" : "Invalid"),
+                    t("Certificate {{id}}: {{validity}}", {
+                      id: d.id,
+                      validity: t(response.data.valid ? "Valid" : "Invalid"),
+                    }),
                   );
                 })
               }
             >
-              Verify certificate
+              {t("Verify certificate")}
             </button>
           )}
           {admin && d.category === "Certificate" && d.status === "Approved" && (
@@ -661,7 +665,7 @@ function IdentityContent({ user }) {
                   setReason("");
                 }}
               >
-                Revoke certificate
+                {t("Revoke certificate")}
               </button>
               {revoking === d.id && (
                 <form
@@ -673,13 +677,13 @@ function IdentityContent({ user }) {
                         { reason: reason.trim() },
                       );
                       setRevoking(null);
-                      setCertificateResult("Certificate revoked");
+                      setCertificateResult(t("Certificate revoked"));
                       await load();
                     });
                   }}
                 >
                   <label>
-                    Revocation reason
+                    {t("Revocation reason")}
                     <textarea
                       required
                       minLength={3}
@@ -689,14 +693,14 @@ function IdentityContent({ user }) {
                     />
                   </label>
                   <button disabled={busy || reason.trim().length < 3}>
-                    Confirm revocation
+                    {t("Confirm revocation")}
                   </button>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => setRevoking(null)}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                 </form>
               )}
@@ -726,14 +730,14 @@ function IdentityContent({ user }) {
             run(() => load(documentFilter, Math.max(0, documentOffset - 25)))
           }
         >
-          Previous
+          {t("Previous")}
         </button>
-        <span>Page {Math.floor(documentOffset / 25) + 1}</span>
+        <span>{t("Page {{number}}", { number: Math.floor(documentOffset / 25) + 1 })}</span>
         <button
           disabled={busy || !documentMore}
           onClick={() => run(() => load(documentFilter, documentOffset + 25))}
         >
-          Next
+          {t("Next")}
         </button>
       </div>
     </section>

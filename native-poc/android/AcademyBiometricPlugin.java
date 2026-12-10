@@ -23,14 +23,14 @@ import javax.crypto.SecretKey;
 
 /**
  * Class 3 (strong) biometric authentication backed by an Android Keystore key
- * that requires user authentication for every use. A successful prompt is only
+ * that requires recent user authentication for every use. A successful prompt is only
  * reported after the authenticated Cipher completes an operation, so a spoofed
  * callback cannot unlock the app. The key is invalidated whenever biometric
  * enrollment changes.
  */
 @CapacitorPlugin(name="AcademyBiometric")
 public class AcademyBiometricPlugin extends Plugin {
-    private static final String ALIAS="academy_biometric_v1";
+    static final String ALIAS="academy_biometric_v1";
     private static final int AUTHENTICATORS=BiometricManager.Authenticators.BIOMETRIC_STRONG;
     private PluginCall pending;
     private BiometricPrompt prompt;
@@ -52,7 +52,7 @@ public class AcademyBiometricPlugin extends Plugin {
 
     @PluginMethod public void authenticate(PluginCall call){
         String title=BiometricRules.promptText(call.getString("title"),"Unlock GAINT Academy");
-        String subtitle=BiometricRules.promptText(call.getString("subtitle"),"Confirm your fingerprint to continue");
+        String subtitle=BiometricRules.promptText(call.getString("subtitle"),"Confirm your identity to continue");
         String cancel=BiometricRules.promptText(call.getString("cancelLabel"),"Use password");
         if(title==null||subtitle==null||cancel==null){reject(call,"invalid-options");return;}
         String reason=BiometricRules.availability(status());
@@ -82,7 +82,7 @@ public class AcademyBiometricPlugin extends Plugin {
         });
     }
 
-    /** Removes the biometric key, e.g. when the user disables fingerprint unlock. */
+    /** Removes the biometric key when the user disables biometric unlock. */
     @PluginMethod public void reset(PluginCall call){
         deleteKey();
         call.resolve();
@@ -157,7 +157,8 @@ public class AcademyBiometricPlugin extends Plugin {
             .setUserAuthenticationRequired(true)
             .setInvalidatedByBiometricEnrollment(true);
         if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.R)
-            spec.setUserAuthenticationParameters(0,KeyProperties.AUTH_BIOMETRIC_STRONG);
+            spec.setUserAuthenticationParameters(86400,KeyProperties.AUTH_BIOMETRIC_STRONG);
+        else spec.setUserAuthenticationValidityDurationSeconds(86400);
         KeyGenerator generator=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
         generator.init(spec.build());
         return generator.generateKey();

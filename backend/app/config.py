@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     MFA_CODE_EXPIRE_MINUTES: int = 5
     MFA_MAX_ATTEMPTS: int = 5
     AUTH_TEST_MODE: bool = False
+    API_DOCS_ENABLED: bool = True
     SMTP_HOST: Optional[str] = None
     SMTP_PORT: int = 587
     SMTP_USERNAME: Optional[str] = None

@@ -1,7 +1,7 @@
 import {cancelNativeSync} from "./native-sync.js";
 import {stopPush, configurePush, initializePush} from "./push-registration.js";
 import {backgroundTracking} from "./background-tracking.js";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { session } from "./session.js";
 import Login from "./components/Login";
@@ -9,6 +9,7 @@ import Shell from "./components/Shell";
 import { clearOfflineScope, configureOffline, syncOffline, offlineStatus } from "./offline.js";
 import {startAutomaticSync} from "./automatic-sync.js";
 import {biometric} from "./biometric.js";
+import {guardBiometricResume} from "./biometric-resume.js";
 import {t} from "./i18n.js";
 import {createOfflineGrant, verifyOfflineGrant} from "./offline-access.js";
 import {erasureEligible, erasurePayload, ERASURE_CONFIRMATION} from "./account-erasure.js";
@@ -91,6 +92,10 @@ export default function App() {
   const [error, setError] = useState("");
   const [lock, setLock] = useState(null);
   const [offlineExpiry, setOfflineExpiry] = useState(null);
+  const activeUser = useRef(user);
+  useEffect(() => {
+    activeUser.current = user;
+  }, [user]);
   useEffect(() => {
     if (!offlineExpiry) return;
     const revalidate = () => { setOfflineExpiry(null); setUser(null); restore(); };
@@ -106,7 +111,7 @@ export default function App() {
     try {
       // Fingerprint unlock gates decryption of the saved native session.
       if (session.restore && biometric.isEnabled()) {
-        const unlocked = await biometric.unlock({ title: t("Unlock GAINT Academy"), subtitle: t("Confirm your fingerprint to continue"), cancelLabel: t("Use password") });
+        const unlocked = await biometric.unlock({ title: t("Unlock GAINT Academy"), subtitle: t("Confirm your identity to continue"), cancelLabel: t("Use password") });
         if (!unlocked.ok) { setLock(unlocked); return; }
       }
       const token = session.restore
@@ -157,7 +162,7 @@ export default function App() {
     const offlineCleanup = clearOfflineScope().then(() => null, error => error);
     await cancelNativeSync().catch(() => {});
     await backgroundTracking.stop().catch(()=>{});
-    await biometric.disable();
+    await biometric.disable({ clearSession: true });
     setLoading(true);
     setUser(null);
     setError("");
@@ -206,7 +211,7 @@ export default function App() {
       Promise.resolve().then(() => cancelNativeSync()),
       Promise.resolve().then(() => backgroundTracking.stop()),
       Promise.resolve().then(() => stopPush()),
-      Promise.resolve().then(() => biometric.disable()),
+      Promise.resolve().then(() => biometric.disable({ clearSession: true })),
       Promise.resolve().then(() => clearOfflineScope())
     ]);
     let credentialsCleared = true;
@@ -247,6 +252,22 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
+    return guardBiometricResume({
+      document,
+      isBiometricEnabled: () => biometric.isEnabled(),
+      hasUser: () => Boolean(activeUser.current),
+      onLock: () => {
+        activeUser.current = null;
+        setUser(null);
+        setLock({
+          message: "Biometric unlock is required to resume",
+          requirePassword: false,
+        });
+      },
+      onResume: restore,
+    });
+  }, []);
+  useEffect(() => {
     configureOffline(user, () => session.getToken());
     configurePush(user);
     if (user) return startAutomaticSync({sync: options => syncOffline(config => api(config), options), events: window, document, network: globalThis.Capacitor?.Plugins?.Network});
@@ -267,7 +288,7 @@ export default function App() {
       <div className="center">
         <div role="alert">
           <p>{t(lock.message)}</p>
-          {!lock.requirePassword && <button onClick={restore}>{t("Unlock with fingerprint")}</button>}
+          {!lock.requirePassword && <button onClick={restore}>{t("Unlock with biometrics")}</button>}
           <button onClick={() => setLock(null)}>{t("Sign in with password")}</button>
         </div>
       </div>

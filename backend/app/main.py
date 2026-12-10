@@ -43,6 +43,9 @@ app = FastAPI(
     title="GAINT Academy API",
     version="2.0.0",
     description="GAINT Academy role-based education, campus and safety platform",
+    docs_url="/docs" if settings.API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if settings.API_DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if settings.API_DOCS_ENABLED else None,
 )
 
 app.include_router(institution_router)
@@ -90,7 +93,7 @@ def root():
         "service":"GAINT Academy API",
         "version":"2.0.0",
         "status":"running",
-        "docs":"/docs",
+        "docs":"/docs" if settings.API_DOCS_ENABLED else None,
         "health":"/health",
     }
 

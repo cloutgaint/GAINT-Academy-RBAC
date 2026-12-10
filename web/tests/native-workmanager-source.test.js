@@ -25,6 +25,13 @@ test("background worker verifies online identity before replay and securely refr
   for(const pattern of [/\/api\/v1\/auth\/me/,/\/api\/v1\/auth\/refresh/,/rotateForWorker/,/Idempotency-Key/,/AuthRequired/,/Conflict/])
     assert.match(worker,pattern);
 });
+test("biometric key migration preserves push and offline authorization data",()=>{
+  assert.match(session,/String plainPush=push==null\?null:decrypt\(push,!enabled\)/);
+  assert.match(session,/String plainGrant=grant==null\?null:decrypt\(grant,!enabled\)/);
+  assert.match(session,/putString\("push_ciphertext",nextPush\)/);
+  assert.match(session,/putString\("offline_grant_ciphertext",nextGrant\)/);
+  assert.match(session,/remove\("push_ciphertext"\)/);
+});
 test("native status, retry and acknowledge are restricted to current token scope",()=>{
  assert.match(bridge,/private String activeScope/);
  assert.match(bridge,/if\(inScope\(row\.optString/);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createBiometric, BIOMETRIC_PREFERENCE_KEY} from "../src/biometric.js";
 
 const memoryStorage = () => { const m = new Map(); return {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), map: m}; };
-const nativePlatform = plugin => ({isNativePlatform: () => true, Plugins: {AcademyBiometric: plugin}});
+const nativePlatform = plugin => ({isNativePlatform: () => true, Plugins: {AcademyBiometric: plugin, AcademySession: {configureBiometric: async () => {}, resetBiometric: async () => {}}}});
 const rejection = code => Object.assign(new Error("native message"), {code});
 
 test("web browser reports biometrics as not native and never prompts", async () => {
@@ -70,6 +70,23 @@ test("enable requires an enrolled fingerprint and a successful prompt", async ()
   assert.equal((await ok.enable()).ok, true); assert.equal(storage.getItem(BIOMETRIC_PREFERENCE_KEY), "1"); assert.equal(ok.isEnabled(), true);
 });
 
+test("enabling and disabling migrates the saved session to and from biometric protection", async () => {
+  const storage = memoryStorage();
+  const settings = [];
+  const platform = nativePlatform({
+    isAvailable: async () => ({available: true, reason: "available"}),
+    authenticate: async () => ({authenticated: true}),
+    reset: async () => {},
+  });
+  platform.Plugins.AcademySession.configureBiometric = async options => settings.push(options.enabled);
+  const b = createBiometric({platform, storage});
+  assert.equal((await b.enable()).ok, true);
+  assert.deepEqual(settings, [true]);
+  assert.equal((await b.disable()).ok, true);
+  assert.deepEqual(settings, [true, false]);
+  assert.equal(b.isEnabled(), false);
+});
+
 test("unlock is skipped when fingerprint unlock is disabled", async () => {
   const b = createBiometric({platform: nativePlatform({isAvailable: () => assert.fail("checked"), authenticate: () => assert.fail("prompted")}), storage: memoryStorage()});
   assert.deepEqual(await b.unlock(), {ok: true, skipped: true});
@@ -101,18 +118,19 @@ test("changed enrollment disables fingerprint unlock and resets the native key",
   assert.equal(b.isEnabled(), false); assert.equal(reset, 1);
 });
 
-test("disable clears preference even if native reset fails", async () => {
+test("disable preserves biometric protection when the native session migration cannot run", async () => {
   const storage = memoryStorage(); storage.setItem(BIOMETRIC_PREFERENCE_KEY, "1");
   const b = createBiometric({platform: nativePlatform({reset: async () => { throw new Error("x"); }}), storage});
-  await b.disable();
-  assert.equal(b.isEnabled(), false);
+  const result = await b.disable();
+  assert.equal(result.ok, false);
+  assert.equal(b.isEnabled(), true);
 });
 
 test("every biometric message and control label has Telugu and Hindi text", async () => {
   const {biometricMessages} = await import("../src/biometric.js");
   const {biometricTranslations} = await import("../src/i18n.js");
   const table = new Map(biometricTranslations.map(([en, te, hi]) => [en, {te, hi}]));
-  const labels = ["Unlock GAINT Academy", "Confirm your fingerprint to continue", "Use password", "Cancel", "Unlock with fingerprint", "Sign in with password", "Fingerprint unlock", "Enable fingerprint unlock", "Disable fingerprint unlock", "Fingerprint unlock enabled", "Fingerprint unlock disabled", "Checking fingerprint availability..."];
+  const labels = ["Unlock GAINT Academy", "Confirm your identity to continue", "Use password", "Cancel", "Unlock with biometrics", "Sign in with password", "Biometric unlock", "Enable biometric unlock", "Disable biometric unlock", "Biometric unlock enabled", "Biometric unlock disabled", "Checking biometric availability..."];
   for (const key of [...Object.values(biometricMessages), ...labels]) {
     const entry = table.get(key);
     assert.ok(entry, `missing translation: ${key}`);

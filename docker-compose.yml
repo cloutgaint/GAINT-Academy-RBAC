@@ -9,6 +9,11 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - gaint_academy_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gaint -d gaint_academy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   backend:
     build: ./backend
@@ -20,7 +25,28 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+
+  transport-retention:
+    build: ./backend
+    command: ["python", "-m", "app.transport_retention"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://gaint:gaint_dev_password@db:5432/gaint_academy
+      SECRET_KEY: replace-in-production
+    depends_on:
+      db:
+        condition: service_healthy
+
+  account-erasure-retention:
+    build: ./backend
+    command: ["python", "-m", "app.account_erasure"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://gaint:gaint_dev_password@db:5432/gaint_academy
+      SECRET_KEY: replace-in-production
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   gaint_academy_pg:

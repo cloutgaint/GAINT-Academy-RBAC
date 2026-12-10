@@ -10,6 +10,8 @@ public class AcademySessionPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "configureBiometric", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "resetBiometric", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "savePush", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readPush", returnType: CAPPluginReturnPromise),
@@ -18,6 +20,9 @@ public class AcademySessionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "decryptOffline", returnType: CAPPluginReturnPromise)
     ]
     private let lock = NSLock()
+    private var biometricEnabled: Bool {
+        UserDefaults.standard.bool(forKey: "academy.biometric.session")
+    }
     private func query(_ account: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "com.gaint.academy.secure.v1",
@@ -28,12 +33,27 @@ public class AcademySessionPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     private func write(_ account: String, _ value: [String: Any]) throws {
         let data = try JSONSerialization.data(withJSONObject: value)
-        let q = query(account)
+        var q = query(account)
+        if account == "session-biometric" {
+            q[kSecUseOperationPrompt as String] = "Unlock your encrypted GAINT Academy session"
+            if let context = AcademyBiometricContext.current() {
+                q[kSecUseAuthenticationContext as String] = context
+            }
+        }
         let status = SecItemUpdate(q as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if status == errSecItemNotFound {
             var item = q
             item[kSecValueData as String] = data
-            item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            if account == "session-biometric" {
+                var error: Unmanaged<CFError>?
+                guard let control = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .biometryCurrentSet, &error) else {
+                    if let error { throw error.takeRetainedValue() as Error }
+                    throw NSError(domain: "AcademySession", code: 4)
+                }
+                item[kSecAttrAccessControl as String] = control
+            } else {
+                item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            }
             try check(SecItemAdd(item as CFDictionary, nil))
         } else { try check(status) }
     }
@@ -41,6 +61,12 @@ public class AcademySessionPlugin: CAPPlugin, CAPBridgedPlugin {
         var q = query(account)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
+        if account == "session-biometric" {
+            q[kSecUseOperationPrompt as String] = "Unlock your encrypted GAINT Academy session"
+            if let context = AcademyBiometricContext.current() {
+                q[kSecUseAuthenticationContext as String] = context
+            }
+        }
         var result: CFTypeRef?
         let status = SecItemCopyMatching(q as CFDictionary, &result)
         if status == errSecItemNotFound { return [:] }
@@ -77,15 +103,58 @@ public class AcademySessionPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard !refresh.isEmpty, refresh.utf8.count <= 16384 else { throw NSError(domain: "AcademySession", code: 2) }
                 value["refreshToken"] = refresh
             }
-            try write("session", value)
+            try write(biometricEnabled ? "session-biometric" : "session", value)
+            try remove(biometricEnabled ? "session" : "session-biometric")
             return [:]
         }
     }
-    @objc public func restore(_ call: CAPPluginCall) { perform(call) { try read("session") } }
+    @objc public func restore(_ call: CAPPluginCall) {
+        perform(call) { try read(self.biometricEnabled ? "session-biometric" : "session") }
+    }
+    @objc public func configureBiometric(_ call: CAPPluginCall) {
+        guard let enabled = call.getBool("enabled") else {
+            call.reject("Invalid biometric session setting")
+            return
+        }
+        perform(call) {
+            if enabled == self.biometricEnabled { return [:] }
+            if enabled {
+                let session = try read("session")
+                if !session.isEmpty {
+                    try write("session-biometric", session)
+                    try remove("session")
+                }
+                UserDefaults.standard.set(true, forKey: "academy.biometric.session")
+            } else {
+                let session = try read("session-biometric")
+                if !session.isEmpty {
+                    try write("session", session)
+                    try remove("session-biometric")
+                }
+                UserDefaults.standard.set(false, forKey: "academy.biometric.session")
+            }
+            return [:]
+        }
+    }
+    @objc public func resetBiometric(_ call: CAPPluginCall) {
+        perform(call) {
+            try remove("session-biometric")
+            UserDefaults.standard.set(false, forKey: "academy.biometric.session")
+            AcademyBiometricContext.store(nil)
+            return [:]
+        }
+    }
     @objc public func clear(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: Notification.Name("AcademySessionInvalidated"), object: nil)
-            self.perform(call) { try self.remove("session"); try self.remove("push"); try self.remove("offline-key"); return [:] }
+            self.perform(call) {
+                try self.remove("session")
+                try self.remove("session-biometric")
+                try self.remove("push")
+                try self.remove("offline-key")
+                UserDefaults.standard.set(false, forKey: "academy.biometric.session")
+                return [:]
+            }
         }
     }
     @objc public func savePush(_ call: CAPPluginCall) {

@@ -99,7 +99,7 @@ function CommunityContent({ user, title }) {
       .then((r) => {
         if (mounted.current) setPermissions(r.data.permissions || []);
       })
-      .catch(() => setError("Unable to load module permissions"));
+      .catch(() => setError(t("Unable to load module permissions")));
     if (publisher || (kind === "FORUM" && learner))
       api
         .get("/api/v1/academic/groups")
@@ -113,14 +113,14 @@ function CommunityContent({ user, title }) {
         .then((r) => {
           if (mounted.current) setPeople(r.data);
         })
-        .catch(() => setError("Unable to load eligible recipients"));
+        .catch(() => setError(t("Unable to load eligible recipients")));
     return () => {
       mounted.current = false;
       if (mediaURL.current) URL.revokeObjectURL(mediaURL.current);
     };
   }, []);
   useEffect(() => {
-    load(offset).catch(() => setError("Unable to load catalogue records"));
+    load(offset).catch(() => setError(t("Unable to load catalogue records")));
   }, [offset]);
   async function run(action) {
     if (busy) return;
@@ -130,13 +130,13 @@ function CommunityContent({ user, title }) {
     try {
       await action();
       await load();
-      if (mounted.current) setMessage("Saved successfully");
+      if (mounted.current) setMessage(t("Saved successfully"));
     } catch (e) {
       if (mounted.current)
         setError(
           typeof e.response?.data?.detail === "string"
-            ? e.response.data.detail
-            : e.message || "Request failed",
+            ? t(e.response.data.detail)
+            : t(e.message || "Request failed"),
         );
     } finally {
       if (mounted.current) setBusy(false);
@@ -214,7 +214,7 @@ function CommunityContent({ user, title }) {
         { responseType: "blob" },
       );
       if (!expected || session.getToken() !== expected)
-        throw new Error("Session changed; open this attachment again");
+        throw new Error(t("Session changed; open this attachment again"));
       if (
         globalThis.Capacitor?.isNativePlatform?.() &&
         asset.mime === "application/pdf"
@@ -280,14 +280,14 @@ function CommunityContent({ user, title }) {
       {error && <p role="alert">{error}</p>}
       <p role="status">{message}</p>
       <button disabled={busy} onClick={() => run(() => load())}>
-        Refresh
+        {t("Refresh")}
       </button>
       {canCreate && (
         <form className="record-form" onSubmit={save}>
           <h2>{editing ? "Edit draft" : "Create draft"}</h2>
           {field("title", "Title")}
           <label>
-            Details
+            {t("Details")}
             <textarea
               maxLength={5000}
               value={form.details}
@@ -296,7 +296,7 @@ function CommunityContent({ user, title }) {
           </label>
           {kind !== "MAILING_GROUP" && (
             <label>
-              Academic group
+              {t("Academic group")}
               <select
                 required={["Teacher", "Student", "Parent / Guardian"].includes(
                   user.role,
@@ -304,7 +304,7 @@ function CommunityContent({ user, title }) {
                 value={form.group_id}
                 onChange={(e) => change("group_id", e.target.value)}
               >
-                <option value="">Current campus</option>
+                <option value="">{t("Current campus")}</option>
                 {groups.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name}
@@ -331,7 +331,7 @@ function CommunityContent({ user, title }) {
           )}
           {kind === "MAILING_GROUP" && (
             <label>
-              Eligible recipients
+              {t("Eligible recipients")}
               <select
                 required
                 multiple
@@ -361,7 +361,7 @@ function CommunityContent({ user, title }) {
           )}
           {["SURVEY", "QUESTION_BANK"].includes(kind) && (
             <fieldset>
-              <legend>Questions</legend>
+              <legend>{t("Questions")}</legend>
               {form.questions.map((q, i) => (
                 <div key={i}>
                   <label>
@@ -377,7 +377,7 @@ function CommunityContent({ user, title }) {
                   </label>
                   {kind === "SURVEY" && (
                     <label>
-                      Answer format
+                      {t("Answer format")}
                       <select
                         value={q.choices.length ? "choice" : "text"}
                         onChange={(e) =>
@@ -388,8 +388,8 @@ function CommunityContent({ user, title }) {
                           )
                         }
                       >
-                        <option value="text">Written response</option>
-                        <option value="choice">Multiple choice</option>
+                        <option value="text">{t("Written response")}</option>
+                        <option value="choice">{t("Multiple choice")}</option>
                       </select>
                     </label>
                   )}
@@ -414,7 +414,7 @@ function CommunityContent({ user, title }) {
                   ))}
                   {kind === "QUESTION_BANK" && (
                     <label>
-                      Correct answer
+                      {t("Correct answer")}
                       <select
                         required
                         value={q.answer}
@@ -422,7 +422,7 @@ function CommunityContent({ user, title }) {
                           questionChange(i, "answer", e.target.value)
                         }
                       >
-                        <option value="">Select correct answer</option>
+                        <option value="">{t("Select correct answer")}</option>
                         {q.choices.filter(Boolean).map((x, j) => (
                           <option key={j} value={x}>
                             {x}
@@ -460,7 +460,7 @@ function CommunityContent({ user, title }) {
                   ])
                 }
               >
-                Add question
+                {t("Add question")}
               </button>
             </fieldset>
           )}
@@ -469,17 +469,16 @@ function CommunityContent({ user, title }) {
           </button>
           {editing && (
             <button type="button" onClick={reset}>
-              Cancel editing
+              {t("Cancel editing")}
             </button>
           )}
         </form>
       )}
       {kind === "BIRTHDAY" && (
         <section>
-          <h2>Today’s student birthdays</h2>
+          <h2>{t("Today’s student birthdays")}</h2>
           <p>
-            Only recipients within your existing messaging scope are listed.
-            External delivery follows their notification preferences.
+            {t("Only recipients within your existing messaging scope are listed. External delivery follows their notification preferences.")}
           </p>
           {rows.map((r) => (
             <label key={r.user_id}>
@@ -500,7 +499,7 @@ function CommunityContent({ user, title }) {
             </label>
           ))}
           <label>
-            Greeting message
+            {t("Greeting message")}
             <textarea
               required
               maxLength={2000}
@@ -526,7 +525,7 @@ function CommunityContent({ user, title }) {
               })
             }
           >
-            Send birthday greetings
+            {t("Send birthday greetings")}
           </button>
         </section>
       )}
@@ -547,7 +546,7 @@ function CommunityContent({ user, title }) {
             {row.can_manage && row.status === "Draft" && (
               <>
                 <button disabled={busy} onClick={() => edit(row)}>
-                  Edit draft
+                  {t("Edit draft")}
                 </button>
                 <button
                   disabled={busy}
@@ -560,7 +559,7 @@ function CommunityContent({ user, title }) {
                     )
                   }
                 >
-                  Publish
+                  {t("Publish")}
                 </button>
               </>
             )}
@@ -576,7 +575,7 @@ function CommunityContent({ user, title }) {
                   )
                 }
               >
-                Archive
+                {t("Archive")}
               </button>
             )}
             {["LINK", "VIDEO"].includes(kind) && row.data.url && (
@@ -586,7 +585,7 @@ function CommunityContent({ user, title }) {
                   disabled={busy}
                   onClick={() => run(() => openResource(row.data.url))}
                 >
-                  Open resource
+                  {t("Open resource")}
                 </button>
               </>
             )}
@@ -609,7 +608,7 @@ function CommunityContent({ user, title }) {
                         )
                       }
                     >
-                      Register
+                      {t("Register")}
                     </button>
                     {row.mine?.status === "Active" && (
                       <>
@@ -624,7 +623,7 @@ function CommunityContent({ user, title }) {
                             )
                           }
                         >
-                          Withdraw registration
+                          {t("Withdraw registration")}
                         </button>
                         {kind === "WEBINAR" && (
                           <button
@@ -638,7 +637,7 @@ function CommunityContent({ user, title }) {
                               })
                             }
                           >
-                            Prepare to join webinar
+                            {t("Prepare to join webinar")}
                           </button>
                         )}
                       </>
@@ -647,7 +646,7 @@ function CommunityContent({ user, title }) {
                 )}
                 {joined?.id === row.id && (
                   <button onClick={() => run(() => openResource(joined.url))}>
-                    Open meeting
+                    {t("Open meeting")}
                   </button>
                 )}
               </>
@@ -700,14 +699,14 @@ function CommunityContent({ user, title }) {
               <p key={asset.id}>
                 {asset.filename} · {Math.ceil(asset.size / 1024)} KB{" "}
                 <button disabled={busy} onClick={() => preview(row, asset)}>
-                  View attachment
+                  {t("View attachment")}
                 </button>
                 <button disabled={busy} onClick={() => download(row, asset)}>
-                  Download attachment
+                  {t("Download attachment")}
                 </button>
                 {row.can_manage && row.status === "Draft" && (
                   <button disabled={busy} onClick={() => run(() => api.delete(`${apiRoot}/items/${row.id}/assets/${asset.id}`, { params: { version: row.version } }))}>
-                    Remove draft attachment
+                    {t("Remove draft attachment")}
                   </button>
                 )}
               </p>
@@ -748,7 +747,7 @@ function CommunityContent({ user, title }) {
                 disabled={busy}
                 onClick={() => run(() => responsePage(row))}
               >
-                View responses
+                {t("View responses")}
               </button>
             )}
             {kind === "FORUM" && (
@@ -766,7 +765,7 @@ function CommunityContent({ user, title }) {
               )}
           </article>
         ))}
-      {!rows.length && <p>No records available.</p>}
+      {!rows.length && <p>{t("No records available.")}</p>}
       {kind !== "BIRTHDAY" && (
         <div>
           <button
@@ -775,18 +774,18 @@ function CommunityContent({ user, title }) {
               setOffset(Math.max(0, offset - 25));
             }}
           >
-            Previous
+            {t("Previous")}
           </button>
           <button
             disabled={busy || rows.length < 25}
             onClick={() => setOffset(offset + 25)}
           >
-            Next
+            {t("Next")}
           </button>
         </div>
       )}
       {media && (
-        <section aria-label="Attachment viewer">
+        <section aria-label={t("Attachment viewer")}>
           <h2>{media.name}</h2>
           <button
             onClick={() => {
@@ -795,7 +794,7 @@ function CommunityContent({ user, title }) {
               setMedia(null);
             }}
           >
-            Close attachment
+            {t("Close attachment")}
           </button>
           {media.mime.startsWith("image/") ? (
             <img
@@ -812,7 +811,7 @@ function CommunityContent({ user, title }) {
             />
           ) : (
             <iframe
-              title="Circular preview"
+              title={t("Circular preview")}
               sandbox=""
               src={media.url}
               style={{ width: "100%", height: 500 }}
@@ -821,17 +820,17 @@ function CommunityContent({ user, title }) {
         </section>
       )}
       {responses && (
-        <section aria-label="Catalogue responses">
+        <section aria-label={t("Catalogue responses")}>
           <h2>Responses: {responses.row.title}</h2>
-          <button onClick={() => setResponses(null)}>Close responses</button>
+          <button onClick={() => setResponses(null)}>{t("Close responses")}</button>
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Status</th>
-                  <th>Response</th>
-                  <th>Updated</th>
+                  <th>{t("Name")}</th>
+                  <th>{t("Status")}</th>
+                  <th>{t("Response")}</th>
+                  <th>{t("Updated")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -840,9 +839,9 @@ function CommunityContent({ user, title }) {
                     <td>{r.name}</td>
                     <td>{r.status}</td>
                     <td>
-                      {r.data.answers?.join("; ") || "Acknowledged"}
+                      {r.data.answers?.join("; ") || t("Acknowledged")}
                       {r.data.total
-                        ? " · Score " + r.data.score + "/" + r.data.total
+                        ? " · " + t("Score {{score}}/{{total}}", { score: r.data.score, total: r.data.total })
                         : ""}
                     </td>
                     <td>{new Date(r.updated_at).toLocaleString()}</td>
@@ -859,7 +858,7 @@ function CommunityContent({ user, title }) {
               )
             }
           >
-            Previous responses
+            {t("Previous responses")}
           </button>
           <button
             disabled={busy || responses.rows.length < 25}
@@ -867,7 +866,7 @@ function CommunityContent({ user, title }) {
               run(() => responsePage(responses.row, responseOffset + 25))
             }
           >
-            Next responses
+            {t("Next responses")}
           </button>
         </section>
       )}
@@ -887,12 +886,11 @@ function Questionnaire({ row, busy, submit }) {
       }}
     >
       <h3>
-        {row.kind === "SURVEY" ? "Submit feedback" : "Practice questions"}
+        {t(row.kind === "SURVEY" ? "Submit feedback" : "Practice questions")}
       </h3>
       {row.kind === "SURVEY" && (
         <p>
-          Your response and account name are visible only to the organizer and
-          scoped administrators. Responses are not anonymous.
+          {t("Your response and account name are visible only to the organizer and scoped administrators. Responses are not anonymous.")}
         </p>
       )}
       {row.data.questions.map((q, i) => (
@@ -908,7 +906,7 @@ function Questionnaire({ row, busy, submit }) {
                 )
               }
             >
-              <option value="">Choose an answer</option>
+              <option value="">{t("Choose an answer")}</option>
               {q.choices.map((x, j) => (
                 <option key={j} value={x}>
                   {x}
@@ -929,10 +927,10 @@ function Questionnaire({ row, busy, submit }) {
           )}
         </label>
       ))}
-      <button disabled={busy}>Submit answers</button>
+      <button disabled={busy}>{t("Submit answers")}</button>
       {row.mine?.data.total && (
         <p>
-          Latest score: {row.mine.data.score} / {row.mine.data.total}
+          {t("Latest score: {{score}} / {{total}}", { score: row.mine.data.score, total: row.mine.data.total })}
         </p>
       )}
     </form>
@@ -955,26 +953,26 @@ function Discussion({ row, canSubmit, busy, run }) {
       );
       setError("");
     } catch {
-      setError("Unable to load replies");
+      setError(t("Unable to load replies"));
     }
   }
   useEffect(() => {
     refresh();
   }, [row.id, offset]);
   return (
-    <section aria-label="Discussion replies">
-      <h3>Discussion</h3>
+    <section aria-label={t("Discussion replies")}>
+      <h3>{t("Discussion")}</h3>
       {error && <p role="alert">{error}</p>}
       {posts.map((p) => (
         <article key={p.id}>
           <strong>{p.author}</strong>
-          {p.parent_id && <small> · Reply to #{p.parent_id}</small>}
+          {p.parent_id && <small> · {t("Reply to #{{id}}", { id: p.parent_id })}</small>}
           <p className="whitespace-pre-wrap">{p.body}</p>
           {canSubmit &&
             row.status === "Published" &&
             p.body !== "[Removed]" && (
               <button disabled={busy} onClick={() => setParent(String(p.id))}>
-                Reply to #{p.id}
+                {t("Reply to #{{id}}", { id: p.id })}
               </button>
             )}
           {p.can_remove && p.body !== "[Removed]" && (
@@ -987,7 +985,7 @@ function Discussion({ row, canSubmit, busy, run }) {
                 })
               }
             >
-              Remove reply #{p.id}
+              {t("Remove reply #{{id}}", { id: p.id })}
             </button>
           )}
         </article>
@@ -1009,14 +1007,14 @@ function Discussion({ row, canSubmit, busy, run }) {
         >
           {parent && (
             <p>
-              Replying to #{parent}{" "}
+              {t("Replying to #{{id}}", { id: parent })}{" "}
               <button type="button" onClick={() => setParent("")}>
-                Cancel reply target
+                {t("Cancel reply target")}
               </button>
             </p>
           )}
           <label>
-            Your reply
+            {t("Your reply")}
             <textarea
               required
               maxLength={4000}
@@ -1024,20 +1022,20 @@ function Discussion({ row, canSubmit, busy, run }) {
               onChange={(e) => setBody(e.target.value)}
             />
           </label>
-          <button disabled={busy || !body.trim()}>Post reply</button>
+          <button disabled={busy || !body.trim()}>{t("Post reply")}</button>
         </form>
       )}
       <button
         disabled={busy || offset === 0}
         onClick={() => setOffset(Math.max(0, offset - 25))}
       >
-        Previous replies
+        {t("Previous replies")}
       </button>
       <button
         disabled={busy || posts.length < 25}
         onClick={() => setOffset(offset + 25)}
       >
-        Next replies
+        {t("Next replies")}
       </button>
     </section>
   );
@@ -1062,9 +1060,9 @@ function MailingMessage({ row, busy, run }) {
         });
       }}
     >
-      <h3>Send to mailing group</h3>
+      <h3>{t("Send to mailing group")}</h3>
       <label>
-        Message subject
+        {t("Message subject")}
         <input
           required
           maxLength={180}
@@ -1073,7 +1071,7 @@ function MailingMessage({ row, busy, run }) {
         />
       </label>
       <label>
-        Message
+        {t("Message")}
         <textarea
           required
           maxLength={4000}
@@ -1087,9 +1085,9 @@ function MailingMessage({ row, busy, run }) {
           checked={email}
           onChange={(e) => setEmail(e.target.checked)}
         />{" "}
-        Also queue email for recipients who opted in
+        {t("Also queue email for recipients who opted in")}
       </label>
-      <button disabled={busy}>Send group message</button>
+      <button disabled={busy}>{t("Send group message")}</button>
     </form>
   );
 }

@@ -1,0 +1,164 @@
+x-backend-environment: &backend-base-environment
+  DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB}
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+  ENABLE_DEMO_SEED: "false"
+  AUTH_TEST_MODE: "false"
+  DOCUMENT_REQUIRE_CLAMAV: "true"
+  COMPLIANCE_REQUIRE_CLAMAV: "true"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - production_pg:/var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    logging: &default-logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamav_db:/var/lib/clamav
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /var/lib/clamav/main.cvd -o -s /var/lib/clamav/main.cld"]
+      interval: 30s
+      timeout: 5s
+      retries: 20
+      start_period: 5m
+    logging: *default-logging
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    environment:
+      <<: *backend-base-environment
+      API_DOCS_ENABLED: "false"
+      CORS_ORIGINS: https://${API_DOMAIN:?Set API_DOMAIN},https://localhost,capacitor://localhost
+      CORS_ORIGIN_REGEX: ""
+      PASSWORD_RESET_URL: https://${API_DOMAIN}/reset-password
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: "true"
+      SMTP_FROM: ${SMTP_FROM:?Set SMTP_FROM}
+      PUSH_DELIVERY_ENABLED: ${PUSH_DELIVERY_ENABLED:-false}
+      PUSH_PROVIDER_URL: ${PUSH_PROVIDER_URL:-}
+      PUSH_PROVIDER_TOKEN: ${PUSH_PROVIDER_TOKEN:-}
+    volumes:
+      - clamav_db:/var/lib/clamav:ro
+    networks:
+      - edge
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    logging: *default-logging
+
+  transport-retention:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    init: true
+    command: ["python", "-m", "app.transport_retention"]
+    environment: *backend-base-environment
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *default-logging
+
+  account-erasure-retention:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    init: true
+    command: ["python", "-m", "app.account_erasure"]
+    environment: *backend-base-environment
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *default-logging
+
+  public-pages:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.production
+      args:
+        VITE_API_URL: https://${API_DOMAIN:?Set API_DOMAIN}
+    restart: unless-stopped
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.production:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+    depends_on:
+      public-pages:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    logging: *default-logging
+
+networks:
+  edge:
+  data:
+    internal: true
+
+volumes:
+  production_pg:
+  clamav_db:
+  caddy_data:
+  caddy_config:

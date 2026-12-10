@@ -17,6 +17,7 @@ data.update({
     "NSCameraUsageDescription": "Scan school QR codes and capture authorized documents.",
     "NSPhotoLibraryUsageDescription": "Select documents and images for school activities.",
     "NSPhotoLibraryAddUsageDescription": "Save requested school images.",
+    "NSFaceIDUsageDescription": "Use Face ID to unlock your encrypted GAINT Academy session.",
 })
 data.setdefault("CFBundleURLTypes", []).append({"CFBundleURLName": "com.gaint.academy.inbox", "CFBundleURLSchemes": ["gaintacademy"]})
 data["UIBackgroundModes"] = sorted(set(data.get("UIBackgroundModes", []) + ["location"]))
