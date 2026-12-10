@@ -10,14 +10,24 @@ import { clearOfflineScope, configureOffline, syncOffline, offlineStatus } from 
 import {startAutomaticSync} from "./automatic-sync.js";
 import {biometric} from "./biometric.js";
 import {t} from "./i18n.js";
+import {createOfflineGrant, verifyOfflineGrant} from "./offline-access.js";
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [lock, setLock] = useState(null);
+  const [offlineExpiry, setOfflineExpiry] = useState(null);
+  useEffect(() => {
+    if (!offlineExpiry) return;
+    const revalidate = () => { setOfflineExpiry(null); setUser(null); restore(); };
+    const timer = setTimeout(revalidate, Math.max(0, offlineExpiry - Date.now()));
+    window.addEventListener("online", revalidate);
+    return () => { clearTimeout(timer); window.removeEventListener("online", revalidate); };
+  }, [offlineExpiry]);
   async function restore() {
     setLoading(true);
+    setOfflineExpiry(null);
     setError("");
     setLock(null);
     try {
@@ -30,8 +40,27 @@ export default function App() {
         ? await session.restore()
         : session.getToken();
       if (token) {
-        const r = await api.get("/api/v1/auth/me");
-        if (session.getToken() === token) { configureOffline(r.data, () => session.getToken()); setUser(r.data); syncOffline((config) => api(config)).catch(() => {}); }
+        try {
+          const r = await api.get("/api/v1/auth/me");
+          const activeToken = session.getToken();
+          if (!activeToken) return;
+          if (session.saveOfflineGrant && !r.headers?.["x-gaint-offline"]) {
+            try { await session.saveOfflineGrant(await createOfflineGrant(r.data, activeToken)); }
+            catch { await session.clearOfflineGrant?.().catch(() => {}); }
+          }
+          if (session.getToken() !== activeToken) return;
+          configureOffline(r.data, () => session.getToken());
+          setUser(r.data);
+          syncOffline(config => api(config)).catch(() => {});
+        } catch (failure) {
+          if (failure.response || failure.code === "ERR_CANCELED" || navigator.onLine || !session.readOfflineGrant || session.getToken() !== token) throw failure;
+          const grant = await verifyOfflineGrant(await session.readOfflineGrant(), token);
+          if (!grant || session.getToken() !== token) throw failure;
+          configureOffline(grant.user, () => session.getToken());
+          setUser(grant.user);
+          // Revalidate at expiry or reconnection; never extend an offline lease.
+          setOfflineExpiry(grant.expiresAt);
+        }
       }
     } catch (e) {
       if (e?.response?.status !== 401)
@@ -43,6 +72,7 @@ export default function App() {
     }
   }
   async function logout() {
+    setOfflineExpiry(null);
     if(user){
       try {
         const queued=await offlineStatus();
