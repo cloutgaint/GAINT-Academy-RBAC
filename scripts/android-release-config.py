@@ -7,6 +7,15 @@ from pathlib import Path
 
 project = Path(sys.argv[1])
 manifest = json.loads(Path(sys.argv[2]).read_text())
+if manifest["applicationId"] != "com.gaint.academy" or not re.fullmatch(r"\d+\.\d+\.\d+", manifest["versionName"]) or not isinstance(manifest["versionCode"], int) or not 1 <= manifest["versionCode"] <= 2100000000:
+    raise SystemExit("Invalid Android release metadata")
+variables = project / "android/variables.gradle"
+settings = variables.read_text()
+for key, field in (("minSdkVersion","minimumSdk"),("targetSdkVersion","targetSdk"),("compileSdkVersion","targetSdk")):
+    settings, count = re.subn(r"(?m)^(\s*"+key+r"\s*=\s*)\d+", lambda m: m.group(1)+str(int(manifest[field])), settings, count=1)
+    if count != 1:
+        raise SystemExit("Missing SDK setting: "+key)
+variables.write_text(settings)
 gradle = project / "android/app/build.gradle"
 text = gradle.read_text()
 
