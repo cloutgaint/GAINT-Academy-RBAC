@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getLanguage } from "./i18n.js";
 import { session } from "./session.js";
 import { cacheResponse, cachedResponse, canQueue, queueRequest, syncOffline, refreshOfflineToken } from "./offline.js";
 
@@ -14,7 +15,7 @@ const refreshFlights = new Map();
 function refreshOnce(expected, refreshToken) {
   if (refreshFlights.has(expected)) return refreshFlights.get(expected);
   const flight = (async () => {
-    const {data}=await axios.post(`${api.defaults.baseURL}/api/v1/auth/refresh`,{refresh_token:refreshToken},{timeout:15000});
+    const {data}=await axios.post(`${api.defaults.baseURL}/api/v1/auth/refresh`,{refresh_token:refreshToken},{timeout:15000,headers:{"Accept-Language":getLanguage()}});
     if (session.getToken() !== expected) throw new Error("Session changed during refresh");
     await session.setTokens(data.access_token,data.refresh_token);
     refreshOfflineToken(expected,data.access_token);
@@ -27,6 +28,7 @@ function refreshOnce(expected, refreshToken) {
 
 api.interceptors.request.use((config) => {
   config._offlineGuard?.();
+  config.headers["Accept-Language"] = getLanguage();
   const token = session.getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
