@@ -17,7 +17,8 @@ def test_gateway_partial_capture_refresh_and_scope(scenario, monkeypatch):
     def provider(path,payload=None):
         if path=="orders":
             assert payload["amount"]==2500
-            return {"id":oid}
+            # Razorpay echoes the order amount and currency; the gateway verifies both.
+            return {"id":oid,"amount":payload["amount"],"currency":payload["currency"],"status":"created"}
         if path=="orders/"+oid+"/payments":return {"items":[payment]}
         if path=="payments/"+pid:return payment
         raise AssertionError(path)
