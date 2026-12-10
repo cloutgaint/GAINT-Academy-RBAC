@@ -1,4 +1,5 @@
 import { attachNativeLinks } from "../native-links.js";
+import {cancelNativeSync} from "../native-sync.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
@@ -281,6 +282,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
       )
         throw new Error("Invalid institution scope response");
       await clearOfflineScope();
+      await cancelNativeSync();
       if (session.getToken() !== expected)
         throw new Error("Session changed during cleanup");
       const refresh = session.getRefreshToken?.();

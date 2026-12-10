@@ -7,6 +7,7 @@ import androidx.work.Constraints;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import androidx.work.WorkManager;
@@ -29,9 +30,14 @@ public final class AcademySyncWorker extends Worker {
             .setConstraints(requirements)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS)
             .addTag(UNIQUE).build();
-        WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE,ExistingWorkPolicy.KEEP,job);
+        WorkManager manager=WorkManager.getInstance(context);
+        manager.enqueueUniqueWork(UNIQUE,ExistingWorkPolicy.KEEP,job);
+        manager.enqueueUniquePeriodicWork(UNIQUE+"-periodic",androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+            new PeriodicWorkRequest.Builder(AcademySyncWorker.class,15,TimeUnit.MINUTES)
+                .setConstraints(requirements).build());
     }
-    static void cancel(Context context){WorkManager.getInstance(context).cancelUniqueWork(UNIQUE);}
+    static void cancel(Context context){WorkManager.getInstance(context).cancelUniqueWork(UNIQUE);
+        WorkManager.getInstance(context).cancelUniqueWork(UNIQUE+"-periodic");}
     private String apiBase() throws Exception {
         int id=getApplicationContext().getResources().getIdentifier("academy_api_origin","string",getApplicationContext().getPackageName());
         if(id==0)throw new IllegalStateException("Missing pinned API origin");

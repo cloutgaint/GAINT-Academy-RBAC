@@ -33,7 +33,7 @@ final class AcademySyncStore {
             JSONObject existing=rows.getJSONObject(i);
             if(existing.getString("id").equals(entry.getString("id"))){
                 if(!existing.getString("url").equals(entry.getString("url"))||
-                  !existing.getJSONObject("data").similar(entry.getJSONObject("data")))
+                  !existing.getJSONObject("data").toString().equals(entry.getJSONObject("data").toString()))
                     throw new IllegalArgumentException("Idempotency key reused with different data");
                 return;
             }
@@ -54,7 +54,7 @@ final class AcademySyncStore {
         }
     }
     static synchronized void remove(Context context,String id) throws Exception {
-        JSONObject state=read(context),unused=new JSONObject();
+        JSONObject state=read(context);
         JSONArray next=new JSONArray(),rows=state.getJSONArray("entries");
         for(int i=0;i<rows.length();i++)if(!rows.getJSONObject(i).getString("id").equals(id))next.put(rows.getJSONObject(i));
         state.put("entries",next);write(context,state);

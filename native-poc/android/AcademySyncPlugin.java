@@ -60,6 +60,11 @@ public class AcademySyncPlugin extends Plugin {
         try{
             String id=call.getString("id");
             if(id==null)throw new IllegalArgumentException();
+            JSONObject state=AcademySyncStore.read(getContext()); boolean allowed=false;
+            JSONArray rows=state.getJSONArray("entries");
+            for(int i=0;i<rows.length();i++)if(id.equals(rows.getJSONObject(i).optString("id")) &&
+              ("Failed".equals(rows.getJSONObject(i).optString("status")) || "Conflict".equals(rows.getJSONObject(i).optString("status"))))allowed=true;
+            if(!allowed)throw new IllegalStateException("No retryable queue entry");
             AcademySyncStore.update(getContext(),id,"Pending",0);
             AcademySyncWorker.schedule(getContext());call.resolve();
         }catch(Exception e){call.reject("Native synchronization retry failed");}
