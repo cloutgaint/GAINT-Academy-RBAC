@@ -22,6 +22,16 @@ cp "$ROOT/native-app/package.json" "$ROOT/native-app/package-lock.json" "$ROOT/n
 npm ci
 npm audit --audit-level=high
 npx cap add android
+if [[ -n "${GAINT_FIREBASE_ANDROID_CONFIG:-}" ]]; then
+  python3 - "$GAINT_FIREBASE_ANDROID_CONFIG" <<'PY'
+import json,sys,shutil
+from pathlib import Path
+source=Path(sys.argv[1]); data=json.loads(source.read_text())
+if not any(c.get("client_info",{}).get("android_client_info",{}).get("package_name")=="com.gaint.academy" for c in data.get("client",[])):
+    raise SystemExit("Firebase Android package mismatch")
+shutil.copyfile(source,"android/app/google-services.json")
+PY
+fi
 python3 "$ROOT/scripts/android-release-config.py" "$BUILD_DIR" "$ROOT/native-app/release.json"
 mkdir -p android/app/src/main/java/com/gaint/academy
 cp "$ROOT/native-poc/android/"*.java android/app/src/main/java/com/gaint/academy/

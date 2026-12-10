@@ -42,6 +42,10 @@ def configure(project, origin):
         for category in ("DEFAULT", "BROWSABLE"):
             ET.SubElement(intent, "category", {attr("name"): "android.intent.category." + category})
         ET.SubElement(intent, "data", {attr("scheme"): "gaintacademy", attr("host"): host})
+    meta_name="com.google.firebase.messaging.default_notification_channel_id"
+    meta=next((node for node in application.findall("meta-data") if node.get(attr("name"))==meta_name),None)
+    if meta is None:meta=ET.SubElement(application,"meta-data",{attr("name"):meta_name})
+    meta.set(attr("value"),"academy_updates")
     root.remove(application)
     root.append(application)
     tree.write(manifest_path, encoding="utf-8", xml_declaration=True)

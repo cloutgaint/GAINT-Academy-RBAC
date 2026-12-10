@@ -57,24 +57,33 @@ def run_once(factory=SessionLocal,provider=deliver):
                 if retry and retry.next_attempt>now():continue
                 try:d.status=provider(db,d,m,u) or "Sent"
                 except Exception:
+                    logging.warning("Communication delivery failed: delivery_id=%s channel=%s",id,d.channel)
                     if not retry:
                         retry=DeliveryRetry(delivery_id=id,attempts=0,next_attempt=now());db.add(retry)
                     retry.attempts+=1
                     retry.next_attempt=now()+timedelta(seconds=60*2**(retry.attempts-1))
                     d.status="Failed" if retry.attempts>=3 else "Pending"
             db.commit()
+def institution_day(tenant_id, instant=None):
+    import json
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    zones=json.loads(os.getenv("COMM_INSTITUTION_TIMEZONES","{}"))
+    return (instant or datetime.now(timezone.utc)).astimezone(ZoneInfo(zones.get(str(tenant_id),"Asia/Kolkata"))).date()
+
 def queue_birthday_notifications(db, day=None):
     from datetime import date
     from zoneinfo import ZoneInfo
     from datetime import datetime
     from .models import StudentProfile, Audit
-    day=day or datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    candidates=db.execute(select(StudentProfile,User).join(User,User.id==StudentProfile.user_id).where(User.tenant_id==StudentProfile.tenant_id,User.role=="Student",User.is_active.is_(True),StudentProfile.date_of_birth.endswith(day.strftime("-%m-%d")))).all()
+    explicit_day=day
+    candidates=db.execute(select(StudentProfile,User).join(User,User.id==StudentProfile.user_id).where(User.tenant_id==StudentProfile.tenant_id,User.role=="Student",User.is_active.is_(True))).all()
     count=0
     for profile,user in candidates:
+        day=explicit_day or institution_day(user.tenant_id)
         try:birth=date.fromisoformat(profile.date_of_birth)
-        except ValueError:continue
-        if birth>=day:continue
+        except (ValueError,TypeError):continue
+        if birth>=day or (birth.month,birth.day)!=(day.month,day.day):continue
         # The supervised worker is single-instance; lock the recipient for PostgreSQL concurrency.
         locked=db.scalar(select(User).where(User.id==user.id,User.tenant_id==user.tenant_id,User.is_active.is_(True)).with_for_update())
         if not locked:continue
@@ -104,10 +113,10 @@ if __name__=="__main__":
         try:
             from datetime import datetime
             from zoneinfo import ZoneInfo
-            today=datetime.now(ZoneInfo("Asia/Kolkata")).date()
-            if last_birthday_scan!=today:
-                with SessionLocal() as db:queue_birthday_notifications(db,today)
-                last_birthday_scan=today
+            tick=int(time.time())//900
+            if last_birthday_scan!=tick:
+                with SessionLocal() as db:queue_birthday_notifications(db)
+                last_birthday_scan=tick
         except Exception:logging.exception("Birthday notification scan failed")
         try:run_once()
         except Exception:logging.exception("Communication worker failed")

@@ -63,6 +63,10 @@ export function createPushController({plugin, post, getToken, navigate, received
       await initialize();
       if ((await p.requestPermissions()).receive !== "granted") throw new Error("Notification permission denied");
       if (epoch !== generation || !getToken()) throw new Error("Push session changed");
+      if (platform() === "android" && p.createChannel) {
+        await p.createChannel({id:"academy_updates",name:"Academy updates",description:"Private academy notification reminders",importance:4,visibility:0});
+      }
+      if (epoch !== generation || !getToken()) throw new Error("Push session changed");
       enabled = true;
       let timer;
       try {

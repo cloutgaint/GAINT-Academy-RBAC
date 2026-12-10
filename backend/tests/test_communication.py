@@ -171,3 +171,12 @@ def test_birthday_scheduler_private_and_idempotent():
         assert len(list(db.scalars(select(Audit).where(Audit.action=="BIRTHDAY_GREETING"))))==2
         assert queue_birthday_notifications(db,date(2027,12,9))==2
     engine.dispose()
+
+
+def test_institution_birthday_timezone(monkeypatch):
+    from app.communication_worker import institution_day
+    from datetime import date
+    monkeypatch.setenv("COMM_INSTITUTION_TIMEZONES",'{"1":"Asia/Kolkata","2":"America/Los_Angeles"}')
+    instant=datetime(2026,12,10,1,tzinfo=timezone.utc)
+    assert institution_day(1,instant)==date(2026,12,10)
+    assert institution_day(2,instant)==date(2026,12,9)
