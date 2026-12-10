@@ -56,6 +56,7 @@ def current_user(
             authorization[7:],
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
+            options={"require":["exp","sub","cv","tenant","campus","role"]},
         )
         user = db.get(User, int(payload["sub"]))
     except (InvalidTokenError, ValueError, TypeError, KeyError):

@@ -73,20 +73,29 @@ def order(iid:int,p:OrderRequest|None=None,u:User=Depends(require_op("finance.pa
     return {"order_id":oid,"key":key,"amount":amount,"currency":"INR"}
 
 def valid_signature(raw,signature,secret):
-    return bool(secret and signature and hmac.compare_digest(hmac.new(secret.encode(),raw,hashlib.sha256).hexdigest(),signature))
+    return bool(secret and isinstance(signature,str) and re.fullmatch(r"[a-f0-9]{64}",signature) and hmac.compare_digest(hmac.new(secret.encode(),raw,hashlib.sha256).hexdigest(),signature))
 
 @router.post("/webhook")
 async def webhook(request:IncomingRequest,db:Session=Depends(get_db)):
     secret=os.getenv("RAZORPAY_WEBHOOK_SECRET","")
     if not secret:raise HTTPException(503,"Webhook not configured")
-    raw=await request.body()
-    if len(raw)>262144:raise HTTPException(413,"Webhook too large")
+    buffer=bytearray()
+    async for chunk in request.stream():
+        if len(buffer)+len(chunk)>262144:raise HTTPException(413,"Webhook too large")
+        buffer.extend(chunk)
+    raw=bytes(buffer)
     if not valid_signature(raw,request.headers.get("X-Razorpay-Signature",""),secret):raise HTTPException(401,"Invalid signature")
     try:data=json.loads(raw)
     except ValueError:raise HTTPException(400,"Invalid JSON")
+    if not isinstance(data,dict):raise HTTPException(400,"Invalid webhook object")
     if data.get("event")!="payment.captured":return {"ignored":True}
-    p=data.get("payload",{}).get("payment",{}).get("entity",{})
-    o=db.get(GatewayOrder,p.get("order_id",""))
+    p=data
+    for field in ("payload","payment","entity"):
+        p=p.get(field) if isinstance(p,dict) else None
+    if not isinstance(p,dict):raise HTTPException(400,"Invalid payment entity")
+    oid=p.get("order_id")
+    if not isinstance(oid,str) or not re.fullmatch(r"order_[A-Za-z0-9]{1,94}",oid):raise HTTPException(400,"Invalid order identifier")
+    o=db.get(GatewayOrder,oid)
     if not o:return {"ignored":True}
     pid=p.get("id","")
     if not isinstance(pid,str) or not re.fullmatch(r"pay_[A-Za-z0-9]+",pid):raise HTTPException(400,"Invalid payment identifier")

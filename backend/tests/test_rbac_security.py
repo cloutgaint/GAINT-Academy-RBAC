@@ -534,3 +534,14 @@ def test_school_and_university_hierarchy_levels(tokens):
     assert client.post(API + "/hierarchy/nodes", headers=a2, json={"campus_id": 1, "parent_id": grade["id"], "level": "Section", "code": "A", "name": "Dup"}).status_code == 409
     # switch back home so later tests see tenant 1 by default for this admin
     client.post(API + "/session/switch", headers=a2, json={"tenant_id": 1})
+
+
+@pytest.mark.parametrize("claim",["exp","sub","cv","tenant","campus","role"])
+def test_required_access_token_claims(tokens,claim):
+    import jwt
+    from app.config import settings
+    raw=tokens[ADMIN]["Authorization"].split(" ",1)[1]
+    payload=jwt.decode(raw,settings.SECRET_KEY,algorithms=[settings.ALGORITHM])
+    payload.pop(claim)
+    token=jwt.encode(payload,settings.SECRET_KEY,algorithm=settings.ALGORITHM)
+    assert client.get(API+"/auth/me",headers={"Authorization":"Bearer "+token}).status_code==401
