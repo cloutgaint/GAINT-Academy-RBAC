@@ -83,7 +83,7 @@ function applyBranding(b) {
   });
 }
 
-export default function Shell({ user, onLogout, onUserChange }) {
+export default function Shell({ user, onLogout, onUserChange, onDeleteAccount }) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
   useEffect(() => {
@@ -804,6 +804,7 @@ export default function Shell({ user, onLogout, onUserChange }) {
               <b>{user.name}</b>
               <small>{t(user.role)}</small>
             </div>
+            {onDeleteAccount && <button type="button" className="text-btn" onClick={onDeleteAccount}>Request account deletion</button>}
             <button type="button" className="text-btn" onClick={onLogout}>
               {t("logout")}
             </button>
