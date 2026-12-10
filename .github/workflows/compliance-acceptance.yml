@@ -41,8 +41,15 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install -r backend/requirements.txt
           .venv/bin/pip install -r backend/requirements-audit-archive.txt
+      - name: Backend regression and coverage
+        run: |
+          .venv/bin/pip install pytest-cov
+          mkdir -p regression-reports
+          cd backend
+          ../.venv/bin/python -m pytest tests --junitxml=../regression-reports/backend.xml --cov=app --cov-report=term-missing --cov-report=xml:../regression-reports/backend-coverage.xml
       - run: npx --yes --package=@playwright/test@1.56.1 playwright install-deps chromium
       - run: bash scripts/compliance-check.sh
+        if: success() || failure()
       - run: bash scripts/communication-check.sh
         if: success() || failure()
       - name: Run existing full web unit and browser regression suite
@@ -50,9 +57,16 @@ jobs:
         working-directory: web
         run: |
           npm ci
-          npm test
+          mkdir -p ../regression-reports
+          node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../regression-reports/frontend.xml tests/*.test.js | tee ../regression-reports/frontend-coverage.txt
+      - name: Browser regression with JUnit evidence
+        if: success() || failure()
+        working-directory: web
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ../regression-reports/browser.xml
+        run: |
           npx playwright install chromium
-          npm run test:e2e
+          npm run test:e2e -- --reporter=list,junit
       - name: Run existing local performance baseline
         if: success() || failure()
         run: |
@@ -65,4 +79,5 @@ jobs:
             ~/gaint-compliance-evidence.*
             ~/gaint-communication-evidence.*
             web/test-results/
+            regression-reports/
           retention-days: 7
