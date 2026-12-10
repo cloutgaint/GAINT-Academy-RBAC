@@ -42,6 +42,7 @@ export default function App() {
       if (token) {
         try {
           const r = await api.get("/api/v1/auth/me");
+          if (r.headers?.["x-gaint-offline"]) throw new Error("Cached identity requires a valid offline grant");
           const activeToken = session.getToken();
           if (!activeToken) return;
           if (session.saveOfflineGrant && !r.headers?.["x-gaint-offline"]) {
@@ -72,13 +73,13 @@ export default function App() {
     }
   }
   async function logout() {
-    setOfflineExpiry(null);
     if(user){
       try {
         const queued=await offlineStatus();
         if((queued.pending||queued.conflicts)&&!window.confirm("Unsynchronized records will be removed from this device when you sign out. Sign out anyway?"))return;
       }catch{if(!window.confirm("Unable to check unsynchronized records. Sign out anyway?"))return;}
     }
+    setOfflineExpiry(null);
     // Capture and invalidate the scope before React unmounts the signed-in UI.
     const offlineCleanup = clearOfflineScope().then(() => null, error => error);
     await cancelNativeSync().catch(() => {});
