@@ -1,6 +1,7 @@
 export async function captureDocument(platform=globalThis.Capacitor){
  const camera=platform?.Plugins?.Camera;
  if(!platform?.isNativePlatform?.()||!camera)throw new Error("Native camera unavailable");
+ if(camera.requestPermissions){const p=await camera.requestPermissions({permissions:["camera"]});if(p.camera!=="granted")throw new Error("Camera permission denied");}
  const result=await camera.getPhoto({quality:80,resultType:"uri",source:"CAMERA",saveToGallery:false,correctOrientation:true});
  if(!result.webPath)throw new Error("No image returned");
  return result.webPath;
@@ -69,6 +70,7 @@ async function scanCapturedQR(platform,scanner){
   try{return qrValues(await scanner.readBarcodesFromImage({path:photo.path,formats:["QR_CODE"]}));}
   catch(error){if(cameraRefusal(error))throw error;}
  }
+ if(platform.getPlatform?.()==="android")throw new Error("Native QR decoding unavailable. Update the scanner and try again.");
  if(!photo.webPath)throw new Error("No readable camera image returned");
  return decodeQRImageUrl(photo.webPath);
 }

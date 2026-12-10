@@ -1,6 +1,12 @@
 package com.gaint.academy;
 
 import android.content.ActivityNotFoundException;
+import android.app.Activity;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
+import android.print.PrintDocumentInfo;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -73,7 +79,7 @@ public class AcademyDownloadsPlugin extends Plugin {
             generation++;
             final WebView previousView=printingView;final PrintJob previousJob=printingJob;
             printingView=null;printingJob=null;
-            if(previousView!=null)new Handler(Looper.getMainLooper()).post(()->{if(previousJob!=null)previousJob.cancel();previousView.destroy();});
+            if(previousView!=null||previousJob!=null)new Handler(Looper.getMainLooper()).post(()->{if(previousJob!=null)previousJob.cancel();if(previousView!=null)previousView.destroy();});
             File root=directory(context);File[] folders=root.listFiles();
             if(folders!=null)for(File folder:folders)if(!remove(context,root,folder))throw new IllegalStateException("Private document cleanup failed; retry clearing the session");
             if(root.exists()&&!root.delete())throw new IllegalStateException("Private document cleanup failed; retry clearing the session");
@@ -123,7 +129,7 @@ public class AcademyDownloadsPlugin extends Plugin {
             synchronized(LOCK) {expected=generation;}
             String filename=call.getString("filename"),mime=call.getString("mimeType"),base64=call.getString("base64");
             final String action=call.getString("action","open");
-            if(!action.equals("open")&&!action.equals("share"))throw new IllegalArgumentException("Unsupported document action");
+            if(!action.equals("open")&&!action.equals("share")&&!action.equals("save")&&!action.equals("print"))throw new IllegalArgumentException("Unsupported document action");
             if(!safeFilename(filename))throw new IllegalArgumentException("Choose a safe document filename");
             int dot=filename.lastIndexOf('.');String extension=dot<0?"":filename.substring(dot+1).toLowerCase(Locale.ROOT);
             if(!TYPES.containsKey(extension)||!TYPES.get(extension).equals(mime))throw new IllegalArgumentException("Unsupported document type");
@@ -145,6 +151,34 @@ public class AcademyDownloadsPlugin extends Plugin {
                 synchronized(LOCK) {
                     if(expected!=generation||!saved.isFile()) {call.reject("Session changed before document could be opened");return;}
                     try {
+                        if(action.equals("save")){
+                            Intent picker=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE,saved.getName());
+                            call.getData().put("privatePath",saved.getAbsolutePath());
+                            call.getData().put("generation",expected);
+                            startActivityForResult(call,picker,"saveResult");return;
+                        }
+                        if(action.equals("print")){
+                            if(!"application/pdf".equals(type))throw new IllegalArgumentException("Only PDF documents can be printed directly");
+                            PrintManager manager=(PrintManager)getActivity().getSystemService(Context.PRINT_SERVICE);
+                            if(manager==null||printingJob!=null)throw new IllegalStateException("Print service unavailable or busy");
+                            printingJob=manager.print(saved.getName(),new PrintDocumentAdapter(){
+                                @Override public void onLayout(PrintAttributes oldA,PrintAttributes newA,CancellationSignal cancel,LayoutResultCallback cb,Bundle extras){
+                                    if(cancel.isCanceled()||expected!=generation){cb.onLayoutCancelled();return;}
+                                    cb.onLayoutFinished(new PrintDocumentInfo.Builder(saved.getName()).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN).build(),true);
+                                }
+                                @Override public void onWrite(PageRange[] pages,ParcelFileDescriptor dest,CancellationSignal cancel,WriteResultCallback cb){
+                                    synchronized(LOCK){
+                                        if(cancel.isCanceled()||expected!=generation){cb.onWriteCancelled();return;}
+                                        try(InputStream in=new java.io.FileInputStream(saved);OutputStream out=new ParcelFileDescriptor.AutoCloseOutputStream(dest)){
+                                            byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(cancel.isCanceled()){cb.onWriteCancelled();return;}out.write(buf,0,n);}
+                                            cb.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES});
+                                        }catch(Exception e){cb.onWriteFailed("Unable to read PDF");}
+                                    }
+                                }
+                                @Override public void onFinish(){synchronized(LOCK){printingJob=null;}}
+                            },new PrintAttributes.Builder().build());
+                            call.resolve(new JSObject().put("printDialogShown",true));return;
+                        }
                         Intent view=action.equals("share")?new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri):new Intent(Intent.ACTION_VIEW).setDataAndType(uri,type);
                         view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         view.setClipData(ClipData.newRawUri("GAINT document",uri));
@@ -161,6 +195,21 @@ public class AcademyDownloadsPlugin extends Plugin {
         } catch(Exception error) {
             if(file!=null)remove(getContext(),directory(getContext()),file.getParentFile());
             call.reject((error instanceof IllegalArgumentException||error instanceof IllegalStateException)&&error.getMessage()!=null?error.getMessage():"Unable to save document securely");
+        }
+    }
+    @ActivityCallback private void saveResult(PluginCall call,ActivityResult result){
+        if(call==null)return;
+        if(result.getResultCode()!=Activity.RESULT_OK||result.getData()==null||result.getData().getData()==null){call.resolve(new JSObject().put("cancelled",true));return;}
+        synchronized(LOCK){
+            try{
+                File file=new File(call.getString("privatePath",""));
+                if(call.getData().optLong("generation",-1)!=generation||!owned(directory(getContext()),file)||!file.isFile())throw new IllegalStateException("Session changed");
+                try(InputStream in=new java.io.FileInputStream(file);OutputStream out=getContext().getContentResolver().openOutputStream(result.getData().getData(),"w")){
+                    if(out==null)throw new java.io.IOException("Destination unavailable");
+                    byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
+                }
+                call.resolve(new JSObject().put("saved",true).put("filename",file.getName()));
+            }catch(Exception e){call.reject("Unable to save document to selected location");}
         }
     }
     /** Native print UI receives escaped text and an optional bounded PNG, never HTML/URLs. */
@@ -181,7 +230,7 @@ public class AcademyDownloadsPlugin extends Plugin {
             getActivity().runOnUiThread(()->{
                 synchronized(LOCK) {
                     if(expected!=generation){call.reject("Session changed before printing");return;}
-                    if(printingView!=null){call.reject("A print dialog is already active");return;}
+                    if(printingView!=null||printingJob!=null){call.reject("A print dialog is already active");return;}
                     final PrintManager manager=(PrintManager)getActivity().getSystemService(Context.PRINT_SERVICE);
                     if(manager==null){call.reject("Printing is unavailable on this device");return;}
                     final WebView view=new WebView(getActivity());printingView=view;
