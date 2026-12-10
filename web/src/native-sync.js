@@ -27,3 +27,16 @@ export async function cancelNativeSync(platform = globalThis.Capacitor) {
   const plugin = nativeSyncPlugin(platform);
   if (plugin) await plugin.cancel();
 }
+
+export async function retryNativeFailed(platform = globalThis.Capacitor) {
+  const plugin = nativeSyncPlugin(platform);
+  if (!plugin) return 0;
+  const state = await plugin.status();
+  let count = 0;
+  for (const item of state.entries || []) {
+    if (!["Failed", "AuthRequired"].includes(item.status)) continue;
+    await plugin.retry({id: item.id});
+    count++;
+  }
+  return count;
+}

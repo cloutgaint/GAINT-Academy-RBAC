@@ -1,5 +1,5 @@
 import { attachNativeLinks } from "../native-links.js";
-import {cancelNativeSync} from "../native-sync.js";
+import {cancelNativeSync, retryNativeFailed} from "../native-sync.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
@@ -771,6 +771,18 @@ export default function Shell({ user, onLogout, onUserChange }) {
                 : ""}
               {network.nativeFailed ? ` · ${network.nativeFailed} require attention` : ""}
             </button>
+            {network.nativeFailed > 0 && (
+              <button type="button" className="text-btn"
+                title="Retry failed background attendance after signing in"
+                onClick={() => retryNativeFailed().then(() => emitStatus()).catch(() => window.alert("Reconnect and authenticate before retrying background attendance."))}>
+                Retry background sync
+              </button>
+            )}
+            {network.lastSuccessfulSync && (
+              <small title={"Last successful background sync: "+new Date(network.lastSuccessfulSync).toLocaleString()}>
+                Synced {new Date(network.lastSuccessfulSync).toLocaleString()}
+              </small>
+            )}
             <label className="language-choice">
               <span className="sr-only">{t("language")}</span>
               <select

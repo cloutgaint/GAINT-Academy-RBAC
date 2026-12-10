@@ -33,3 +33,14 @@ test("browser and iOS never use the Android background queue",async()=>{
   assert.equal(await scheduleNativeAttendance(id,ctx,payload,web),false);
   assert.equal(await nativeSyncStatus(web),null);
 });
+
+test("failed native entries can be retried explicitly, never silently re-posting conflicts",async()=>{
+  const retried=[];
+  const platform={getPlatform:()=>"android",isNativePlatform:()=>true,Plugins:{AcademySync:{
+    status:async()=>({entries:[{id:"failed",status:"Failed"},{id:"blocked",status:"AuthRequired"},{id:"conflict",status:"Conflict"},{id:"synced",status:"Synced"}]}),
+    retry:async ({id})=>retried.push(id)
+  }}};
+  const {retryNativeFailed}=await import("../src/native-sync.js");
+  assert.equal(await retryNativeFailed(platform),2);
+  assert.deepEqual(retried,["failed","blocked"]);
+});

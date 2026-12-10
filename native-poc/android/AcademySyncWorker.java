@@ -81,7 +81,7 @@ public final class AcademySyncWorker extends Worker {
     private boolean identity(JSONObject current,JSONObject entry){
         return String.valueOf(current.optInt("id",-1)).equals(entry.optString("userId")) &&
             String.valueOf(current.optInt("tenant_id",-1)).equals(entry.optString("tenant")) &&
-            String.valueOf(current.opt("campus_id")).equals(entry.optString("campus")) &&
+            (current.isNull("campus_id")?"":String.valueOf(current.opt("campus_id"))).equals(entry.optString("campus")) &&
             current.optString("role").equals(entry.optString("role"));
     }
     @NonNull @Override public Result doWork(){
