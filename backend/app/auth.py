@@ -189,6 +189,49 @@ def me(user: User = Depends(current_user)):
     return user_payload(user)
 
 
+
+
+class DeletionRequestIn(BaseModel):
+    password: str = Field(min_length=1, max_length=72)
+    confirmation: str = Field(pattern=r"^DELETE MY ACCOUNT$")
+
+
+@router.post("/account/deletion-request", status_code=status.HTTP_202_ACCEPTED)
+def request_account_deletion(
+    payload: DeletionRequestIn,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """Authenticated request, not immediate erasure of regulated school records.
+
+    Access is suspended and all credentials invalidated; a designated institution
+    privacy administrator must process retained records under an approved schedule.
+    """
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(401, "Invalid password")
+    if user.role == "Institution Admin":
+        raise HTTPException(403, "Institution administrator accounts require verified ownership transfer before deletion")
+    from .models import AuthChallenge, PasswordResetToken
+    user.is_active = False
+    user.password_hash = hash_password(secrets.token_urlsafe(48))
+    now = utcnow()
+    revoke_refresh_tokens(db, user.id)
+    for row in db.scalars(select(AuthChallenge).where(AuthChallenge.user_id == user.id, AuthChallenge.consumed_at.is_(None))).all():
+        row.consumed_at = now
+    for row in db.scalars(select(PasswordResetToken).where(PasswordResetToken.user_id == user.id, PasswordResetToken.consumed_at.is_(None))).all():
+        row.consumed_at = now
+    db.add(Audit(
+        tenant_id=user.tenant_id, actor=user.email,
+        action="ACCOUNT_DELETION_REQUEST", resource=f"user:{user.id}",
+        details="Identity verified; account disabled; records pending institution retention review",
+    ))
+    db.commit()
+    return {
+        "status": "pending_retention_review",
+        "access_disabled": True,
+        "message": "Account access was disabled. An authorized institution privacy administrator must review retention and erasure obligations.",
+    }
+
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
 def forgot_password(payload: ForgotPasswordIn, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == payload.email.lower(), User.is_active.is_(True)))
