@@ -11,6 +11,7 @@ import {startAutomaticSync} from "./automatic-sync.js";
 import {biometric} from "./biometric.js";
 import {t} from "./i18n.js";
 import {createOfflineGrant, verifyOfflineGrant} from "./offline-access.js";
+import {erasureEligible, erasurePayload, ERASURE_CONFIRMATION} from "./account-erasure.js";
 
 function RetentionReview({onClose}) {
   const [rows, setRows] = useState([]);
@@ -41,6 +42,24 @@ function RetentionReview({onClose}) {
     } catch { setMessage(t("Unable to confirm review outcome. Refresh before retrying.")); }
     finally { setBusy(false); }
   }
+  async function erase(event) {
+    event.preventDefault();
+    if (busy || !selectedRow || !erasureEligible(selectedRow) || !navigator.onLine) return;
+    const form = event.currentTarget;
+    let payload;
+    try { payload = erasurePayload(Object.fromEntries(new FormData(form))); }
+    catch (error) { setMessage(t(error.message)); return; }
+    setBusy(true);
+    setMessage("");
+    try {
+      const {data} = await api.post(`/api/v1/auth/account/deletion-requests/${encodeURIComponent(selected)}/erasure`, payload);
+      form.reset();
+      setMessage(t(data.status === "completed" ? "Account data erased and retained records anonymized." : "Account data erased. Retained records will be anonymized when the retention period ends."));
+      await load();
+    } catch { setMessage(t("Unable to confirm erasure outcome. Refresh before retrying.")); }
+    finally { setBusy(false); }
+  }
+  const selectedRow = rows.find(row => String(row.request_id) === String(selected));
   return <section aria-label={t("Account retention review")}>
     <h2>{t("Account retention review")}</h2>
     <p role="status">{message}</p>
@@ -55,6 +74,14 @@ function RetentionReview({onClose}) {
       <button disabled={busy || !selected || !navigator.onLine}>{t("Record review")}</button>
       <button type="button" onClick={onClose} disabled={busy}>{t("Close")}</button>
     </form>
+    {erasureEligible(selectedRow) && <form onSubmit={erase} aria-label={t("Erase account data")}>
+      <h3>{t("Erase account data")}</h3>
+      <p>{t("Identity, credentials, devices, locations and profile data are erased now. Academic, finance, HR and safety records are kept pseudonymously until the retention period ends, then anonymized.")}</p>
+      <label>{t("Retention period (days)")}<input name="retention_days" type="number" inputMode="numeric" min={0} max={3650} step={1} required disabled={busy}/></label>
+      <label>{t("Policy reference")}<input name="policy_reference" required minLength={3} maxLength={180} disabled={busy}/></label>
+      <label>{t("Type ERASE ACCOUNT DATA to confirm")}<input name="confirmation" required autoComplete="off" pattern={ERASURE_CONFIRMATION} disabled={busy}/></label>
+      <button disabled={busy || !navigator.onLine}>{t("Erase account data")}</button>
+    </form>}
   </section>;
 }
 

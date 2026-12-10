@@ -1422,3 +1422,44 @@ for (const [en, te, hi] of biometricTranslations) {
   words.te[en] = te;
   words.hi[en] = hi;
 }
+
+export const accountRetentionTranslations = [
+  ["Account retention review", "ఖాతా నిల్వ సమీక్ష", "खाता प्रतिधारण समीक्षा"],
+  ["Unable to load deletion requests", "తొలగింపు అభ్యర్థనలను లోడ్ చేయలేకపోయాము", "हटाने के अनुरोध लोड नहीं हो सके"],
+  ["Review recorded. Erasure has not been verified.", "సమీక్ష నమోదైంది. తొలగింపు ఇంకా ధృవీకరించబడలేదు.", "समीक्षा दर्ज की गई। मिटाने का सत्यापन नहीं हुआ है।"],
+  ["Unable to confirm review outcome. Refresh before retrying.", "సమీక్ష ఫలితాన్ని నిర్ధారించలేకపోయాము. మళ్లీ ప్రయత్నించే ముందు రిఫ్రెష్ చేయండి.", "समीक्षा परिणाम की पुष्टि नहीं हो सकी। पुनः प्रयास से पहले रीफ़्रेश करें।"],
+  ["Deletion request", "తొలగింపు అభ్యర్థన", "हटाने का अनुरोध"],
+  ["Select request", "అభ్యర్థనను ఎంచుకోండి", "अनुरोध चुनें"],
+  ["Decision", "నిర్ణయం", "निर्णय"],
+  ["Retain pending review", "సమీక్ష పూర్తయ్యే వరకు నిల్వ ఉంచండి", "समीक्षा लंबित रहने तक रखें"],
+  ["Review complete", "సమీక్ష పూర్తయింది", "समीक्षा पूर्ण"],
+  ["Policy reference", "విధాన సూచిక", "नीति संदर्भ"],
+  ["Rationale", "కారణం", "औचित्य"],
+  ["Record review", "సమీక్షను నమోదు చేయండి", "समीक्षा दर्ज करें"],
+  ["Erase account data", "ఖాతా డేటాను తొలగించండి", "खाता डेटा मिटाएँ"],
+  ["Identity, credentials, devices, locations and profile data are erased now. Academic, finance, HR and safety records are kept pseudonymously until the retention period ends, then anonymized.", "గుర్తింపు, ప్రవేశ ఆధారాలు, పరికరాలు, స్థానాలు మరియు ప్రొఫైల్ డేటా ఇప్పుడే తొలగించబడతాయి. విద్యా, ఆర్థిక, మానవ వనరులు మరియు భద్రతా రికార్డులు నిల్వ వ్యవధి ముగిసే వరకు మారుపేరుతో ఉంచబడి, ఆపై అనామకం చేయబడతాయి.", "पहचान, साख, डिवाइस, स्थान और प्रोफ़ाइल डेटा अभी मिटाए जाते हैं। शैक्षणिक, वित्त, मानव संसाधन और सुरक्षा रिकॉर्ड प्रतिधारण अवधि समाप्त होने तक छद्मनाम से रखे जाते हैं, फिर अनाम किए जाते हैं।"],
+  ["Retention period (days)", "నిల్వ వ్యవధి (రోజులు)", "प्रतिधारण अवधि (दिन)"],
+  ["Type ERASE ACCOUNT DATA to confirm", "నిర్ధారించడానికి ERASE ACCOUNT DATA అని టైప్ చేయండి", "पुष्टि के लिए ERASE ACCOUNT DATA टाइप करें"],
+  ["Retention period must be 0 to 3650 days", "నిల్వ వ్యవధి 0 నుండి 3650 రోజుల మధ్య ఉండాలి", "प्रतिधारण अवधि 0 से 3650 दिन होनी चाहिए"],
+  ["Policy reference must be 3 to 180 characters", "విధాన సూచిక 3 నుండి 180 అక్షరాలు ఉండాలి", "नीति संदर्भ 3 से 180 वर्णों का होना चाहिए"],
+  ["Account data erased and retained records anonymized.", "ఖాతా డేటా తొలగించబడింది మరియు నిల్వ రికార్డులు అనామకం చేయబడ్డాయి.", "खाता डेटा मिटाया गया और रखे गए रिकॉर्ड अनाम किए गए।"],
+  ["Account data erased. Retained records will be anonymized when the retention period ends.", "ఖాతా డేటా తొలగించబడింది. నిల్వ వ్యవధి ముగిసినప్పుడు నిల్వ రికార్డులు అనామకం చేయబడతాయి.", "खाता डेटा मिटाया गया। प्रतिधारण अवधि समाप्त होने पर रखे गए रिकॉर्ड अनाम किए जाएँगे।"],
+  ["Unable to confirm erasure outcome. Refresh before retrying.", "తొలగింపు ఫలితాన్ని నిర్ధారించలేకపోయాము. మళ్లీ ప్రయత్నించే ముందు రిఫ్రెష్ చేయండి.", "मिटाने के परिणाम की पुष्टि नहीं हो सकी। पुनः प्रयास से पहले रीफ़्रेश करें।"],
+];
+for (const [en, te, hi] of accountRetentionTranslations) {
+  words.en[en] = en;
+  words.te[en] = te;
+  words.hi[en] = hi;
+}
+// Server status codes shown in the deletion request list.
+export const accountRetentionStatusLabels = [
+  ["pending_retention_review", "Pending retention review", "నిల్వ సమీక్ష పెండింగ్‌లో ఉంది", "प्रतिधारण समीक्षा लंबित"],
+  ["review_recorded", "Review recorded", "సమీక్ష నమోదైంది", "समीक्षा दर्ज"],
+  ["erasure_anonymized", "Account erased; records retained", "ఖాతా తొలగించబడింది; రికార్డులు నిల్వలో ఉన్నాయి", "खाता मिटाया गया; रिकॉर्ड रखे गए"],
+  ["erasure_completed", "Erasure completed", "తొలగింపు పూర్తయింది", "मिटाना पूर्ण"],
+];
+for (const [key, en, te, hi] of accountRetentionStatusLabels) {
+  words.en[key] = en;
+  words.te[key] = te;
+  words.hi[key] = hi;
+}
