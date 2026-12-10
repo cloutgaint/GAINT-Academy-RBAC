@@ -83,10 +83,10 @@ function Directory({ user, title, onManageAccounts, staff }) {
   return (
     <section className="panel">
       <h1>{t(title)}</h1>
-      {error && <p role="alert">{error}</p>}
-      <p role="status">{message}</p>
+      {error && <p role="alert">{t(error)}</p>}
+      <p role="status">{t(message)}</p>
       {onManageAccounts && user.role === "Institution Admin" && (
-        <button onClick={onManageAccounts}>Manage student accounts</button>
+        <button onClick={onManageAccounts}>{t("Manage student accounts")}</button>
       )}
       {
         <form
@@ -97,7 +97,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           }}
         >
           <label>
-            {staff ? "Find staff" : "Find student"}
+            {t(staff ? "Find staff" : "Find student")}
             <input
               maxLength={100}
               value={query}
@@ -105,7 +105,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
             />
           </label>
           <button disabled={busy}>
-            {staff ? "Search staff" : "Search students"}
+            {t(staff ? "Search staff" : "Search students")}
           </button>
         </form>
       }
@@ -113,10 +113,10 @@ function Directory({ user, title, onManageAccounts, staff }) {
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Campus</th>
-              {staff ? <th>Role</th> : <th>Profile</th>}
+              <th>{t("Name")}</th>
+              <th>{t("Email")}</th>
+              <th>{t("Campus")}</th>
+              {staff ? <th>{t("Role")}</th> : <th>{t("Profile")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -126,7 +126,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
                 <td>{row.email}</td>
                 <td>{row.campus_id}</td>
                 {staff ? (
-                  <td>{row.role}</td>
+                  <td>{t(row.role)}</td>
                 ) : (
                   <td>
                     <button
@@ -136,7 +136,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
                         setMessage("");
                       }}
                     >
-                      View profile: {row.name}
+                      {t("View profile")}: {row.name}
                     </button>
                   </td>
                 )}
@@ -145,20 +145,20 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </tbody>
         </table>
       </div>
-      {!rows.length && <p>No accounts in the current scope.</p>}
+      {!rows.length && <p>{t("No accounts in the current scope.")}</p>}
       {
         <div>
           <button
             disabled={busy || offset === 0}
             onClick={() => setOffset(Math.max(0, offset - 25))}
           >
-            Previous accounts
+            {t("Previous accounts")}
           </button>
           <button
             disabled={busy || rows.length < 25}
             onClick={() => setOffset(offset + 25)}
           >
-            Next accounts
+            {t("Next accounts")}
           </button>
         </div>
       }
@@ -177,7 +177,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
               : []),
           ].map(([key, label, type]) => (
             <label key={key}>
-              {label}
+              {t(label)}
               <input
                 type={type}
                 maxLength={
@@ -200,10 +200,10 @@ function Directory({ user, title, onManageAccounts, staff }) {
             </label>
           ))}
           {selected.can_edit && (
-            <button disabled={busy}>Save student profile</button>
+            <button disabled={busy}>{t("Save student profile")}</button>
           )}
           <button type="button" onClick={() => setSelected(null)}>
-            Close profile
+            {t("Close profile")}
           </button>
         </form>
       )}
