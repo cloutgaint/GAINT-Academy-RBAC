@@ -86,7 +86,14 @@ export default function App() {
     if (!password) return;
     try {
       await api.post("/api/v1/auth/account/deletion-request", { password, confirmation });
-      await logout();
+      await cancelNativeSync().catch(() => {});
+      await backgroundTracking.stop().catch(() => {});
+      await stopPush().catch(() => {});
+      await biometric.disable();
+      await clearOfflineScope();
+      await session.clearToken();
+      configurePush(null);
+      setUser(null);
       window.alert("Deletion request accepted. Account access is disabled pending records review.");
     } catch (error) {
       window.alert(typeof error?.response?.data?.detail === "string" ? error.response.data.detail : "Request failed. Account not changed.");
