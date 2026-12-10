@@ -16,10 +16,16 @@ def configure(project, origin):
     tree = ET.parse(manifest_path)
     root = tree.getroot()
     attr = lambda name: "{" + ANDROID + "}" + name
-    for permission in ("INTERNET", "CAMERA", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"):
+    for permission in ("INTERNET", "CAMERA", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS", "USE_BIOMETRIC"):
         value = "android.permission." + permission
         if not any(node.get(attr("name")) == value for node in root.findall("uses-permission")):
             ET.SubElement(root, "uses-permission", {attr("name"): value})
+    # Camera QR and fingerprint unlock are optional: devices without them must still install.
+    for feature in ("android.hardware.camera", "android.hardware.fingerprint"):
+        node = next((item for item in root.findall("uses-feature") if item.get(attr("name")) == feature), None)
+        if node is None:
+            node = ET.SubElement(root, "uses-feature", {attr("name"): feature})
+        node.set(attr("required"), "false")
     application = root.find("application")
     if application is None:
         raise ValueError("Android application manifest missing")

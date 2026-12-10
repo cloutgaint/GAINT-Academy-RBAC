@@ -27,7 +27,7 @@ python3 - <<'PY'
 from pathlib import Path
 p=Path("android/app/src/main/AndroidManifest.xml")
 s=p.read_text()
-for permission in ("CAMERA","ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","POST_NOTIFICATIONS","INTERNET"):
+for permission in ("CAMERA","ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","POST_NOTIFICATIONS","INTERNET","USE_BIOMETRIC"):
     name="android.permission."+permission
     if name not in s:
         s=s.replace("</manifest>",f'    <uses-permission android:name="{name}" />\n</manifest>')
@@ -35,8 +35,8 @@ s=s.replace("<application", "<application android:allowBackup=\"false\"",1) if "
 p.write_text(s)
 PY
 python3 "$ROOT/scripts/android-background-config.py" "$BUILD_DIR" "$VITE_API_URL"
-# Pin native payment SDK in the generated project.
-printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40" }\n' >> android/app/build.gradle
+# Pin native payment and biometric SDKs in the generated project.
+printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40"; implementation "androidx.biometric:biometric:1.1.0" }\n' >> android/app/build.gradle
 npx cap sync android
 npx cap doctor
 if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then

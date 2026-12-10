@@ -48,11 +48,14 @@ try{
         Get-ChildItem "$root/native-poc/android" -Filter '*.java' | ForEach-Object{Copy-Item -LiteralPath $_.FullName -Destination $javaDir -Force}
         $gradle="$build/android/app/build.gradle"
         if(-not((Get-Content -LiteralPath $gradle -Raw).Contains('com.razorpay:checkout:'))){Add-Content -LiteralPath $gradle -Value 'dependencies { implementation "com.razorpay:checkout:1.6.40" }'}
+        if(-not((Get-Content -LiteralPath $gradle -Raw).Contains('androidx.biometric:biometric:'))){Add-Content -LiteralPath $gradle -Value 'dependencies { implementation "androidx.biometric:biometric:1.1.0" }'}
         Run 'npx.cmd' @('--no-install','cap','sync','android')
         $classes="$build/tracking-rules"
         New-Item -ItemType Directory -Path $classes -Force | Out-Null
         Run "$JavaHome/bin/javac.exe" @('-d',$classes,"$root/native-poc/android/TrackingRules.java","$root/scripts/tests/java/TrackingRulesTest.java")
         Run "$JavaHome/bin/java.exe" @('-cp',$classes,'com.gaint.academy.TrackingRulesTest')
+        Run "$JavaHome/bin/javac.exe" @('-d',$classes,"$root/native-poc/android/BiometricRules.java","$root/scripts/tests/java/BiometricRulesTest.java")
+        Run "$JavaHome/bin/java.exe" @('-cp',$classes,'com.gaint.academy.BiometricRulesTest')
         Push-Location android
         try{Run '.\gradlew.bat' @('assembleDebug',':app:lintDebug','--no-daemon','--max-workers=2','--console=plain')}finally{Pop-Location}
         Run "$AndroidSdk/build-tools/35.0.0/apksigner.bat" @('verify','--verbose',"$build/android/app/build/outputs/apk/debug/app-debug.apk")

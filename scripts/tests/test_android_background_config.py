@@ -34,6 +34,10 @@ class AndroidBackgroundConfigTests(unittest.TestCase):
             self.assertIn("android.permission.FOREGROUND_SERVICE_LOCATION",permissions)
             self.assertNotIn("android.permission.ACCESS_BACKGROUND_LOCATION",permissions)
             self.assertIn("android.permission.CAMERA",permissions)
+            self.assertIn("android.permission.USE_BIOMETRIC",permissions)
+            features={node.get(attr("name")):node.get(attr("required")) for node in document.findall("uses-feature")}
+            self.assertEqual(len(document.findall("uses-feature")),len(features))
+            self.assertEqual(features,{"android.hardware.camera":"false","android.hardware.fingerprint":"false"})
             cache=ET.parse(root/"android/app/src/main/res/xml/file_paths.xml").getroot().find("cache-path[@name='academy_documents']")
             self.assertEqual(cache.get("path"),"academy_downloads/")
             origins=ET.parse(strings).getroot().findall("string[@name='academy_api_origin']")
