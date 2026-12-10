@@ -133,10 +133,10 @@ export default function Login({ onLogin }) {
           ? verifyMfa
           : submit;
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4 text-black">
-      <div className="grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2">
+    <main className="school-auth min-h-screen flex items-center justify-center bg-slate-50 p-4 text-black">
+      <div className="school-auth-card grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2">
         {/* Branding section */}
-        <section className="relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8">
+        <section className="school-auth-brand relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8">
           {/* Diagonal background design */}
           <div className="pointer-events-none absolute -right-24 -top-20 -z-10 h-105 w-52 rotate-45 bg-violet-200/50" />
           <div className="pointer-events-none absolute -right-36 -top-10 -z-10 h-112.5 w-52 rotate-45 bg-emerald-100/70" />
@@ -178,12 +178,12 @@ export default function Login({ onLogin }) {
         {/* Login section */}
         <form
           onSubmit={formHandler}
-          className="flex min-w-0 flex-col justify-center bg-white p-6 md:p-8"
+          className="school-auth-form flex min-w-0 flex-col justify-center bg-white p-6 md:p-8"
         >
           <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50">
             <LockKeyhole size={22} className="text-orange-500" />
           </div>
-          <select aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+          <select className="school-auth-language" aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
           <h2 className="m-0 text-2xl font-bold tracking-tight text-black">
             {recoveryMode ? t("Recover access") : t("Welcome back")}
           </h2>
@@ -325,7 +325,7 @@ export default function Login({ onLogin }) {
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="school-auth-submit mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy
               ? t("Please wait...")
