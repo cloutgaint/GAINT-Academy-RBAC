@@ -339,7 +339,7 @@ function IdentityContent({ user }) {
           )}
           <label>
             {t("Document")}
-            {globalThis.Capacitor?.getPlatform?.()==="android" ? <button type="button" disabled={busy} onClick={()=>run(async()=>{const file=await pickDocument();if(file)P(file);})}>Select document</button> : <input type="file" name="upload" accept="application/pdf,image/jpeg,image/png" required={!photo}/ >}
+            {globalThis.Capacitor?.getPlatform?.()==="android" ? <button type="button" disabled={busy} onClick={()=>run(async()=>{const file=await pickDocument();if(file)P(file);})}>Select document</button> : <input type="file" name="upload" accept="application/pdf,image/jpeg,image/png" required={!photo}/>}
           </label>
           <label>
             {t("Category")}

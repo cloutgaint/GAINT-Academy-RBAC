@@ -15,3 +15,13 @@ test("Android does not silently fall back to WebView QR decoding",async()=>{
  const platform={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:{Camera:{getPhoto:async()=>({webPath:"file"})}}};
  await assert.rejects(scanQR(platform),/Native QR decoding unavailable/);
 });
+
+import {parseNativeLink,attachNativeLinks} from "../src/native-links.js";
+import {pickDocument} from "../src/native-tools.js";
+test("only explicit application routes accepted",()=>{
+ for(const route of ["inbox","documents","exams"])assert.equal(parseNativeLink("gaintacademy://"+route),route);
+ for(const raw of ["gaintacademy://exams?token=x","https://example.com","gaintacademy://documents/123"])assert.equal(parseNativeLink(raw),null);
+});
+test("picker cancellation is not an upload",async()=>{
+ assert.equal(await pickDocument({getPlatform:()=>"android",Plugins:{AcademyDownloads:{pick:async()=>({cancelled:true})}}}),null);
+});
