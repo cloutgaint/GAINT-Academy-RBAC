@@ -58,7 +58,7 @@ printf '\n dependencies { implementation "com.razorpay:checkout:1.6.40"; impleme
 npx cap sync android
 npx cap doctor
 if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
-  (cd android && ./gradlew assembleDebug)
+  (cd android && ./gradlew --no-daemon --max-workers=2 assembleDebug)
   mkdir -p "$ROOT/artifacts"
   cp android/app/build/outputs/apk/debug/app-debug.apk "$ROOT/artifacts/gaint-academy-debug.apk"
   echo "APK: $ROOT/artifacts/gaint-academy-debug.apk"
@@ -75,7 +75,7 @@ if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
 fi
 if [[ "${RELEASE_ANDROID:-0}" == 1 ]]; then
   python3 "$ROOT/scripts/android-signing-config.py" android/app/build.gradle
-  (cd android && ./gradlew :app:assembleRelease :app:bundleRelease :app:lintRelease :app:testReleaseUnitTest)
+  (cd android && ./gradlew --no-daemon --max-workers=2 :app:assembleRelease :app:bundleRelease :app:lintRelease :app:testReleaseUnitTest)
   mkdir -p "$ROOT/artifacts/android-release"
   cp android/app/build/outputs/apk/release/*.apk "$ROOT/artifacts/android-release/"
   cp android/app/build/outputs/bundle/release/*.aab "$ROOT/artifacts/android-release/"
