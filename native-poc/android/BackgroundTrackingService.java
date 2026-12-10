@@ -19,6 +19,7 @@ public class BackgroundTrackingService extends Service implements LocationListen
     private static volatile BackgroundTrackingService running;
     private static volatile String state="stopped", reason="";
     private static volatile long lastSentAt=0;
+    private static volatile float lastAccuracy=-1;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final AtomicBoolean sending=new AtomicBoolean();
@@ -38,7 +39,7 @@ public class BackgroundTrackingService extends Service implements LocationListen
     public static boolean isRunning() {return running!=null && !running.closed;}
     public static JSObject status() {
         JSObject result=new JSObject();result.put("active",isRunning());result.put("state",state);
-        result.put("reason",reason);result.put("lastSentAt",lastSentAt);
+        result.put("reason",reason);result.put("lastSentAt",lastSentAt);result.put("accuracy",lastAccuracy);
         BackgroundTrackingService service=running;
         result.put("vehicleId",service==null?0:service.vehicle);
         result.put("mode",service!=null&&service.vehicle>0?"vehicle":"student");return result;
@@ -51,7 +52,7 @@ public class BackgroundTrackingService extends Service implements LocationListen
     }
     private void cancel(String message) {
         TrackingRules.invalidateSession(epoch);
-        closed=true;token=null;state="stopped";reason=message;
+        closed=true;token=null;lastAccuracy=-1;lastSentAt=0;state="stopped";reason=message;
         HttpURLConnection current=connection;if(current!=null)current.disconnect();
         handler.post(this::stopSelf);
     }
@@ -59,7 +60,7 @@ public class BackgroundTrackingService extends Service implements LocationListen
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if(intent==null || STOP.equals(intent.getAction())) {cancel("Stopped from notification");return START_NOT_STICKY;}
         if(running==this) return START_NOT_STICKY;
-        running=this;state="authorizing";reason="";lastSentAt=0;
+        running=this;state="authorizing";reason="";lastSentAt=0;lastAccuracy=-1;
         token=intent.getStringExtra("token");context=intent.getStringExtra("context");
         epoch=intent.getLongExtra("epoch",-1);
         student=intent.getIntExtra("student",-1);tenant=intent.getIntExtra("tenant",-1);
@@ -128,7 +129,7 @@ public class BackgroundTrackingService extends Service implements LocationListen
                         boolean available=false;
                         for(String provider:new String[]{LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER}) {
                             if(LocationManager.GPS_PROVIDER.equals(provider) && checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)!=android.content.pm.PackageManager.PERMISSION_GRANTED)continue;
-                            if(locations.isProviderEnabled(provider)) {locations.requestLocationUpdates(provider,TrackingRules.INTERVAL_MS,0,this,Looper.getMainLooper());available=true;}
+                            if(locations.isProviderEnabled(provider)) {locations.requestLocationUpdates(provider,TrackingRules.INTERVAL_MS,5,this,Looper.getMainLooper());available=true;}
                         }
                         if(!available) {cancel("Enable device location services before sharing");return;}
                         fixWaitStarted=SystemClock.elapsedRealtime();state="sharing";reason="";
@@ -140,7 +141,7 @@ public class BackgroundTrackingService extends Service implements LocationListen
     }
     private void handleFailure(Exception error) {
         if(closed)return;
-        if(vehicle>0 && error instanceof java.io.IOException && !(error instanceof javax.net.ssl.SSLException)) {
+        if(error instanceof java.io.IOException && !(error instanceof javax.net.ssl.SSLException)) {
             state="paused";reason="Network unavailable; GPS paused until live authorization succeeds";
             handler.post(()->{
                 if(closed)return;
@@ -177,7 +178,7 @@ public class BackgroundTrackingService extends Service implements LocationListen
                 JSONObject position=new JSONObject();position.put("latitude",latitude).put("longitude",longitude).put("accuracy",accuracy);
                 if(vehicle==0)position.put("source","ANDROID_BACKGROUND").put("tracking_context",context).put("status","ACTIVE");
                 request(vehicle>0?"/api/v1/transport/vehicles/"+vehicle+"/position":"/api/v1/location/update",position);
-                lastSent=SystemClock.elapsedRealtime();lastSentAt=System.currentTimeMillis();
+                lastSent=SystemClock.elapsedRealtime();lastSentAt=System.currentTimeMillis();lastAccuracy=accuracy;
             } catch(Exception error) {handleFailure(error);}
             finally {sending.set(false);}
         });

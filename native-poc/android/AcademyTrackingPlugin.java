@@ -52,6 +52,8 @@ public class AcademyTrackingPlugin extends Plugin {
             Long epoch=pending.remove(call.getCallbackId());
             if(epoch==null || !TrackingRules.sessionCurrent(epoch))throw new IllegalStateException("Session changed or sharing was stopped; start again from the current session");
             if(getActivity()==null || getActivity().isFinishing() || !getActivity().hasWindowFocus()) throw new IllegalStateException("Open the app to start location sharing");
+            android.location.LocationManager manager=(android.location.LocationManager)getContext().getSystemService(android.content.Context.LOCATION_SERVICE);
+            if(manager==null||(!manager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)&&!manager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)))throw new IllegalStateException("Enable device location services before sharing");
             String token=call.getString("token"), context=call.getString("context");
             int vehicle=call.getInt("vehicleId",0);
             Integer student=call.getInt(vehicle>0?"operatorId":"studentId"), tenant=call.getInt("tenantId");

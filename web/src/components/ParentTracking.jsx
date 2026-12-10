@@ -319,7 +319,7 @@ export default function ParentTracking() {
 
             {loc?.available && (
               <span className="location-online">
-                Live
+                {Date.now()-Date.parse(loc.recorded_at)<90000 && Date.now()>=Date.parse(loc.recorded_at) ? "Recent fix" : "Last known location"}
               </span>
             )}
           </div>
@@ -423,7 +423,7 @@ export default function ParentTracking() {
                   </small>
 
                   <strong>
-                    {loc.accuracy
+                    {Number.isFinite(loc.accuracy)
                       ? `${Math.round(
                           loc.accuracy
                         )} m`
