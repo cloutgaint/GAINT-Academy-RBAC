@@ -44,6 +44,20 @@ export function withSecurePersistence(base, plugin) {
   return {
     getToken:base.getToken,
     getRefreshToken:base.getRefreshToken,
+    saveOfflineGrant:value=>run(async()=>{
+      if(!base.getToken() || typeof plugin.saveOfflineGrant!=="function") throw new Error("Native offline grant storage unavailable");
+      await plugin.saveOfflineGrant({value:JSON.stringify(value)});
+    }),
+    readOfflineGrant:()=>run(async()=>{
+      if(typeof plugin.readOfflineGrant!=="function") throw new Error("Native offline grant storage unavailable");
+      const result=await plugin.readOfflineGrant();
+      if(result?.value==null)return null;
+      try{return JSON.parse(result.value)}catch{return null}
+    }),
+    clearOfflineGrant:()=>run(async()=>{
+      if(typeof plugin.clearOfflineGrant!=="function") throw new Error("Native offline grant storage unavailable");
+      await plugin.clearOfflineGrant();
+    }),
     restore:()=>run(async()=>{try { const result=await plugin.restore(); if(typeof result?.token==="string" && result.token && typeof result.refreshToken==="string" && result.refreshToken) base.setTokens(result.token,result.refreshToken); else if(typeof result?.token==="string" && result.token && result.refreshToken==null) base.setToken(result.token); else { base.clearToken(); await plugin.clear(); } return base.getToken(); } catch(error) { base.clearToken(); throw error; }}),
     setToken:value=>run(async()=>{if(typeof value!=="string"||!value)throw new Error("Invalid access token");await plugin.save({token:value});base.setToken(value);}),
     setTokens:(access,refresh)=>run(async()=>{if(typeof access!=="string"||!access||typeof refresh!=="string"||!refresh)throw new Error("Invalid session tokens");await plugin.save({token:access,refreshToken:refresh});base.setTokens(access,refresh);}),

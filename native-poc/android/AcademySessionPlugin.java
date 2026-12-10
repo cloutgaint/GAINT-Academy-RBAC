@@ -95,6 +95,34 @@ public class AcademySessionPlugin extends Plugin {
         if(prefs().edit().remove("push_ciphertext").commit()) call.resolve();
         else call.reject("Secure push removal failed");
     }
+    // Offline authorization snapshots are encrypted with the same Android Keystore AES-GCM key.
+    // They are not exposed in SharedPreferences or restored without the session ciphertext.
+    @PluginMethod public synchronized void saveOfflineGrant(PluginCall call) {
+        try {
+            String value = call.getString("value");
+            if (value == null || value.isEmpty() || value.length() > 8192 ||
+                prefs().getString("ciphertext", null) == null) throw new IllegalArgumentException();
+            if (!prefs().edit().putString("offline_grant_ciphertext", encrypt(value)).commit())
+                throw new IllegalStateException();
+            call.resolve();
+        } catch (Exception e) { call.reject("Offline grant save failed"); }
+    }
+    @PluginMethod public synchronized void readOfflineGrant(PluginCall call) {
+        try {
+            JSObject result = new JSObject();
+            String data = prefs().getString("offline_grant_ciphertext", null);
+            if (data != null) {
+                if (prefs().getString("ciphertext", null) == null)
+                    throw new IllegalStateException("Missing authenticated session");
+                result.put("value", decrypt(data));
+            }
+            call.resolve(result);
+        } catch (Exception e) { call.reject("Offline grant restore failed"); }
+    }
+    @PluginMethod public synchronized void clearOfflineGrant(PluginCall call) {
+        if (prefs().edit().remove("offline_grant_ciphertext").commit()) call.resolve();
+        else call.reject("Offline grant removal failed");
+    }
     // The encryption key stays in Android Keystore; record identity is authenticated.
     @PluginMethod public synchronized void encryptOffline(PluginCall call){
         try {
