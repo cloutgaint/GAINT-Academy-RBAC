@@ -99,6 +99,24 @@ def test_account_deletion_request_requires_password_and_revokes_tokens():
     assert requested.status_code == 202, requested.text
     assert requested.json()["status"] == "pending_retention_review"
     assert requested.json()["access_disabled"] is True
+    reviews = "/api/v1/auth/account/deletion-requests"
+    admin_headers = auth(admin["access_token"])
+    listed = client.get(reviews, headers=admin_headers)
+    assert listed.status_code == 200, listed.text
+    row = next(item for item in listed.json() if item["resource"] == f"user:{new_account.json()['id']}")
+    assert row["status"] == "pending_retention_review"
+    review_url = f"{reviews}/{row['request_id']}/retention-review"
+    decision = {"decision": "retain_pending", "policy_reference": "TEST-RETENTION", "rationale": "Retain records until approved review."}
+    student_headers = auth(login("student@gaintacademy.com")["access_token"])
+    assert client.get(reviews, headers=student_headers).status_code == 403
+    assert client.post(review_url, headers=student_headers, json=decision).status_code == 403
+    assert client.post(review_url, headers=admin_headers, json={**decision, "decision": "erase"}).status_code == 422
+    assert client.post(f"{reviews}/2147483647/retention-review", headers=admin_headers, json=decision).status_code == 404
+    reviewed = client.post(review_url, headers=admin_headers, json=decision)
+    assert reviewed.status_code == 200, reviewed.text
+    assert reviewed.json()["erasure_verified"] is False
+    listed = client.get(reviews, headers=admin_headers)
+    assert next(item for item in listed.json() if item["request_id"] == row["request_id"])["status"] == "review_recorded"
     assert client.get("/api/v1/auth/me", headers=auth(account["access_token"])).status_code == 401
     assert client.post("/api/v1/auth/refresh", json={"refresh_token": account["refresh_token"]}).status_code == 401
     assert client.post("/api/v1/auth/login", json={"email": "delete-request-test@gaintacademy.com",
