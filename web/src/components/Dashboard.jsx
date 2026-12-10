@@ -1,7 +1,7 @@
 import {t} from "../i18n.js";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
-import { Users, CalendarCheck, Wallet, UserPlus, FolderOpen, ChartNoAxesCombined } from "lucide-react";
+import { Users, CalendarCheck, Wallet, UserPlus, FolderOpen, ChartNoAxesCombined, ArrowUpRight, Sparkles, BookOpenCheck } from "lucide-react";
 const hrIcons={Staff:Users,Attendance:CalendarCheck,Leave:CalendarCheck,Payroll:Wallet,Recruitment:UserPlus,Documents:FolderOpen,Performance:ChartNoAxesCombined};
 const currencyFormatter=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
 const money=n=>currencyFormatter.format(n/100);
@@ -39,33 +39,33 @@ export default function Dashboard({ user, onNavigate }) {
   if (!data) return <div role="status">{t("Loading dashboard...")}</div>;
   return (
     <>
-      <div className="page-title">
+      <div className="page-title school-dashboard-header">
         <div>
           <h1>{t(data.title)}</h1>
           <p>{t(data.subtitle)}</p>
           {data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}
         </div>
       </div>
-      <div className="cards">
+      <div className="cards school-dashboard-cards">
         {data.cards.map((c) => {const Icon=hrIcons[c.page];return (
-          <div className="kpi" key={c.label}>
+          <div className="kpi school-dashboard-kpi" key={c.label}>
             {data.type==="hr"&&Icon&&<Icon size={20} aria-hidden="true"/>}
             <small>{t(c.label)}</small>
             <strong>{c.value}</strong>
             <span>{t(c.hint)}</span>
-            {c.page&&<button onClick={()=>onNavigate(c.page)}>{t("View details")}</button>}
+            {c.page&&<button onClick={()=>onNavigate(c.page)}>{t("View details")} <ArrowUpRight size={16} aria-hidden="true"/></button>}
           </div>
         )})}
       </div>
       {!data.cards.length && <p>{t("No accessible records yet.")}</p>}
       {data.type==="hr"&&<HRDetails sections={data.sections} asOf={data.as_of}/>}
-      <section className="panel">
-        <h3>{t("Modules")}</h3>
-        <div className="actions">
+      <section className="panel school-dashboard-shortcuts">
+        <h3><BookOpenCheck size={22} aria-hidden="true"/> {t("Modules")}</h3>
+        <div className="actions school-dashboard-actions">
           {data.quick_actions.map((p) => (
             <button key={p} onClick={() => onNavigate(p)}>
               {t(p)}
-              <span>›</span>
+              <ArrowUpRight size={18} aria-hidden="true"/>
             </button>
           ))}
         </div>
