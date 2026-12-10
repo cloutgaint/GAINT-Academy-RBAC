@@ -7,15 +7,24 @@ import Login from "./components/Login";
 import Shell from "./components/Shell";
 import { clearOfflineScope, configureOffline, syncOffline, offlineStatus } from "./offline.js";
 import {startAutomaticSync} from "./automatic-sync.js";
+import {biometric} from "./biometric.js";
+import {t} from "./i18n.js";
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lock, setLock] = useState(null);
   async function restore() {
     setLoading(true);
     setError("");
+    setLock(null);
     try {
+      // Fingerprint unlock gates decryption of the saved native session.
+      if (session.restore && biometric.isEnabled()) {
+        const unlocked = await biometric.unlock({ title: t("Unlock GAINT Academy"), subtitle: t("Confirm your fingerprint to continue"), cancelLabel: t("Use password") });
+        if (!unlocked.ok) { setLock(unlocked); return; }
+      }
       const token = session.restore
         ? await session.restore()
         : session.getToken();
@@ -42,6 +51,7 @@ export default function App() {
     // Capture and invalidate the scope before React unmounts the signed-in UI.
     const offlineCleanup = clearOfflineScope().then(() => null, error => error);
     await backgroundTracking.stop().catch(()=>{});
+    await biometric.disable();
     setLoading(true);
     setUser(null);
     setError("");
@@ -97,6 +107,16 @@ export default function App() {
           {error}
           <button onClick={restore}>Retry</button>
           <button onClick={logout}>Clear saved session</button>
+        </div>
+      </div>
+    );
+  if (lock)
+    return (
+      <div className="center">
+        <div role="alert">
+          <p>{t(lock.message)}</p>
+          {!lock.requirePassword && <button onClick={restore}>{t("Unlock with fingerprint")}</button>}
+          <button onClick={() => setLock(null)}>{t("Sign in with password")}</button>
         </div>
       </div>
     );
