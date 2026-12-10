@@ -14,6 +14,11 @@ fi
 [[ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null)" == "22" ]] || { echo "Node.js 22 required"; exit 1; }
 : "${VITE_API_URL:?Set VITE_API_URL to a trusted HTTPS API origin}"
 node -e 'const u=new URL(process.env.VITE_API_URL); if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/"||u.search||u.hash) throw Error("Use a trusted HTTPS API origin only")'
+if [[ "${RELEASE_ANDROID:-0}" == 1 ]]; then
+  : "${GAINT_RELEASE_API_APPROVED:?Explicit approved API origin required}"
+  [[ "$VITE_API_URL" == "$GAINT_RELEASE_API_APPROVED" ]] || { echo "Release API origin mismatch"; exit 1; }
+  node -e 'const h=new URL(process.env.VITE_API_URL).hostname; if(h==="localhost"||h.endsWith(".invalid")||h.endsWith(".test")||h.endsWith(".localhost")||/^[0-9.]+$/.test(h)) throw Error("Release requires approved DNS origin")'
+fi
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gaint-native.XXXXXXXX")"
 echo "Native build directory: $BUILD_DIR"
 (cd web && npm ci && VITE_NATIVE_APP=true npm run build -- --outDir "$BUILD_DIR/dist")
@@ -67,6 +72,14 @@ if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
     sha256sum "$ROOT/artifacts/gaint-academy-debug.apk" > "$ROOT/artifacts/android-reports/apk-sha256.txt"
     [[ "$status" == 0 ]] || exit "$status"
   fi
+fi
+if [[ "${RELEASE_ANDROID:-0}" == 1 ]]; then
+  python3 "$ROOT/scripts/android-signing-config.py" android/app/build.gradle
+  (cd android && ./gradlew :app:assembleRelease :app:bundleRelease :app:lintRelease :app:testReleaseUnitTest)
+  mkdir -p "$ROOT/artifacts/android-release"
+  cp android/app/build/outputs/apk/release/*.apk "$ROOT/artifacts/android-release/"
+  cp android/app/build/outputs/bundle/release/*.aab "$ROOT/artifacts/android-release/"
+  (cd "$ROOT/artifacts/android-release" && sha256sum *.apk *.aab > SHA256SUMS)
 fi
 echo "Native project generated at $BUILD_DIR"
 echo "Package: com.gaint.academy"
