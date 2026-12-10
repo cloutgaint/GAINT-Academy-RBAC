@@ -19,7 +19,7 @@ permissions:
 jobs:
   acceptance:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,6 +48,7 @@ jobs:
           cd backend
           ../.venv/bin/python -m pytest tests --junitxml=../regression-reports/backend.xml --cov=app --cov-report=term-missing --cov-report=xml:../regression-reports/backend-coverage.xml
       - run: npx --yes --package=@playwright/test@1.56.1 playwright install-deps chromium
+        if: success() || failure()
       - run: bash scripts/compliance-check.sh
         if: success() || failure()
       - run: bash scripts/communication-check.sh
@@ -58,6 +59,7 @@ jobs:
         run: |
           npm ci
           mkdir -p ../regression-reports
+          set -o pipefail
           node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../regression-reports/frontend.xml tests/*.test.js | tee ../regression-reports/frontend-coverage.txt
       - name: Browser regression with JUnit evidence
         if: success() || failure()

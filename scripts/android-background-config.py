@@ -30,6 +30,7 @@ def configure(project, origin):
     if application is None:
         raise ValueError("Android application manifest missing")
     application.set(attr("allowBackup"), "false")
+    application.set(attr("usesCleartextTraffic"), "false")
     name = "com.gaint.academy.BackgroundTrackingService"
     service = next((node for node in application.findall("service") if node.get(attr("name")) == name), None)
     if service is None:
