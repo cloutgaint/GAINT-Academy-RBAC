@@ -239,6 +239,51 @@ def request_account_deletion(
         "message": "Account access was disabled. An authorized institution privacy administrator must review retention and erasure obligations.",
     }
 
+class RetentionReviewIn(BaseModel):
+    decision: str = Field(pattern=r"^(retain_pending|review_complete)$")
+    policy_reference: str = Field(min_length=3, max_length=180)
+    rationale: str = Field(min_length=10, max_length=1000)
+
+
+@router.get("/account/deletion-requests")
+def list_deletion_requests(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if user.role != "Institution Admin":
+        raise HTTPException(403, "Institution administrator required")
+    rows = db.scalars(select(Audit).where(
+        Audit.tenant_id == user.tenant_id,
+        Audit.action == "ACCOUNT_DELETION_REQUEST",
+    ).order_by(Audit.id.desc()).limit(100)).all()
+    return [{"request_id": row.id, "resource": row.resource,
+             "requested_at": row.created_at,
+             "status": "review_recorded" if db.scalar(select(Audit.id).where(
+                 Audit.tenant_id == user.tenant_id,
+                 Audit.action == "ACCOUNT_RETENTION_REVIEW",
+                 Audit.resource == f"deletion-request:{row.id}",
+             ).limit(1)) else "pending_retention_review"} for row in rows]
+
+
+@router.post("/account/deletion-requests/{request_id}/retention-review")
+def record_retention_review(request_id: int, payload: RetentionReviewIn,
+                            user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if user.role != "Institution Admin":
+        raise HTTPException(403, "Institution administrator required")
+    row = db.scalar(select(Audit).where(
+        Audit.id == request_id, Audit.tenant_id == user.tenant_id,
+        Audit.action == "ACCOUNT_DELETION_REQUEST",
+    ))
+    if row is None:
+        raise HTTPException(404, "Deletion request not found")
+    # A review is evidence of a decision, never evidence of physical erasure.
+    import json
+    db.add(Audit(tenant_id=user.tenant_id, actor=user.email,
+                 action="ACCOUNT_RETENTION_REVIEW",
+                 resource=f"deletion-request:{row.id}",
+                 details=json.dumps(payload.model_dump(), ensure_ascii=False)))
+    db.commit()
+    return {"status": "review_recorded", "decision": payload.decision,
+            "erasure_verified": False}
+
+
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
 def forgot_password(payload: ForgotPasswordIn, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == payload.email.lower(), User.is_active.is_(True)))
