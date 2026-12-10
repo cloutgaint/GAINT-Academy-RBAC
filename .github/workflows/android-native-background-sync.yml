@@ -36,6 +36,8 @@ jobs:
         run: |
           npm ci
           node --test tests/offline.test.js tests/offline-cold-start.test.js tests/automatic-sync.test.js tests/automatic-sync-resume.test.js tests/native-sync.test.js tests/native-workmanager-source.test.js tests/secure-session.test.js
+      - name: Install Android icon build dependency
+        run: python -m pip install Pillow==11.3.0
       - name: Compile generated Android application
         run: bash scripts/phase03-05-native.sh
       - name: Record SDK and WorkManager dependency
