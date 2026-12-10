@@ -91,15 +91,19 @@ public final class AcademySyncWorker extends Worker {
             String base=apiBase();
             JSONObject snapshot=AcademySyncStore.read(ctx);
             JSONArray entries=snapshot.getJSONArray("entries");
+            java.util.HashSet<String> blocked = new java.util.HashSet<>();
             for(int i=0;i<entries.length();i++){
                 if(isStopped())return Result.failure();
                 JSONObject item=entries.getJSONObject(i);
                 String state=item.optString("status");
-                if("Synced".equals(state)||"Conflict".equals(state)||"AuthRequired".equals(state))continue;
+                String entity=item.optString("url")+":"+item.optJSONObject("data").optString("student_id")+":"+
+                    item.optJSONObject("data").optString("day");
+                if("Conflict".equals(state)||"AuthRequired".equals(state)){blocked.add(entity);continue;}
+                if("Synced".equals(state)||blocked.contains(entity))continue;
                 String id=item.getString("id");
                 int attempts=item.optInt("attempts",0);
                 if(System.currentTimeMillis()-item.optLong("createdAt",0)>7L*86400000L){
-                    AcademySyncStore.update(ctx,id,"Conflict",attempts);continue;
+                    AcademySyncStore.update(ctx,id,"Conflict",attempts);blocked.add(entity);continue;
                 }
                 String[] secrets=AcademySessionPlugin.workerCredentials(ctx);
                 Response identity=request(base,"/api/v1/auth/me","GET",secrets[0],null,null);
@@ -133,7 +137,7 @@ public final class AcademySyncWorker extends Worker {
                 if(result.code>=200&&result.code<300) {
                     AcademySyncStore.update(ctx,id,"Synced",attempts);
                 } else if(result.code==409||result.code==400||result.code==404||result.code==410||result.code==422){
-                    AcademySyncStore.update(ctx,id,"Conflict",attempts+1);
+                    AcademySyncStore.update(ctx,id,"Conflict",attempts+1);blocked.add(entity);
                 } else if(result.code==401||result.code==403){
                     AcademySyncStore.update(ctx,id,"AuthRequired",attempts+1);return Result.failure();
                 } else {

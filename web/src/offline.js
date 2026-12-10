@@ -166,11 +166,12 @@ export async function reconcileNativeSync() {
     requireLive(ctx);
     if (!entry?.id?.startsWith(ctx.id + ":") || entry.status !== "Synced") continue;
     const row = await transact("queue", "readonly", s => s.get(entry.id), ctx);
-    if (!row || row.scope !== ctx.id) continue;
-    const request = await queuedRequest(ctx, row);
-    if (request.headers?.["Idempotency-Key"] !== entry.idempotency ||
-        request.url !== entry.url) continue;
-    await transact("queue", "readwrite", s => s.delete(entry.id), ctx);
+    if (row && row.scope === ctx.id) {
+      const request = await queuedRequest(ctx, row);
+      if (request.headers?.["Idempotency-Key"] !== entry.idempotency ||
+          request.url !== entry.url) continue;
+      await transact("queue", "readwrite", s => s.delete(entry.id), ctx);
+    }
     await plugin.acknowledge({id: entry.id});
     window.dispatchEvent(new CustomEvent("gaint:offline-synced", {detail: {url: entry.url}}));
   }
@@ -267,7 +268,10 @@ export async function discardOfflineEntry(id) {
 }
 export async function offlineStatus() {
   const rows = await queueRows();
-  return {online: navigator.onLine, pending: rows.filter(row => row.status !== "Conflict").length, conflicts: rows.filter(row => row.status === "Conflict").length};
+  const native = await nativeSyncStatus().catch(() => null);
+  return {online: navigator.onLine, pending: rows.filter(row => row.status !== "Conflict").length, conflicts: rows.filter(row => row.status === "Conflict").length,
+    lastSuccessfulSync: native?.lastSuccess || null,
+    nativeFailed: native?.entries?.filter(row => row.status === "Failed" || row.status === "AuthRequired").length || 0};
 }
 export async function emitStatus() {
   window.dispatchEvent(new CustomEvent("gaint:offline-status", {detail: await offlineStatus()}));

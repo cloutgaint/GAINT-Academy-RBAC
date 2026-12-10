@@ -142,6 +142,8 @@ export default function Shell({ user, onLogout, onUserChange }) {
     online: navigator.onLine,
     pending: 0,
     conflicts: 0,
+    lastSuccessfulSync: null,
+    nativeFailed: 0,
   });
   const [language, setLanguageState] = useState(getLanguage());
   useEffect(() => {
@@ -760,13 +762,14 @@ export default function Shell({ user, onLogout, onUserChange }) {
                   ? window.alert(t("Review conflicts in the relevant module"))
                   : network.online && syncOffline((config) => api(config))
               }
-              title={t("Synchronization status")}
+              title={t("Synchronization status") + (network.lastSuccessfulSync ? " · Last successful synchronization: " + new Date(network.lastSuccessfulSync).toLocaleString() : "")}
             >
               {network.online ? t("online") : t("offline")}
               {network.pending ? ` · ${network.pending} ${t("pending")}` : ""}
               {network.conflicts
                 ? ` · ${network.conflicts} ${t("conflicts")}`
                 : ""}
+              {network.nativeFailed ? ` · ${network.nativeFailed} require attention` : ""}
             </button>
             <label className="language-choice">
               <span className="sr-only">{t("language")}</span>

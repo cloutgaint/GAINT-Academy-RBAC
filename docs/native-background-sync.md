@@ -14,3 +14,7 @@ All other existing offline operations continue to require foreground WebView rep
 ## Test requirements still needing a device
 
 Compile an Android debug build using `BUILD_ANDROID=1 VITE_API_URL=https://<test-origin> bash scripts/phase03-05-native.sh` and verify: enqueue then swipe away, airplane mode reconnect, minimize app, terminate its process, device reboot, Doze, rotated tokens, active-account logout, account switch, repeated idempotency, 409 resolution and app force-stop (no work until next launch). Inspect the WorkManager database and local diagnostic screen. Never test against the deployed server.
+
+## Current limitations
+
+Only attendance is handed to Android WorkManager. Encrypted JavaScript queue entries for assignments remain foreground-only. Native status shows last successful replay and items requiring attention, but conflict resolution still requires the existing attendance review screen. Backend authorization and on-device Gradle/device acceptance remain release blockers.

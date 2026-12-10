@@ -44,6 +44,16 @@ export function withSecurePersistence(base, plugin) {
   return {
     getToken:base.getToken,
     getRefreshToken:base.getRefreshToken,
+    // Worker may rotate the refresh token while WebView is suspended.
+    reconcileWorkerCredentials:()=>run(async()=>{
+      const previous=base.getToken();
+      if(!previous)return false;
+      const result=await plugin.restore();
+      if(!result?.token || !result?.refreshToken)throw new Error("Native session unavailable");
+      if(result.token===previous)return false;
+      base.setTokens(result.token,result.refreshToken);
+      return {previous,access:result.token};
+    }),
     saveOfflineGrant:value=>run(async()=>{
       if(!base.getToken() || typeof plugin.saveOfflineGrant!=="function") throw new Error("Native offline grant storage unavailable");
       await plugin.saveOfflineGrant({value:JSON.stringify(value)});
