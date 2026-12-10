@@ -61,6 +61,8 @@ if [[ "${BUILD_ANDROID:-0}" == 1 ]]; then
   (cd android && ./gradlew --no-daemon --max-workers=2 assembleDebug)
   mkdir -p "$ROOT/artifacts"
   cp android/app/build/outputs/apk/debug/app-debug.apk "$ROOT/artifacts/gaint-academy-debug.apk"
+  mkdir -p "$ROOT/artifacts/android-reports"
+  python3 "$ROOT/scripts/android-manifest-audit.py" "$(find android/app/build/intermediates/merged_manifests/debug -name AndroidManifest.xml | head -1)" --report "$ROOT/artifacts/android-reports/manifest-audit-debug.json" >/dev/null
   echo "APK: $ROOT/artifacts/gaint-academy-debug.apk"
   if [[ "${VERIFY_ANDROID:-0}" == 1 ]]; then
     mkdir -p "$ROOT/artifacts/android-reports"
@@ -77,6 +79,7 @@ if [[ "${RELEASE_ANDROID:-0}" == 1 ]]; then
   python3 "$ROOT/scripts/android-signing-config.py" android/app/build.gradle
   (cd android && ./gradlew --no-daemon --max-workers=2 :app:assembleRelease :app:bundleRelease :app:lintRelease :app:testReleaseUnitTest)
   mkdir -p "$ROOT/artifacts/android-release"
+  python3 "$ROOT/scripts/android-manifest-audit.py" --release "$(find android/app/build/intermediates/merged_manifests/release -name AndroidManifest.xml | head -1)" --report "$ROOT/artifacts/android-release/manifest-audit.json" >/dev/null
   cp android/app/build/outputs/apk/release/*.apk "$ROOT/artifacts/android-release/"
   cp android/app/build/outputs/bundle/release/*.aab "$ROOT/artifacts/android-release/"
   (cd "$ROOT/artifacts/android-release" && sha256sum *.apk *.aab > SHA256SUMS)
