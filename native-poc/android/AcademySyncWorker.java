@@ -96,8 +96,9 @@ public final class AcademySyncWorker extends Worker {
                 if(isStopped())return Result.failure();
                 JSONObject item=entries.getJSONObject(i);
                 String state=item.optString("status");
-                String entity=item.optString("url")+":"+item.optJSONObject("data").optString("student_id")+":"+
-                    item.optJSONObject("data").optString("day");
+                JSONObject data=item.optJSONObject("data");
+                if(data==null){AcademySyncStore.update(ctx,item.optString("id"),"Conflict",0);continue;}
+                String entity=item.optString("url")+":"+data.optString("student_id")+":"+data.optString("day");
                 if("Conflict".equals(state)||"AuthRequired".equals(state)){blocked.add(entity);continue;}
                 if("Synced".equals(state)||blocked.contains(entity))continue;
                 String id=item.getString("id");

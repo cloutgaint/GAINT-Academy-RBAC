@@ -25,3 +25,8 @@ test("background worker verifies online identity before replay and securely refr
   for(const pattern of [/\/api\/v1\/auth\/me/,/\/api\/v1\/auth\/refresh/,/rotateForWorker/,/Idempotency-Key/,/AuthRequired/,/Conflict/])
     assert.match(worker,pattern);
 });
+test("native status, retry and acknowledge are restricted to current token scope",()=>{
+ assert.match(bridge,/private String activeScope/);
+ assert.match(bridge,/if\(inScope\(row\.optString/);
+ assert.match(bridge,/!inScope\(id\)/);
+});

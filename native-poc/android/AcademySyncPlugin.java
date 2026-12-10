@@ -11,6 +11,24 @@ import org.json.JSONObject;
 /** Mirror authorized attendance writes into a Keystore-encrypted durable native journal. */
 @CapacitorPlugin(name="AcademySync")
 public class AcademySyncPlugin extends Plugin {
+    // Scope originates from the Keystore-protected server-issued token.
+    private String activeScope() throws Exception {
+        String token=AcademySessionPlugin.workerCredentials(getContext())[0];
+        String[] parts=token.split("\\.");
+        if(parts.length!=3)throw new SecurityException("Missing token claims");
+        JSONObject claims=new JSONObject(new String(android.util.Base64.decode(parts[1],
+            android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),
+            java.nio.charset.StandardCharsets.UTF_8));
+        String tenant=String.valueOf(claims.getInt("tenant"));
+        String user=claims.getString("sub");
+        String campus=claims.isNull("campus")?"":String.valueOf(claims.get("campus"));
+        String role=claims.getString("role");
+        return "v2:"+tenant+":"+user+":"+campus+":"+role+":";
+    }
+    private boolean inScope(String id) throws Exception {
+        return id!=null && id.startsWith(activeScope());
+    }
+
     @PluginMethod public void enqueue(PluginCall call) {
         try {
             String id=call.getString("id"),url=call.getString("url"),key=call.getString("idempotency");
@@ -27,6 +45,7 @@ public class AcademySyncPlugin extends Plugin {
                 .put("tenant",tenant).put("campus",campus).put("role",role).put("userId",userId)
                 .put("data",new JSONObject(data.toString())).put("createdAt",System.currentTimeMillis())
                 .put("attempts",0).put("status","Pending");
+            if(!inScope(id))throw new SecurityException("Not the active authenticated scope");
             AcademySyncStore.add(getContext(),item);
             AcademySyncWorker.schedule(getContext());
             call.resolve();
@@ -36,7 +55,12 @@ public class AcademySyncPlugin extends Plugin {
         try{
             JSONObject state=AcademySyncStore.read(getContext());
             JSObject result=new JSObject();
-            result.put("entries",state.getJSONArray("entries"));
+            JSONArray visible=new JSONArray(),all=state.getJSONArray("entries");
+            for(int i=0;i<all.length();i++){
+                JSONObject row=all.getJSONObject(i);
+                if(inScope(row.optString("id")))visible.put(row);
+            }
+            result.put("entries",visible);
             result.put("lastSuccess",state.optLong("lastSuccess",0));
             call.resolve(result);
         }catch(Exception e){call.reject("Native synchronization status unavailable");}
@@ -44,7 +68,7 @@ public class AcademySyncPlugin extends Plugin {
     @PluginMethod public void acknowledge(PluginCall call){
         try{
             String id=call.getString("id");
-            if(id==null||id.length()>256)throw new IllegalArgumentException();
+            if(id==null||id.length()>256||!inScope(id))throw new IllegalArgumentException();
             JSONObject state=AcademySyncStore.read(getContext());
             JSONArray entries=state.getJSONArray("entries");
             for(int i=0;i<entries.length();i++){
@@ -59,7 +83,7 @@ public class AcademySyncPlugin extends Plugin {
     @PluginMethod public void retry(PluginCall call){
         try{
             String id=call.getString("id");
-            if(id==null)throw new IllegalArgumentException();
+            if(id==null||!inScope(id))throw new IllegalArgumentException();
             JSONObject state=AcademySyncStore.read(getContext()); boolean allowed=false;
             JSONArray rows=state.getJSONArray("entries");
             for(int i=0;i<rows.length();i++)if(id.equals(rows.getJSONObject(i).optString("id")) &&
