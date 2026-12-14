@@ -1,19 +1,10 @@
 import datetime as dt
-from sqlalchemy import String, Text, DateTime, Float, Boolean, ForeignKey, UniqueConstraint
+from sqlalchemy import String, Text, DateTime, Float, Boolean, ForeignKey, UniqueConstraint, LargeBinary
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 
 def utcnow():
     return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
-
-class Institution(Base):
-    __tablename__ = "institutions"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(180))
-    institution_type: Mapped[str] = mapped_column(String(30), default="UNIVERSITY", index=True)
-    code: Mapped[str] = mapped_column(String(50), unique=True, index=True)
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
 class User(Base):
     __tablename__ = "users"
@@ -25,6 +16,43 @@ class User(Base):
     tenant_id: Mapped[int] = mapped_column(default=1, index=True)
     campus_id: Mapped[int] = mapped_column(default=1, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+class UserMfaSetting(Base):
+    __tablename__ = "user_mfa_settings"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+class AuthChallenge(Base):
+    __tablename__ = "auth_challenges"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(30), index=True)
+    challenge_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+    attempts: Mapped[int] = mapped_column(default=0)
+    consumed_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+    consumed_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    tenant_id: Mapped[int] = mapped_column(index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+    revoked_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
 class ParentStudentLink(Base):
@@ -47,181 +75,6 @@ class Record(Base):
     category: Mapped[str] = mapped_column(String(80), default="General")
     status: Mapped[str] = mapped_column(String(30), default="Active")
     notes: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-
-class Grievance(Base):
-    __tablename__ = "grievances"
-    __table_args__ = (UniqueConstraint("tenant_id","ticket_no", name="uq_grievance_ticket"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    campus_id: Mapped[int] = mapped_column(default=1, index=True)
-    created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    ticket_no: Mapped[str] = mapped_column(String(40))
-    category: Mapped[str] = mapped_column(String(80), default="General")
-    subject: Mapped[str] = mapped_column(String(180))
-    details: Mapped[str] = mapped_column(Text)
-    priority: Mapped[str] = mapped_column(String(20), default="Normal")
-    status: Mapped[str] = mapped_column(String(30), default="Open")
-    latest_update: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-
-class StudentLeaveRequest(Base):
-    __tablename__ = "student_leave_requests"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(Integer, index=True)
-    student_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    requested_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    leave_type: Mapped[str] = mapped_column(String(60), default="Casual")
-    start_date: Mapped[dt.datetime] = mapped_column(DateTime)
-    end_date: Mapped[dt.datetime] = mapped_column(DateTime)
-    reason: Mapped[str] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(String(30), default="PENDING")
-    reviewer_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
-    reviewer_note: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-
-class TeacherLeaveRequest(Base):
-    __tablename__ = "teacher_leave_requests"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(Integer, index=True)
-    teacher_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    leave_type: Mapped[str] = mapped_column(String(60), default="Casual")
-    start_date: Mapped[dt.datetime] = mapped_column(DateTime)
-    end_date: Mapped[dt.datetime] = mapped_column(DateTime)
-    reason: Mapped[str] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(String(30), default="PENDING")
-    reviewer_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
-    reviewer_note: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-
-class CommunicationMessage(Base):
-    __tablename__ = "communication_messages"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(Integer, index=True)
-    sender_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    recipient_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    student_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
-    subject: Mapped[str] = mapped_column(String(180))
-    body: Mapped[str] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(String(30), default="SENT")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-
-class TeacherNote(Base):
-    __tablename__ = "teacher_notes"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(Integer, index=True)
-    teacher_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    student_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    unit_id: Mapped[int | None] = mapped_column(ForeignKey("academic_units.id"), nullable=True, index=True)
-    subject: Mapped[str] = mapped_column(String(180))
-    note: Mapped[str] = mapped_column(Text)
-    visibility: Mapped[str] = mapped_column(String(30), default="PRIVATE")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=dt.datetime.utcnow)
-
-class AcademyEvent(Base):
-    __tablename__ = "academy_events"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    campus_id: Mapped[int | None] = mapped_column(nullable=True, index=True)
-    title: Mapped[str] = mapped_column(String(180))
-    event_type: Mapped[str] = mapped_column(String(60), default="General")
-    venue: Mapped[str] = mapped_column(String(180), default="")
-    starts_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
-    ends_at: Mapped[dt.datetime] = mapped_column(DateTime)
-    organizer_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
-    audience_role: Mapped[str] = mapped_column(String(60), default="ALL")
-    registration_required: Mapped[bool] = mapped_column(Boolean, default=False)
-    registration_deadline: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
-    status: Mapped[str] = mapped_column(String(30), default="Published")
-
-class EventRegistration(Base):
-    __tablename__ = "event_registrations"
-    __table_args__ = (UniqueConstraint("tenant_id","event_id","user_id", name="uq_event_registration_user"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    event_id: Mapped[int] = mapped_column(ForeignKey("academy_events.id"), index=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    status: Mapped[str] = mapped_column(String(30), default="Registered")
-    registered_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-
-class LibraryBook(Base):
-    __tablename__ = "library_books"
-    __table_args__ = (UniqueConstraint("tenant_id","accession_no", name="uq_library_book_accession"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    campus_id: Mapped[int] = mapped_column(default=1, index=True)
-    accession_no: Mapped[str] = mapped_column(String(80))
-    isbn: Mapped[str | None] = mapped_column(String(30), nullable=True)
-    title: Mapped[str] = mapped_column(String(200))
-    author: Mapped[str] = mapped_column(String(160), default="")
-    category: Mapped[str] = mapped_column(String(100), default="")
-    resource_type: Mapped[str] = mapped_column(String(40), default="Book")
-    publisher: Mapped[str] = mapped_column(String(160), default="")
-    edition: Mapped[str] = mapped_column(String(60), default="")
-    publication_year: Mapped[int | None] = mapped_column(nullable=True)
-    language: Mapped[str] = mapped_column(String(60), default="")
-    shelf_location: Mapped[str] = mapped_column(String(80), default="")
-    academic_unit_id: Mapped[int | None] = mapped_column(ForeignKey("academic_units.id"), nullable=True, index=True)
-    status: Mapped[str] = mapped_column(String(30), default="Available")
-
-class LibraryLoan(Base):
-    __tablename__ = "library_loans"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    campus_id: Mapped[int] = mapped_column(default=1, index=True)
-    book_id: Mapped[int] = mapped_column(ForeignKey("library_books.id"), index=True)
-    borrower_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    issued_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-    due_at: Mapped[dt.datetime] = mapped_column(DateTime)
-    returned_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
-    fine_amount: Mapped[float] = mapped_column(Numeric(12,2), default=0)
-    fine_per_day: Mapped[float] = mapped_column(Numeric(12,2), default=0)
-    return_condition: Mapped[str] = mapped_column(String(30), default="")
-    fine_status: Mapped[str] = mapped_column(String(30), default="Unpaid")
-    status: Mapped[str] = mapped_column(String(30), default="Issued")
-
-class TransportRoute(Base):
-    __tablename__ = "transport_routes"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    campus_id: Mapped[int] = mapped_column(default=1, index=True)
-    name: Mapped[str] = mapped_column(String(120))
-    code: Mapped[str] = mapped_column(String(50))
-    status: Mapped[str] = mapped_column(String(30), default="Active")
-
-class TransportVehicle(Base):
-    __tablename__ = "transport_vehicles"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    campus_id: Mapped[int] = mapped_column(default=1, index=True)
-    vehicle_number: Mapped[str] = mapped_column(String(60))
-    label: Mapped[str] = mapped_column(String(120), default="")
-    status: Mapped[str] = mapped_column(String(30), default="Active")
-
-class TransportStop(Base):
-    __tablename__ = "transport_stops"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    route_id: Mapped[int] = mapped_column(ForeignKey("transport_routes.id"), index=True)
-    name: Mapped[str] = mapped_column(String(120))
-    stop_order: Mapped[int] = mapped_column(default=0)
-
-class StudentTransportAllocation(Base):
-    __tablename__ = "student_transport_allocations"
-    __table_args__ = (UniqueConstraint("tenant_id","student_user_id", name="uq_student_transport_allocation"),)
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(index=True)
-    campus_id: Mapped[int] = mapped_column(default=1, index=True)
-    student_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    route_id: Mapped[int] = mapped_column(ForeignKey("transport_routes.id"), index=True)
-    vehicle_id: Mapped[int | None] = mapped_column(ForeignKey("transport_vehicles.id"), nullable=True, index=True)
-    stop_id: Mapped[int] = mapped_column(ForeignKey("transport_stops.id"), index=True)
-    pickup_time: Mapped[str] = mapped_column(String(10), default="")
-    drop_time: Mapped[str] = mapped_column(String(10), default="")
-    status: Mapped[str] = mapped_column(String(30), default="Active")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
 class StudentLocation(Base):
@@ -258,3 +111,378 @@ class Audit(Base):
     resource: Mapped[str] = mapped_column(String(180))
     details: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+class Institution(Base):
+    __tablename__ = "institutions"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    name: Mapped[str] = mapped_column(String(180))
+    kind: Mapped[str] = mapped_column(String(20))
+    academic_year: Mapped[str] = mapped_column(String(20), default="")
+    address: Mapped[str] = mapped_column(String(250), default="")
+
+class Campus(Base):
+    __tablename__ = "campuses"
+    __table_args__ = (UniqueConstraint("tenant_id","campus_code",name="uq_campus_scope"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[int] = mapped_column(index=True)
+    campus_code: Mapped[int] = mapped_column()
+    name: Mapped[str] = mapped_column(String(180))
+
+class RecordScope(Base):
+    __tablename__ = "record_scopes"
+    record_id: Mapped[int] = mapped_column(ForeignKey("records.id"),primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"),index=True)
+    tenant_id: Mapped[int] = mapped_column(index=True)
+
+class AcademicGroup(Base):
+    __tablename__="academic_groups"
+    __table_args__=(UniqueConstraint("tenant_id","campus_id","code",name="uq_academic_group"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    campus_id: Mapped[int]=mapped_column()
+    code: Mapped[str]=mapped_column(String(80))
+    name: Mapped[str]=mapped_column(String(180))
+    academic_year: Mapped[str]=mapped_column(String(20))
+
+class AcademicAllocation(Base):
+    __tablename__="academic_allocations"
+    __table_args__=(UniqueConstraint("group_id","user_id",name="uq_group_user"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    tenant_id: Mapped[int]=mapped_column(index=True)
+
+class AttendanceSyncReceipt(Base):
+    __tablename__="attendance_sync_receipts"
+    __table_args__=(UniqueConstraint("tenant_id","user_id","request_key",name="uq_attendance_sync_request"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    user_id: Mapped[int]=mapped_column(index=True)
+    request_key: Mapped[str]=mapped_column(String(255))
+    fingerprint: Mapped[str]=mapped_column(String(64))
+    response_json: Mapped[str]=mapped_column(Text)
+
+class AttendanceEntry(Base):
+    __tablename__="attendance_entries"
+    __table_args__=(UniqueConstraint("group_id","student_id","day",name="uq_daily_attendance"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    day: Mapped[str]=mapped_column(String(10))
+    status: Mapped[str]=mapped_column(String(20))
+    revision: Mapped[int]=mapped_column(default=1,server_default="1")
+    __mapper_args__={"version_id_col":revision}
+
+class AcademicItem(Base):
+    __tablename__="academic_items"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"),index=True)
+    author_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str]=mapped_column(String(30))
+    title: Mapped[str]=mapped_column(String(180))
+    subject: Mapped[str]=mapped_column(String(100))
+    day: Mapped[str]=mapped_column(String(10))
+    details: Mapped[str]=mapped_column(Text,default="")
+
+class Notice(Base):
+    __tablename__="notices"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    author_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    title: Mapped[str]=mapped_column(String(180))
+    body: Mapped[str]=mapped_column(Text)
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class NoticeRead(Base):
+    __tablename__="notice_reads"
+    notice_id: Mapped[int]=mapped_column(ForeignKey("notices.id"),primary_key=True)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),primary_key=True)
+
+class AcademicSubmission(Base):
+    __tablename__="academic_submissions"
+    __table_args__=(UniqueConstraint("item_id","student_id",name="uq_item_submission"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    item_id: Mapped[int]=mapped_column(ForeignKey("academic_items.id"))
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    answer: Mapped[str]=mapped_column(Text,default="")
+    marks: Mapped[int | None]=mapped_column(nullable=True)
+    feedback: Mapped[str]=mapped_column(Text,default="")
+    published: Mapped[bool]=mapped_column(Boolean,default=False)
+
+class FeeInvoice(Base):
+    __tablename__="fee_invoices"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    title: Mapped[str]=mapped_column(String(180))
+    amount_paise: Mapped[int]=mapped_column()
+    due_date: Mapped[str]=mapped_column(String(10))
+
+class FeeReceipt(Base):
+    __tablename__="fee_receipts"
+    __table_args__=(UniqueConstraint("tenant_id","reference",name="uq_fee_reference"),UniqueConstraint("invoice_id",name="uq_invoice_receipt"))
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"))
+    reference: Mapped[str]=mapped_column(String(120))
+    recorded_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class StaffLeave(Base):
+    __tablename__="staff_leaves"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    start_day: Mapped[str]=mapped_column(String(10))
+    end_day: Mapped[str]=mapped_column(String(10))
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+
+class LibraryCopy(Base):
+    __tablename__="library_copies"
+    __table_args__=(UniqueConstraint("tenant_id","accession",name="uq_library_accession"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    campus_id: Mapped[int]=mapped_column()
+    accession: Mapped[str]=mapped_column(String(80))
+    title: Mapped[str]=mapped_column(String(180))
+    borrower_id: Mapped[int | None]=mapped_column(ForeignKey("users.id"),nullable=True)
+    due_day: Mapped[str]=mapped_column(String(10),default="")
+
+class GatewayOrder(Base):
+    __tablename__="gateway_orders"
+    id: Mapped[str]=mapped_column(String(100),primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    amount_paise: Mapped[int]=mapped_column()
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class StudentLeave(Base):
+    __tablename__="student_leave_requests"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    parent_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    start_day: Mapped[str]=mapped_column(String(10))
+    end_day: Mapped[str]=mapped_column(String(10))
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+
+class AcademicSubject(Base):
+    __tablename__="academic_subjects"
+    __table_args__=(UniqueConstraint("tenant_id","code",name="uq_subject_code"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    code: Mapped[str]=mapped_column(String(80))
+    name: Mapped[str]=mapped_column(String(180))
+
+class AcademicCourse(Base):
+    __tablename__="academic_courses"
+    __table_args__=(UniqueConstraint("tenant_id","code",name="uq_course_code"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    code: Mapped[str]=mapped_column(String(80))
+    name: Mapped[str]=mapped_column(String(180))
+    semesters: Mapped[int]=mapped_column()
+
+class AdmissionApplication(Base):
+    __tablename__="admission_applications"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    name: Mapped[str]=mapped_column(String(180))
+    email: Mapped[str]=mapped_column(String(180))
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+
+class TimetableSlot(Base):
+    __tablename__="timetable_slots"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"))
+    subject_id: Mapped[int]=mapped_column(ForeignKey("academic_subjects.id"))
+    teacher_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    day: Mapped[int]=mapped_column()
+    start_time: Mapped[str]=mapped_column(String(5))
+    end_time: Mapped[str]=mapped_column(String(5))
+
+class SemesterSubject(Base):
+    __tablename__="semester_subjects"
+    __table_args__=(UniqueConstraint("course_id","semester","subject_id",name="uq_semester_subject"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    course_id: Mapped[int]=mapped_column(ForeignKey("academic_courses.id"))
+    semester: Mapped[int]=mapped_column()
+    subject_id: Mapped[int]=mapped_column(ForeignKey("academic_subjects.id"))
+
+class CourseEnrollment(Base):
+    __tablename__="course_enrollments"
+    __table_args__=(UniqueConstraint("student_id","course_id",name="uq_student_course"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    student_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    course_id: Mapped[int]=mapped_column(ForeignKey("academic_courses.id"),index=True)
+    semester: Mapped[int]=mapped_column(default=1)
+    status: Mapped[str]=mapped_column(String(20),default="Active")
+
+class TeacherSubjectAllocation(Base):
+    __tablename__="teacher_subject_allocations"
+    __table_args__=(UniqueConstraint("group_id","subject_id","teacher_id",name="uq_group_subject_teacher"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"),index=True)
+    subject_id: Mapped[int]=mapped_column(ForeignKey("academic_subjects.id"),index=True)
+    teacher_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+
+class AcademicTerm(Base):
+    __tablename__="academic_terms"
+    __table_args__=(UniqueConstraint("tenant_id","name",name="uq_academic_term"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    name: Mapped[str]=mapped_column(String(80))
+    start_day: Mapped[str]=mapped_column(String(10))
+    end_day: Mapped[str]=mapped_column(String(10))
+
+class GradingBand(Base):
+    __tablename__="grading_bands"
+    __table_args__=(UniqueConstraint("tenant_id","label",name="uq_grading_band"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    label: Mapped[str]=mapped_column(String(20))
+    minimum_percent: Mapped[float]=mapped_column(Float)
+
+class StudentProfile(Base):
+    __tablename__="student_profiles"
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    phone: Mapped[str]=mapped_column(String(30),default="")
+    date_of_birth: Mapped[str]=mapped_column(String(10),default="")
+    address: Mapped[str]=mapped_column(Text,default="")
+    emergency_contact: Mapped[str]=mapped_column(String(180),default="")
+    blood_group: Mapped[str]=mapped_column(String(10),default="")
+    updated_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow,onupdate=utcnow)
+
+class RoleWorkflow(Base):
+    """Typed ERP workflow row used by the Phase 08–11 operational domains."""
+    __tablename__="role_workflows"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    campus_id: Mapped[int]=mapped_column(default=1,index=True)
+    kind: Mapped[str]=mapped_column(String(40),index=True)
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    assigned_to: Mapped[int | None]=mapped_column(ForeignKey("users.id"),nullable=True,index=True)
+    subject_user_id: Mapped[int | None]=mapped_column(ForeignKey("users.id"),nullable=True,index=True)
+    group_id: Mapped[int | None]=mapped_column(ForeignKey("academic_groups.id"),nullable=True,index=True)
+    title: Mapped[str]=mapped_column(String(180))
+    details: Mapped[str]=mapped_column(Text,default="")
+    status: Mapped[str]=mapped_column(String(30),default="Active",index=True)
+    starts_at: Mapped[str]=mapped_column(String(30),default="")
+    ends_at: Mapped[str]=mapped_column(String(30),default="")
+    data_json: Mapped[str]=mapped_column(Text,default="{}")
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+    updated_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow,onupdate=utcnow)
+
+class PushSubscription(Base):
+    __tablename__="push_subscriptions"
+    __table_args__=(UniqueConstraint("tenant_id","user_id","device_token",name="uq_push_device"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    platform: Mapped[str]=mapped_column(String(20))
+    device_token: Mapped[str]=mapped_column(String(255))
+    active: Mapped[bool]=mapped_column(Boolean,default=True)
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class WorkflowAttachment(Base):
+    __tablename__="workflow_attachments"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    workflow_id: Mapped[int]=mapped_column(ForeignKey("role_workflows.id"),index=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    filename: Mapped[str]=mapped_column(String(180))
+    content_type: Mapped[str]=mapped_column(String(100))
+    content: Mapped[bytes]=mapped_column(LargeBinary)
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class FeeStructure(Base):
+    __tablename__="fee_structures"
+    __table_args__=(UniqueConstraint("tenant_id","code",name="uq_fee_structure_code"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    code: Mapped[str]=mapped_column(String(60))
+    name: Mapped[str]=mapped_column(String(180))
+    amount_paise: Mapped[int]=mapped_column()
+    installments: Mapped[int]=mapped_column(default=1)
+    late_fee_paise_per_day: Mapped[int]=mapped_column(default=0)
+    active: Mapped[bool]=mapped_column(Boolean,default=True)
+
+class FeeGroupAllocation(Base):
+    __tablename__="fee_group_allocations"
+    __table_args__=(UniqueConstraint("structure_id","group_id",name="uq_fee_group"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    structure_id: Mapped[int]=mapped_column(ForeignKey("fee_structures.id"),index=True)
+    group_id: Mapped[int]=mapped_column(ForeignKey("academic_groups.id"),index=True)
+
+class FeeInstallment(Base):
+    __tablename__="fee_installments"
+    __table_args__=(UniqueConstraint("invoice_id","sequence",name="uq_invoice_installment"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    sequence: Mapped[int]=mapped_column()
+    amount_paise: Mapped[int]=mapped_column()
+    due_date: Mapped[str]=mapped_column(String(10))
+
+class FeeInvoicePlan(Base):
+    __tablename__="fee_invoice_plans"
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    structure_id: Mapped[int]=mapped_column(ForeignKey("fee_structures.id"),index=True)
+
+class FeePayment(Base):
+    __tablename__="fee_payments"
+    __table_args__=(UniqueConstraint("tenant_id","reference",name="uq_partial_payment_reference"),)
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    amount_paise: Mapped[int]=mapped_column()
+    reference: Mapped[str]=mapped_column(String(120))
+    method: Mapped[str]=mapped_column(String(30))
+    recorded_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    status: Mapped[str]=mapped_column(String(20),default="Captured")
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)
+
+class FeeAdjustment(Base):
+    __tablename__="fee_adjustments"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    invoice_id: Mapped[int]=mapped_column(ForeignKey("fee_invoices.id"),index=True)
+    kind: Mapped[str]=mapped_column(String(20))
+    amount_paise: Mapped[int]=mapped_column()
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+
+class FeeRefund(Base):
+    __tablename__="fee_refunds"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    payment_id: Mapped[int]=mapped_column(ForeignKey("fee_payments.id"),index=True)
+    amount_paise: Mapped[int]=mapped_column()
+    reason: Mapped[str]=mapped_column(Text)
+    status: Mapped[str]=mapped_column(String(20),default="Pending")
+    reference: Mapped[str]=mapped_column(String(120),default="")
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+
+class ReconciliationRun(Base):
+    __tablename__="reconciliation_runs"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    tenant_id: Mapped[int]=mapped_column(index=True)
+    statement_reference: Mapped[str]=mapped_column(String(120))
+    matched_count: Mapped[int]=mapped_column(default=0)
+    unmatched_count: Mapped[int]=mapped_column(default=0)
+    details: Mapped[str]=mapped_column(Text,default="")
+    created_by: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime]=mapped_column(DateTime,default=utcnow)

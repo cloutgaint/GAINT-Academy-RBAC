@@ -6,24 +6,217 @@ import { api } from "./api";
 import { session } from "./session.js";
 import Login from "./components/Login";
 import Shell from "./components/Shell";
+import { clearOfflineScope, configureOffline, syncOffline, offlineStatus } from "./offline.js";
+import {startAutomaticSync} from "./automatic-sync.js";
+import {biometric} from "./biometric.js";
+import {guardBiometricResume} from "./biometric-resume.js";
+import {t} from "./i18n.js";
+import {createOfflineGrant, verifyOfflineGrant} from "./offline-access.js";
+import {erasureEligible, erasurePayload, ERASURE_CONFIRMATION} from "./account-erasure.js";
 
-export default function App(){
-  const [user,setUser]=useState(null);
-  const [loading,setLoading]=useState(true);
+function RetentionReview({onClose}) {
+  const [rows, setRows] = useState([]);
+  const [selected, setSelected] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function load(signal) {
+    const response = await api.get("/api/v1/auth/account/deletion-requests", {signal});
+    if (response.headers?.["x-gaint-offline"]) throw new Error("Online access required");
+    setRows(response.data);
+  }
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal).catch(() => {if (!controller.signal.aborted) setMessage(t("Unable to load deletion requests"));});
+    return () => controller.abort();
+  }, []);
+  async function submit(event) {
+    event.preventDefault();
+    if (busy || !selected || !navigator.onLine) return;
+    const form = event.currentTarget;
+    setBusy(true);
+    setMessage("");
+    try {
+      await api.post(`/api/v1/auth/account/deletion-requests/${encodeURIComponent(selected)}/retention-review`, Object.fromEntries(new FormData(form)));
+      form.reset();
+      setMessage(t("Review recorded. Erasure has not been verified."));
+      await load();
+    } catch { setMessage(t("Unable to confirm review outcome. Refresh before retrying.")); }
+    finally { setBusy(false); }
+  }
+  async function erase(event) {
+    event.preventDefault();
+    if (busy || !selectedRow || !erasureEligible(selectedRow) || !navigator.onLine) return;
+    const form = event.currentTarget;
+    let payload;
+    try { payload = erasurePayload(Object.fromEntries(new FormData(form))); }
+    catch (error) { setMessage(t(error.message)); return; }
+    setBusy(true);
+    setMessage("");
+    try {
+      const {data} = await api.post(`/api/v1/auth/account/deletion-requests/${encodeURIComponent(selected)}/erasure`, payload);
+      form.reset();
+      setMessage(t(data.status === "completed" ? "Account data erased and retained records anonymized." : "Account data erased. Retained records will be anonymized when the retention period ends."));
+      await load();
+    } catch { setMessage(t("Unable to confirm erasure outcome. Refresh before retrying.")); }
+    finally { setBusy(false); }
+  }
+  const selectedRow = rows.find(row => String(row.request_id) === String(selected));
+  return <section aria-label={t("Account retention review")}>
+    <h2>{t("Account retention review")}</h2>
+    <p role="status">{message}</p>
+    <form onSubmit={submit}>
+      <label>{t("Deletion request")}<select required value={selected} onChange={e => setSelected(e.target.value)} disabled={busy}>
+        <option value="">{t("Select request")}</option>
+        {rows.map(row => <option key={row.request_id} value={row.request_id}>{row.resource} — {t(row.status)}</option>)}
+      </select></label>
+      <label>{t("Decision")}<select name="decision" required disabled={busy}><option value="retain_pending">{t("Retain pending review")}</option><option value="review_complete">{t("Review complete")}</option></select></label>
+      <label>{t("Policy reference")}<input name="policy_reference" required minLength={3} maxLength={180} disabled={busy}/></label>
+      <label>{t("Rationale")}<textarea name="rationale" required minLength={10} maxLength={1000} disabled={busy}/></label>
+      <button disabled={busy || !selected || !navigator.onLine}>{t("Record review")}</button>
+      <button type="button" onClick={onClose} disabled={busy}>{t("Close")}</button>
+    </form>
+    {erasureEligible(selectedRow) && <form onSubmit={erase} aria-label={t("Erase account data")}>
+      <h3>{t("Erase account data")}</h3>
+      <p>{t("Identity, credentials, devices, locations and profile data are erased now. Academic, finance, HR and safety records are kept pseudonymously until the retention period ends, then anonymized.")}</p>
+      <label>{t("Retention period (days)")}<input name="retention_days" type="number" inputMode="numeric" min={0} max={3650} step={1} required disabled={busy}/></label>
+      <label>{t("Policy reference")}<input name="policy_reference" required minLength={3} maxLength={180} disabled={busy}/></label>
+      <label>{t("Type ERASE ACCOUNT DATA to confirm")}<input name="confirmation" required autoComplete="off" pattern={ERASURE_CONFIRMATION} disabled={busy}/></label>
+      <button disabled={busy || !navigator.onLine}>{t("Erase account data")}</button>
+    </form>}
+  </section>;
+}
 
-  useEffect(()=>{
-    const token=localStorage.getItem("gaint_token");
-    if(!token){setLoading(false);return;}
-    api.get("/api/v1/auth/me")
-      .then(r=>setUser(r.data))
-      .catch(()=>localStorage.removeItem("gaint_token"))
-      .finally(()=>setLoading(false));
-  },[]);
-
-  if(loading) return <div className="center">Loading GAINT Academy...</div>;
-  if(!user) return <Login onLogin={setUser}/>;
-  return <Shell user={user} onLogout={()=>{
-    localStorage.removeItem("gaint_token");
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [lock, setLock] = useState(null);
+  const [offlineExpiry, setOfflineExpiry] = useState(null);
+  const activeUser = useRef(user);
+  useEffect(() => {
+    activeUser.current = user;
+  }, [user]);
+  useEffect(() => {
+    if (!offlineExpiry) return;
+    const revalidate = () => { setOfflineExpiry(null); setUser(null); restore(); };
+    const timer = setTimeout(revalidate, Math.max(0, offlineExpiry - Date.now()));
+    window.addEventListener("online", revalidate);
+    return () => { clearTimeout(timer); window.removeEventListener("online", revalidate); };
+  }, [offlineExpiry]);
+  async function restore() {
+    setLoading(true);
+    setOfflineExpiry(null);
+    setError("");
+    setLock(null);
+    try {
+      // Fingerprint unlock gates decryption of the saved native session.
+      if (session.restore && biometric.isEnabled()) {
+        const unlocked = await biometric.unlock({ title: t("Unlock GAINT Academy"), subtitle: t("Confirm your identity to continue"), cancelLabel: t("Use password") });
+        if (!unlocked.ok) { setLock(unlocked); return; }
+      }
+      const token = session.restore
+        ? await session.restore()
+        : session.getToken();
+      if (token) {
+        try {
+          const r = await api.get("/api/v1/auth/me");
+          if (r.headers?.["x-gaint-offline"]) throw new Error("Cached identity requires a valid offline grant");
+          const activeToken = session.getToken();
+          if (!activeToken) return;
+          if (session.saveOfflineGrant && !r.headers?.["x-gaint-offline"]) {
+            try { await session.saveOfflineGrant(await createOfflineGrant(r.data, activeToken)); }
+            catch { await session.clearOfflineGrant?.().catch(() => {}); }
+          }
+          if (session.getToken() !== activeToken) return;
+          configureOffline(r.data, () => session.getToken());
+          setUser(r.data);
+          syncOffline(config => api(config)).catch(() => {});
+        } catch (failure) {
+          if (failure.response || failure.code === "ERR_CANCELED" || navigator.onLine || !session.readOfflineGrant || session.getToken() !== token) throw failure;
+          const grant = await verifyOfflineGrant(await session.readOfflineGrant(), token);
+          if (!grant || session.getToken() !== token) throw failure;
+          configureOffline(grant.user, () => session.getToken());
+          setUser(grant.user);
+          // Revalidate at expiry or reconnection; never extend an offline lease.
+          setOfflineExpiry(grant.expiresAt);
+        }
+      }
+    } catch (e) {
+      if (e?.response?.status !== 401)
+        setError(
+          "Unable to restore session. Retry or clear the saved session.",
+        );
+    } finally {
+      setLoading(false);
+    }
+  }
+  async function logout() {
+    if(user){
+      try {
+        const queued=await offlineStatus();
+        if((queued.pending||queued.conflicts)&&!window.confirm("Unsynchronized records will be removed from this device when you sign out. Sign out anyway?"))return;
+      }catch{if(!window.confirm("Unable to check unsynchronized records. Sign out anyway?"))return;}
+    }
+    setOfflineExpiry(null);
+    // Capture and invalidate the scope before React unmounts the signed-in UI.
+    const offlineCleanup = clearOfflineScope().then(() => null, error => error);
+    await cancelNativeSync().catch(() => {});
+    await backgroundTracking.stop().catch(()=>{});
+    await biometric.disable({ clearSession: true });
+    setLoading(true);
+    setUser(null);
+    setError("");
+    try {
+      // Clear local credentials first so leaving the page mid-request cannot keep the session alive.
+      const refreshToken = session.getRefreshToken?.();
+      await stopPush().catch(()=>{});
+      try { const cleanupError = await offlineCleanup; if (cleanupError) throw cleanupError; }
+      finally { await session.clearToken(); configurePush(null); }
+      if (refreshToken)
+        await api
+          .post("/api/v1/auth/logout", { refresh_token: refreshToken })
+          .catch(() => {});
+    } catch {
+      setError("Secure session removal failed. Retry clearing the session.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  const [deletionOpen, setDeletionOpen] = useState(false);
+  const [retentionOpen, setRetentionOpen] = useState(false);
+  const [deletionBusy, setDeletionBusy] = useState(false);
+  async function requestDeletion(event) {
+    event.preventDefault();
+    if (deletionBusy) return;
+    const form = event.currentTarget;
+    const {password, confirmation} = Object.fromEntries(new FormData(form));
+    if (!password || confirmation !== "DELETE MY ACCOUNT") return;
+    setDeletionBusy(true);
+    try {
+    const queued = await offlineStatus().catch(() => null);
+    if (!queued || queued.pending || queued.conflicts) {
+      window.alert("Resolve pending or conflicting offline records before requesting account deletion.");
+      return;
+    }
+    try {
+      await api.post("/api/v1/auth/account/deletion-request", { password, confirmation });
+    } catch (error) {
+      window.alert(typeof error?.response?.data?.detail === "string" ? error.response.data.detail : "Unable to confirm request outcome. Contact your institution before retrying.");
+      return;
+    }
+    form.reset();
+    setDeletionOpen(false);
+    setLoading(true);
+    const cleanup = await Promise.allSettled([
+      Promise.resolve().then(() => cancelNativeSync()),
+      Promise.resolve().then(() => backgroundTracking.stop()),
+      Promise.resolve().then(() => stopPush()),
+      Promise.resolve().then(() => biometric.disable({ clearSession: true })),
+      Promise.resolve().then(() => clearOfflineScope())
+    ]);
+    let credentialsCleared = true;
+    try { await session.clearToken(); } catch { credentialsCleared = false; }
+    configurePush(null);
     setUser(null);
     setLoading(false);
     if (!credentialsCleared || cleanup.some(result => result.status === "rejected")) {

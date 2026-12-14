@@ -9,17 +9,16 @@ ROLE_MENUS = {
     "Teacher": [
         "Dashboard", "My Classes", "My Students", "Timetable", "Attendance",
         "Homework", "Assignments", "Exams", "Results", "Teacher Notes",
-        "Communication", "Events", "Leave",
+        "Learning Materials", "Communication", "Parent-Teacher Meetings", "Events", "Leave",
     ],
     "Student": [
-        "Dashboard", "My Profile", "Timetable", "Attendance", "Courses",
-        "Homework", "Assignments", "Exams", "Results", "Fees", "Transport",
-        "Library", "Events", "Grievance", "My Safety",
+        "Dashboard", "My Profile", "Timetable", "Attendance", "Courses", "Learning Materials",
+        "Homework", "Assignments", "Exams", "Online Exams", "Results", "Fees", "Transport",
+        "Library", "Events", "Grievance", "Notifications", "My Safety",
     ],
     "Parent / Guardian": [
         "Dashboard", "My Children", "Attendance", "Homework", "Results", "Fees",
-        "Transport", "Live Location", "Messages", "Events", "Grievance",
-        "Leave Request",
+        "Transport", "Live Location", "Messages", "Parent-Teacher Meetings", "Notifications", "Events", "Grievance", "Leave Request",
     ],
     "Accounts": [
         "Dashboard", "Fees", "Payments", "Receipts", "Concessions", "Refunds",
@@ -84,7 +83,6 @@ PAGE_POLICY = {
         "Communication": {"create", "message"},
         "Parent-Teacher Meetings": {"create", "message"},
         "Events": {"view"},
-        "Library": {"view"},
         "Leave": {"view", "create"},
     },
     "Student": {
@@ -101,9 +99,9 @@ PAGE_POLICY = {
         "Fees": {"view", "pay"},
         "Transport": {"view"},
         "Library": {"view"},
-        "Accommodation": {"view"},
         "Events": {"view"},
         "Grievance": {"view", "create_grievance"},
+        "Notifications": {"view"},
         "My Safety": {"view"},
     },
     "Parent / Guardian": {
@@ -114,7 +112,6 @@ PAGE_POLICY = {
         "Fees": {"view", "pay"},
         "Transport": {"view"},
         "Live Location": {"view", "track"},
-        "Accommodation": {"view"},
         "Messages": {"view", "message"},
         "Parent-Teacher Meetings": {"view", "create", "message"},
         "Notifications": {"view"},
