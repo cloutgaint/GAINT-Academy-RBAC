@@ -61,9 +61,6 @@ def seed(db: Session):
                 password_hash=hash_password(DEMO_PASSWORD),
                 tenant_id=1,campus_id=1,is_active=True
             ))
-        else:
-            user.name=name
-            user.role=role
     db.commit()
 
     for prefix, tenant_id, institution_label in ADAPTIVE_DEMO_TENANTS:

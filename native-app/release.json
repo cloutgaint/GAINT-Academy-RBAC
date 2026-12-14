@@ -1,0 +1,8 @@
+{
+  "applicationId": "com.gaint.academy",
+  "applicationName": "GAINT Academy",
+  "versionCode": 20000,
+  "versionName": "2.0.0",
+  "minimumSdk": 24,
+  "targetSdk": 36
+}

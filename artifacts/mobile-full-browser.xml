@@ -1,0 +1,166 @@
+<testsuites id="" name="" tests="34" failures="1" skipped="0" errors="0" time="1075.5084960000002">
+<testsuite name="academic.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="3" failures="0" skipped="0" time="22.863" errors="0">
+<testcase name="academic admission and published report download" classname="academic.spec.cjs" time="12.582">
+</testcase>
+<testcase name="parent leave request and admin approval" classname="academic.spec.cjs" time="4.683">
+</testcase>
+<testcase name="academic masters and timetable" classname="academic.spec.cjs" time="5.598">
+</testcase>
+</testsuite>
+<testsuite name="communication.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="1" failures="0" skipped="0" time="4.121" errors="0">
+<testcase name="student receives role announcement and marks read" classname="communication.spec.cjs" time="4.121">
+</testcase>
+</testsuite>
+<testsuite name="compliance.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="1" failures="0" skipped="0" time="4.398" errors="0">
+<testcase name="populated auditor dashboard and compliance navigation" classname="compliance.spec.cjs" time="4.398">
+</testcase>
+</testsuite>
+<testsuite name="hr-dashboard.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="1" failures="0" skipped="0" time="5.239" errors="0">
+<testcase name="HR dashboard live data, navigation and mobile layout" classname="hr-dashboard.spec.cjs" time="5.239">
+</testcase>
+</testsuite>
+<testsuite name="identity-documents.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="1" failures="0" skipped="0" time="6.546" errors="0">
+<testcase name="student identity QR, administrator verification and document lifecycle" classname="identity-documents.spec.cjs" time="6.546">
+</testcase>
+</testsuite>
+<testsuite name="institution-types.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="1" failures="0" skipped="0" time="3.736" errors="0">
+<testcase name="institution admin configures all supported institution types" classname="institution-types.spec.cjs" time="3.736">
+</testcase>
+</testsuite>
+<testsuite name="mobile-a11y.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="9" failures="1" skipped="0" time="783.871" errors="0">
+<testcase name="admin: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="218.836">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\web\test-results\mobile-a11y-admin-all-pages-across-screen-sizes\test-failed-1.png]]
+
+[[ATTACHMENT|..\web\test-results\mobile-a11y-admin-all-pages-across-screen-sizes\error-context.md]]
+
+[[ATTACHMENT|..\web\test-results\mobile-a11y-admin-all-pages-across-screen-sizes\trace.zip]]
+]]>
+</system-out>
+<failure message="[" type="expect.toEqual">
+<![CDATA[  mobile-a11y.spec.cjs:51:3 › admin: all pages across screen sizes ─────────────────────────────────
+
+    Error: [
+     {
+      "role": "admin",
+      "width": 320,
+      "page": "Institution Settings",
+      "kind": "layout",
+      "detail": "small target input \"Primary colour picker\" 40x44"
+     },
+     {
+      "role": "admin",
+      "width": 320,
+      "page": "Institution Settings",
+      "kind": "layout",
+      "detail": "small target input \"Accent colour picker\" 40x44"
+     }
+    ]
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "detail": "small target input \"Primary colour picker\" 40x44",
+    +     "kind": "layout",
+    +     "page": "Institution Settings",
+    +     "role": "admin",
+    +     "width": 320,
+    +   },
+    +   Object {
+    +     "detail": "small target input \"Accent colour picker\" 40x44",
+    +     "kind": "layout",
+    +     "page": "Institution Settings",
+    +     "role": "admin",
+    +     "width": 320,
+    +   },
+    + ]
+
+      79 |     fs.writeFileSync(`${evidence}/findings-${role}.json`,JSON.stringify(findings.filter(f=>f.role===role),null,1));
+      80 |     const mine=findings.filter(f=>f.role===role);
+    > 81 |     expect(mine,JSON.stringify(mine.slice(0,40),null,1)).toEqual([]);
+         |                                                          ^
+      82 |   });
+      83 | }
+      84 |
+        at E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\mobile-a11y.spec.cjs:81:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\mobile-a11y-admin-all-pages-across-screen-sizes\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\mobile-a11y-admin-all-pages-across-screen-sizes\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\mobile-a11y-admin-all-pages-across-screen-sizes\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\mobile-a11y-admin-all-pages-across-screen-sizes\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="teacher: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="85.194">
+</testcase>
+<testcase name="student: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="103.453">
+</testcase>
+<testcase name="parent: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="102.515">
+</testcase>
+<testcase name="accounts: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="66.149">
+</testcase>
+<testcase name="hr: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="88.748">
+</testcase>
+<testcase name="campus: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="71.352">
+</testcase>
+<testcase name="auditor: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="40.004">
+</testcase>
+<testcase name="login screen across screen sizes" classname="mobile-a11y.spec.cjs" time="7.62">
+</testcase>
+</testsuite>
+<testsuite name="mobile-functionality.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="8" failures="0" skipped="0" time="67.161" errors="0">
+<testcase name="mobile functional admin: create event and persist table row" classname="mobile-functionality.spec.cjs" time="6.422">
+</testcase>
+<testcase name="mobile functional teacher: create event and persist table row" classname="mobile-functionality.spec.cjs" time="4.932">
+</testcase>
+<testcase name="mobile functional student: update profile and enforce one-time/background consent" classname="mobile-functionality.spec.cjs" time="5.801">
+</testcase>
+<testcase name="mobile functional parent: submit linked child leave" classname="mobile-functionality.spec.cjs" time="9.924">
+</testcase>
+<testcase name="mobile functional accounts: create fee structure" classname="mobile-functionality.spec.cjs" time="14.075">
+</testcase>
+<testcase name="mobile functional HR: create department" classname="mobile-functionality.spec.cjs" time="15.687">
+</testcase>
+<testcase name="mobile functional campus: register and read vehicle" classname="mobile-functionality.spec.cjs" time="5.403">
+</testcase>
+<testcase name="mobile functional auditor: read control, export PDF and deny mutation" classname="mobile-functionality.spec.cjs" time="4.917">
+</testcase>
+</testsuite>
+<testsuite name="mobile-parity.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="8" failures="0" skipped="0" time="142.807" errors="0">
+<testcase name="mobile navigation parity: admin" classname="mobile-parity.spec.cjs" time="15.799">
+</testcase>
+<testcase name="mobile navigation parity: teacher" classname="mobile-parity.spec.cjs" time="21.682">
+</testcase>
+<testcase name="mobile navigation parity: student" classname="mobile-parity.spec.cjs" time="36.543">
+</testcase>
+<testcase name="mobile navigation parity: parent" classname="mobile-parity.spec.cjs" time="16.18">
+</testcase>
+<testcase name="mobile navigation parity: accounts" classname="mobile-parity.spec.cjs" time="14.933">
+</testcase>
+<testcase name="mobile navigation parity: hr" classname="mobile-parity.spec.cjs" time="12.971">
+</testcase>
+<testcase name="mobile navigation parity: campus" classname="mobile-parity.spec.cjs" time="18.384">
+</testcase>
+<testcase name="mobile navigation parity: auditor" classname="mobile-parity.spec.cjs" time="6.315">
+</testcase>
+</testsuite>
+<testsuite name="transport.spec.cjs" timestamp="2026-12-06T18:15:41.453Z" hostname="" tests="1" failures="0" skipped="0" time="2.705" errors="0">
+<testcase name="admin opens transport and registers vehicle" classname="transport.spec.cjs" time="2.705">
+</testcase>
+</testsuite>
+</testsuites>

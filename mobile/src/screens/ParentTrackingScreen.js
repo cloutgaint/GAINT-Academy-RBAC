@@ -5,45 +5,21 @@ import api from "../api";
 export default function ParentTrackingScreen(){
   const [children,setChildren]=useState([]);
   const [child,setChild]=useState(null);
-  const [loc,setLoc]=useState(null);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState("");
-
-  async function loadLocation(student){
-    if(!student)return;
-    try{
-      setLoading(true); setError(""); setLoc(null);
-      const x=await api.get(`/api/v1/parents/children/${student.id}/location`);
-      setLoc(x.data);
-    }catch(e){
-      setError(e?.response?.data?.detail||"Unable to load child location.");
-    }finally{setLoading(false)}
-  }
-
   useEffect(()=>{
     api.get("/api/v1/parents/children").then(async r=>{
-      const rows=r.data||[]; setChildren(rows);
-      if(rows[0]){setChild(rows[0]); await loadLocation(rows[0]);}
-      else setLoading(false);
-    }).catch(e=>{setError(e?.response?.data?.detail||"Unable to load linked children.");setLoading(false)});
+      if(r.data[0]){
+        setChild(r.data[0]);
+        const x=await api.get(`/api/v1/parents/children/${r.data[0].id}/location`);
+        setLoc(x.data);
+      }
+    });
   },[]);
-
-  useEffect(()=>{
-    if(!child)return;
-    const timer=setInterval(()=>loadLocation(child),15000);
-    return ()=>clearInterval(timer);
-  },[child?.id]);
-
-  async function selectChild(x){setChild(x);await loadLocation(x)}
-
-  return <ScrollView contentContainerStyle={s.page}>
-    <Text style={s.title}>My Children</Text>
-    {children.length===0?<View style={s.card}><Text>No students are linked to this parent account.</Text></View>:
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.children}>
-        {children.map(x=><Pressable key={x.id} style={[s.childCard,child?.id===x.id&&s.active]} onPress={()=>selectChild(x)}>
-          <Text style={s.name}>{x.name}</Text><Text>{x.relationship}</Text>
-        </Pressable>)}
-      </ScrollView>}
+  return <View style={s.page}>
+    <Text style={s.title}>Linked Child</Text>
+    <View style={s.card}>
+      <Text style={s.name}>{child?.name||"Loading..."}</Text>
+      <Text>{child?.relationship||""}</Text>
+    </View>
     <Text style={s.title}>Live Safety Status</Text>
     {error?<View style={s.error}><Text>{error}</Text></View>:null}
     <View style={s.card}>
@@ -52,4 +28,4 @@ export default function ParentTrackingScreen(){
     <View style={s.map}><Text>MAP PREVIEW</Text><Text style={s.mapNote}>Connect the production map provider for native map rendering.</Text></View>
   </ScrollView>
 }
-const s=StyleSheet.create({page:{padding:20,backgroundColor:"#F4F7FB",flexGrow:1},title:{fontSize:21,fontWeight:"900",marginBottom:10},children:{marginBottom:20},childCard:{backgroundColor:"#fff",padding:16,borderRadius:14,marginRight:10,minWidth:150},active:{borderWidth:2,borderColor:"#2A8A67"},card:{backgroundColor:"#fff",padding:18,borderRadius:14,marginBottom:20},name:{fontSize:18,fontWeight:"900"},status:{fontSize:22,fontWeight:"900",color:"#2A8A67",marginVertical:8},error:{padding:12,backgroundColor:"#fff",borderRadius:10,marginBottom:12},map:{height:240,borderRadius:14,backgroundColor:"#EAF4FF",alignItems:"center",justifyContent:"center",gap:5},mapNote:{fontSize:11,textAlign:"center"}})
+const s=StyleSheet.create({page:{flex:1,padding:20,backgroundColor:"#F4F7FB"},title:{fontSize:21,fontWeight:"900",marginBottom:10},card:{backgroundColor:"#fff",padding:18,borderRadius:14,marginBottom:20},name:{fontSize:20,fontWeight:"900"},status:{fontSize:22,fontWeight:"900",color:"#2A8A67",marginBottom:8},map:{height:240,borderRadius:14,backgroundColor:"#EAF4FF",alignItems:"center",justifyContent:"center",gap:5}})

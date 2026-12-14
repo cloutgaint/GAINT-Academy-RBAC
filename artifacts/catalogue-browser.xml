@@ -1,0 +1,22 @@
+<testsuites id="" name="" tests="8" failures="0" skipped="0" errors="0" time="34.356508999999996">
+<testsuite name="catalogue-workflows.spec.cjs" timestamp="2026-12-07T12:25:35.287Z" hostname="" tests="4" failures="0" skipped="0" time="15.59" errors="0">
+<testcase name="mobile resource authoring, publication and native external browser" classname="catalogue-workflows.spec.cjs" time="4.501">
+</testcase>
+<testcase name="mobile feedback and past-year question practice persist scoped responses" classname="catalogue-workflows.spec.cjs" time="3.378">
+</testcase>
+<testcase name="mobile discussions preserve text and enforce reply ownership" classname="catalogue-workflows.spec.cjs" time="3.869">
+</testcase>
+<testcase name="mobile mailing groups and birthday greetings queue actual inbox deliveries" classname="catalogue-workflows.spec.cjs" time="3.842">
+</testcase>
+</testsuite>
+<testsuite name="native-document-parity.spec.cjs" timestamp="2026-12-07T12:25:35.287Z" hostname="" tests="4" failures="0" skipped="0" time="9.464" errors="0">
+<testcase name="native identity printing includes only the selected card and a real PNG QR" classname="native-document-parity.spec.cjs" time="3.018">
+</testcase>
+<testcase name="native certificate bulk selection downloads an authorized real ZIP" classname="native-document-parity.spec.cjs" time="3.421">
+</testcase>
+<testcase name="native print sanitizes controls and refuses stale sessions before rendering" classname="native-document-parity.spec.cjs" time="0.668">
+</testcase>
+<testcase name="campus administrators can verify identity without being offered unauthorized QR marking" classname="native-document-parity.spec.cjs" time="2.357">
+</testcase>
+</testsuite>
+</testsuites>

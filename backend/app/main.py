@@ -1,35 +1,55 @@
 from typing import Optional
-import datetime as dt
-from decimal import Decimal
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select, desc, func
+from sqlalchemy import select, desc
 from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import Base, engine, SessionLocal, get_db
-from .models import User, Institution, AcademicUnit, AcademicAssignment, EnrollmentHistory, AcademicWork, StudentAcademicWork, ClassSession, AttendanceEntry, GradeRule, ExamResult, FeeLedger, FeePayment, FeeConcession, FeeRefund, FinanceReconciliation, Record, ParentStudentLink, StudentLocation, SosEvent, Audit, TransportRoute, TransportVehicle, TransportStop, StudentTransportAllocation, LibraryBook, LibraryLoan, AcademyEvent, EventRegistration, Grievance, TeacherNote, CommunicationMessage, TeacherLeaveRequest, StudentLeaveRequest, StaffAttendance, StaffDocument, RecruitmentCandidate, StaffPerformanceReview, CampusVisitor, CampusInventoryItem, CampusAsset, Hostel, HostelRoom, HostelAllocation, HealthRecord, HealthVisit
-from .schemas import LoginRequest, RecordIn, LocationUpdate, SosIn, AIChatRequest, InstitutionIn, AcademicUnitIn, AcademicAssignmentIn, AcademicActivityIn, AcademicWorkIn, AcademicWorkUpdateIn, SubmissionIn, GradeIn, ClassSessionIn, ClassSessionUpdateIn, AttendanceMarkIn, GradeRuleIn, ExamResultIn, FeeLedgerIn, FeeLedgerUpdateIn, FeePaymentIn, FeeConcessionIn, FeeRefundIn, FinanceReconciliationIn, UserAdminUpdate, UserAdminCreate, ParentStudentLinkIn, StudentEnrollmentIn, StudentEnrollmentUpdate, StudentAdminUpdate, StudentAcademicManagementIn, StudentGuardianManagementIn, GrievanceIn, TeacherNoteIn, TeacherNoteUpdateIn, TeacherMessageIn, TeacherLeaveIn, ParentStudentLeaveIn, StaffAttendanceIn, HRLeaveReviewIn, StaffDocumentIn, RecruitmentCandidateIn, RecruitmentStageIn, StaffPerformanceReviewIn, CampusVisitorIn, CampusVisitorStatusIn, CampusInventoryIn, CampusInventoryUpdate, CampusAssetIn, CampusAssetUpdate, CampusEventIn, CampusGrievanceUpdateIn, HostelIn, HostelRoomIn, HostelUpdateIn, HostelRoomUpdateIn, HostelAllocationIn, HostelCheckoutIn, HealthRecordIn, HealthVisitIn, AdminLibraryBookIn, AdminLibraryBookUpdate, AdminLibraryLoanIn, AdminLibraryReturnIn, AdminTransportRouteIn, AdminTransportVehicleIn, AdminTransportStopIn, AdminTransportAllocationIn, AdminTransportStatusUpdate, AdminTransportRouteUpdate, AdminTransportVehicleUpdate, AdminClassSessionIn, AdminClassSessionUpdate, AdminInventoryIn, AdminAssetIn, AdminAcademicWorkIn, AdminAcademicWorkUpdate, AdminEventUpdateIn
-from .security import verify_password, hash_password, create_token, current_user, require_roles
+from .models import User, Record, ParentStudentLink, StudentLocation, SosEvent, Audit
+from .schemas import LoginRequest, RecordIn, LocationUpdate, SosIn, AIChatRequest
+from .security import verify_password, create_token, current_user, require_roles
 from .rbac import ROLE_MENUS, dashboard_for, module_access_for, can
 from .seed import seed, DEMO_PASSWORD, DEMO_USERS
 
-settings.validate_runtime()
-if settings.AUTO_CREATE_SCHEMA:
-    Base.metadata.create_all(bind=engine)
-if settings.SEED_DEMO_DATA:
-    with SessionLocal() as db:
-        seed(db)
+Base.metadata.create_all(bind=engine)
+with SessionLocal() as db:
+    seed(db)
 
 app = FastAPI(
     title="GAINT Academy API",
     version="2.0.0",
     description="GAINT Academy role-based education, campus and safety platform",
+    docs_url="/docs" if settings.API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if settings.API_DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if settings.API_DOCS_ENABLED else None,
 )
+
+app.include_router(institution_router)
+app.include_router(account_router)
+app.include_router(finance_router)
+app.include_router(hr_router)
+app.include_router(compliance_router)
+app.include_router(gateway_router)
+app.include_router(operations_router)
+app.include_router(notices_router)
+app.include_router(communication_router)
+app.include_router(transport_router)
+app.include_router(identity_documents_router)
+app.include_router(auth_router)
+from .account_erasure import router as account_erasure_router
+app.include_router(account_erasure_router)
+app.include_router(role_workflows_router)
+app.include_router(community_router)
+app.include_router(tenancy_router)
+app.include_router(permissions_router)
+from .academic import router as academic_router
+app.include_router(academic_router)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[x.strip() for x in settings.CORS_ORIGINS.split(",") if x.strip()],
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -50,32 +70,19 @@ def root():
         "service":"GAINT Academy API",
         "version":"2.0.0",
         "status":"running",
-        "docs":"/docs",
+        "docs":"/docs" if settings.API_DOCS_ENABLED else None,
         "health":"/health",
     }
 
 @app.get("/health")
-def health(db: Session = Depends(get_db)):
-    try:
-        db.execute(select(1))
-    except Exception:
-        raise HTTPException(503, "Database unavailable")
-    return {"status":"ok","service":"GAINT Academy API","database":"ok"}
+def health():
+    return {"status":"ok","service":"GAINT Academy API"}
 
 @app.get("/api/v1/demo-accounts")
 def demo_accounts():
-    if not settings.SEED_DEMO_DATA:
-        raise HTTPException(404, "Demo accounts are disabled")
     return {
-        "password": DEMO_PASSWORD,
         "accounts":[{"email":e,"name":n,"role":r} for e,n,r in DEMO_USERS],
     }
-
-def institution_payload(db: Session, tenant_id: int):
-    row = db.get(Institution, tenant_id)
-    if not row:
-        return {"id": tenant_id, "name": "GAINT Academy", "institution_type": "UNIVERSITY", "code": ""}
-    return {"id": row.id, "name": row.name, "institution_type": row.institution_type, "code": row.code}
 
 @app.post("/api/v1/auth/login")
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
@@ -89,694 +96,37 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
         "user":{
             "id":user.id,"name":user.name,"email":user.email,"role":user.role,
             "tenant_id":user.tenant_id,"campus_id":user.campus_id,
-            "institution": institution_payload(db, user.tenant_id),
         }
     }
 
 @app.get("/api/v1/auth/me")
-def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
+def me(user: User = Depends(current_user)):
     return {
         "id":user.id,"name":user.name,"email":user.email,"role":user.role,
         "tenant_id":user.tenant_id,"campus_id":user.campus_id,
-        "institution": institution_payload(db, user.tenant_id),
     }
-
-@app.get("/api/v1/institution")
-def institution_profile(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return institution_payload(db, user.tenant_id)
-
-@app.put("/api/v1/institution")
-def update_institution(payload: InstitutionIn, user: User = Depends(require_roles("Institution Admin")), db: Session = Depends(get_db)):
-    institution_type = payload.institution_type.strip().upper()
-    if institution_type not in {"SCHOOL","COLLEGE","UNIVERSITY","TRAINING_INSTITUTE"}:
-        raise HTTPException(400, "Unsupported institution type")
-    row = db.get(Institution, user.tenant_id)
-    if not row:
-        row = Institution(id=user.tenant_id, name=payload.name.strip(), institution_type=institution_type, code=payload.code.strip().upper())
-        db.add(row)
-    else:
-        row.name = payload.name.strip()
-        row.institution_type = institution_type
-        row.code = payload.code.strip().upper()
-    audit(db, user, "UPDATE", "institution", institution_type)
-    db.commit(); db.refresh(row)
-    return institution_payload(db, user.tenant_id)
-
-@app.get("/api/v1/academic-structure")
-def academic_structure(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    rows = db.scalars(select(AcademicUnit).where(AcademicUnit.tenant_id == user.tenant_id).order_by(AcademicUnit.unit_type, AcademicUnit.name)).all()
-    return [{"id":r.id,"unit_type":r.unit_type,"name":r.name,"code":r.code,"parent_id":r.parent_id,"campus_id":r.campus_id,"status":r.status} for r in rows]
-
-@app.post("/api/v1/academic-structure")
-def create_academic_unit(payload: AcademicUnitIn, user: User = Depends(require_roles("Institution Admin")), db: Session = Depends(get_db)):
-    allowed={"CAMPUS","SCHOOL_FACULTY","DEPARTMENT","PROGRAM","ACADEMIC_PERIOD","COURSE","SECTION_BATCH"}
-    unit_type=payload.unit_type.strip().upper()
-    if unit_type not in allowed:
-        raise HTTPException(400,"Unsupported academic unit type")
-    hierarchy={
-        "CAMPUS":set(),
-        "SCHOOL_FACULTY":{"CAMPUS"},
-        "DEPARTMENT":{"SCHOOL_FACULTY"},
-        "PROGRAM":{"DEPARTMENT"},
-        "ACADEMIC_PERIOD":{"PROGRAM"},
-        "COURSE":{"ACADEMIC_PERIOD"},
-        "SECTION_BATCH":{"COURSE"},
-    }
-    parent=None
-    if payload.parent_id is not None:
-        parent=db.get(AcademicUnit,payload.parent_id)
-        if not parent or parent.tenant_id != user.tenant_id:
-            raise HTTPException(400,"Invalid parent academic unit")
-    expected=hierarchy[unit_type]
-    if not expected and parent is not None:
-        raise HTTPException(400,f"{unit_type} must be a top-level academic unit")
-    if expected and parent is None:
-        raise HTTPException(400,f"{unit_type} requires a parent academic unit")
-    if parent is not None and parent.unit_type not in expected:
-        allowed=", ".join(sorted(expected))
-        raise HTTPException(400,f"{unit_type} must be created under: {allowed}")
-    code=payload.code.strip().upper()
-    duplicate=db.scalar(select(AcademicUnit).where(
-        AcademicUnit.tenant_id==user.tenant_id,
-        AcademicUnit.code==code,
-    ))
-    if duplicate: raise HTTPException(409,"Academic unit code already exists in this institution")
-    row=AcademicUnit(tenant_id=user.tenant_id,campus_id=payload.campus_id,unit_type=unit_type,name=payload.name.strip(),code=code,parent_id=payload.parent_id,status=payload.status)
-    db.add(row); audit(db,user,"CREATE","academic_structure",f"{unit_type}:{row.name}"); db.commit(); db.refresh(row)
-    return {"id":row.id,"unit_type":row.unit_type,"name":row.name,"code":row.code,"parent_id":row.parent_id,"campus_id":row.campus_id,"status":row.status}
-
-@app.put("/api/v1/academic-structure/{unit_id}")
-def update_academic_unit(unit_id:int,payload:AcademicUnitIn,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    row=db.scalar(select(AcademicUnit).where(AcademicUnit.id==unit_id,AcademicUnit.tenant_id==user.tenant_id))
-    if not row: raise HTTPException(404,"Academic unit not found")
-    if payload.unit_type.strip().upper()!=row.unit_type: raise HTTPException(400,"Academic unit type cannot be changed")
-    code=payload.code.strip().upper()
-    duplicate=db.scalar(select(AcademicUnit.id).where(AcademicUnit.tenant_id==user.tenant_id,AcademicUnit.code==code,AcademicUnit.id!=unit_id))
-    if duplicate: raise HTTPException(409,"Academic unit code already exists in this institution")
-    if payload.parent_id!=row.parent_id: raise HTTPException(400,"Use academic structure workflow to change hierarchy")
-    if payload.campus_id!=row.campus_id: raise HTTPException(400,"Campus cannot be changed after unit creation")
-    status=payload.status.strip().title()
-    if status not in {"Active","Inactive"}: raise HTTPException(400,"Invalid academic unit status")
-    row.name=payload.name.strip(); row.code=code; row.status=status
-    audit(db,user,"UPDATE","academic_structure",f"{row.unit_type}:{row.id}:{row.name}:{status}"); db.commit(); db.refresh(row)
-    return {"id":row.id,"unit_type":row.unit_type,"name":row.name,"code":row.code,"parent_id":row.parent_id,"campus_id":row.campus_id,"status":row.status}
-
-@app.put("/api/v1/admin/students/{student_id}/academics")
-def admin_manage_student_academics(student_id:int,payload:StudentAcademicManagementIn,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    student=db.get(User,student_id)
-    if not student or student.tenant_id!=user.tenant_id or student.role!="Student": raise HTTPException(404,"Student not found")
-    if payload.section_unit_id is not None:
-        section=db.get(AcademicUnit,payload.section_unit_id)
-        if not section or section.tenant_id!=user.tenant_id or section.unit_type!="SECTION_BATCH": raise HTTPException(400,"Invalid section or batch")
-        old=db.scalars(select(AcademicAssignment).where(AcademicAssignment.tenant_id==user.tenant_id,AcademicAssignment.user_id==student.id,AcademicAssignment.assignment_type=="SECTION_ASSIGNMENT")).all()
-        previous=old[0].unit_id if old else None
-        for row in old: db.delete(row)
-        db.add(AcademicAssignment(tenant_id=user.tenant_id,user_id=student.id,unit_id=section.id,assignment_type="SECTION_ASSIGNMENT",status="Active"))
-        if previous!=section.id: db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="SECTION_TRANSFER",from_unit_id=previous,to_unit_id=section.id,details="source=students",actor_user_id=user.id))
-    if payload.course_unit_ids is not None:
-        courses=[]
-        for unit_id in dict.fromkeys(payload.course_unit_ids):
-            unit=db.get(AcademicUnit,unit_id)
-            if not unit or unit.tenant_id!=user.tenant_id or unit.unit_type!="COURSE": raise HTTPException(400,"Invalid course")
-            courses.append(unit)
-        old=db.scalars(select(AcademicAssignment).where(AcademicAssignment.tenant_id==user.tenant_id,AcademicAssignment.user_id==student.id,AcademicAssignment.assignment_type=="COURSE_REGISTRATION")).all()
-        for row in old: db.delete(row)
-        db.add_all([AcademicAssignment(tenant_id=user.tenant_id,user_id=student.id,unit_id=x.id,assignment_type="COURSE_REGISTRATION",status="Active") for x in courses])
-        db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="COURSES_UPDATED",details="courses="+",".join(str(x.id) for x in courses),actor_user_id=user.id))
-    audit(db,user,"UPDATE","student_academics",f"student={student.id}")
-    db.commit()
-    return {"ok":True}
-
-@app.put("/api/v1/admin/students/{student_id}/guardian")
-def admin_manage_student_guardian(student_id:int,payload:StudentGuardianManagementIn,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    student=db.get(User,student_id); parent=db.get(User,payload.parent_user_id)
-    if not student or student.tenant_id!=user.tenant_id or student.role!="Student": raise HTTPException(404,"Student not found")
-    if not parent or parent.tenant_id!=user.tenant_id or parent.role!="Parent / Guardian" or not parent.is_active: raise HTTPException(400,"Invalid parent or guardian")
-    old=db.scalars(select(ParentStudentLink).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.student_user_id==student.id)).all()
-    for row in old: db.delete(row)
-    db.flush()
-    db.add(ParentStudentLink(parent_user_id=parent.id,student_user_id=student.id,relationship=payload.relationship.strip(),tenant_id=user.tenant_id))
-    db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="GUARDIAN_UPDATED",details=f"parent={parent.id};relationship={payload.relationship.strip()}",actor_user_id=user.id))
-    audit(db,user,"UPDATE","student_guardian",f"student={student.id};parent={parent.id}")
-    db.commit()
-    return {"ok":True}
-
-@app.delete("/api/v1/admin/students/{student_id}/guardian")
-def admin_remove_student_guardian(student_id:int,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    student=db.get(User,student_id)
-    if not student or student.tenant_id!=user.tenant_id or student.role!="Student": raise HTTPException(404,"Student not found")
-    rows=db.scalars(select(ParentStudentLink).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.student_user_id==student.id)).all()
-    for row in rows: db.delete(row)
-    db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="GUARDIAN_REMOVED",details="",actor_user_id=user.id))
-    audit(db,user,"DELETE","student_guardian",f"student={student.id}")
-    db.commit()
-    return {"ok":True}
-
-@app.patch("/api/v1/admin/students/{student_id}")
-def admin_update_student(student_id:int,payload:StudentAdminUpdate,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    student=db.get(User,student_id)
-    if not student or student.tenant_id!=user.tenant_id or student.role!="Student": raise HTTPException(404,"Student not found")
-    data=payload.model_dump(exclude_unset=True)
-    if "email" in data:
-        email=data["email"].strip().lower()
-        duplicate=db.scalar(select(User).where(User.email==email,User.id!=student.id))
-        if duplicate: raise HTTPException(409,"Email address is already registered")
-        student.email=email
-    if "name" in data: student.name=data["name"].strip()
-    if "campus_id" in data: student.campus_id=data["campus_id"]
-    if "is_active" in data and student.is_active!=data["is_active"]:
-        previous="ACTIVE" if student.is_active else "WITHDRAWN"
-        student.is_active=data["is_active"]
-        status="ACTIVE" if student.is_active else "WITHDRAWN"
-        db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="REACTIVATED" if student.is_active else "WITHDRAWN",details=f"from={previous};to={status};source=students",actor_user_id=user.id))
-    audit(db,user,"UPDATE","student",f"student={student.id};fields={','.join(data.keys())}")
-    db.commit()
-    return {"id":student.id,"name":student.name,"email":student.email,"campus_id":student.campus_id,"status":"Active" if student.is_active else "Withdrawn"}
-
-@app.get("/api/v1/admissions/summary")
-def admission_summary(user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    students=db.scalars(select(User).where(User.tenant_id==user.tenant_id,User.role=="Student")).all()
-    active=sum(1 for x in students if x.is_active); withdrawn=len(students)-active
-    without_section=0; without_guardian=0
-    for student in students:
-        section=db.scalar(select(AcademicAssignment.id).where(AcademicAssignment.tenant_id==user.tenant_id,AcademicAssignment.user_id==student.id,AcademicAssignment.assignment_type=="SECTION_ASSIGNMENT",AcademicAssignment.status=="Active"))
-        if not section: without_section+=1
-        guardian=db.scalar(select(ParentStudentLink.id).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.student_user_id==student.id))
-        if not guardian: without_guardian+=1
-    return {"total":len(students),"active":active,"withdrawn":withdrawn,"without_section":without_section,"without_guardian":without_guardian}
-
-@app.get("/api/v1/admissions/students")
-def admission_students(user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    students=db.scalars(select(User).where(User.tenant_id==user.tenant_id,User.role=="Student").order_by(User.name)).all()
-    result=[]
-    for student in students:
-        assignments=db.scalars(select(AcademicAssignment).where(AcademicAssignment.tenant_id==user.tenant_id,AcademicAssignment.user_id==student.id,AcademicAssignment.status=="Active")).all()
-        details=[]
-        for a in assignments:
-            unit=db.get(AcademicUnit,a.unit_id)
-            if unit: details.append({"id":a.id,"assignment_type":a.assignment_type,"unit_id":unit.id,"unit_name":unit.name,"unit_type":unit.unit_type})
-        guardian_link=db.scalar(select(ParentStudentLink.id).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.student_user_id==student.id))
-        result.append({"id":student.id,"name":student.name,"email":student.email,"campus_id":student.campus_id,"status":"Active" if student.is_active else "Withdrawn","assignments":details,"has_guardian":bool(guardian_link)})
-    return result
-
-@app.get("/api/v1/admissions/students/{student_id}/profile")
-def admission_student_profile(student_id:int,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    student=db.get(User,student_id)
-    if not student or student.tenant_id!=user.tenant_id or student.role!="Student": raise HTTPException(404,"Student not found")
-    assignments=db.scalars(select(AcademicAssignment).where(AcademicAssignment.tenant_id==user.tenant_id,AcademicAssignment.user_id==student.id,AcademicAssignment.status=="Active")).all()
-    academics=[]
-    for row in assignments:
-        unit=db.get(AcademicUnit,row.unit_id)
-        if unit: academics.append({"assignment_type":row.assignment_type,"unit_id":unit.id,"unit_name":unit.name,"unit_type":unit.unit_type})
-    links=db.scalars(select(ParentStudentLink).where(ParentStudentLink.tenant_id==user.tenant_id,ParentStudentLink.student_user_id==student.id)).all()
-    guardians=[]
-    for link in links:
-        parent=db.get(User,link.parent_user_id)
-        if parent and parent.tenant_id==user.tenant_id:
-            guardians.append({"id":parent.id,"name":parent.name,"email":parent.email,"relationship":link.relationship,"is_active":parent.is_active})
-    history_count=db.scalar(select(func.count(EnrollmentHistory.id)).where(EnrollmentHistory.tenant_id==user.tenant_id,EnrollmentHistory.student_user_id==student.id)) or 0
-    return {"id":student.id,"name":student.name,"email":student.email,"campus_id":student.campus_id,"status":"Active" if student.is_active else "Withdrawn","academics":academics,"guardians":guardians,"history_count":history_count}
-
-@app.get("/api/v1/student/profile")
-def student_profile(user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    assignments=db.scalars(select(AcademicAssignment).where(
-        AcademicAssignment.tenant_id==user.tenant_id,
-        AcademicAssignment.user_id==user.id,
-        AcademicAssignment.status=="Active",
-    )).all()
-    academics=[]
-    for row in assignments:
-        unit=db.get(AcademicUnit,row.unit_id)
-        if unit and unit.tenant_id==user.tenant_id:
-            academics.append({
-                "assignment_type":row.assignment_type,
-                "unit_id":unit.id,
-                "unit_name":unit.name,
-                "unit_code":unit.code,
-                "unit_type":unit.unit_type,
-            })
-    links=db.scalars(select(ParentStudentLink).where(
-        ParentStudentLink.tenant_id==user.tenant_id,
-        ParentStudentLink.student_user_id==user.id,
-    )).all()
-    guardians=[]
-    for link in links:
-        parent=db.get(User,link.parent_user_id)
-        if parent and parent.tenant_id==user.tenant_id:
-            guardians.append({
-                "name":parent.name,
-                "relationship":link.relationship,
-            })
-    return {
-        "id":user.id,
-        "name":user.name,
-        "email":user.email,
-        "campus_id":user.campus_id,
-        "campus_name":(db.get(AcademicUnit,user.campus_id).name if user.campus_id and db.get(AcademicUnit,user.campus_id) and db.get(AcademicUnit,user.campus_id).tenant_id==user.tenant_id else None),
-        "status":"Active" if user.is_active else "Withdrawn",
-        "academics":academics,
-        "guardians":guardians,
-    }
-
-@app.get("/api/v1/student/grievances")
-def student_grievances(user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    rows=db.scalars(select(Grievance).where(
-        Grievance.tenant_id==user.tenant_id,
-        Grievance.created_by_user_id==user.id,
-    ).order_by(Grievance.created_at.desc())).all()
-    return [{"id":x.id,"ticket_no":x.ticket_no,"category":x.category,"subject":x.subject,
-             "details":x.details,"priority":x.priority,"status":x.status,
-             "latest_update":x.latest_update,"created_at":x.created_at,"updated_at":x.updated_at} for x in rows]
-
-@app.post("/api/v1/student/grievances")
-def create_student_grievance(payload:GrievanceIn,user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    subject=payload.subject.strip()
-    details=payload.details.strip()
-    category=payload.category.strip() or "General"
-    priority=payload.priority.strip().title() or "Normal"
-    if not subject: raise HTTPException(400,"subject is required")
-    if not details: raise HTTPException(400,"details are required")
-    if priority not in {"Low","Normal","High","Urgent"}: raise HTTPException(400,"Invalid priority")
-    row=Grievance(tenant_id=user.tenant_id,campus_id=user.campus_id,created_by_user_id=user.id,
-                  ticket_no="PENDING",category=category,subject=subject,details=details,priority=priority)
-    db.add(row); db.flush()
-    row.ticket_no=f"GR-{row.id:06d}"
-    audit(db,user,"CREATE","Grievance",f"ticket={row.ticket_no};category={category};priority={priority}")
-    db.commit(); db.refresh(row)
-    return {"id":row.id,"ticket_no":row.ticket_no,"category":row.category,"subject":row.subject,
-            "priority":row.priority,"status":row.status,"latest_update":row.latest_update,
-            "created_at":row.created_at,"updated_at":row.updated_at}
-
-@app.get("/api/v1/hr/leave")
-def hr_leave_requests(user:User=Depends(require_roles("HR","Institution Admin","Auditor")),db:Session=Depends(get_db)):
-    rows=db.scalars(select(TeacherLeaveRequest).where(TeacherLeaveRequest.tenant_id==user.tenant_id).order_by(TeacherLeaveRequest.created_at.desc())).all()
-    teachers={x.id:x for x in db.scalars(select(User).where(User.tenant_id==user.tenant_id,User.role=="Teacher")).all()}
-    return [{"id":x.id,"teacher_user_id":x.teacher_user_id,"teacher_name":teachers[x.teacher_user_id].name if x.teacher_user_id in teachers else "Unknown","leave_type":x.leave_type,"start_date":x.start_date,"end_date":x.end_date,"reason":x.reason,"status":x.status,"reviewer_note":x.reviewer_note,"created_at":x.created_at} for x in rows]
-
-@app.patch("/api/v1/hr/leave/{leave_id}")
-def review_hr_leave(leave_id:int,payload:HRLeaveReviewIn,user:User=Depends(require_roles("HR","Institution Admin")),db:Session=Depends(get_db)):
-    row=db.get(TeacherLeaveRequest,leave_id)
-    if not row or row.tenant_id!=user.tenant_id: raise HTTPException(404,"Leave request not found")
-    if row.status!="PENDING": raise HTTPException(409,"Leave request has already been reviewed")
-    status=payload.status.strip().upper()
-    if status not in {"APPROVED","REJECTED"}: raise HTTPException(400,"Status must be APPROVED or REJECTED")
-    if status=="REJECTED" and len(payload.reviewer_note.strip())<2: raise HTTPException(400,"Reviewer note is required when rejecting leave")
-    row.status=status;row.reviewer_user_id=user.id;row.reviewer_note=payload.reviewer_note.strip();row.updated_at=dt.datetime.utcnow()
-    audit(db,user,"REVIEW","teacher_leave",f"leave={row.id};teacher={row.teacher_user_id};status={status}");db.commit();db.refresh(row)
-    return {"id":row.id,"status":row.status,"reviewer_note":row.reviewer_note,"updated_at":row.updated_at}
-
-@app.get("/api/v1/teacher/leave")
-def teacher_leave_requests(user:User=Depends(require_roles("Teacher")),db:Session=Depends(get_db)):
-    rows=db.scalars(select(TeacherLeaveRequest).where(
-        TeacherLeaveRequest.tenant_id==user.tenant_id,
-        TeacherLeaveRequest.teacher_user_id==user.id,
-    ).order_by(TeacherLeaveRequest.created_at.desc())).all()
-    return [{"id":x.id,"leave_type":x.leave_type,"start_date":x.start_date,"end_date":x.end_date,
-             "reason":x.reason,"status":x.status,"reviewer_note":x.reviewer_note,
-             "created_at":x.created_at,"updated_at":x.updated_at} for x in rows]
-
-@app.post("/api/v1/teacher/leave")
-def create_teacher_leave(payload:TeacherLeaveIn,user:User=Depends(require_roles("Teacher")),db:Session=Depends(get_db)):
-    try:
-        start=dt.datetime.fromisoformat(payload.start_date)
-        end=dt.datetime.fromisoformat(payload.end_date)
-    except ValueError:
-        raise HTTPException(400,"Invalid leave date")
-    if end < start: raise HTTPException(400,"Leave end date cannot be before start date")
-    overlap=db.scalar(select(TeacherLeaveRequest).where(TeacherLeaveRequest.tenant_id==user.tenant_id,TeacherLeaveRequest.teacher_user_id==user.id,TeacherLeaveRequest.status.in_(["PENDING","APPROVED"]),TeacherLeaveRequest.start_date<=end,TeacherLeaveRequest.end_date>=start))
-    if overlap: raise HTTPException(409,"A pending or approved leave request already overlaps these dates")
-    leave_type=payload.leave_type.strip().title()
-    if leave_type not in {"Casual","Sick","Earned","Emergency","Other"}:
-        raise HTTPException(400,"Invalid leave type")
-    row=TeacherLeaveRequest(tenant_id=user.tenant_id,teacher_user_id=user.id,leave_type=leave_type,
-                            start_date=start,end_date=end,reason=payload.reason.strip())
-    db.add(row); audit(db,user,"CREATE","Leave",leave_type); db.commit(); db.refresh(row)
-    return {"id":row.id,"leave_type":row.leave_type,"start_date":row.start_date,"end_date":row.end_date,
-            "reason":row.reason,"status":row.status,"reviewer_note":row.reviewer_note,"created_at":row.created_at}
-
-@app.get("/api/v1/student/leave")
-def student_leave_requests(user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    rows=db.scalars(select(StudentLeaveRequest).where(StudentLeaveRequest.tenant_id==user.tenant_id,StudentLeaveRequest.student_user_id==user.id).order_by(StudentLeaveRequest.created_at.desc())).all()
-    return [{"id":x.id,"leave_type":x.leave_type,"start_date":x.start_date,"end_date":x.end_date,"reason":x.reason,"status":x.status,"reviewer_note":x.reviewer_note,"created_at":x.created_at} for x in rows]
-
-@app.post("/api/v1/student/leave")
-def create_student_leave(payload:TeacherLeaveIn,user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    try:
-        start=dt.datetime.fromisoformat(payload.start_date); end=dt.datetime.fromisoformat(payload.end_date)
-    except ValueError: raise HTTPException(400,"Invalid leave date")
-    if end<start: raise HTTPException(400,"Leave end date cannot be before start date")
-    overlap=db.scalar(select(StudentLeaveRequest).where(StudentLeaveRequest.tenant_id==user.tenant_id,StudentLeaveRequest.student_user_id==user.id,StudentLeaveRequest.status.in_(["PENDING","APPROVED"]),StudentLeaveRequest.start_date<=end,StudentLeaveRequest.end_date>=start))
-    if overlap: raise HTTPException(409,"A pending or approved leave request already overlaps these dates")
-    leave_type=payload.leave_type.strip().title()
-    if leave_type not in {"Casual","Sick","Emergency","Other"}: raise HTTPException(400,"Invalid leave type")
-    reason=payload.reason.strip()
-    if len(reason)<2: raise HTTPException(400,"Leave reason is required")
-    row=StudentLeaveRequest(tenant_id=user.tenant_id,student_user_id=user.id,requested_by_user_id=user.id,leave_type=leave_type,start_date=start,end_date=end,reason=reason,status="PENDING")
-    db.add(row); audit(db,user,"CREATE","Student Leave",leave_type); db.commit(); db.refresh(row)
-    return {"id":row.id,"status":row.status}
-
-@app.post("/api/v1/student/events/{event_id}/register")
-def register_student_event(event_id:int,user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    event=db.scalar(select(AcademyEvent).where(AcademyEvent.id==event_id,AcademyEvent.tenant_id==user.tenant_id,AcademyEvent.status=="Published"))
-    if not event or (event.campus_id is not None and event.campus_id!=user.campus_id) or event.audience_role not in ("ALL","Student"):
-        raise HTTPException(404,"Event not available")
-    if not event.registration_required: raise HTTPException(409,"Registration is not required for this event")
-    if event.registration_deadline and event.registration_deadline<dt.datetime.utcnow(): raise HTTPException(409,"Event registration is closed")
-    existing=db.scalar(select(EventRegistration).where(EventRegistration.tenant_id==user.tenant_id,EventRegistration.event_id==event.id,EventRegistration.user_id==user.id))
-    if existing: return {"id":existing.id,"status":existing.status}
-    row=EventRegistration(tenant_id=user.tenant_id,event_id=event.id,user_id=user.id,status="Registered")
-    db.add(row); audit(db,user,"REGISTER","Events",event.title); db.commit(); db.refresh(row)
-    return {"id":row.id,"status":row.status}
-
-@app.get("/api/v1/parents/leave")
-def parent_leave_requests(user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
-    child_ids={x["id"] for x in parent_children(user,db)}
-    rows=db.scalars(select(StudentLeaveRequest).where(
-        StudentLeaveRequest.tenant_id==user.tenant_id,
-        StudentLeaveRequest.requested_by_user_id==user.id,
-    ).order_by(StudentLeaveRequest.created_at.desc())).all()
-    result=[]
-    for row in rows:
-        if row.student_user_id not in child_ids: continue
-        student=db.get(User,row.student_user_id)
-        result.append({"id":row.id,"student_user_id":row.student_user_id,"student_name":student.name if student else "Student",
-                       "leave_type":row.leave_type,"start_date":row.start_date,"end_date":row.end_date,
-                       "reason":row.reason,"status":row.status,"reviewer_note":row.reviewer_note,"created_at":row.created_at})
-    return result
-
-@app.post("/api/v1/parents/leave")
-def create_parent_leave(payload:ParentStudentLeaveIn,user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
-    student=_linked_child(db,user,payload.student_user_id)
-    try:
-        start=dt.datetime.fromisoformat(payload.start_date); end=dt.datetime.fromisoformat(payload.end_date)
-    except ValueError: raise HTTPException(400,"Invalid leave date")
-    if end<start: raise HTTPException(400,"Leave end date cannot be before start date")
-    leave_type=payload.leave_type.strip().title()
-    if leave_type not in {"Casual","Sick","Emergency","Other"}: raise HTTPException(400,"Invalid leave type")
-    row=StudentLeaveRequest(tenant_id=user.tenant_id,student_user_id=student.id,requested_by_user_id=user.id,
-                            leave_type=leave_type,start_date=start,end_date=end,reason=payload.reason.strip(),status="PENDING")
-    db.add(row); audit(db,user,"CREATE","Student Leave",f"student={student.id};type={leave_type}"); db.commit(); db.refresh(row)
-    return {"id":row.id,"student_user_id":student.id,"student_name":student.name,"leave_type":row.leave_type,
-            "start_date":row.start_date,"end_date":row.end_date,"reason":row.reason,"status":row.status,
-            "reviewer_note":row.reviewer_note,"created_at":row.created_at}
-
-@app.get("/api/v1/parents/grievances")
-def parent_grievances(user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
-    rows=db.scalars(select(Grievance).where(
-        Grievance.tenant_id==user.tenant_id,Grievance.created_by_user_id==user.id
-    ).order_by(Grievance.created_at.desc())).all()
-    return [{"id":x.id,"ticket_no":x.ticket_no,"category":x.category,"subject":x.subject,"details":x.details,
-             "priority":x.priority,"status":x.status,"latest_update":x.latest_update,
-             "created_at":x.created_at,"updated_at":x.updated_at} for x in rows]
-
-@app.post("/api/v1/parents/grievances")
-def create_parent_grievance(payload:GrievanceIn,user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
-    category=payload.category.strip() or "General"
-    priority=payload.priority.strip().title()
-    if priority not in {"Low","Normal","High","Urgent"}: raise HTTPException(400,"Invalid grievance priority")
-    row=Grievance(tenant_id=user.tenant_id,campus_id=user.campus_id or 1,created_by_user_id=user.id,
-                  ticket_no="PENDING",category=category,subject=payload.subject.strip(),details=payload.details.strip(),
-                  priority=priority,status="Open")
-    db.add(row); db.flush(); row.ticket_no=f"GR-{row.id:06d}"
-    audit(db,user,"CREATE","Grievance",row.ticket_no); db.commit(); db.refresh(row)
-    return {"id":row.id,"ticket_no":row.ticket_no,"category":row.category,"subject":row.subject,
-            "details":row.details,"priority":row.priority,"status":row.status,"latest_update":row.latest_update,
-            "created_at":row.created_at}
-
-@app.get("/api/v1/parents/events")
-def parent_events(user:User=Depends(require_roles("Parent / Guardian")),db:Session=Depends(get_db)):
-    children=parent_children(user,db)
-    campus_ids=set()
-    for child in children:
-        student=db.get(User,child["id"])
-        if student and student.campus_id is not None:
-            campus_ids.add(student.campus_id)
-    events=db.scalars(select(AcademyEvent).where(
-        AcademyEvent.tenant_id==user.tenant_id,AcademyEvent.status=="Published"
-    ).order_by(AcademyEvent.starts_at.asc())).all()
-    result=[]
-    for event in events:
-        if event.audience_role not in ("ALL","Parent / Guardian","Parent"): continue
-        if event.campus_id is not None and event.campus_id not in campus_ids: continue
-        organizer=db.get(User,event.organizer_user_id) if event.organizer_user_id else None
-        result.append({"id":event.id,"title":event.title,"event_type":event.event_type,"venue":event.venue,
-                       "starts_at":event.starts_at,"ends_at":event.ends_at,
-                       "organizer":organizer.name if organizer and organizer.tenant_id==user.tenant_id else None,
-                       "registration_required":event.registration_required,
-                       "registration_deadline":event.registration_deadline,"status":event.status})
-    return result
-
-@app.get("/api/v1/teacher/events")
-def teacher_events(user:User=Depends(require_roles("Teacher")),db:Session=Depends(get_db)):
-    events=db.scalars(select(AcademyEvent).where(
-        AcademyEvent.tenant_id==user.tenant_id,
-        AcademyEvent.status=="Published",
-    ).order_by(AcademyEvent.starts_at.asc())).all()
-    result=[]
-    for event in events:
-        if event.campus_id is not None and event.campus_id!=user.campus_id: continue
-        if event.audience_role not in ("ALL","Teacher"): continue
-        organizer=db.get(User,event.organizer_user_id) if event.organizer_user_id else None
-        registration=db.scalar(select(EventRegistration).where(
-            EventRegistration.tenant_id==user.tenant_id,
-            EventRegistration.event_id==event.id,
-            EventRegistration.user_id==user.id,
-        ))
-        result.append({"id":event.id,"title":event.title,"event_type":event.event_type,
-                       "venue":event.venue,"starts_at":event.starts_at,"ends_at":event.ends_at,
-                       "organizer":organizer.name if organizer and organizer.tenant_id==user.tenant_id else None,
-                       "registration_required":event.registration_required,
-                       "registration_deadline":event.registration_deadline,
-                       "registration_status":registration.status if registration else ("Not Registered" if event.registration_required else "Not Required"),
-                       "status":event.status})
-    return result
-
-@app.post("/api/v1/teacher/events/{event_id}/register")
-def register_teacher_event(event_id:int,user:User=Depends(require_roles("Teacher")),db:Session=Depends(get_db)):
-    event=db.scalar(select(AcademyEvent).where(AcademyEvent.id==event_id,AcademyEvent.tenant_id==user.tenant_id,AcademyEvent.status=="Published"))
-    if not event or (event.campus_id is not None and event.campus_id!=user.campus_id) or event.audience_role not in ("ALL","Teacher"):
-        raise HTTPException(404,"Event not available")
-    if not event.registration_required: raise HTTPException(409,"Registration is not required for this event")
-    if event.registration_deadline and event.registration_deadline<dt.datetime.utcnow(): raise HTTPException(409,"Event registration is closed")
-    existing=db.scalar(select(EventRegistration).where(EventRegistration.tenant_id==user.tenant_id,EventRegistration.event_id==event.id,EventRegistration.user_id==user.id))
-    if existing: return {"id":existing.id,"status":existing.status}
-    row=EventRegistration(tenant_id=user.tenant_id,event_id=event.id,user_id=user.id,status="Registered")
-    db.add(row); audit(db,user,"REGISTER","Events",event.title); db.commit(); db.refresh(row)
-    return {"id":row.id,"status":row.status}
-
-@app.get("/api/v1/student/events")
-def student_events(user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    events=db.scalars(select(AcademyEvent).where(
-        AcademyEvent.tenant_id==user.tenant_id,
-        AcademyEvent.status=="Published",
-    ).order_by(AcademyEvent.starts_at.asc())).all()
-    result=[]
-    for event in events:
-        if event.campus_id is not None and event.campus_id!=user.campus_id:
-            continue
-        if event.audience_role not in ("ALL","Student"):
-            continue
-        organizer=db.get(User,event.organizer_user_id) if event.organizer_user_id else None
-        registration=db.scalar(select(EventRegistration).where(
-            EventRegistration.tenant_id==user.tenant_id,
-            EventRegistration.event_id==event.id,
-            EventRegistration.user_id==user.id,
-        ))
-        result.append({
-            "id":event.id,"title":event.title,"event_type":event.event_type,
-            "venue":event.venue,"starts_at":event.starts_at,"ends_at":event.ends_at,
-            "organizer":organizer.name if organizer and organizer.tenant_id==user.tenant_id else None,
-            "registration_required":event.registration_required,
-            "registration_deadline":event.registration_deadline,
-            "registration_status":registration.status if registration else ("Not Registered" if event.registration_required else "Not Required"),
-            "status":event.status,
-        })
-    return result
-
-@app.get("/api/v1/student/library")
-def student_library(user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    loans=db.scalars(select(LibraryLoan).where(
-        LibraryLoan.tenant_id==user.tenant_id,
-        LibraryLoan.borrower_user_id==user.id,
-    ).order_by(LibraryLoan.issued_at.desc())).all()
-    result=[]
-    for loan in loans:
-        book=db.get(LibraryBook,loan.book_id)
-        if not book or book.tenant_id!=user.tenant_id:
-            continue
-        result.append({
-            "loan_id":loan.id,
-            "book":{"id":book.id,"accession_no":book.accession_no,"isbn":book.isbn,"title":book.title,"author":book.author,"category":book.category},
-            "issued_at":loan.issued_at,
-            "due_at":loan.due_at,
-            "returned_at":loan.returned_at,
-            "fine_amount":float(loan.fine_amount or 0),
-            "status":loan.status,
-        })
-    return result
-
-@app.get("/api/v1/student/transport")
-def student_transport(user:User=Depends(require_roles("Student")),db:Session=Depends(get_db)):
-    allocation=db.scalar(select(StudentTransportAllocation).where(
-        StudentTransportAllocation.tenant_id==user.tenant_id,
-        StudentTransportAllocation.student_user_id==user.id,
-        StudentTransportAllocation.status=="Active",
-    ))
-    if not allocation:
-        return {"allocated":False}
-    route=db.get(TransportRoute,allocation.route_id)
-    stop=db.get(TransportStop,allocation.stop_id)
-    vehicle=db.get(TransportVehicle,allocation.vehicle_id) if allocation.vehicle_id else None
-    if not route or route.tenant_id!=user.tenant_id or not stop or stop.tenant_id!=user.tenant_id:
-        raise HTTPException(409,"Transport allocation references unavailable route or stop")
-    if vehicle and vehicle.tenant_id!=user.tenant_id:
-        raise HTTPException(409,"Transport allocation references unavailable vehicle")
-    return {
-        "allocated":True,
-        "route":{"id":route.id,"name":route.name,"code":route.code},
-        "vehicle":{"id":vehicle.id,"vehicle_number":vehicle.vehicle_number,"label":vehicle.label} if vehicle else None,
-        "stop":{"id":stop.id,"name":stop.name,"stop_order":stop.stop_order},
-        "pickup_time":allocation.pickup_time,
-        "drop_time":allocation.drop_time,
-        "status":allocation.status,
-    }
-
-@app.get("/api/v1/admissions/students/{student_id}/history")
-def admission_history(student_id:int,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    student=db.get(User,student_id)
-    if not student or student.tenant_id!=user.tenant_id or student.role!="Student": raise HTTPException(404,"Student not found")
-    rows=db.scalars(select(EnrollmentHistory).where(EnrollmentHistory.tenant_id==user.tenant_id,EnrollmentHistory.student_user_id==student.id).order_by(EnrollmentHistory.created_at.desc())).all()
-    result=[]
-    for row in rows:
-        before=db.get(AcademicUnit,row.from_unit_id) if row.from_unit_id else None; after=db.get(AcademicUnit,row.to_unit_id) if row.to_unit_id else None; actor=db.get(User,row.actor_user_id)
-        result.append({"id":row.id,"event_type":row.event_type,"from_unit":before.name if before else None,"to_unit":after.name if after else None,"details":row.details,"actor":actor.name if actor else "Unknown","created_at":row.created_at})
-    return result
-
-@app.patch("/api/v1/admissions/students/{student_id}")
-def update_admission(student_id:int,payload:StudentEnrollmentUpdate,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    student=db.get(User,student_id)
-    if not student or student.tenant_id!=user.tenant_id or student.role!="Student": raise HTTPException(404,"Student not found")
-    data=payload.model_dump(exclude_unset=True)
-    if "section_unit_id" in data and data["section_unit_id"] is not None:
-        section=db.get(AcademicUnit,data["section_unit_id"])
-        if not section or section.tenant_id!=user.tenant_id or section.unit_type!="SECTION_BATCH": raise HTTPException(400,"Invalid section or batch")
-        old=db.scalars(select(AcademicAssignment).where(AcademicAssignment.tenant_id==user.tenant_id,AcademicAssignment.user_id==student.id,AcademicAssignment.assignment_type=="SECTION_ASSIGNMENT")).all()
-        previous_unit_id=old[0].unit_id if old else None
-        for row in old: db.delete(row)
-        db.add(AcademicAssignment(tenant_id=user.tenant_id,user_id=student.id,unit_id=section.id,assignment_type="SECTION_ASSIGNMENT",status="Active"))
-        db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="SECTION_TRANSFER",from_unit_id=previous_unit_id,to_unit_id=section.id,details="",actor_user_id=user.id))
-        audit(db,user,"UPDATE","student_enrollment",f"student={student.id};section={section.id}")
-    if "status" in data:
-        status=(data["status"] or "").strip().upper()
-        if status not in {"ACTIVE","WITHDRAWN"}: raise HTTPException(400,"Status must be Active or Withdrawn")
-        previous="ACTIVE" if student.is_active else "WITHDRAWN"
-        student.is_active=status=="ACTIVE"
-        if previous!=status:
-            db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="REACTIVATED" if status=="ACTIVE" else "WITHDRAWN",details=f"from={previous};to={status}",actor_user_id=user.id))
-        audit(db,user,"UPDATE","student_enrollment",f"student={student.id};status={status}")
-    db.commit()
-    return {"ok":True,"student_id":student.id,"status":"Active" if student.is_active else "Withdrawn"}
-
-@app.post("/api/v1/admissions/enroll-student")
-def enroll_student(payload:StudentEnrollmentIn,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    email=payload.email.strip().lower()
-    if db.scalar(select(User).where(User.email==email)): raise HTTPException(409,"Email address is already registered")
-    password=payload.password
-    if not (any(x.isalpha() for x in password) and any(x.isdigit() for x in password) and any(not x.isalnum() for x in password)):
-        raise HTTPException(400,"Password must contain a letter, number and special character")
-    program=db.get(AcademicUnit,payload.program_unit_id)
-    if not program or program.tenant_id!=user.tenant_id or program.unit_type not in {"PROGRAM","ACADEMIC_PERIOD"}: raise HTTPException(400,"Invalid program or academic period")
-    section=None
-    if payload.section_unit_id is not None:
-        section=db.get(AcademicUnit,payload.section_unit_id)
-        if not section or section.tenant_id!=user.tenant_id or section.unit_type!="SECTION_BATCH": raise HTTPException(400,"Invalid section or batch")
-    courses=[]
-    for unit_id in dict.fromkeys(payload.course_unit_ids):
-        unit=db.get(AcademicUnit,unit_id)
-        if not unit or unit.tenant_id!=user.tenant_id or unit.unit_type!="COURSE": raise HTTPException(400,"Invalid course")
-        courses.append(unit)
-    parent=None
-    if payload.parent_user_id is not None:
-        parent=db.get(User,payload.parent_user_id)
-        if not parent or parent.tenant_id!=user.tenant_id or parent.role!="Parent / Guardian" or not parent.is_active: raise HTTPException(400,"Invalid parent or guardian")
-    student=User(email=email,name=payload.name.strip(),role="Student",password_hash=hash_password(password),tenant_id=user.tenant_id,campus_id=payload.campus_id,is_active=True)
-    db.add(student); db.flush()
-    assignments=[AcademicAssignment(tenant_id=user.tenant_id,user_id=student.id,unit_id=program.id,assignment_type="ENROLLMENT",status="Active")]
-    if section: assignments.append(AcademicAssignment(tenant_id=user.tenant_id,user_id=student.id,unit_id=section.id,assignment_type="SECTION_ASSIGNMENT",status="Active"))
-    assignments.extend(AcademicAssignment(tenant_id=user.tenant_id,user_id=student.id,unit_id=x.id,assignment_type="COURSE_REGISTRATION",status="Active") for x in courses)
-    db.add_all(assignments)
-    if parent: db.add(ParentStudentLink(parent_user_id=parent.id,student_user_id=student.id,relationship=payload.relationship.strip(),tenant_id=user.tenant_id))
-    db.add(EnrollmentHistory(tenant_id=user.tenant_id,student_user_id=student.id,event_type="ENROLLED",to_unit_id=program.id,details=f"section={section.id if section else ''};courses={len(courses)};parent={parent.id if parent else ''}",actor_user_id=user.id))
-    audit(db,user,"CREATE","student_enrollment",f"student={student.id};program={program.id};section={section.id if section else ''};courses={len(courses)};parent={parent.id if parent else ''}")
-    db.commit(); db.refresh(student)
-    return {"id":student.id,"name":student.name,"email":student.email,"program":program.name,"section":section.name if section else None,"courses":[x.name for x in courses],"parent_linked":bool(parent)}
-
-@app.get("/api/v1/academic-assignments")
-def academic_assignments(user:User=Depends(current_user),db:Session=Depends(get_db)):
-    st=select(AcademicAssignment).where(AcademicAssignment.tenant_id==user.tenant_id)
-    if user.role in {"Student","Teacher"}: st=st.where(AcademicAssignment.user_id==user.id)
-    elif user.role not in {"Institution Admin","Campus Admin","Auditor"}: raise HTTPException(403,"Academic assignments are not available for your role")
-    rows=db.scalars(st.order_by(AcademicAssignment.id.desc())).all()
-    result=[]
-    for r in rows:
-        assigned=db.get(User,r.user_id); unit=db.get(AcademicUnit,r.unit_id)
-        if assigned and unit:
-            result.append({"id":r.id,"user_id":r.user_id,"user_name":assigned.name,"user_role":assigned.role,"unit_id":r.unit_id,"unit_name":unit.name,"unit_type":unit.unit_type,"assignment_type":r.assignment_type,"status":r.status})
-    return result
-
-@app.post("/api/v1/academic-assignments")
-def create_academic_assignment(payload:AcademicAssignmentIn,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    assigned=db.get(User,payload.user_id); unit=db.get(AcademicUnit,payload.unit_id)
-    if not assigned or assigned.tenant_id!=user.tenant_id: raise HTTPException(400,"Invalid user")
-    if assigned.role not in {"Student","Teacher"}: raise HTTPException(400,"Only Student or Teacher users can receive academic assignments")
-    if not unit or unit.tenant_id!=user.tenant_id: raise HTTPException(400,"Invalid academic unit")
-    assignment_type=payload.assignment_type.strip().upper()
-    allowed={"ENROLLMENT","COURSE_REGISTRATION","SECTION_ASSIGNMENT","FACULTY_ASSIGNMENT","ADVISOR_ASSIGNMENT"}
-    if assignment_type not in allowed: raise HTTPException(400,"Unsupported assignment type")
-
-    student_rules={
-        "ENROLLMENT":{"PROGRAM","ACADEMIC_PERIOD"},
-        "COURSE_REGISTRATION":{"COURSE"},
-        "SECTION_ASSIGNMENT":{"SECTION_BATCH"},
-    }
-    teacher_rules={
-        "FACULTY_ASSIGNMENT":{"COURSE","SECTION_BATCH"},
-        "ADVISOR_ASSIGNMENT":{"PROGRAM","SECTION_BATCH"},
-    }
-    role_rules=student_rules if assigned.role=="Student" else teacher_rules
-    if assignment_type not in role_rules:
-        raise HTTPException(400,f"{assignment_type} is not valid for role {assigned.role}")
-    if unit.unit_type not in role_rules[assignment_type]:
-        expected=", ".join(sorted(role_rules[assignment_type]))
-        raise HTTPException(400,f"{assignment_type} requires academic unit type: {expected}")
-
-    existing=db.scalar(select(AcademicAssignment).where(AcademicAssignment.tenant_id==user.tenant_id,AcademicAssignment.user_id==assigned.id,AcademicAssignment.unit_id==unit.id,AcademicAssignment.assignment_type==assignment_type))
-    if existing: raise HTTPException(409,"This academic assignment already exists")
-    row=AcademicAssignment(tenant_id=user.tenant_id,user_id=assigned.id,unit_id=unit.id,assignment_type=assignment_type,status=payload.status)
-    db.add(row); audit(db,user,"CREATE","academic_assignment",f"{assigned.email}:{assignment_type}:{unit.code}"); db.commit(); db.refresh(row)
-    return {"id":row.id,"user_name":assigned.name,"unit_name":unit.name,"assignment_type":row.assignment_type,"status":row.status}
-
-@app.delete("/api/v1/academic-assignments/{assignment_id}")
-def delete_academic_assignment(assignment_id:int,user:User=Depends(require_roles("Institution Admin")),db:Session=Depends(get_db)):
-    row=db.get(AcademicAssignment,assignment_id)
-    if not row or row.tenant_id!=user.tenant_id: raise HTTPException(404,"Academic assignment not found")
-    audit(db,user,"DELETE","academic_assignment",str(row.id)); db.delete(row); db.commit()
-    return {"ok":True}
 
 @app.get("/api/v1/navigation")
-def navigation(user: User = Depends(current_user)):
-    return {"role":user.role,"items":ROLE_MENUS.get(user.role,["Dashboard"])}
+def navigation(user: User = Depends(require_op("session.read")), db: Session = Depends(get_db)):
+    return {"role":user.role,"items":visible_menu(db,user)}
 
 @app.get("/api/v1/module-access/{page:path}")
-def module_access(page: str, user: User = Depends(current_user)):
-    result = module_access_for(user.role, page)
+def module_access(page: str, user: User = Depends(require_op("session.read")), db: Session = Depends(get_db)):
+    result = module_access_for(user.role, page, effective_page_permissions(db, user, page) if page != "Dashboard" else None)
     if not result["can_view"]:
         raise HTTPException(403, "This module is not available for your role")
     return result
 
 @app.get("/api/v1/dashboard")
-def dashboard(user: User = Depends(current_user)):
-    return dashboard_for(user.role)
+def dashboard(user: User = Depends(require_op("session.read")), db:Session=Depends(get_db)):
+    pages=[p for p in visible_menu(db,user) if p!="Dashboard"]
+    if user.role=="Auditor":
+        return auditor_dashboard_data(db,user,pages)
+    if user.role=="HR":
+        return hr_dashboard_data(db,user,pages)
+    st=scoped_records(user).where(Record.module.in_(pages)).subquery()
+    counts=db.execute(select(st.c.module,func.count()).group_by(st.c.module)).all()
+    return {"type":dashboard_for(user.role)["type"],"title":dashboard_for(user.role)["title"],"cards":[{"label":p,"value":n,"hint":"Accessible records"} for p,n in counts],"quick_actions":pages,"subtitle":"Live accessible records"}
 
 @app.get("/api/v1/campus/dashboard")
 def campus_dashboard(user:User=Depends(require_roles("Campus Admin","Institution Admin")),db:Session=Depends(get_db)):
@@ -1073,14 +423,12 @@ def hr_staff(user:User=Depends(require_roles("HR","Institution Admin","Auditor")
 
 @app.get("/api/v1/users")
 def users(
-    user: User = Depends(require_roles("Institution Admin","Campus Admin","Auditor")),
+    user: User = Depends(require_op("users.read")),
     db: Session = Depends(get_db),
 ):
-    rows = db.scalars(select(User).where(User.tenant_id==user.tenant_id).order_by(User.id)).all()
-    return [
-        {"id":x.id,"name":x.name,"email":x.email,"role":x.role,"campus_id":x.campus_id,"is_active":x.is_active}
-        for x in rows
-    ]
+    # Home accounts plus institution members; campus-bound roles see their active campus only.
+    from .campus_policy import campus_scope
+    return tenant_people(db, user.tenant_id, campus_scope(user))
 
 @app.post("/api/v1/users")
 def create_user(
@@ -1715,21 +1063,20 @@ def my_results(user:User=Depends(require_roles("Student")),db:Session=Depends(ge
 def records(
     module: Optional[str]=None,
     q: Optional[str]=None,
-    user: User=Depends(current_user),
+    offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),
+    user: User=Depends(require_op("records.access")),
     db: Session=Depends(get_db),
 ):
-    st = select(Record).where(Record.tenant_id==user.tenant_id)
-    if user.role=="Campus Admin":
-        st = st.where(Record.campus_id==user.campus_id)
+    st = scoped_records(user)
     if module:
-        if not can(user.role, module, "view"):
+        if not allowed(db, user, module, "view"):
             raise HTTPException(403, "This module is not available for your role")
         st=st.where(Record.module==module)
-    elif user.role not in {"Institution Admin", "Campus Admin", "Auditor"}:
-        raise HTTPException(400, "module is required for this role")
+    else:
+        raise HTTPException(400, "module is required")
     if q:
         st=st.where(Record.name.ilike(f"%{q}%"))
-    rows=db.scalars(st.order_by(Record.id.desc())).all()
+    rows=db.scalars(st.order_by(Record.id.desc()).offset(offset).limit(limit)).all()
     return [
         {"id":r.id,"module":r.module,"name":r.name,"code":r.code,"category":r.category,
          "status":r.status,"notes":r.notes,"created_at":r.created_at}
@@ -1739,16 +1086,18 @@ def records(
 @app.post("/api/v1/records")
 def create_record(
     payload: RecordIn,
-    user: User=Depends(current_user),
+    user: User=Depends(require_op("records.access")),
     db: Session=Depends(get_db),
 ):
-    if not can(user.role, payload.module, "create"):
+    if not allowed(db, user, payload.module, "create"):
         raise HTTPException(403, "You do not have permission to create records in this module")
     r=Record(
         tenant_id=user.tenant_id,campus_id=user.campus_id,
         **payload.model_dump()
     )
     db.add(r)
+    db.flush()
+    db.add(RecordScope(record_id=r.id,owner_id=user.id,tenant_id=user.tenant_id))
     audit(db,user,"CREATE",payload.module,payload.name)
     db.commit(); db.refresh(r)
     return {"id":r.id,**payload.model_dump()}
@@ -1756,16 +1105,18 @@ def create_record(
 @app.put("/api/v1/records/{rid}")
 def update_record(
     rid:int,payload:RecordIn,
-    user:User=Depends(current_user),
+    user:User=Depends(require_op("records.access")),
     db:Session=Depends(get_db),
 ):
-    if not can(user.role, payload.module, "update"):
+    if not allowed(db, user, payload.module, "update"):
         raise HTTPException(403, "You do not have permission to update records in this module")
-    r=db.get(Record,rid)
+    r=db.scalar(scoped_records(user).where(Record.id==rid))
     if not r or r.tenant_id!=user.tenant_id:
         raise HTTPException(404,"Record not found")
     if user.role=="Campus Admin" and r.campus_id!=user.campus_id:
         raise HTTPException(403,"Outside campus scope")
+    if r.module != payload.module:
+        raise HTTPException(400, "Record module cannot be changed")
     for k,v in payload.model_dump().items():
         setattr(r,k,v)
     audit(db,user,"UPDATE",f"{payload.module}:{rid}",payload.name)
@@ -1775,17 +1126,19 @@ def update_record(
 @app.delete("/api/v1/records/{rid}")
 def delete_record(
     rid:int,
-    user:User=Depends(current_user),
+    user:User=Depends(require_op("records.access")),
     db:Session=Depends(get_db),
 ):
-    r=db.get(Record,rid)
+    r=db.scalar(scoped_records(user).where(Record.id==rid))
     if not r or r.tenant_id!=user.tenant_id:
         raise HTTPException(404,"Record not found")
-    if not can(user.role, r.module, "delete"):
+    if not allowed(db, user, r.module, "delete"):
         raise HTTPException(403, "You do not have permission to delete records in this module")
     if user.role=="Campus Admin" and r.campus_id!=user.campus_id:
         raise HTTPException(403,"Outside campus scope")
     audit(db,user,"DELETE",f"{r.module}:{r.id}",r.name)
+    scope=db.get(RecordScope,r.id)
+    if scope:db.delete(scope);db.flush()
     db.delete(r); db.commit()
     return {"ok":True}
 
@@ -1822,7 +1175,7 @@ def delete_parent_student_link(link_id:int,user:User=Depends(require_roles("Inst
 
 @app.get("/api/v1/parents/children")
 def parent_children(
-    user:User=Depends(require_roles("Parent / Guardian")),
+    user:User=Depends(require_op("safety.children")),
     db:Session=Depends(get_db),
 ):
     links=db.scalars(select(ParentStudentLink).where(
@@ -1832,7 +1185,7 @@ def parent_children(
     result=[]
     for link in links:
         student=db.get(User,link.student_user_id)
-        if student and student.tenant_id==user.tenant_id and student.role=="Student" and student.is_active:
+        if student:
             result.append({
                 "id":student.id,"name":student.name,"email":student.email,
                 "relationship":link.relationship,
@@ -2168,15 +1521,24 @@ def _latest_location(db:Session, student_id:int, tenant_id:int):
         .limit(1)
     )
 
+@app.get("/api/v1/location/tracking-policy")
+def tracking_policy(response:Response, user:User=Depends(require_op("safety.location.share")), db:Session=Depends(get_db)):
+    from .models import utcnow
+    expires = require_tracking_consent(db,user)
+    response.headers["Cache-Control"]="no-store"
+    return {"student_id":user.id,"tenant_id":user.tenant_id,"campus_id":user.campus_id,
+            "max_session_seconds":max(0,min(3600,int((expires-utcnow()).total_seconds()))),
+            "min_interval_seconds":30,"contexts":["TRANSPORT","SCHOOL_HOURS","FIELD_TRIP"]}
+
+
 @app.post("/api/v1/location/update")
 def update_location(
     payload:LocationUpdate,
-    user:User=Depends(require_roles("Student")),
+    user:User=Depends(require_op("safety.location.share")),
     db:Session=Depends(get_db),
 ):
     allowed_contexts={"TRANSPORT","SCHOOL_HOURS","FIELD_TRIP","SOS"}
-    context=payload.tracking_context.strip().upper()
-    if context not in allowed_contexts:
+    if payload.tracking_context not in allowed_contexts:
         raise HTTPException(400,"Tracking context is not allowed")
     source=payload.source.strip().upper()
     if source not in {"MOBILE","GPS"}: raise HTTPException(400,"Location source is not allowed")
@@ -2199,7 +1561,7 @@ def update_location(
 
 @app.get("/api/v1/location/me")
 def my_location(
-    user:User=Depends(require_roles("Student")),
+    user:User=Depends(require_op("safety.location.share")),
     db:Session=Depends(get_db),
 ):
     row=_latest_location(db,user.id,user.tenant_id)
@@ -2215,12 +1577,19 @@ def my_location(
 @app.get("/api/v1/parents/children/{student_id}/location")
 def parent_child_location(
     student_id:int,
-    user:User=Depends(require_roles("Parent / Guardian")),
+    user:User=Depends(require_op("safety.child.track")),
     db:Session=Depends(get_db),
 ):
-    student=_linked_child(db,user,student_id)
-    row=_latest_location(db,student.id,user.tenant_id)
-    audit(db,user,"LOCATION_VIEW",f"student:{student.id}","parent_link_verified")
+    link=db.scalar(select(ParentStudentLink).where(
+        ParentStudentLink.parent_user_id==user.id,
+        ParentStudentLink.student_user_id==student_id,
+        ParentStudentLink.tenant_id==user.tenant_id,
+    ))
+    if not link:
+        raise HTTPException(403,"This student is not linked to your account")
+    student=db.get(User,student_id)
+    row=_latest_location(db,student_id,user.tenant_id)
+    audit(db,user,"LOCATION_VIEW",f"student:{student_id}","parent_link_verified")
     db.commit()
     if not row:
         return {"available":False,"student_id":student.id,"name":student.name}
@@ -2229,23 +1598,12 @@ def parent_child_location(
         "latitude":row.latitude,"longitude":row.longitude,"accuracy":row.accuracy,
         "source":row.source,"tracking_context":row.tracking_context,"status":row.status,
         "recorded_at":row.recorded_at,
+        "bus":{"route":"Route A1","vehicle":"GAINT BUS 12","eta_minutes":12}
     }
-
-@app.get("/api/v1/campus/live-locations")
-def campus_live_locations(user:User=Depends(require_roles("Campus Admin")),db:Session=Depends(get_db)):
-    students=db.scalars(select(User).where(User.tenant_id==user.tenant_id,User.campus_id==user.campus_id,User.role=="Student")).all()
-    result=[]
-    for student in students:
-        row=_latest_location(db,student.id,user.tenant_id)
-        if row and row.campus_id==user.campus_id:
-            result.append({"student_id":student.id,"name":student.name,"latitude":row.latitude,"longitude":row.longitude,"accuracy":row.accuracy,"source":row.source,"status":row.status,"tracking_context":row.tracking_context,"recorded_at":row.recorded_at})
-    audit(db,user,"LOCATION_MONITOR_VIEW","campus_live_locations",f"campus={user.campus_id};count={len(result)}")
-    db.commit()
-    return result
 
 @app.get("/api/v1/admin/live-locations")
 def live_locations(
-    user:User=Depends(require_roles("Institution Admin","Campus Admin")),
+    user:User=Depends(require_op("safety.monitor")),
     db:Session=Depends(get_db),
 ):
     students=db.scalars(select(User).where(
@@ -2271,7 +1629,7 @@ def live_locations(
 @app.post("/api/v1/sos")
 def create_sos(
     payload:SosIn,
-    user:User=Depends(require_roles("Student")),
+    user:User=Depends(require_op("safety.sos")),
     db:Session=Depends(get_db),
 ):
     event=SosEvent(
@@ -2285,6 +1643,7 @@ def create_sos(
         latitude=payload.latitude,longitude=payload.longitude,accuracy=0,
         source="SOS",tracking_context="SOS",status="EMERGENCY",
     ))
+    sos_alert(db,user)
     audit(db,user,"SOS_CREATE","sos",payload.message)
     db.commit(); db.refresh(event)
     return {"id":event.id,"status":event.status}
@@ -3204,7 +2563,7 @@ def auditor_export_reports(user:User=Depends(require_roles("Auditor")),db:Sessio
 
 @app.get("/api/v1/audit")
 def audits(
-    user:User=Depends(require_roles("Institution Admin","Campus Admin","Auditor")),
+    user:User=Depends(require_op("audit.read")),
     db:Session=Depends(get_db),
 ):
     rows=db.scalars(
@@ -3222,7 +2581,7 @@ def audits(
 def module_action(
     action: str,
     payload: dict,
-    user: User = Depends(current_user),
+    user: User = Depends(require_op("module.action")),
     db: Session = Depends(get_db),
 ):
     page = str(payload.get("page", "")).strip()
@@ -3239,11 +2598,9 @@ def module_action(
     }
     if action not in allowed_actions:
         raise HTTPException(400, "Unsupported module action")
-    if not can(user.role, page, action):
+    if not allowed(db, user, page, action):
         raise HTTPException(403, "You do not have permission for this action")
-    details = str(payload.get("details", "")).strip()
-    audit(db, user, action.upper(), page, details)
-    db.commit()
+    raise HTTPException(501,"This workflow is not implemented yet")
     return {
         "ok": True,
         "page": page,
@@ -3252,7 +2609,7 @@ def module_action(
     }
 
 @app.post("/api/v1/ai/chat")
-def ai_chat(payload:AIChatRequest,user:User=Depends(current_user)):
+def ai_chat(payload:AIChatRequest,user:User=Depends(require_op("ai.chat"))):
     return {
         "answer":"AI provider adapter is ready. Connect the approved production model/provider and filter retrieved institutional context by role and tenant.",
         "question":payload.message,

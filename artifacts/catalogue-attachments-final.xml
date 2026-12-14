@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="23.664" timestamp="2026-12-07T18:17:29.660427+05:30" hostname="DESKTOP-J0RFTCG"><testcase classname="backend.tests.test_community" name="test_gallery_requires_valid_upload_and_scoped_download" time="8.220" /><testcase classname="backend.tests.test_community" name="test_draft_attachment_removal_requires_scope_and_current_version" time="7.480"><failure message="AssertionError: {&quot;detail&quot;:&quot;Catalogue item not found&quot;}&#10;assert 404 == 403&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">community = (&lt;function community.&lt;locals&gt;.call at 0x00000209D077F9C0&gt;, 2, {'accounts': (22, 'accounts-f5deafeef87e@example.test'),...ZiYWE1MWE0Y2M4YmNkNWJlMDE1YzdhNTNhMTkwYWUyMDlmMDNhZDQ2ODAwNWMwNCJ9.c81V4IxoK16UmvvrpKu1P68dUhWTW2M-R6cK61AevKE'}, ...})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000209D079A780&gt;
+
+    def test_draft_attachment_removal_requires_scope_and_current_version(community,monkeypatch):
+        monkeypatch.setenv('DOCUMENT_REQUIRE_CLAMAV','false')
+        from PIL import Image
+        call,gid,_,client,headers=community
+        gallery=create(call,gid,'GALLERY')
+        image=BytesIO();Image.new('RGB',(4,4),'green').save(image,format='PNG')
+        path=f'/api/v1/community/items/{gallery["id"]}/assets'
+        uploaded=client.post(path,headers=headers['teacher'],files={'upload':('photo.png',image.getvalue(),'image/png')})
+        assert uploaded.status_code==201,uploaded.text
+        row=call('GET','/items?kind=GALLERY')[0]
+        target=f'/items/{gallery["id"]}/assets/{uploaded.json()["id"]}'
+        call('DELETE',target+f'?version={row["version"]}','outsider',status=404)
+&gt;       call('DELETE',target+f'?version={row["version"]}','student',status=403)
+
+backend\tests\test_community.py:156:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+method = 'DELETE', path = '/items/2/assets/2?version=2', role = 'student'
+data = None, status = 403
+
+    def call(method,path,role='teacher',data=None,status=200):
+        r=client.request(method,'/api/v1/community'+path,headers=headers[role],json=data)
+&gt;       assert r.status_code==status,r.text
+E       AssertionError: {"detail":"Catalogue item not found"}
+E       assert 404 == 403
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+backend\tests\test_community.py:21: AssertionError</failure></testcase></testsuite></testsuites>

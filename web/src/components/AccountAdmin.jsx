@@ -1,0 +1,257 @@
+import React, { useEffect, useState } from "react";
+import { api } from "../api";
+import { t } from "../i18n.js";
+const roles = [
+  "Teacher",
+  "Student",
+  "Parent / Guardian",
+  "Accounts",
+  "HR",
+  "Campus Admin",
+  "Auditor",
+];
+export default function AccountAdmin({ user }) {
+  const [links, setLinks] = useState([]),
+    [resetId, setResetId] = useState(""),
+    [password, setPassword] = useState("");
+  const [rows, setRows] = useState([]),
+    [form, setForm] = useState({
+      name: "",
+      email: "",
+      password: "",
+      role: "Student",
+      campus_id: user.campus_id,
+    }),
+    [parent, setParent] = useState(""),
+    [student, setStudent] = useState(""),
+    [msg, setMsg] = useState(""),
+    [busy, setBusy] = useState(false);
+  async function load() {
+    setRows((await api.get("/api/v1/users")).data);
+    setLinks((await api.get("/api/v1/admin/guardian-links")).data);
+  }
+  useEffect(() => {
+    load().catch(() => setMsg(t("Unable to load accounts")));
+  }, []);
+  async function run(fn) {
+    setBusy(true);
+    setMsg("");
+    try {
+      await fn();
+      await load();
+      setMsg(t("Saved successfully"));
+    } catch (e) {
+      setMsg(
+        typeof e.response?.data?.detail === "string"
+          ? t(e.response.data.detail)
+          : t("Request failed"),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel">
+      <h1>{t("Users & roles")}</h1>
+      <p role="status">{msg}</p>
+      <form
+        className="record-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(async () => {
+            await api.post("/api/v1/admin/accounts", {
+              ...form,
+              campus_id: Number(form.campus_id),
+            });
+            setForm({ ...form, name: "", email: "", password: "" });
+          });
+        }}
+      >
+        {["name", "email", "password", "campus_id"].map((k) => (
+          <label key={k}>
+            {t(k.replace("_", " ").replace(/^\w/, (letter) => letter.toUpperCase()))}
+            <input
+              required
+              type={
+                k === "password"
+                  ? "password"
+                  : k === "email"
+                    ? "email"
+                    : k === "campus_id"
+                      ? "number"
+                      : "text"
+              }
+              minLength={k === "password" ? 12 : undefined}
+              value={form[k]}
+              onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+            />
+          </label>
+        ))}
+        <label>
+          {t("Role")}
+          <select
+            value={form.role}
+            onChange={(e) => setForm({ ...form, role: e.target.value })}
+          >
+            {roles.map((r) => (
+              <option key={r}>{t(r)}</option>
+            ))}
+          </select>
+        </label>
+        <button className="primary" disabled={busy}>
+          {t("Create account")}
+        </button>
+      </form>
+      <h3>{t("Link guardian and student")}</h3>
+      <form
+        className="record-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(() =>
+            api.post("/api/v1/admin/guardian-links", {
+              parent_id: Number(parent),
+              student_id: Number(student),
+            }),
+          );
+        }}
+      >
+        {[
+          [parent, setParent, "Parent / Guardian"],
+          [student, setStudent, "Student"],
+        ].map(([v, set, role]) => (
+          <label key={role}>
+            {role}
+            <select required value={v} onChange={(e) => set(e.target.value)}>
+              <option value="">{t("Select account")}</option>
+              {rows
+                .filter((r) => r.role === role && r.is_active)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} ({r.email})
+                  </option>
+                ))}
+            </select>
+          </label>
+        ))}
+        <button disabled={busy}>{t("Link accounts")}</button>
+      </form>
+      <h3>{t("Reset account password")}</h3>
+      <p>{t("Deactivated accounts require a new password before reuse.")}</p>
+      <form
+        className="record-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(async () => {
+            await api.put(`/api/v1/admin/accounts/${resetId}/password`, {
+              password,
+            });
+            setPassword("");
+          });
+        }}
+      >
+        <label>
+          Account
+          <select
+            required
+            value={resetId}
+            onChange={(e) => setResetId(e.target.value)}
+          >
+            <option value="">{t("Select account")}</option>
+            {rows
+              .filter((r) => r.role !== "Institution Admin" && !r.membership)
+              .map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.email}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label>
+          {t("New password")}
+          <input
+            required
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={72}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        <button disabled={busy}>{t("Reset password")}</button>
+      </form>
+      <h3>{t("Guardian links")}</h3>
+      {links.map((l) => (
+        <p key={`${l.parent_id}-${l.student_id}`}>
+          {rows.find((r) => r.id === l.parent_id)?.name || l.parent_id} —{" "}
+          {rows.find((r) => r.id === l.student_id)?.name || l.student_id}{" "}
+          <button
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm(t("Remove guardian access?")))
+                run(() =>
+                  api.delete(
+                    `/api/v1/admin/guardian-links/${l.parent_id}/${l.student_id}`,
+                  ),
+                );
+            }}
+          >
+            {t("Unlink")}
+          </button>
+        </p>
+      ))}
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{t("Name")}</th>
+              <th>{t("Email")}</th>
+              <th>{t("Role")}</th>
+              <th>{t("Campus")}</th>
+              <th>{t("Status")}</th>
+              <th>{t("Action")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.id}-${r.membership ? "m" : "h"}`}>
+                <td>{r.name}</td>
+                <td>{r.email}</td>
+                <td>
+                  {t(r.role)}
+                  {r.membership && <small> ({t("member")})</small>}
+                </td>
+                <td>{r.campus_id}</td>
+                <td>{r.is_active ? t("Active") : t("Inactive")}</td>
+                <td>
+                  {r.role !== "Institution Admin" && !r.membership && (
+                    <button
+                      disabled={busy}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            t("{{action}} {{name}}?", {
+                              action: t(r.is_active ? "Deactivate" : "Activate"),
+                              name: r.name,
+                            }),
+                          )
+                        )
+                          run(() =>
+                            api.patch(`/api/v1/admin/accounts/${r.id}/status`, {
+                              is_active: !r.is_active,
+                            }),
+                          );
+                      }}
+                    >
+                      {r.is_active ? t("Deactivate") : t("Activate")}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

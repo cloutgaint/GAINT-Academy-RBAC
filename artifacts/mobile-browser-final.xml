@@ -1,0 +1,92 @@
+<testsuites id="" name="" tests="35" failures="0" skipped="0" errors="0" time="624.111882">
+<testsuite name="academic.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="3" failures="0" skipped="0" time="16.3" errors="0">
+<testcase name="academic admission and published report download" classname="academic.spec.cjs" time="7.477">
+</testcase>
+<testcase name="parent leave request and admin approval" classname="academic.spec.cjs" time="4.227">
+</testcase>
+<testcase name="academic masters and timetable" classname="academic.spec.cjs" time="4.596">
+</testcase>
+</testsuite>
+<testsuite name="communication.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="1" failures="0" skipped="0" time="2.686" errors="0">
+<testcase name="student receives role announcement and marks read" classname="communication.spec.cjs" time="2.686">
+</testcase>
+</testsuite>
+<testsuite name="compliance.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="1" failures="0" skipped="0" time="2.62" errors="0">
+<testcase name="populated auditor dashboard and compliance navigation" classname="compliance.spec.cjs" time="2.62">
+</testcase>
+</testsuite>
+<testsuite name="hr-dashboard.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="1" failures="0" skipped="0" time="3.781" errors="0">
+<testcase name="HR dashboard live data, navigation and mobile layout" classname="hr-dashboard.spec.cjs" time="3.781">
+</testcase>
+</testsuite>
+<testsuite name="identity-documents.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="1" failures="0" skipped="0" time="7.036" errors="0">
+<testcase name="student identity QR, administrator verification and document lifecycle" classname="identity-documents.spec.cjs" time="7.036">
+</testcase>
+</testsuite>
+<testsuite name="institution-types.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="1" failures="0" skipped="0" time="2.978" errors="0">
+<testcase name="institution admin configures all supported institution types" classname="institution-types.spec.cjs" time="2.978">
+</testcase>
+</testsuite>
+<testsuite name="mobile-a11y.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="9" failures="0" skipped="0" time="503.843" errors="0">
+<testcase name="admin: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="121.407">
+</testcase>
+<testcase name="teacher: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="60.778">
+</testcase>
+<testcase name="student: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="68.047">
+</testcase>
+<testcase name="parent: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="67.514">
+</testcase>
+<testcase name="accounts: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="42.151">
+</testcase>
+<testcase name="hr: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="45.606">
+</testcase>
+<testcase name="campus: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="55.895">
+</testcase>
+<testcase name="auditor: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="36.458">
+</testcase>
+<testcase name="login screen across screen sizes" classname="mobile-a11y.spec.cjs" time="5.987">
+</testcase>
+</testsuite>
+<testsuite name="mobile-functionality.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="9" failures="0" skipped="0" time="24.32" errors="0">
+<testcase name="mobile functional admin: create event and persist table row" classname="mobile-functionality.spec.cjs" time="3.186">
+</testcase>
+<testcase name="mobile functional teacher: create event and persist table row" classname="mobile-functionality.spec.cjs" time="3.001">
+</testcase>
+<testcase name="mobile functional student: update profile and enforce one-time/background consent" classname="mobile-functionality.spec.cjs" time="2.777">
+</testcase>
+<testcase name="mobile functional parent: submit linked child leave" classname="mobile-functionality.spec.cjs" time="2.835">
+</testcase>
+<testcase name="mobile functional accounts: create fee structure" classname="mobile-functionality.spec.cjs" time="2.94">
+</testcase>
+<testcase name="mobile functional HR: create department" classname="mobile-functionality.spec.cjs" time="2.768">
+</testcase>
+<testcase name="mobile functional campus: register and read vehicle" classname="mobile-functionality.spec.cjs" time="2.723">
+</testcase>
+<testcase name="mobile functional auditor: read control, export PDF and deny mutation" classname="mobile-functionality.spec.cjs" time="2.7">
+</testcase>
+<testcase name="mobile merged-header tables retain keyboard scrolling" classname="mobile-functionality.spec.cjs" time="1.39">
+</testcase>
+</testsuite>
+<testsuite name="mobile-parity.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="8" failures="0" skipped="0" time="39.94" errors="0">
+<testcase name="mobile navigation parity: admin" classname="mobile-parity.spec.cjs" time="5.237">
+</testcase>
+<testcase name="mobile navigation parity: teacher" classname="mobile-parity.spec.cjs" time="4.06">
+</testcase>
+<testcase name="mobile navigation parity: student" classname="mobile-parity.spec.cjs" time="4.669">
+</testcase>
+<testcase name="mobile navigation parity: parent" classname="mobile-parity.spec.cjs" time="6.617">
+</testcase>
+<testcase name="mobile navigation parity: accounts" classname="mobile-parity.spec.cjs" time="4.575">
+</testcase>
+<testcase name="mobile navigation parity: hr" classname="mobile-parity.spec.cjs" time="4.639">
+</testcase>
+<testcase name="mobile navigation parity: campus" classname="mobile-parity.spec.cjs" time="6.585">
+</testcase>
+<testcase name="mobile navigation parity: auditor" classname="mobile-parity.spec.cjs" time="3.558">
+</testcase>
+</testsuite>
+<testsuite name="transport.spec.cjs" timestamp="2026-12-06T18:44:58.188Z" hostname="" tests="1" failures="0" skipped="0" time="2.547" errors="0">
+<testcase name="admin opens transport and registers vehicle" classname="transport.spec.cjs" time="2.547">
+</testcase>
+</testsuite>
+</testsuites>

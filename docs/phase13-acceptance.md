@@ -1,0 +1,3 @@
+# Phase 13 HR acceptance
+Run backend tests/test_hr_workflows.py and tests/test_rbac_security.py, then full regression and web build. Verify HR and independent Institution Admin payroll approval in browser.
+Payroll is fixed monthly basic plus allowances minus configured deductions, not statutory tax/PF/ESI calculation or bank transfer. Leave uses calendar days and existing staff leave approvals; employees without profiles retain legacy behavior. Documents are PDF-only, max 5 MB; malware scanning and retention controls require deployment design. Existing account creation remains Institution Admin only. No server changes.

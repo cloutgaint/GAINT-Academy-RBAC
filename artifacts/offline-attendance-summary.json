@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07",
+  "branch": "main",
+  "deployed_server_modified": false,
+  "web_unit": {
+    "passed": 78,
+    "failed": 0,
+    "skipped": 0,
+    "new_cases": 13
+  },
+  "web_build": "passed",
+  "python_syntax_files": 3,
+  "browser_test_syntax": "passed",
+  "new_backend_cases": {
+    "count": 7,
+    "status": "pending Python 3.12"
+  },
+  "new_browser_cases": {
+    "count": 2,
+    "status": "pending local Python 3.12 backend"
+  },
+  "native_devices_and_institution_uat": "pending",
+  "overall_acceptance": "open",
+  "boundaries": [
+    "foreground synchronization",
+    "authenticated warm session and previously loaded group required",
+    "cold start requires online session verification"
+  ]
+}

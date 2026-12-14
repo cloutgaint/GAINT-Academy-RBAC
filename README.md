@@ -3,7 +3,7 @@
 This package implements the master functional design as a production-oriented starter:
 
 - Web: React + Vite
-- Mobile: React Native + Expo
+- Mobile target: Capacitor sharing the React web application (`native-app` / `native-poc`); legacy Expo retained in `mobile`
 - API: FastAPI + SQLAlchemy
 - Database: SQLite for local development, PostgreSQL-ready
 - JWT authentication
@@ -61,7 +61,14 @@ npm run dev
 
 Open: <http://localhost:5173>
 
-## Start Mobile
+## Mobile target
+
+The current implementation target is Capacitor, as selected for module parity. Use
+`scripts/mobile-native-check.ps1` with an approved HTTPS API origin and JDK 21
+to generate a local Android test build. See `docs/mobile-catalogue-acceptance.md`
+for implemented workflows and remaining device/release gates.
+
+## Start legacy Expo (not the parity target)
 
 ```powershell
 cd mobile
@@ -105,3 +112,18 @@ This build removes generic CRUD controls from read-only roles and enforces the s
 `/api/v1/module-access/{page}`
 
 and record mutation checks.
+
+## Phase 22–23 verification
+
+Current results and remaining release requirements are recorded in
+[Phase 22–23 acceptance](docs/phase22-23-acceptance.md). Use Python 3.12 with
+`backend/requirements-testing.txt` and locked npm dependencies for regression.
+On Windows, run `scripts/phase22-23-acceptance.ps1 -Python <python.exe>`;
+on Unix, run `bash scripts/phase22-23-acceptance.sh`. These commands run local
+fixtures and do not establish physical-device, live-provider or institution UAT
+acceptance.
+
+For the latest continuous bus, QR fallback and native PDF/document implementation,
+see [mobile implementation and terminal checks](docs/mobile-bus-qr-downloads.md).
+Windows native build: `./scripts/mobile-native-check.ps1 -ApiOrigin <approved-HTTPS-API> -Python <Python-3.12-executable>`.
+

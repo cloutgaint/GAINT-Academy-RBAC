@@ -1,0 +1,186 @@
+<testsuites id="" name="" tests="37" failures="0" skipped="0" errors="2" time="827.086662">
+<testsuite name="academic.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="3" failures="0" skipped="0" time="15.86" errors="0">
+<testcase name="academic admission and published report download" classname="academic.spec.cjs" time="7.062">
+</testcase>
+<testcase name="parent leave request and admin approval" classname="academic.spec.cjs" time="4.974">
+</testcase>
+<testcase name="academic masters and timetable" classname="academic.spec.cjs" time="3.824">
+</testcase>
+</testsuite>
+<testsuite name="communication.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="1" failures="0" skipped="0" time="2.731" errors="0">
+<testcase name="student receives role announcement and marks read" classname="communication.spec.cjs" time="2.731">
+</testcase>
+</testsuite>
+<testsuite name="compliance.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="1" failures="0" skipped="0" time="3.342" errors="0">
+<testcase name="populated auditor dashboard and compliance navigation" classname="compliance.spec.cjs" time="3.342">
+</testcase>
+</testsuite>
+<testsuite name="hr-dashboard.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="1" failures="0" skipped="0" time="3.816" errors="0">
+<testcase name="HR dashboard live data, navigation and mobile layout" classname="hr-dashboard.spec.cjs" time="3.816">
+</testcase>
+</testsuite>
+<testsuite name="identity-documents.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="1" failures="0" skipped="0" time="6.668" errors="0">
+<testcase name="student identity QR, administrator verification and document lifecycle" classname="identity-documents.spec.cjs" time="6.668">
+</testcase>
+</testsuite>
+<testsuite name="institution-types.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="1" failures="0" skipped="0" time="2.887" errors="0">
+<testcase name="institution admin configures all supported institution types" classname="institution-types.spec.cjs" time="2.887">
+</testcase>
+</testsuite>
+<testsuite name="mobile-a11y.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="9" failures="0" skipped="0" time="406.854" errors="0">
+<testcase name="admin: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="104.776">
+</testcase>
+<testcase name="teacher: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="52.774">
+</testcase>
+<testcase name="student: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="56.652">
+</testcase>
+<testcase name="parent: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="43.393">
+</testcase>
+<testcase name="accounts: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="29.589">
+</testcase>
+<testcase name="hr: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="36.268">
+</testcase>
+<testcase name="campus: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="52.035">
+</testcase>
+<testcase name="auditor: all pages across screen sizes" classname="mobile-a11y.spec.cjs" time="27.146">
+</testcase>
+<testcase name="login screen across screen sizes" classname="mobile-a11y.spec.cjs" time="4.221">
+</testcase>
+</testsuite>
+<testsuite name="mobile-functionality.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="9" failures="0" skipped="0" time="20.977" errors="0">
+<testcase name="mobile functional admin: create event and persist table row" classname="mobile-functionality.spec.cjs" time="2.785">
+</testcase>
+<testcase name="mobile functional teacher: create event and persist table row" classname="mobile-functionality.spec.cjs" time="2.075">
+</testcase>
+<testcase name="mobile functional student: update profile and enforce one-time/background consent" classname="mobile-functionality.spec.cjs" time="3.329">
+</testcase>
+<testcase name="mobile functional parent: submit linked child leave" classname="mobile-functionality.spec.cjs" time="2.258">
+</testcase>
+<testcase name="mobile functional accounts: create fee structure" classname="mobile-functionality.spec.cjs" time="2.413">
+</testcase>
+<testcase name="mobile functional HR: create department" classname="mobile-functionality.spec.cjs" time="1.93">
+</testcase>
+<testcase name="mobile functional campus: register and read vehicle" classname="mobile-functionality.spec.cjs" time="1.926">
+</testcase>
+<testcase name="mobile functional auditor: read control, export PDF and deny mutation" classname="mobile-functionality.spec.cjs" time="2.748">
+</testcase>
+<testcase name="mobile merged-header tables retain keyboard scrolling" classname="mobile-functionality.spec.cjs" time="1.513">
+</testcase>
+</testsuite>
+<testsuite name="mobile-parity.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="8" failures="0" skipped="0" time="29.952" errors="0">
+<testcase name="mobile navigation parity: admin" classname="mobile-parity.spec.cjs" time="5.12">
+</testcase>
+<testcase name="mobile navigation parity: teacher" classname="mobile-parity.spec.cjs" time="4.274">
+</testcase>
+<testcase name="mobile navigation parity: student" classname="mobile-parity.spec.cjs" time="3.954">
+</testcase>
+<testcase name="mobile navigation parity: parent" classname="mobile-parity.spec.cjs" time="3.537">
+</testcase>
+<testcase name="mobile navigation parity: accounts" classname="mobile-parity.spec.cjs" time="3.009">
+</testcase>
+<testcase name="mobile navigation parity: hr" classname="mobile-parity.spec.cjs" time="3.475">
+</testcase>
+<testcase name="mobile navigation parity: campus" classname="mobile-parity.spec.cjs" time="3.913">
+</testcase>
+<testcase name="mobile navigation parity: auditor" classname="mobile-parity.spec.cjs" time="2.67">
+</testcase>
+</testsuite>
+<testsuite name="offline-attendance.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="2" failures="0" skipped="0" time="120.284" errors="2">
+<testcase name="offline attendance is visible locally and automatically reaches the real API on reconnect" classname="offline-attendance.spec.cjs" time="60.13">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\web\test-results\offline-attendance-offline-e86ab-s-the-real-API-on-reconnect\test-failed-1.png]]
+
+[[ATTACHMENT|..\web\test-results\offline-attendance-offline-e86ab-s-the-real-API-on-reconnect\error-context.md]]
+
+[[ATTACHMENT|..\web\test-results\offline-attendance-offline-e86ab-s-the-real-API-on-reconnect\trace.zip]]
+]]>
+</system-out>
+<error message="Test timeout of 60000ms exceeded." type="Error">
+<![CDATA[  offline-attendance.spec.cjs:23:1 › offline attendance is visible locally and automatically reaches the real API on reconnect 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Academic group', { exact: true })
+
+
+      16 |  await page.getByLabel("Email address").fill("teacher@gaintacademy.com");await page.locator("#login-password").fill("Password@123");await page.getByRole("button",{name:"Sign in",exact:true}).click();
+      17 |  await page.getByRole("button",{name:"Open navigation",exact:true}).click();await page.getByRole("navigation",{name:"Role navigation"}).getByRole("button",{name:"Attendance",exact:true}).click();
+    > 18 |  await page.getByRole("combobox",{name:"Academic group",exact:true}).selectOption(String(gid));await page.getByRole("combobox",{name:"Student",exact:true}).selectOption(String(student.id));
+         |                                                       ^
+      19 |  await page.getByLabel("Date",{exact:true}).fill("2001-01-01");
+      20 |  await expect(page.getByRole("button",{name:"Save attendance",exact:true})).toBeEnabled();
+      21 |  return {gid,student,teacher};
+        at prepare (E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\offline-attendance.spec.cjs:18:55)
+        at E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\offline-attendance.spec.cjs:24:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\offline-attendance-offline-e86ab-s-the-real-API-on-reconnect\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\offline-attendance-offline-e86ab-s-the-real-API-on-reconnect\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\offline-attendance-offline-e86ab-s-the-real-API-on-reconnect\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\offline-attendance-offline-e86ab-s-the-real-API-on-reconnect\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+<testcase name="reconnect exposes conflicts without overwriting another teacher&apos;s newer mark" classname="offline-attendance.spec.cjs" time="60.154">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\web\test-results\offline-attendance-reconne-19656-nother-teacher-s-newer-mark\test-failed-1.png]]
+
+[[ATTACHMENT|..\web\test-results\offline-attendance-reconne-19656-nother-teacher-s-newer-mark\error-context.md]]
+
+[[ATTACHMENT|..\web\test-results\offline-attendance-reconne-19656-nother-teacher-s-newer-mark\trace.zip]]
+]]>
+</system-out>
+<error message="Test timeout of 60000ms exceeded." type="Error">
+<![CDATA[  offline-attendance.spec.cjs:31:1 › reconnect exposes conflicts without overwriting another teacher's newer mark 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Academic group', { exact: true })
+
+
+      16 |  await page.getByLabel("Email address").fill("teacher@gaintacademy.com");await page.locator("#login-password").fill("Password@123");await page.getByRole("button",{name:"Sign in",exact:true}).click();
+      17 |  await page.getByRole("button",{name:"Open navigation",exact:true}).click();await page.getByRole("navigation",{name:"Role navigation"}).getByRole("button",{name:"Attendance",exact:true}).click();
+    > 18 |  await page.getByRole("combobox",{name:"Academic group",exact:true}).selectOption(String(gid));await page.getByRole("combobox",{name:"Student",exact:true}).selectOption(String(student.id));
+         |                                                       ^
+      19 |  await page.getByLabel("Date",{exact:true}).fill("2001-01-01");
+      20 |  await expect(page.getByRole("button",{name:"Save attendance",exact:true})).toBeEnabled();
+      21 |  return {gid,student,teacher};
+        at prepare (E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\offline-attendance.spec.cjs:18:55)
+        at E:\Gaint projects\GAINT-Academy-RBAC\web\e2e\offline-attendance.spec.cjs:32:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\offline-attendance-reconne-19656-nother-teacher-s-newer-mark\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\offline-attendance-reconne-19656-nother-teacher-s-newer-mark\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\offline-attendance-reconne-19656-nother-teacher-s-newer-mark\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\offline-attendance-reconne-19656-nother-teacher-s-newer-mark\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="transport.spec.cjs" timestamp="2026-12-07T10:44:22.542Z" hostname="" tests="1" failures="0" skipped="0" time="2.107" errors="0">
+<testcase name="admin opens transport and registers vehicle" classname="transport.spec.cjs" time="2.107">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,24 +1,24 @@
 ROLE_MENUS = {
     "Institution Admin": [
-        "Dashboard", "Students", "Staff", "Admissions", "Academics", "Timetable",
-        "Attendance", "Exams & Results", "Communication", "Learning / LMS",
+        "Dashboard", "Students", "Staff", "Payroll", "Admissions", "Academics", "Timetable",
+        "Attendance", "Exams & Results", "Communication", "Notifications", "Learning / LMS",
         "Events", "Grievance", "Fees & Payments", "Transport", "Library",
         "Hostel", "Inventory & Assets", "Visitors", "Health", "Reports",
-        "Users & Roles", "Audit",
+        "Users & Roles", "Institution Settings", "Audit",
     ],
     "Teacher": [
         "Dashboard", "My Classes", "My Students", "Timetable", "Attendance",
         "Homework", "Assignments", "Exams", "Results", "Teacher Notes",
-        "Communication", "Events", "Library", "Leave",
+        "Communication", "Events", "Leave",
     ],
     "Student": [
         "Dashboard", "My Profile", "Timetable", "Attendance", "Courses",
         "Homework", "Assignments", "Exams", "Results", "Fees", "Transport",
-        "Library", "Accommodation", "Events", "Grievance", "Leave Request", "My Safety",
+        "Library", "Events", "Grievance", "My Safety",
     ],
     "Parent / Guardian": [
         "Dashboard", "My Children", "Attendance", "Homework", "Results", "Fees",
-        "Transport", "Live Location", "Accommodation", "Messages", "Events", "Grievance",
+        "Transport", "Live Location", "Messages", "Events", "Grievance",
         "Leave Request",
     ],
     "Accounts": [
@@ -26,12 +26,12 @@ ROLE_MENUS = {
         "Reconciliation", "Finance Reports",
     ],
     "HR": [
-        "Dashboard", "Staff", "Attendance", "Leave", "Documents", "Recruitment",
+        "Dashboard", "Staff", "Payroll", "Attendance", "Leave", "Documents", "Recruitment",
         "Performance", "HR Reports",
     ],
     "Campus Admin": [
         "Dashboard", "Students", "Staff", "Campus Attendance", "Transport",
-        "Live Safety Map", "Visitors", "Inventory", "Assets", "Events",
+        "Live Safety Map", "Visitors", "Inventory", "Assets", "Events", "Hostel", "Health", "Online Exams", "Learning Materials",
         "Grievance", "Reports",
     ],
     "Auditor": [
@@ -40,21 +40,26 @@ ROLE_MENUS = {
     ],
 }
 
+for _menu in ROLE_MENUS.values():
+    if "Notifications" not in _menu:_menu.append("Notifications")
+
 PAGE_POLICY = {
     "Institution Admin": {
-        "Students": {"create", "update", "delete"},
-        "Staff": {"create", "update", "delete"},
+        "Students": {"create", "update", "delete", "approve"},
+        "Staff": {"create", "update", "delete", "approve"},
+        "Payroll": {"create","update","approve","export"},
         "Admissions": {"create", "update", "approve"},
         "Academics": {"create", "update"},
         "Timetable": {"create", "update"},
         "Attendance": {"create", "update"},
         "Exams & Results": {"create", "update", "approve"},
-        "Communication": {"create", "update", "message"},
+        "Communication": {"create", "update", "message", "publish"},
+        "Notifications": {"create", "update", "publish"},
         "Learning / LMS": {"create", "update"},
         "Events": {"create", "update"},
         "Grievance": {"update", "approve"},
         "Fees & Payments": {"create", "update", "approve", "export"},
-        "Transport": {"create", "update"},
+        "Transport": {"create", "update", "track"},
         "Library": {"create", "update"},
         "Hostel": {"create", "update"},
         "Inventory & Assets": {"create", "update", "delete"},
@@ -62,7 +67,8 @@ PAGE_POLICY = {
         "Health": {"create", "update"},
         "Reports": {"export"},
         "Users & Roles": {"create", "update", "delete", "manage_users"},
-        "Audit": {"view", "export"},
+        "Institution Settings": {"create", "update", "delete", "manage_branding", "onboard"},
+        "Audit": {"view", "export", "update"},
     },
     "Teacher": {
         "My Classes": {"view"},
@@ -74,7 +80,9 @@ PAGE_POLICY = {
         "Exams": {"create", "update"},
         "Results": {"create", "update"},
         "Teacher Notes": {"create", "update"},
+        "Learning Materials": {"create", "update"},
         "Communication": {"create", "message"},
+        "Parent-Teacher Meetings": {"create", "message"},
         "Events": {"view"},
         "Library": {"view"},
         "Leave": {"view", "create"},
@@ -84,9 +92,11 @@ PAGE_POLICY = {
         "Timetable": {"view"},
         "Attendance": {"view"},
         "Courses": {"view"},
-        "Homework": {"view"},
-        "Assignments": {"view"},
+        "Learning Materials": {"view"},
+        "Homework": {"view", "submit"},
+        "Assignments": {"view", "submit"},
         "Exams": {"view"},
+        "Online Exams": {"view", "submit"},
         "Results": {"view"},
         "Fees": {"view", "pay"},
         "Transport": {"view"},
@@ -94,7 +104,6 @@ PAGE_POLICY = {
         "Accommodation": {"view"},
         "Events": {"view"},
         "Grievance": {"view", "create_grievance"},
-        "Leave Request": {"view", "request_leave"},
         "My Safety": {"view"},
     },
     "Parent / Guardian": {
@@ -107,6 +116,8 @@ PAGE_POLICY = {
         "Live Location": {"view", "track"},
         "Accommodation": {"view"},
         "Messages": {"view", "message"},
+        "Parent-Teacher Meetings": {"view", "create", "message"},
+        "Notifications": {"view"},
         "Events": {"view"},
         "Grievance": {"view", "create_grievance"},
         "Leave Request": {"view", "request_leave"},
@@ -122,6 +133,7 @@ PAGE_POLICY = {
     },
     "HR": {
         "Staff": {"create", "update"},
+        "Payroll": {"create","update","export"},
         "Attendance": {"create", "update"},
         "Leave": {"create", "update", "approve"},
         "Documents": {"create", "update"},
@@ -133,6 +145,10 @@ PAGE_POLICY = {
         "Students": {"view", "update"},
         "Staff": {"view", "update"},
         "Campus Attendance": {"create", "update"},
+        "Hostel": {"create", "update"},
+        "Health": {"create", "update"},
+        "Online Exams": {"create", "update", "publish"},
+        "Learning Materials": {"create", "update", "publish"},
         "Transport": {"create", "update"},
         "Live Safety Map": {"view", "track"},
         "Visitors": {"create", "update"},
@@ -150,6 +166,31 @@ PAGE_POLICY = {
         "Export Reports": {"view", "export"},
     },
 }
+
+
+for _role,_menu in ROLE_MENUS.items():
+    _menu.append("Identity & Documents")
+    _actions={"view"}
+    if _role!="Auditor":_actions.add("submit")
+    if _role in {"Institution Admin","Campus Admin","Teacher","HR"}:_actions.add("track")
+    if _role=="Institution Admin":_actions.add("approve")
+    PAGE_POLICY[_role]["Identity & Documents"]=_actions
+
+
+# Catalogue workflows share the production web/Capacitor interface.
+COMMUNITY_PAGES = ["K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular", "Discussion Forum", "Question Banks", "Campus News", "E-Circulars"]
+for _role,_menu in ROLE_MENUS.items():
+    for _page in COMMUNITY_PAGES:
+        if _page not in _menu:_menu.append(_page)
+        _actions={"view"}
+        if _role in {"Institution Admin","Campus Admin","Teacher"}:_actions.update({"create","update","publish","submit"})
+        elif _role!="Auditor":_actions.add("submit")
+        if _page=="Discussion Forum" and _role in {"Student","Parent / Guardian"}:_actions.add("submit")
+        PAGE_POLICY.setdefault(_role,{})[_page]=_actions
+    if _role in {"Institution Admin","Teacher"}:
+        for _page in ["Mailing Groups","Birthday Greetings"]:
+            if _page not in _menu:_menu.append(_page)
+            PAGE_POLICY[_role][_page]={"view","create","update","message"} | ({"publish"} if _page=="Mailing Groups" else set())
 
 
 def get_role_menu(role: str):
@@ -173,8 +214,9 @@ def can(role: str, page: str, action: str):
     return action in page_permissions(role, page)
 
 
-def module_access_for(role: str, page: str):
-    permissions = page_permissions(role, page)
+def module_access_for(role: str, page: str, permissions=None):
+    """Capability flags for a page; pass effective permissions to include tenant overrides."""
+    permissions = page_permissions(role, page) if permissions is None else set(permissions)
     record_mutations = {"create", "update", "delete"}
 
     return {
@@ -194,6 +236,10 @@ def module_access_for(role: str, page: str):
         "can_create_grievance": "create_grievance" in permissions,
         "can_request_leave": "request_leave" in permissions,
         "can_manage_users": "manage_users" in permissions,
+        "can_submit": "submit" in permissions,
+        "can_publish": "publish" in permissions,
+        "can_manage_branding": "manage_branding" in permissions,
+        "can_onboard": "onboard" in permissions,
     }
 
 

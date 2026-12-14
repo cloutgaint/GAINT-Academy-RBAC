@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-07",
+  "branch": "main",
+  "browser": {
+    "tests": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sqlite_backend": {
+    "tests": 614,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "postgres_backend": {
+    "tests": 614,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "web_unit": {
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native_rule_checks_passed": 31,
+  "python_build_helper_tests_passed": 5,
+  "android": {
+    "assembly": "passed",
+    "application_lint": {
+      "Warning": 17
+    },
+    "signature": "verified; see mobile-android-signature.txt",
+    "apk_sha256": "c3b64839ed24e2a9c51c12206e92db103ba175c75ad50534e0ef544c37e2fb30",
+    "api_origin": "https://127.0.0.1:8199 (compilation fixture)",
+    "private_location_foreground_service": true,
+    "always_on_background_permission": false,
+    "backup_disabled": true,
+    "tracking_classes_present_in_dex": true,
+    "web_assets_match": true,
+    "java_source_sha256": {
+      "AcademyPaymentsPlugin.java": "c6a39ac40fba42d3d6dd3b3e0d9722e4703d8a523e0d7f6550aaae8f61038edd",
+      "AcademySessionPlugin.java": "6ecc3f89bdae876ca67e18ce812547e64fa93a6163a5164c4f3cf88c12397b0b",
+      "AcademyTrackingPlugin.java": "fa9b163306c10b4f1fdeb6b522d28873be4cfd70c5bc44e0d5e8bbf7453d5562",
+      "BackgroundTrackingService.java": "0db46060cfd71417f1f3d8e8130cd7279f5b063655ed3321547466829fb5d532",
+      "MainActivity.java": "05e18160890e4faa41fb5b142de01d8f130516350dfec9b031f3e3482f07e817",
+      "TrackingRules.java": "d1464e06914d46fa56e125ab941f22cd0f9ff9c6477b20f3f3aec90fc3d4c488"
+    }
+  },
+  "remaining_requirements": [
+    "Physical Android sensor, permission, screen-off, battery and lifecycle acceptance",
+    "Handset-reachable approved HTTPS API and provider configuration",
+    "Complete institution/device module UAT",
+    "iOS background implementation and acceptance",
+    "Background vehicle-controller tracking beyond existing foreground workflow"
+  ]
+}

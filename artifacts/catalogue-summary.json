@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-07",
+  "branch": "main",
+  "baseline_commit": "c13cb7e",
+  "deployed_server_modified": false,
+  "production_acceptance": "OPEN",
+  "browser": {
+    "full_passed": 45,
+    "full_failed": 0,
+    "full_skipped": 0,
+    "additional_passed": 2,
+    "unique_verified": 47
+  },
+  "backend": {
+    "full_sqlite_passed": 729,
+    "full_sqlite_failed": 1,
+    "full_sqlite_skipped": 1,
+    "failure": "Private draft returns 404; corrected expectation passed targeted retest",
+    "attachment_retest_passed": 2,
+    "rbac_directory_retest_passed": 610,
+    "postgres_passed": 20,
+    "postgres_failed": 0,
+    "unique_verified_across_runs": 731,
+    "unresolved_failures": 0,
+    "postgres_cluster_stopped": true,
+    "temporary_password_removed": true
+  },
+  "web_units": {
+    "passed": 102,
+    "failed": 0,
+    "skipped": 0
+  },
+  "legacy_mobile_units": {
+    "passed": 6,
+    "failed": 0,
+    "source_changed": false
+  },
+  "helpers": {
+    "passed": 5,
+    "subtests_passed": 5
+  },
+  "build": "passed",
+  "android_download_print_java21_target": "passed; full APK/device acceptance pending",
+  "ios": "source-reviewed; Xcode/device verification pending",
+  "audits": {
+    "production_web_advisories": 0,
+    "production_native_advisories": 0,
+    "backend_direct_advisories": 0,
+    "backend_isolated_environment_packages": 70,
+    "backend_isolated_environment_advisories": 0
+  },
+  "local_load": {
+    "requests": 400,
+    "roles": 8,
+    "assertion_failures": 0,
+    "production_capacity_acceptance": false
+  },
+  "sqlite_restore": "schema/content verified; new catalogue tables empty in this workload",
+  "blocked": [
+    "Remote push/CI: repository write permission HTTP 403 for CLI identity",
+    "macOS/Xcode and physical Android/iOS device validation",
+    "Provider credentials, payment settlement and actual notification delivery",
+    "Release signing/store access",
+    "Institution-wise stakeholder UAT"
+  ],
+  "remaining_implementation_or_acceptance": [
+    "Biometric login",
+    "Dedicated hall tickets",
+    "Automatic annual birthday scheduling",
+    "Complete domain translations",
+    "Guaranteed OS background/cold-start offline behavior",
+    "DPDP organizational/legal readiness",
+    "Representative PostgreSQL load/concurrency and populated catalogue restore"
+  ]
+}

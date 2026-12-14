@@ -1,0 +1,85 @@
+name: Phase 15 and 16 acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'web/**'
+      - 'mobile/**'
+      - 'native-poc/**'
+      - 'scripts/compliance-check.sh'
+      - 'scripts/communication-check.sh'
+      - '.github/workflows/compliance-acceptance.yml'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare Node 22 for acceptance scripts using nvm
+        run: |
+          export NVM_DIR="$HOME/.nvm"
+          . "$NVM_DIR/nvm.sh"
+          nvm install 22
+          nvm use 22
+      - name: Run session security regression tests
+        run: |
+          node --test web/tests/session.test.js web/tests/secure-session.test.js mobile/tests/session-store.test.mjs web/tests/automatic-sync.test.js web/tests/automatic-sync-resume.test.js
+      - run: |
+          python -m venv .venv
+          .venv/bin/pip install -r backend/requirements.txt
+          .venv/bin/pip install -r backend/requirements-audit-archive.txt
+      - name: Backend regression and coverage
+        run: |
+          .venv/bin/pip install pytest-cov
+          mkdir -p regression-reports
+          cd backend
+          ../.venv/bin/python -m pytest tests --junitxml=../regression-reports/backend.xml --cov=app --cov-report=term-missing --cov-report=xml:../regression-reports/backend-coverage.xml
+      - run: npx --yes --package=@playwright/test@1.56.1 playwright install-deps chromium
+        if: success() || failure()
+      - run: bash scripts/compliance-check.sh
+        if: success() || failure()
+      - run: bash scripts/communication-check.sh
+        if: success() || failure()
+      - name: Run existing full web unit and browser regression suite
+        if: success() || failure()
+        working-directory: web
+        run: |
+          npm ci
+          mkdir -p ../regression-reports
+          set -o pipefail
+          node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../regression-reports/frontend.xml tests/*.test.js | tee ../regression-reports/frontend-coverage.txt
+      - name: Browser regression with JUnit evidence
+        if: success() || failure()
+        working-directory: web
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ../regression-reports/browser.xml
+        run: |
+          npx playwright install chromium
+          npm run test:e2e -- --reporter=list,junit
+      - name: Run existing local performance baseline
+        if: success() || failure()
+        run: |
+          .venv/bin/python scripts/phase23-local-performance.py --output "$HOME/gaint-compliance-evidence.performance.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compliance-evidence
+          path: |
+            ~/gaint-compliance-evidence.*
+            ~/gaint-communication-evidence.*
+            web/test-results/
+            regression-reports/
+          retention-days: 7

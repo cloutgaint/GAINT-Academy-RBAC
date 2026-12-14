@@ -1,0 +1,27 @@
+{
+    "date":  "2026-12-06",
+    "web_unit":  {
+                     "skipped":  0,
+                     "failed":  0,
+                     "passed":  14
+                 },
+    "web_build":  "passed",
+    "mobile_unit":  {
+                        "skipped":  0,
+                        "failed":  0,
+                        "passed":  3
+                    },
+    "android_hermes_export":  "passed",
+    "ios_hermes_export":  "passed",
+    "web_npm_audit":  {
+                          "vulnerabilities":  0
+                      },
+    "mobile_npm_audit":  {
+                             "vulnerabilities":  0
+                         },
+    "capacitor_npm_audit":  {
+                                "vulnerabilities":  0
+                            },
+    "android_apk":  "existing artifact metadata/hash verified; no device attached",
+    "native_acceptance":  "pending physical devices and native toolchains"
+}

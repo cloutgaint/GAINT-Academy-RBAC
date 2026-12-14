@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="23.092593">
+<testsuite name="offline-attendance.spec.cjs" timestamp="2026-12-07T10:58:36.931Z" hostname="" tests="2" failures="0" skipped="0" time="8.062" errors="0">
+<testcase name="offline attendance is visible locally and automatically reaches the real API on reconnect" classname="offline-attendance.spec.cjs" time="4.614">
+</testcase>
+<testcase name="reconnect exposes conflicts without overwriting another teacher&apos;s newer mark" classname="offline-attendance.spec.cjs" time="3.448">
+</testcase>
+</testsuite>
+</testsuites>

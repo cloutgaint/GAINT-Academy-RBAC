@@ -1,0 +1,27 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	log {
+		output stdout
+		format json
+	}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	@public_pages path /account-deletion /reset-password /assets/* /manifest.webmanifest /sw.js
+	handle @public_pages {
+		reverse_proxy public-pages:8080
+	}
+	@api path /api/* /health /
+	handle @api {
+		reverse_proxy backend:8000
+	}
+	handle {
+		respond "Not Found" 404
+	}
+}

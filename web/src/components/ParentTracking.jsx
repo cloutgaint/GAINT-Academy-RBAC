@@ -1,6 +1,7 @@
 import React, {
   useEffect,
   useState,
+  useRef,
 } from "react";
 
 import {
@@ -19,6 +20,7 @@ const mapContainerStyle = {
 
 
 export default function ParentTracking() {
+  const request = useRef(null);
   const [children, setChildren] =
     useState([]);
 
@@ -54,24 +56,29 @@ export default function ParentTracking() {
   ) {
     if (!studentId) return;
 
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     try {
       setLoadingLocation(true);
       setError("");
 
       const { data } =
         await api.get(
-          `/api/v1/parents/children/${studentId}/location`
+          `/api/v1/parents/children/${studentId}/location`, {signal: controller.signal}
         );
 
-      setLoc(data);
+      if (!controller.signal.aborted) setLoc(data);
     } catch (err) {
+      if (controller.signal.aborted) return;
+      setLoc(null);
       setError(
         err?.response?.data?.detail ||
           err.message ||
           "Unable to load location."
       );
     } finally {
-      setLoadingLocation(false);
+      if (!controller.signal.aborted) setLoadingLocation(false);
     }
   }
 
@@ -108,6 +115,7 @@ export default function ParentTracking() {
 
   useEffect(() => {
     loadChildren();
+    return () => request.current?.abort();
   }, []);
 
 
@@ -311,7 +319,7 @@ export default function ParentTracking() {
 
             {loc?.available && (
               <span className="location-online">
-                Live
+                {Date.now()-Date.parse(loc.recorded_at)<90000 && Date.now()>=Date.parse(loc.recorded_at) ? "Recent fix" : "Last known location"}
               </span>
             )}
           </div>
@@ -371,7 +379,7 @@ export default function ParentTracking() {
                   </small>
 
                   <strong>
-                    {loc.accuracy
+                    {Number.isFinite(loc.accuracy)
                       ? `${Math.round(
                           loc.accuracy
                         )} m`

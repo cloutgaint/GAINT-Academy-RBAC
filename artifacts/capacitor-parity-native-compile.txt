@@ -1,0 +1,1 @@
+Android native download/print plugin: Java 21 target compile passed against actual SDK and dependency classes.

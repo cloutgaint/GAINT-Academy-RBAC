@@ -1,0 +1,16 @@
+
+> gaint-academy-web@2.0.0 build
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 1667 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.47 kB │ gzip:   0.31 kB
+dist/assets/index-Ccsqe5O7.css           36.09 kB │ gzip:   8.80 kB
+dist/assets/jsQR-cU-UcHVI.js            129.94 kB │ gzip:  47.47 kB
+dist/assets/ParentTracking-eTzrOIxz.js  155.42 kB │ gzip:  33.85 kB
+dist/assets/index-BYxV8ews.js           465.33 kB │ gzip: 137.68 kB
+
+✓ built in 496ms

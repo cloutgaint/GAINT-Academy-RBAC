@@ -1,0 +1,79 @@
+﻿[
+    {
+        "check":  "backend",
+        "exit_code":  1,
+        "passed":  false,
+        "started_utc":  "2026-12-07T04:59:44.1428125Z",
+        "duration_seconds":  0.3740947
+    },
+    {
+        "check":  "backend-audit",
+        "exit_code":  1,
+        "passed":  false,
+        "started_utc":  "2026-12-07T04:59:44.7000778Z",
+        "duration_seconds":  0.1423633
+    },
+    {
+        "check":  "backup-tests",
+        "exit_code":  0,
+        "passed":  true,
+        "started_utc":  "2026-12-07T04:59:44.8460314Z",
+        "duration_seconds":  0.8740971
+    },
+    {
+        "check":  "local-performance-restore",
+        "exit_code":  1,
+        "passed":  false,
+        "started_utc":  "2026-12-07T04:59:45.7211267Z",
+        "duration_seconds":  0.97038019999999992
+    },
+    {
+        "check":  "web-audit",
+        "exit_code":  0,
+        "passed":  true,
+        "started_utc":  "2026-12-07T04:59:46.6942033Z",
+        "duration_seconds":  6.2713224
+    },
+    {
+        "check":  "web-unit",
+        "exit_code":  0,
+        "passed":  true,
+        "started_utc":  "2026-12-07T04:59:52.9685507Z",
+        "duration_seconds":  1.3921891
+    },
+    {
+        "check":  "web-build",
+        "exit_code":  0,
+        "passed":  true,
+        "started_utc":  "2026-12-07T04:59:54.3628430Z",
+        "duration_seconds":  2.9137980999999997
+    },
+    {
+        "check":  "browser",
+        "exit_code":  1,
+        "passed":  false,
+        "started_utc":  "2026-12-07T04:59:57.2784815Z",
+        "duration_seconds":  3.2928097
+    },
+    {
+        "check":  "mobile-audit",
+        "exit_code":  0,
+        "passed":  true,
+        "started_utc":  "2026-12-07T05:00:00.5738233Z",
+        "duration_seconds":  4.5887331
+    },
+    {
+        "check":  "mobile-unit",
+        "exit_code":  0,
+        "passed":  true,
+        "started_utc":  "2026-12-07T05:00:05.1943145Z",
+        "duration_seconds":  1.6594149
+    },
+    {
+        "check":  "android-export",
+        "exit_code":  0,
+        "passed":  true,
+        "started_utc":  "2026-12-07T05:00:06.8564874Z",
+        "duration_seconds":  58.676007299999995
+    }
+]

@@ -1,0 +1,73 @@
+name: Capacitor Android background sync validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'native-poc/android/**'
+      - 'native-app/**'
+      - 'web/**'
+      - 'scripts/phase03-05-native.sh'
+      - 'scripts/android-background-config.py'
+      - 'scripts/android-release-config.py'
+      - 'scripts/android-signing-config.py'
+      - 'scripts/tests/test_android_release_config.py'
+      - '.github/workflows/android-native-background-sync.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-native-sync-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  android-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VITE_API_URL: https://example.invalid
+      BUILD_ANDROID: '1'
+      VERIFY_ANDROID: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run offline and background sync regressions
+        working-directory: web
+        run: |
+          npm ci
+          node --test tests/offline.test.js tests/offline-cold-start.test.js tests/automatic-sync.test.js tests/automatic-sync-resume.test.js tests/navigation-localization.test.js tests/responsive-tables.test.js tests/push-controller.test.js tests/location.test.js tests/background-tracking.test.js tests/native-phase5a.test.js tests/native-sync.test.js tests/native-workmanager-source.test.js tests/secure-session.test.js
+      - name: Native tracking security rules
+        run: |
+          mkdir -p /tmp/tracking-rules
+          javac -d /tmp/tracking-rules native-poc/android/TrackingRules.java scripts/tests/java/TrackingRulesTest.java
+          java -cp /tmp/tracking-rules com.gaint.academy.TrackingRulesTest
+      - name: Verify release metadata configuration
+        run: |
+          python -m pip install pytest
+          python -m pytest scripts/tests/test_android_release_config.py -q
+      - name: Install Android icon build dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile generated Android application
+        env:
+          GRADLE_OPTS: -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2
+        run: |
+          # Keep the first failure intact; avoid hiding actual compiler errors behind retries.
+          bash scripts/phase03-05-native.sh
+      - name: Publish debug APK and native reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: academy-android-debug-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Record SDK and WorkManager dependency
+        if: always()
+        run: |
+          java -version
+          echo "Android SDK: ${ANDROID_HOME:-not-configured}"
+          echo "Native APK is a debug acceptance artifact, not a signed release."

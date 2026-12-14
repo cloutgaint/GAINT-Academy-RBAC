@@ -1,0 +1,85 @@
+{
+    "dependencies": [
+        {
+            "name": "fastapi",
+            "version": "0.165.2",
+            "vulns": []
+        },
+        {
+            "name": "starlette",
+            "version": "1.10.0",
+            "vulns": []
+        },
+        {
+            "name": "uvicorn",
+            "version": "0.34.0",
+            "vulns": []
+        },
+        {
+            "name": "sqlalchemy",
+            "version": "2.0.36",
+            "vulns": []
+        },
+        {
+            "name": "pydantic",
+            "version": "2.10.5",
+            "vulns": []
+        },
+        {
+            "name": "pydantic-settings",
+            "version": "2.7.1",
+            "vulns": []
+        },
+        {
+            "name": "pyjwt",
+            "version": "2.15.1",
+            "vulns": []
+        },
+        {
+            "name": "bcrypt",
+            "version": "4.3.0",
+            "vulns": []
+        },
+        {
+            "name": "python-multipart",
+            "version": "0.0.31",
+            "vulns": []
+        },
+        {
+            "name": "psycopg2-binary",
+            "version": "2.9.10",
+            "vulns": []
+        },
+        {
+            "name": "email-validator",
+            "version": "2.2.0",
+            "vulns": []
+        },
+        {
+            "name": "pytest",
+            "version": "9.0.3",
+            "vulns": []
+        },
+        {
+            "name": "httpx",
+            "version": "0.28.1",
+            "vulns": []
+        },
+        {
+            "name": "reportlab",
+            "version": "4.4.1",
+            "vulns": []
+        },
+        {
+            "name": "pypdf",
+            "version": "6.21.4",
+            "vulns": []
+        },
+        {
+            "name": "openpyxl",
+            "version": "3.1.5",
+            "vulns": []
+        }
+    ],
+    "fixes": []
+}

@@ -1,0 +1,22 @@
+<testsuites id="" name="" tests="7" failures="0" skipped="0" errors="0" time="47.067791">
+<testsuite name="academic.spec.cjs" timestamp="2026-12-07T11:39:13.372Z" hostname="" tests="3" failures="0" skipped="0" time="17.889" errors="0">
+<testcase name="academic admission and published report download" classname="academic.spec.cjs" time="8.285">
+</testcase>
+<testcase name="parent leave request and admin approval" classname="academic.spec.cjs" time="5.01">
+</testcase>
+<testcase name="academic masters and timetable" classname="academic.spec.cjs" time="4.594">
+</testcase>
+</testsuite>
+<testsuite name="identity-documents.spec.cjs" timestamp="2026-12-07T11:39:13.372Z" hostname="" tests="1" failures="0" skipped="0" time="7.232" errors="0">
+<testcase name="student identity QR, administrator verification and document lifecycle" classname="identity-documents.spec.cjs" time="7.232">
+</testcase>
+</testsuite>
+<testsuite name="native-document-parity.spec.cjs" timestamp="2026-12-07T11:39:13.372Z" hostname="" tests="3" failures="0" skipped="0" time="7.287" errors="0">
+<testcase name="native identity printing includes only the selected card and a real PNG QR" classname="native-document-parity.spec.cjs" time="2.613">
+</testcase>
+<testcase name="native certificate bulk selection downloads an authorized real ZIP" classname="native-document-parity.spec.cjs" time="3.878">
+</testcase>
+<testcase name="native print sanitizes controls and refuses stale sessions before rendering" classname="native-document-parity.spec.cjs" time="0.796">
+</testcase>
+</testsuite>
+</testsuites>
