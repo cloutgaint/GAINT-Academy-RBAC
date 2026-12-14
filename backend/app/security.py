@@ -28,7 +28,7 @@ def secret_digest(value: str) -> str:
     return hmac.new(settings.SECRET_KEY.encode(), value.encode(), hashlib.sha256).hexdigest()
 
 def create_token(user: User) -> str:
-    exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=settings.access_token_expire_minutes)
     from .tenancy import token_scope
     tenant, campus, role = token_scope(user)
     return jwt.encode(
