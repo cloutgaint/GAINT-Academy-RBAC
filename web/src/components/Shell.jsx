@@ -2,6 +2,11 @@ import { attachNativeLinks } from "../native-links.js";
 import {cancelNativeSync, retryNativeFailed} from "../native-sync.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
+import { session } from "../session.js";
+import { consumePushNavigation } from "../push-registration.js";
+import { emitStatus, offlineStatus, syncOffline } from "../offline.js";
+import { getLanguage, setLanguage, t } from "../i18n.js";
+import { getInstitutionUI } from "../institutionUI.js";
 import {
   Menu,
   X,
@@ -18,10 +23,52 @@ import ParentTracking from "./ParentTracking";
 import LiveSafetyMap from "./LiveSafetyMap";
 import Audit from "./Audit";
 import StudentSafety from "./StudentSafety";
+import IdentityDocuments from "./IdentityDocuments";
+import Transport from "./Transport";
+import StudentLeave from "./StudentLeave";
 
 export default function Shell({ user, onLogout }) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
+  const [network, setNetwork] = useState({
+    online: navigator.onLine,
+    pending: 0,
+    conflicts: 0,
+    lastSuccessfulSync: null,
+    nativeFailed: 0,
+  });
+  const [language, setLanguageState] = useState(getLanguage());
+  const ui = getInstitutionUI(user);
+
+  useEffect(() => {
+    let mounted = true;
+    const updateNetwork = (event) => {
+      if (mounted) setNetwork(event.detail);
+    };
+    const updateLanguage = () => {
+      if (mounted) setLanguageState(getLanguage());
+    };
+    const updateConnectivity = () => emitStatus().catch(() => {});
+
+    window.addEventListener("gaint:offline-status", updateNetwork);
+    window.addEventListener("gaint:language", updateLanguage);
+    window.addEventListener("online", updateConnectivity);
+    window.addEventListener("offline", updateConnectivity);
+    offlineStatus()
+      .then((status) => {
+        if (mounted) setNetwork(status);
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+      window.removeEventListener("gaint:offline-status", updateNetwork);
+      window.removeEventListener("gaint:language", updateLanguage);
+      window.removeEventListener("online", updateConnectivity);
+      window.removeEventListener("offline", updateConnectivity);
+    };
+  }, []);
+
   useEffect(() => {
     const open = () => {
       const target = ["Notifications", "Messages", "Communication"].find(
