@@ -691,6 +691,13 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-dashboard .panel{padding:12px;min-width:0}
 .college-web .content{min-width:0}
 }
+.college-web .topbar{gap:12px}
+.college-web .topuser{align-items:center;gap:10px}
+.college-web .topuser .text-btn{font-size:13px;white-space:normal}
+.college-web .workspace-profile{min-width:0}
+.college-web .nav-search{display:flex;align-items:center;padding:8px;gap:8px}
+.college-web .nav-search input{min-width:0;width:100%;border:0;background:transparent}
+@media(min-width:768px){.college-web .topuser{display:flex;flex-wrap:wrap;justify-content:flex-end}.college-web .workspace-heading{flex-shrink:0}}
 .college-web :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px}
 `}</style>}
       <aside
@@ -806,7 +813,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           </div>
           <div className="topuser">
             {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}<span>{t(collegeDark ? "Light mode" : "Dark mode")}</span></button>}
-            <button
+            {(!collegeWeb || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
               type="button"
               className={`network-status ${network.online ? "online" : "offline"}`}
               onClick={() =>
@@ -822,7 +829,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 ? ` · ${network.conflicts} ${t("conflicts")}`
                 : ""}
               {network.nativeFailed ? ` · ${network.nativeFailed} require attention` : ""}
-            </button>
+            </button> : null}
             {network.nativeFailed > 0 && (
               <button type="button" className="text-btn"
                 title="Retry failed background attendance after signing in"
