@@ -134,6 +134,33 @@ export default function Login({ onLogin }) {
           : submit;
   return (
     <main className="school-auth min-h-screen flex items-center justify-center bg-slate-50 p-4 text-black">
+      {!globalThis.Capacitor?.isNativePlatform?.() && <style>{`
+        @media (max-width: 767px) {
+          .school-auth { box-sizing:border-box; min-height:100dvh; padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px)); }
+          .school-auth .school-auth-card { min-width:0; max-width:440px; }
+          .school-auth .school-auth-brand { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:10px; padding:12px!important; }
+          .school-auth .school-auth-brand > .mb-4 { margin:0; width:40px; height:40px; flex-shrink:0; }
+          .school-auth .school-auth-brand h1 { font-size:clamp(22px,6vw,28px); line-height:1.2; }
+          .school-auth .school-auth-brand h3,
+          .school-auth .school-auth-brand p,
+          .school-auth .school-auth-brand > .mt-5,
+          .school-auth .school-auth-form > .mb-4:first-child { display:none; }
+          .school-auth .school-auth-form { padding:16px!important; }
+          .school-auth .school-auth-language { width:100%; min-height:44px; margin:0 0 10px; padding:6px 10px; }
+          .school-auth .school-auth-form > p { margin:4px 0 12px; }
+          .school-auth .school-auth-form > .mb-4 { margin-bottom:10px; }
+          .school-auth .school-auth-form input { min-height:44px; font-size:16px; padding-block:8px; }
+          .school-auth .school-auth-submit { min-height:44px; padding-block:8px; margin-top:4px; }
+          .school-auth .school-auth-form > button:not(.school-auth-submit) { margin-top:4px; min-height:44px; }
+          .school-auth .school-auth-form > .mt-5 { margin-top:8px; }
+        }
+        @media (max-width:767px) and (max-height:600px) {
+          .school-auth .school-auth-brand { padding:8px!important; }
+          .school-auth .school-auth-form { padding:10px 14px!important; }
+          .school-auth .school-auth-form > p { margin-bottom:8px; }
+          .school-auth .school-auth-form > .mt-5 { margin-top:4px; }
+        }
+      `}</style>}
       <div className="school-auth-card grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2">
         {/* Branding section */}
         <section className="school-auth-brand relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8">
