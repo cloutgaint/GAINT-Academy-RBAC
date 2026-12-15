@@ -124,6 +124,12 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   const [menuError, setMenuError] = useState("");
   const [query, setQuery] = useState("");
   const [institution, setInstitution] = useState(null);
+  const institutionType = String(
+    user.institution?.institution_type || institution?.kind || "",
+  ).toLowerCase();
+
+  const collegeWeb = institutionType === "college" && !globalThis.Capacitor?.isNativePlatform?.();
+  const [collegeDark, setCollegeDark] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     let live = true;
@@ -464,7 +470,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   } else if (active === "Dashboard") {
     content = (
       <Dashboard
-        user={user}
+        user={collegeWeb ? {...user, institution_type:"COLLEGE", institution:{...user.institution,institution_type:"COLLEGE"}} : user}
         onNavigate={(page) => {
           if (menu.includes(page)) setActive(page);
         }}
@@ -629,7 +635,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = <RoleWorkflows key={active} title={active} user={user} />;
   } else {
-    content = <RoleModule key={active} title={active} user={user} />;
+    content = <RoleModule key={active} title={active} user={collegeWeb ? {...user,institution_type:"COLLEGE",institution:{...user.institution,institution_type:"COLLEGE"}} : user} />;
   }
 
   const initials = user.name
@@ -641,14 +647,27 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         .toUpperCase()
     : "GA";
 
-  const institutionType = String(
-    user.institution?.institution_type || institution?.kind || "",
-  ).toLowerCase();
-
   return (
     <div
-      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${institutionType === "college" ? " college-web" : ""}`}
+      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}`}
     >
+      {collegeWeb && <style>{`
+.college-web{--c-bg:#f7f7fc;--c-surface:#fff;--c-text:#0f172a;--c-muted:#64748b;--c-border:#e2e8f0;--c-accent:#6c5ce7;--c-soft:#efedff;background:var(--c-bg);color:var(--c-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
+.college-web.college-dark{color-scheme:dark;--c-bg:#0f0f1a;--c-surface:#1c1c2e;--c-text:#f5f5ff;--c-muted:#a5a5bd;--c-border:#303047;--c-accent:#8b7cf6;--c-soft:#30284f}
+.college-web .sidebar,.college-web .topbar,.college-web .panel,.college-web .kpi{background:var(--c-surface);color:var(--c-text);border-color:var(--c-border)}
+.college-web .content,.college-web .main{background:var(--c-bg);color:var(--c-text);min-width:0}
+.college-web .sidebar .institution,.college-web .nav-search{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
+.college-web .sidebar small,.college-web .workspace-heading small,.college-web .kpi small{color:var(--c-muted)}
+.college-web .menu button{color:var(--c-text);border-radius:9px;min-height:44px;text-align:left}
+.college-web .menu button.active,.college-web .menu button:hover{background:var(--c-soft);color:var(--c-text);box-shadow:inset 3px 0 var(--c-accent)}
+.college-web .mini-mark,.college-web .primary{background:#6c5ce7;color:white}
+.college-web .panel,.college-web .kpi{border-radius:16px;border:1px solid var(--c-border)}
+.college-web .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.college-web input:not([type=checkbox]):not([type=radio]),.college-web select,.college-web textarea{background:var(--c-surface);color:var(--c-text);border-color:var(--c-border)}
+.college-web th,.college-web td{color:var(--c-text);border-color:var(--c-border)}.college-web th{background:var(--c-bg)}
+.college-web .college-theme-toggle{border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text);border-radius:9px;padding:10px;min-height:44px}
+.college-web :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px}
+`}</style>}
       <aside
         id="academy-navigation"
         className={`sidebar ${mobileMenu ? "mobile-menu-open" : ""}`}
@@ -761,6 +780,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             <small>{t(active)}</small>
           </div>
           <div className="topuser">
+            {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} onClick={()=>setCollegeDark(v=>!v)}>{t(collegeDark ? "Light mode" : "Dark mode")}</button>}
             <button
               type="button"
               className={`network-status ${network.online ? "online" : "offline"}`}
