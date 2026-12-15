@@ -4,7 +4,7 @@ import ReportCards from "./ReportCards";
 import React,{useEffect,useState,useRef} from "react";
 import {api} from "../api";
 import AcademicAssessment from "./AcademicAssessment";
-export default function AcademicItems({user,title}){
+export default function AcademicItems({user,title,collegeWeb=false}){
  const kind=title==="Exams & Results"?"Exams":title,write=user.role==="Institution Admin"||(user.role==="Teacher"&&kind!=="Timetable");
  const [groups,setGroups]=useState([]),[gid,setGid]=useState(""),[rows,setRows]=useState([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),[showTicket,setShowTicket]=useState(false),[form,setForm]=useState({title:"",subject:"",day:"",details:""});
  useEffect(()=>{let live=true;api.get("/api/v1/academic/groups").then(r=>{if(live)setGroups(r.data)}).catch(()=>{if(live)setError("Unable to load groups")});return()=>{live=false}},[]);
@@ -16,7 +16,7 @@ export default function AcademicItems({user,title}){
  const upcoming=rows.filter(x=>x.day>=new Date().toISOString().slice(0,10));
  async function printTicket(){try{await printContent(ticketRef.current,{title:t("Examination hall ticket")});}catch{setError(t("Unable to print hall ticket"));}}
  const [page,setPage]=useState(0),[pageSize,setPageSize]=useState(10);
- const collegePagination=String(user?.institution?.institution_type||user?.institution_type||"").toUpperCase()==="COLLEGE"&&!globalThis.Capacitor?.isNativePlatform?.();
+ const collegePagination=collegeWeb;
  const pageCount=Math.max(1,Math.ceil(rows.length/pageSize)),currentPage=Math.min(page,pageCount-1);
  const visibleRows=collegePagination?rows.slice(currentPage*pageSize,(currentPage+1)*pageSize):rows;
  useEffect(()=>{setPage(0)},[title,gid,pageSize]);
