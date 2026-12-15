@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+import pytest
 from app.main import app
 from app.database import SessionLocal
 from app.models import User
@@ -20,6 +21,24 @@ def test_student_login_and_dashboard():
     d=client.get("/api/v1/dashboard",headers={"Authorization":f"Bearer {token}"})
     assert d.status_code==200
     assert d.json()["type"]=="student"
+
+@pytest.mark.parametrize(
+    ("email", "tenant_id", "institution_type"),
+    [
+        ("teacher@gaintacademy.com", 1, "UNIVERSITY"),
+        ("school.teacher@gaintacademy.com", 2, "SCHOOL"),
+        ("college.teacher@gaintacademy.com", 3, "COLLEGE"),
+    ],
+)
+def test_demo_institution_credentials_are_tenant_scoped(email, tenant_id, institution_type):
+    response = client.post("/api/v1/auth/login", json={
+        "email": email,
+        "password": "Password@123",
+    })
+    assert response.status_code == 200
+    user = response.json()["user"]
+    assert user["tenant_id"] == tenant_id
+    assert user["institution"]["institution_type"] == institution_type
 
 def test_parent_cannot_fetch_random_student():
     r=client.post("/api/v1/auth/login",json={

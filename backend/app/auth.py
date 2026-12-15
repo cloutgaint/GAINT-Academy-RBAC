@@ -11,6 +11,7 @@ from .mailer import send_email
 from .models import (
     Audit,
     AuthChallenge,
+    Institution,
     PasswordResetToken,
     RefreshToken,
     User,
@@ -55,8 +56,8 @@ class DisableMfaIn(BaseModel):
     password: str = Field(min_length=1, max_length=72)
 
 
-def user_payload(user: User) -> dict:
-    return {
+def user_payload(user: User, db: Session | None = None) -> dict:
+    payload = {
         "id": user.id,
         "name": user.name,
         "email": user.email,
@@ -64,6 +65,16 @@ def user_payload(user: User) -> dict:
         "tenant_id": user.tenant_id,
         "campus_id": user.campus_id,
     }
+    institution = db.get(Institution, user.tenant_id) if db else None
+    if institution:
+        payload["institution"] = {
+            "id": institution.id,
+            "name": institution.name,
+            "kind": institution.kind,
+            "institution_type": institution.kind.upper(),
+            "academic_year": institution.academic_year,
+        }
+    return payload
 
 
 def revoke_refresh_tokens(db: Session, user_id: int) -> None:
@@ -87,7 +98,7 @@ def issue_session(db: Session, user: User) -> dict:
         "refresh_token": raw_refresh,
         "token_type": "bearer",
         "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        "user": user_payload(user),
+        "user": user_payload(user, db),
     }
 
 
@@ -185,8 +196,8 @@ def logout(payload: RefreshIn, db: Session = Depends(get_db)):
 
 
 @router.get("/me")
-def me(user: User = Depends(current_user)):
-    return user_payload(user)
+def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return user_payload(user, db)
 
 
 

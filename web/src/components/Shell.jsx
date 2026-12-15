@@ -641,8 +641,14 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         .toUpperCase()
     : "GA";
 
+  const institutionType = String(
+    user.institution?.institution_type || institution?.kind || "",
+  ).toLowerCase();
+
   return (
-    <div className="shell">
+    <div
+      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${institutionType === "college" ? " college-web" : ""}`}
+    >
       <aside
         id="academy-navigation"
         className={`sidebar ${mobileMenu ? "mobile-menu-open" : ""}`}

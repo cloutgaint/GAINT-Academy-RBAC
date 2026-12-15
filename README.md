@@ -28,16 +28,14 @@ All demo users use:
 
 ## Demo Accounts
 
-| Role | Email |
-| --- | --- |
-| Institution Admin | admin@gaintacademy.com |
-| Teacher | teacher@gaintacademy.com |
-| Student | student@gaintacademy.com |
-| Parent / Guardian | parent@gaintacademy.com |
-| Accounts | accounts@gaintacademy.com |
-| HR | hr@gaintacademy.com |
-| Campus Admin | campus@gaintacademy.com |
-| Auditor | auditor@gaintacademy.com |
+All three demo institutions provide the same eight roles. All accounts use the
+demo password shown above.
+
+| Institution | Institution Admin | Teacher | Student | Parent / Guardian | Accounts | HR | Campus Admin | Auditor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GAINT Demo University | `admin@gaintacademy.com` | `teacher@gaintacademy.com` | `student@gaintacademy.com` | `parent@gaintacademy.com` | `accounts@gaintacademy.com` | `hr@gaintacademy.com` | `campus@gaintacademy.com` | `auditor@gaintacademy.com` |
+| GAINT School | `school.admin@gaintacademy.com` | `school.teacher@gaintacademy.com` | `school.student@gaintacademy.com` | `school.parent@gaintacademy.com` | `school.accounts@gaintacademy.com` | `school.hr@gaintacademy.com` | `school.campus@gaintacademy.com` | `school.auditor@gaintacademy.com` |
+| GAINT College | `college.admin@gaintacademy.com` | `college.teacher@gaintacademy.com` | `college.student@gaintacademy.com` | `college.parent@gaintacademy.com` | `college.accounts@gaintacademy.com` | `college.hr@gaintacademy.com` | `college.campus@gaintacademy.com` | `college.auditor@gaintacademy.com` |
 
 ## Start Backend
 
@@ -46,8 +44,12 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+$env:ENABLE_DEMO_SEED="true"
 uvicorn app.main:app --reload --port 8000
 ```
+
+On Linux or macOS, start the demo backend with
+`ENABLE_DEMO_SEED=true uvicorn app.main:app --reload --port 8000`.
 
 Open: <http://127.0.0.1:8000/docs>
 
