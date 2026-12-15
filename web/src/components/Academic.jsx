@@ -126,6 +126,12 @@ export default function Academic({ user, title , collegeWeb=false}) {
       setBusy(false);
     }
   }
+ const [rosterQuery,setRosterQuery]=useState(""),[rosterPage,setRosterPage]=useState(0),[rosterSize,setRosterSize]=useState(10);
+ useEffect(()=>{setRosterQuery("");setRosterPage(0)},[gid]);
+ useEffect(()=>{setRosterPage(0)},[rosterQuery,rosterSize]);
+ const filteredRoster=collegeWeb?students.filter(s=>String(s.name||"").toLowerCase().includes(rosterQuery.trim().toLowerCase())):students;
+ const rosterPages=Math.max(1,Math.ceil(filteredRoster.length/rosterSize)),rosterIndex=Math.min(rosterPage,rosterPages-1);
+ const visibleRoster=collegeWeb?filteredRoster.slice(rosterIndex*rosterSize,(rosterIndex+1)*rosterSize):students;
  const [recordPage,setRecordPage]=useState(0),[recordSize,setRecordSize]=useState(10);
  useEffect(()=>{setRecordPage(0)},[gid,recordSize]);
  const recordPages=Math.max(1,Math.ceil(rows.length/recordSize)),recordIndex=Math.min(recordPage,recordPages-1);
@@ -209,16 +215,16 @@ export default function Academic({ user, title , collegeWeb=false}) {
       {gid && admin && title === "Academics" && <GroupPlacement gid={gid} />}
       {gid && roster && (
         <>
-          <h3>{t("Enrolled students")}</h3>
+          <h3>{t("Enrolled students")}</h3>{collegeWeb&&<label className="academic-group-picker">{t("Search students")}<input value={rosterQuery} onChange={e=>setRosterQuery(e.target.value)} type="search"/></label>}
           {students.length ? (
             <ul className="plain-list">
-              {students.map((s) => (
+              {visibleRoster.map((s) => (
                 <li key={s.id}>{s.name}</li>
               ))}
             </ul>
           ) : (
             <p>{t("No students enrolled.")}</p>
-          )}
+          )}{collegeWeb&&students.length>0&&<div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}><span>{filteredRoster.length?t("Showing")+" "+(rosterIndex*rosterSize+1)+"–"+Math.min((rosterIndex+1)*rosterSize,filteredRoster.length)+" / "+filteredRoster.length:t("No matching students")}</span><label>{t("Rows per page")}<select value={rosterSize} onChange={e=>setRosterSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!rosterIndex} onClick={()=>setRosterPage(rosterIndex-1)}>{t("Previous")}</button><span aria-live="polite">{rosterIndex+1} / {rosterPages}</span><button type="button" disabled={rosterIndex+1>=rosterPages} onClick={()=>setRosterPage(rosterIndex+1)}>{t("Next")}</button></div>}
         </>
       )}
       {gid && write && title === "Attendance" && (
