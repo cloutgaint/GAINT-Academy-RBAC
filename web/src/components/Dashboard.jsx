@@ -1,6 +1,8 @@
 import {t} from "../i18n.js";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
+import { resolveInstitutionType } from "../institutionUI.js";
+import { GraduationCap, Clock, CalendarDays, Library, ShieldCheck, Layers, Sparkles } from "lucide-react";
 import { Users, CalendarCheck, Wallet, UserPlus, FolderOpen, ChartNoAxesCombined, ArrowUpRight, BookOpenCheck } from "lucide-react";
 const hrIcons={Staff:Users,Attendance:CalendarCheck,Leave:CalendarCheck,Payroll:Wallet,Recruitment:UserPlus,Documents:FolderOpen,Performance:ChartNoAxesCombined};
 const currencyFormatter=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
@@ -29,6 +31,8 @@ export default function Dashboard({ user, onNavigate }) {
       controller.abort();
     };
   }, [user.id, user.tenant_id, user.campus_id, user.role, retry]);
+  const college = resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.();
+  if (college && !error && !data) return <section aria-busy="true" role="status" className="college-loading"><p>{t("Loading dashboard...")}</p><div className="cards">{[0,1,2,3].map(i=><div className="kpi college-skeleton" key={i}/>)}</div></section>;
   if (error)
     return (
       <div role="alert">
@@ -37,6 +41,45 @@ export default function Dashboard({ user, onNavigate }) {
       </div>
     );
   if (!data) return <div role="status">{t("Loading dashboard...")}</div>;
+  if (college) {
+    const iconFor = label => /attendance|presence/i.test(label) ? CalendarCheck : /fee|payment|payroll/i.test(label) ? Wallet : /student|faculty|staff/i.test(label) ? Users : /library/i.test(label) ? Library : /exam|result|cgpa|grade/i.test(label) ? GraduationCap : /safety|sos/i.test(label) ? ShieldCheck : /class|schedule|timetable/i.test(label) ? Clock : /assignment|course|learning/i.test(label) ? BookOpenCheck : Layers;
+    const cards = Array.isArray(data.cards) ? data.cards : [];
+    const actions = Array.isArray(data.quick_actions) ? data.quick_actions : [];
+    return <div className="college-dashboard">
+      <style>{`
+        .college-web .college-dashboard{display:grid;gap:22px}
+        .college-web .college-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#5140c5,#3159b7);color:#fff;border-radius:16px;padding:clamp(20px,3vw,36px);display:flex;justify-content:space-between;align-items:center;gap:20px}
+        .college-web .college-hero:after{content:"";position:absolute;z-index:-1;width:280px;height:280px;border:42px solid #ffffff12;border-radius:50%;right:-65px;top:-110px}
+        .college-web .college-hero h1{font-size:clamp(24px,3vw,32px);font-weight:750;letter-spacing:-.035em;margin:8px 0}
+        .college-web .college-hero p{color:#fff;max-width:620px;margin:0}
+        .college-web .college-eyebrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+        .college-web .college-hero-symbol{flex-shrink:0;padding:24px;background:#ffffff18;border:1px solid #ffffff30;border-radius:24px}
+        .college-web .college-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+        .college-web .college-section-heading h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0}
+        .college-web .college-section-heading small{color:var(--c-muted)}
+        .college-web .college-metric{display:flex;flex-direction:column;gap:8px;padding:20px;min-height:174px}
+        .college-web .college-metric-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .college-web .college-metric-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--c-soft);color:var(--c-accent)}
+        .college-web .college-metric:nth-child(3n+2) .college-metric-icon{background:#00cec91c;color:#087f7b}
+        .college-web.college-dark .college-metric:nth-child(3n+2) .college-metric-icon{color:#5eead4}
+        .college-web .college-metric strong{font-size:clamp(24px,2.5vw,32px);line-height:1.2;margin:0}
+        .college-web .college-metric small{font-size:14px;font-weight:600}
+        .college-web .college-metric button{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;color:var(--c-text);background:var(--c-soft);border-radius:9px;padding:9px 12px;min-height:44px;text-align:left}
+        .college-web .college-ring{width:54px;height:54px;flex-shrink:0;transform:rotate(-90deg)}
+        .college-web .college-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+        .college-web .college-action-grid button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;min-height:64px;background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-border);border-radius:12px}
+        .college-web .college-action-grid button:hover{border-color:var(--c-accent);background:var(--c-soft)}
+        .college-web .college-action-grid button span{flex:1;overflow-wrap:anywhere}
+        .college-web .college-action-grid button svg{flex-shrink:0}
+        .college-web .college-skeleton{min-height:174px;background:var(--c-surface);border:1px solid var(--c-border)}
+        @media(max-width:600px){.college-web .college-hero-symbol{display:none}.college-web .college-dashboard{gap:16px}.college-web .college-metric{min-height:150px;padding:16px}}
+      `}</style>
+      <header className="college-hero"><div><div className="college-eyebrow"><Sparkles size={17} aria-hidden="true"/>{t(user.role)} · {t("College Edition")}</div><h1>{t("Welcome back")}{user.name ? ", "+user.name : ""}</h1><p>{t(data.title)}{data.subtitle ? " — "+t(data.subtitle) : ""}</p>{data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}</div><div className="college-hero-symbol"><GraduationCap size={64} strokeWidth={1.4} aria-hidden="true"/></div></header>
+      <section aria-label={t("Overview")}><div className="college-section-heading"><h2>{t("Overview")}</h2><small>{t("Academic workspace")}</small></div><div className="cards">{cards.map(c=>{const Icon=iconFor(c.label);const match=/^\s*(\d+(?:\.\d+)?)\s*%\s*$/.exec(String(c.value));const percent=/attendance/i.test(c.label)&&match&&Number(match[1])<=100?Number(match[1]):null;return <article className="kpi college-metric" key={c.label}><div className="college-metric-top"><div className="college-metric-icon"><Icon size={22} aria-hidden="true"/></div>{percent!==null&&<svg className="college-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--c-border)" strokeWidth="5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--c-accent)" strokeWidth="5" pathLength="100" strokeDasharray={percent+" 100"} strokeLinecap="round"/></svg>}</div><small>{t(c.label)}</small><strong>{c.value}</strong><span>{t(c.hint)}</span>{c.page&&<button onClick={()=>onNavigate?.(c.page)}>{t("View details")}<ArrowUpRight size={16} aria-hidden="true"/></button>}</article>})}</div>{!cards.length&&<p>{t("No accessible records yet.")}</p>}</section>
+      {data.type==="hr"&&<HRDetails sections={data.sections} asOf={data.as_of}/>}
+      <section className="panel"><div className="college-section-heading"><h2>{t("Quick actions")}</h2></div><div className="college-action-grid">{actions.map(p=>{const Icon=iconFor(p);return <button key={p} onClick={()=>onNavigate?.(p)}><div className="college-metric-icon"><Icon size={20} aria-hidden="true"/></div><span>{t(p)}</span><ArrowUpRight size={17} aria-hidden="true"/></button>})}</div>{!actions.length&&<p>{t("No accessible records yet.")}</p>}</section>
+    </div>;
+  }
   return (
     <>
       <div className="page-title school-dashboard-header">
