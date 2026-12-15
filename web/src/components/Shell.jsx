@@ -715,6 +715,25 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-module-content .table-scroll>p{padding:12px;margin:0;color:var(--c-muted)}
 .college-web .college-module-content .panel [role=alert]{overflow-wrap:anywhere}
 @media(max-width:600px){.college-web .college-module-content{gap:12px}.college-web .college-module-content .record-form{grid-template-columns:minmax(0,1fr)}.college-web .college-module-content .panel{min-width:0}.college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:8px 10px}}
+.college-web .sidebar{min-width:0}
+.college-web .side-brand{display:flex;align-items:center;gap:10px}
+.college-web .side-brand>div:last-child,.college-web .institution{min-width:0;overflow-wrap:anywhere}
+.college-web .scope-switch{display:grid;gap:6px;min-width:0}
+.college-web .scope-switch select{width:100%;min-width:0}
+.college-web .nav-search svg{flex-shrink:0;color:var(--c-muted)}
+.college-web .menu{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-border) transparent}
+.college-web .menu button{width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+.college-web .menu-empty{padding:12px;color:var(--c-muted);font-size:13px}
+.college-web .topuser select{max-width:100%;min-height:36px}
+.college-web .panel,.college-web .record-form,.college-web .table-scroll{max-width:100%;box-sizing:border-box}
+.college-web .panel img{max-width:100%;height:auto}
+.college-web .panel button:disabled{opacity:.6;cursor:not-allowed}
+.college-web.college-dark .panel :is(h1,h2,h3,h4,label,legend){color:var(--c-text)}
+.college-web.college-dark .panel input::placeholder,.college-web.college-dark .nav-search input::placeholder{color:var(--c-muted)}
+.college-web.college-dark .panel fieldset{border-color:var(--c-border)}
+.college-web .mobile-tabbar button{min-height:48px}
+@media(max-width:767px){.college-web .topbar{gap:8px}.college-web .topuser{gap:6px}.college-web .workspace-profile{flex:1 1 90px}.college-web .topuser .language-choice{max-width:100%}.college-web .mobile-tabbar{padding-bottom:env(safe-area-inset-bottom,0px)}.college-web .content{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.college-web *,.college-web *::before,.college-web *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .college-web :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px}
 `}</style>}
       <aside
@@ -789,6 +808,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         </label>
 
         <nav className="menu" aria-label="Role navigation">
+          {collegeWeb && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(query.toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
           {menu
             .filter((item) =>
               [item, t(item)].some((label) =>
