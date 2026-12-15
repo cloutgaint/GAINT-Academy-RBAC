@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { saveDownload } from "../downloads.js";
+import { t } from "../i18n.js";
 
 const DEMO = {
   Attendance: [
@@ -135,7 +137,7 @@ export default function RoleModule({ title, user }) {
         `/api/v1/module-access/${encodeURIComponent(title)}`
       );
       setAccess(accessResponse.data);
-      await fetchRows();
+      await fetchRows(accessResponse.data);
     } catch (err) {
       setError(
         err?.response?.data?.detail ||

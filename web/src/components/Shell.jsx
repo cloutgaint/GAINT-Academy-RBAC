@@ -2,11 +2,6 @@ import { attachNativeLinks } from "../native-links.js";
 import {cancelNativeSync, retryNativeFailed} from "../native-sync.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
-import { session } from "../session.js";
-import { consumePushNavigation } from "../push-registration.js";
-import { emitStatus, offlineStatus, syncOffline } from "../offline.js";
-import { getLanguage, setLanguage, t } from "../i18n.js";
-import { getInstitutionUI, resolveInstitutionType, displayMenuLabel } from "../institutionUI.js";
 import {
   Menu,
   X,
@@ -15,69 +10,82 @@ import {
   LayoutGrid,
   LogOut,
   Search,
-  Moon,
-  Sun,
-  Bell,
 } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
 import RoleModule from "./RoleModule";
-import ParentTracking from "./ParentTracking";
-import LiveSafetyMap from "./LiveSafetyMap";
-import Audit from "./Audit";
-import StudentSafety from "./StudentSafety";
-import IdentityDocuments from "./IdentityDocuments";
-import Transport from "./Transport";
-import StudentLeave from "./StudentLeave";
+import AccessControl, { PermissionMatrix } from "./AccessControl";
+import { backgroundTracking } from "../background-tracking.js";
+import { session } from "../session.js";
+import {
+  stopPush,
+  configurePush,
+  consumePushNavigation,
+} from "../push-registration.js";
+import {
+  clearOfflineScope,
+  emitStatus,
+  offlineStatus,
+  resolveOfflineConflicts,
+  syncOffline,
+} from "../offline.js";
+import { getLanguage, setLanguage, t } from "../i18n.js";
 
-export default function Shell({ user, onLogout }) {
+const IdentityDocuments = lazy(() => import("./IdentityDocuments"));
+const Transport = lazy(() => import("./Transport"));
+const Communication = lazy(() => import("./Communication"));
+const ComplianceWorkspace = lazy(() => import("./ComplianceWorkspace"));
+const HRWorkspace = lazy(() => import("./HRWorkspace"));
+const AcademicWorkflows = lazy(() => import("./AcademicWorkflows"));
+const AcademicResults = lazy(() => import("./AcademicResults"));
+const LiveSafetyMap = lazy(() => import("./LiveSafetyMap"));
+const Audit = lazy(() => import("./Audit"));
+const StudentSafety = lazy(() => import("./StudentSafety"));
+const NativeTools = lazy(() => import("./NativeTools"));
+const InstitutionSettings = lazy(() => import("./InstitutionSettings"));
+const AccountAdmin = lazy(() => import("./AccountAdmin"));
+const Academic = lazy(() => import("./Academic"));
+const AcademicItems = lazy(() => import("./AcademicItems"));
+const Notices = lazy(() => import("./Notices"));
+const Finance = lazy(() => import("./Finance"));
+const FinanceLedger = lazy(() => import("./FinanceLedger"));
+const Operations = lazy(() => import("./Operations"));
+const RoleWorkflows = lazy(() => import("./RoleWorkflows"));
+const StudentDirectory = lazy(() => import("./StudentDirectory"));
+const CommunityWorkspace = lazy(() => import("./CommunityWorkspace"));
+const COMMUNITY_PAGES = [
+  "K-Links",
+  "Webinars",
+  "Campus Tube",
+  "Photo Gallery",
+  "Feedback Surveys",
+  "Extra Curricular",
+  "Discussion Forum",
+  "Question Banks",
+  "Campus News",
+  "E-Circulars",
+  "Mailing Groups",
+  "Birthday Greetings",
+];
+const ParentTracking = lazy(() => import("./ParentTracking"));
+
+const BRAND_VARS = {
+  primary_color: "--brand-primary",
+  on_primary: "--brand-on-primary",
+  accent_color: "--brand-accent",
+  on_accent: "--brand-on-accent",
+};
+function applyBranding(b) {
+  const root = document.documentElement;
+  Object.entries(BRAND_VARS).forEach(([k, v]) => {
+    if (b?.[k]) root.style.setProperty(v, b[k]);
+    else root.style.removeProperty(v);
+  });
+}
+
+export default function Shell({ user, onLogout, onUserChange, onDeleteAccount }) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
-  const [network, setNetwork] = useState({
-    online: navigator.onLine,
-    pending: 0,
-    conflicts: 0,
-    lastSuccessfulSync: null,
-    nativeFailed: 0,
-  });
-  const [language, setLanguageState] = useState(getLanguage());
-  const ui = getInstitutionUI(user);
-  const college = resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.();
-  const [dark, setDark] = useState(() => globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [query, setQuery] = useState("");
-  const navigate = item => { if (menu.includes(item)) { setActive(item); setMobileMenu(false); setQuery(""); } };
-  const notification = menu.find(item => ["Notifications", "Messages", "Communication"].includes(item));
-
-  useEffect(() => {
-    let mounted = true;
-    const updateNetwork = (event) => {
-      if (mounted) setNetwork(event.detail);
-    };
-    const updateLanguage = () => {
-      if (mounted) setLanguageState(getLanguage());
-    };
-    const updateConnectivity = () => emitStatus().catch(() => {});
-
-    window.addEventListener("gaint:offline-status", updateNetwork);
-    window.addEventListener("gaint:language", updateLanguage);
-    window.addEventListener("online", updateConnectivity);
-    window.addEventListener("offline", updateConnectivity);
-    offlineStatus()
-      .then((status) => {
-        if (mounted) setNetwork(status);
-      })
-      .catch(() => {});
-
-    return () => {
-      mounted = false;
-      window.removeEventListener("gaint:offline-status", updateNetwork);
-      window.removeEventListener("gaint:language", updateLanguage);
-      window.removeEventListener("online", updateConnectivity);
-      window.removeEventListener("offline", updateConnectivity);
-    };
-  }, []);
-
   useEffect(() => {
     const open = () => {
       const target = ["Notifications", "Messages", "Communication"].find(
@@ -114,25 +122,213 @@ export default function Shell({ user, onLogout }) {
   }, [menu]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
+  const [query, setQuery] = useState("");
+  const [institution, setInstitution] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    api
+      .get("/api/v1/institutions", { signal: controller.signal })
+      .then((r) => {
+        if (live) setInstitution(r.data[0]);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      live = false;
+    };
+  }, [user.id, user.tenant_id]);
+  const [revision, setRevision] = useState(0);
+  const [network, setNetwork] = useState({
+    online: navigator.onLine,
+    pending: 0,
+    conflicts: 0,
+    lastSuccessfulSync: null,
+    nativeFailed: 0,
+  });
+  const [language, setLanguageState] = useState(getLanguage());
+  useEffect(() => {
+    let active = true;
+    const status = (event) => {
+      if (active) setNetwork(event.detail);
+    };
+    const refresh = () => {
+      setLanguageState(getLanguage());
+      setRevision((v) => v + 1);
+    };
+    const connectivity = () => emitStatus();
+    window.addEventListener("gaint:offline-status", status);
+    window.addEventListener("gaint:language", refresh);
+    window.addEventListener("online", connectivity);
+    window.addEventListener("offline", connectivity);
+    offlineStatus()
+      .then((value) => {
+        if (active) setNetwork(value);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      window.removeEventListener("gaint:offline-status", status);
+      window.removeEventListener("gaint:language", refresh);
+      window.removeEventListener("online", connectivity);
+      window.removeEventListener("offline", connectivity);
+    };
+  }, []);
+
+  const contentRef = useRef(null);
+  useEffect(() => observeTables(contentRef.current), []);
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const close = (e) => {
+      if (e.key === "Escape") setMobileMenu(false);
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [mobileMenu]);
+  const [branding, setBranding] = useState(null);
+  const [scopes, setScopes] = useState([]);
+  const [scopeError, setScopeError] = useState("");
+  const [switching, setSwitching] = useState(false);
+  const switchLock = useRef(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    api
+      .get("/api/v1/institutions/current/branding", {
+        signal: controller.signal,
+      })
+      .then((r) => {
+        if (live) {
+          setBranding(r.data);
+          applyBranding(r.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      live = false;
+      applyBranding(null);
+    };
+  }, [user.tenant_id]);
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    api
+      .get("/api/v1/session/scopes", { signal: controller.signal })
+      .then((r) => {
+        if (live) setScopes(r.data.scopes || []);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      live = false;
+    };
+  }, [user.id, user.tenant_id, user.campus_id]);
+  // A remembered institution/campus may differ from the login response; trust the token.
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    const expected = session.getToken();
+    api
+      .get("/api/v1/auth/me", { signal: controller.signal })
+      .then((r) => {
+        const m = r.data;
+        if (
+          live &&
+          session.getToken() === expected &&
+          onUserChange &&
+          (m.tenant_id !== user.tenant_id ||
+            m.campus_id !== user.campus_id ||
+            m.role !== user.role)
+        )
+          onUserChange(m);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      controller.abort();
+    };
+  }, []);
+  async function switchScope(tenant_id, campus_id) {
+    if (switchLock.current) return;
+    switchLock.current = true;
+    setSwitching(true);
+    setScopeError("");
+    const expected = session.getToken();
+    let transitionStarted = false;
+    try {
+      if (!navigator.onLine)
+        throw new Error("Connect to the internet before switching institution");
+      const queued = await offlineStatus();
+      if (
+        (queued.pending || queued.conflicts) &&
+        !window.confirm(
+          "Unsynchronized records will be removed when switching institution. Continue?",
+        )
+      )
+        return;
+      if (session.getToken() !== expected) throw new Error("Session changed");
+      transitionStarted = true;
+      await backgroundTracking.stop();
+      await stopPush();
+      const { data } = await api.post("/api/v1/session/switch", {
+        tenant_id: Number(tenant_id),
+        ...(campus_id ? { campus_id: Number(campus_id) } : {}),
+      });
+      if (session.getToken() !== expected)
+        throw new Error("Session changed during switch");
+      if (
+        !data.user ||
+        data.user.id !== user.id ||
+        Number(data.user.tenant_id) !== Number(tenant_id) ||
+        (campus_id && Number(data.user.campus_id) !== Number(campus_id))
+      )
+        throw new Error("Invalid institution scope response");
+      await clearOfflineScope();
+      await cancelNativeSync();
+      if (session.getToken() !== expected)
+        throw new Error("Session changed during cleanup");
+      const refresh = session.getRefreshToken?.();
+      if (refresh && session.setTokens)
+        await session.setTokens(data.access_token, refresh);
+      else await session.setToken(data.access_token);
+      configurePush(data.user);
+      onUserChange?.(data.user);
+    } catch (e) {
+      if (transitionStarted && session.getToken() === expected) {
+        try {
+          await session.clearToken(expected);
+        } catch {
+          window.dispatchEvent(new Event("gaint:session-storage-error"));
+        }
+        configurePush(null);
+        await clearOfflineScope().catch(() => {});
+        window.dispatchEvent(new Event("gaint:session-expired"));
+      }
+      setScopeError(
+        typeof e?.response?.data?.detail === "string"
+          ? e.response.data.detail
+          : e?.message || "Unable to switch institution",
+      );
+    } finally {
+      switchLock.current = false;
+      setSwitching(false);
+    }
+  }
+  const scopeKey = (s) => `${s.tenant_id}:${s.campus_id}`;
 
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
 
-    api.get("/api/v1/navigation")
+    api
+      .get("/api/v1/navigation", { signal: controller.signal })
       .then((response) => {
         if (cancelled) return;
-        let items = response.data.items || ["Dashboard"];
-        if (user.role === "Institution Admin") {
-          if (!items.includes("Institution Setup")) items = [...items, "Institution Setup"];
-          if (!items.includes("Academic Structure")) items = [...items, "Academic Structure"];
-          if (!items.includes("Enrollment & Assignments")) items = [...items, "Enrollment & Assignments"];
-          if (!items.includes("Grading Scheme")) items = [...items, "Grading Scheme"];
-          if (!items.includes("Parent ↔ Student Links")) items = [...items, "Parent ↔ Student Links"];
-        }
+        const items = response.data.items || ["Dashboard"];
         setMenu(items);
         setActive((current) =>
-          items.includes(current) ? current : "Dashboard"
+          items.includes(current) ? current : "Dashboard",
         );
         setMenuError("");
       })
@@ -144,14 +340,214 @@ export default function Shell({ user, onLogout }) {
       });
 
     return () => {
+      controller.abort();
       cancelled = true;
     };
-  }, [user.role]);
+  }, [user.id, user.tenant_id, user.campus_id, user.role, revision]);
 
   let content;
 
-  if (active === "Dashboard") {
-    content = <Dashboard user={user} onNavigate={college ? navigate : undefined} />;
+  if (
+    active === "Students" ||
+    (user.role === "Parent / Guardian" && active === "My Children") ||
+    (user.role === "Teacher" && active === "My Students")
+  ) {
+    content = (
+      <StudentDirectory
+        user={user}
+        title={active}
+        onManageAccounts={
+          menu.includes("Users & Roles")
+            ? () => setActive("Users & Roles")
+            : undefined
+        }
+      />
+    );
+  } else if (active === "Staff" && user.role === "Campus Admin") {
+    content = <StudentDirectory user={user} title={active} staff />;
+  } else if (COMMUNITY_PAGES.includes(active)) {
+    content = <CommunityWorkspace user={user} title={active} />;
+  } else if (
+    active === "Institution Settings" &&
+    user.role === "Institution Admin"
+  ) {
+    content = (
+      <InstitutionSettings
+        institution={institution}
+        onChange={setInstitution}
+        onBrandingChange={(b) => {
+          setBranding(b);
+          applyBranding(b);
+        }}
+        onSwitch={(t) => switchScope(t)}
+      />
+    );
+  } else if (
+    (user.role === "HR" &&
+      [
+        "Staff",
+        "Attendance",
+        "Leave",
+        "Documents",
+        "Recruitment",
+        "Performance",
+        "HR Reports",
+        "Payroll",
+      ].includes(active)) ||
+    (user.role === "Institution Admin" && ["Staff", "Payroll"].includes(active))
+  ) {
+    content = (
+      <>
+        <HRWorkspace key={active + user.tenant_id} user={user} title={active} />
+        {active === "Leave" && (
+          <Operations key="staff-leave" user={user} title={active} />
+        )}
+      </>
+    );
+  } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
+    content = (
+      <Academic
+        key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
+        user={user}
+        title={active}
+      />
+    );
+  } else if (
+    user.role === "Auditor" &&
+    ["Compliance", "Exception Reports", "Evidence", "Export Reports"].includes(
+      active,
+    )
+  ) {
+    content = (
+      <>
+        <ComplianceWorkspace key={active} user={user} title={active} />
+        {active === "Compliance" && <PermissionMatrix readOnly />}
+      </>
+    );
+  } else if (active === "Admissions" && user.role === "Institution Admin") {
+    content = <AcademicWorkflows key={active} user={user} mode="admissions" />;
+  } else if (
+    active === "Timetable" &&
+    ["Institution Admin", "Teacher", "Student"].includes(user.role)
+  ) {
+    content = <AcademicWorkflows key={active} user={user} mode="timetable" />;
+  } else if (active === "Courses" && user.role === "Student") {
+    content = <AcademicWorkflows key={active} user={user} mode="masters" />;
+  } else if (active === "Leave Request" && user.role === "Parent / Guardian") {
+    content = <AcademicWorkflows key={active} user={user} mode="leave" />;
+  } else if (
+    active === "Results" &&
+    ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
+  ) {
+    content = <AcademicResults />;
+  } else if (["Communication", "Messages", "Notifications"].includes(active)) {
+    content = (
+      <>
+        <Communication
+          key={active + user.tenant_id + user.campus_id}
+          user={user}
+        />
+        {[
+          "Institution Admin",
+          "Teacher",
+          "Student",
+          "Parent / Guardian",
+        ].includes(user.role) && (
+          <RoleWorkflows
+            key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
+            title={active}
+            user={user}
+          />
+        )}
+      </>
+    );
+  } else if (active === "Dashboard") {
+    content = (
+      <Dashboard
+        user={user}
+        onNavigate={(page) => {
+          if (menu.includes(page)) setActive(page);
+        }}
+      />
+    );
+  } else if (
+    (active === "Library" &&
+      ["Institution Admin", "Student"].includes(user.role)) ||
+    (active === "Leave" && ["Teacher", "HR"].includes(user.role))
+  ) {
+    content = <Operations key={active} user={user} title={active} />;
+  } else if (
+    ["Fees", "Fees & Payments", "Payments", "Receipts"].includes(active) &&
+    ["Institution Admin", "Accounts", "Student", "Parent / Guardian"].includes(
+      user.role,
+    )
+  ) {
+    content = (
+      <>
+        <Finance key={active} user={user} title={active} />
+        {["Institution Admin", "Accounts"].includes(user.role) && (
+          <FinanceLedger key={active + "ledger"} user={user} title={active} />
+        )}
+      </>
+    );
+  } else if (
+    user.role === "Accounts" &&
+    ["Concessions", "Refunds", "Reconciliation", "Finance Reports"].includes(
+      active,
+    )
+  ) {
+    content = <FinanceLedger key={active} user={user} title={active} />;
+  } else if (
+    [
+      "Timetable",
+      "Homework",
+      "Assignments",
+      "Exams",
+      "Exams & Results",
+    ].includes(active) &&
+    ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
+      user.role,
+    )
+  ) {
+    content = (
+      <>
+        <AcademicItems key={active} user={user} title={active} />
+        {["Exams", "Exams & Results"].includes(active) &&
+          ["Teacher", "Institution Admin"].includes(user.role) && (
+            <RoleWorkflows
+              key={active + "-online"}
+              title="Online Exams"
+              user={user}
+            />
+          )}
+      </>
+    );
+  } else if (
+    (active === "Attendance" &&
+      ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
+        user.role,
+      )) ||
+    (user.role === "Institution Admin" && active === "Academics") ||
+    (user.role === "Teacher" && ["My Classes", "My Students"].includes(active))
+  ) {
+    content = (
+      <>
+        <Academic key={active} user={user} title={active} />
+        {user.role === "Institution Admin" && active === "Academics" && (
+          <>
+            <AcademicWorkflows user={user} mode="masters" />
+            <AcademicWorkflows user={user} mode="leave" />
+          </>
+        )}
+      </>
+    );
+  } else if (user.role === "Institution Admin" && active === "Users & Roles") {
+    content = (
+      <>
+        <AccountAdmin user={user} />
+        <AccessControl />
+      </>
+    );
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
     content = <ParentTracking />;
   } else if (active === "Identity & Documents") {
@@ -167,116 +563,197 @@ export default function Shell({ user, onLogout }) {
     );
   } else if (user.role === "Campus Admin" && active === "Live Safety Map") {
     content = <LiveSafetyMap />;
-  } else if (user.role === "Student" && active === "Leave Request") {
-    content = <StudentLeave ui={ui} />;
   } else if (user.role === "Student" && active === "My Safety") {
     content = <StudentSafety />;
   } else if (
     (user.role === "Auditor" && active === "Audit Trail") ||
     (user.role === "Institution Admin" && active === "Audit")
   ) {
-    content = <Audit />;
+    content = (
+      <>
+        <Audit />
+        {user.role === "Institution Admin" && (
+          <ComplianceWorkspace user={user} title="Audit" />
+        )}
+      </>
+    );
+  } else if (
+    user.role === "Campus Admin" &&
+    [
+      "Inventory",
+      "Assets",
+      "Visitors",
+      "Events",
+      "Grievance",
+      "Hostel",
+      "Health",
+      "Online Exams",
+      "Learning Materials",
+      "Reports",
+    ].includes(active)
+  ) {
+    content = (
+      <RoleWorkflows
+        key={active}
+        title={
+          ["Inventory", "Assets"].includes(active)
+            ? "Inventory & Assets"
+            : active
+        }
+        user={user}
+      />
+    );
+  } else if (
+    [
+      "My Profile",
+      "Online Exams",
+      "Learning Materials",
+      "Learning / LMS",
+      "Teacher Notes",
+      "Communication",
+      "Messages",
+      "Parent-Teacher Meetings",
+      "Notifications",
+      "Events",
+      "Grievance",
+      "Transport",
+      "Hostel",
+      "Inventory & Assets",
+      "Visitors",
+      "Health",
+      "Reports",
+    ].includes(active) &&
+    ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
+      user.role,
+    )
+  ) {
+    content = <RoleWorkflows key={active} title={active} user={user} />;
   } else {
-    content = <RoleModule title={active} user={user} />;
+    content = <RoleModule key={active} title={active} user={user} />;
   }
 
   const initials = user.name
-    ? user.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()
+    ? user.name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase()
     : "GA";
 
   return (
-    <div className={college ? `shell college-web ${dark ? "college-dark" : ""} ${collapsed ? "college-collapsed" : ""}` : "shell"}>
-      {college && <style>{`
-        .college-web { --c-bg:#f7f7fc; --c-surface:#fff; --c-side:#fff; --c-text:#0f172a; --c-muted:#64748b; --c-border:#e2e8f0; --c-accent:#6c5ce7; --c-soft:#efedff; --brand-primary:#6c5ce7; --focus-ring:#6c5ce7; background:var(--c-bg);color:var(--c-text);font:15px/1.5 Inter,"Noto Sans Telugu",system-ui,sans-serif;grid-template-columns:256px minmax(0,1fr);min-height:100dvh; }
-        .college-web.college-dark { color-scheme:dark;--c-bg:#0f0f1a;--c-side:#151525;--c-surface:#1c1c2e;--c-text:#f5f5ff;--c-muted:#a5a5bd;--c-border:#303047;--c-accent:#8b7cf6;--c-soft:#30284f;--focus-ring:#8b7cf6; }
-        .college-web .sidebar {background:var(--c-side);color:var(--c-text);border-right:1px solid var(--c-border);padding:20px 14px;height:100dvh}
-        .college-web .institution {background:var(--c-soft);border:1px solid var(--c-border);overflow-wrap:anywhere}
-        .college-web .institution small,.college-web .side-brand small {color:var(--c-muted)}
-        .college-web .mini-mark,.college-web .avatar {background:#6c5ce7;color:white;flex-shrink:0}
-        .college-web .menu button {color:var(--c-text);font-weight:550;display:flex;align-items:center;gap:10px;min-height:44px}
-        .college-web .menu button:hover {background:var(--c-soft)}
-        .college-web .menu button.active {background:var(--c-soft);color:var(--c-text);box-shadow:inset 3px 0 var(--c-accent);border-radius:9px;font-weight:700}
-        .college-web .topbar {background:var(--c-surface);color:var(--c-text);border-color:var(--c-border);height:auto;min-height:72px;padding:12px 24px;gap:12px;flex-wrap:wrap}
-        .college-web .topuser {flex-wrap:wrap;min-width:0}
-        .college-web .college-tools {display:flex;align-items:center;gap:8px;flex:1;min-width:0}
-        .college-web .college-search {display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:var(--c-bg);border:1px solid var(--c-border);border-radius:10px;padding:8px 12px}
-        .college-web .college-search input {min-width:0;width:100%;background:transparent;color:var(--c-text);border:0}
-        .college-web .college-icon {display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;border:1px solid var(--c-border);border-radius:10px;background:var(--c-surface);color:var(--c-text)}
-        .college-web .content {color:var(--c-text);padding:24px;min-width:0}
-        .college-web .college-breadcrumb {display:flex;gap:8px;align-items:center;color:var(--c-muted);font-size:13px;margin-bottom:16px;flex-wrap:wrap}
-        .college-web .page-title h1 {font-size:28px;letter-spacing:-.035em;font-weight:750}
-        .college-web .panel,.college-web .kpi,.college-web .child-card {background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border);border-radius:16px;box-shadow:0 4px 16px #00000008;min-width:0}
-        .college-web .cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
-        .college-web .kpi {padding:20px;overflow-wrap:anywhere}
-        .college-web .kpi strong {font-size:30px;color:var(--c-text)}
-        .college-web .kpi small,.college-web .kpi span,.college-web .page-title p,.college-web .child-card small,.college-web .empty-cell {color:var(--c-muted)}
-        .college-web .school-dashboard-header {background:linear-gradient(120deg,#5140c5,#2456ad);color:#fff;padding:24px;border-radius:16px}
-        .college-web .school-dashboard-header p {color:#fff}
-        .college-web .school-dashboard-shortcuts {margin-top:20px}
-        .college-web .school-dashboard-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
-        .college-web .actions button,.college-web .school-dashboard-kpi button {background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-border);border-radius:10px;padding:12px;min-height:44px}
-        .college-web .primary,.college-web .purple {background:#6c5ce7;color:#fff;border-radius:9px}
-        .college-web .secondary,.college-web .content button:not([class]) {background:var(--c-surface);color:var(--c-text);border-color:var(--c-border);border-radius:9px}
-        .college-web .text-btn {color:var(--c-accent)}
-        .college-web :where(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=color]) {color:var(--c-text);background:var(--c-surface);border-color:var(--c-border)}
-        .college-web .content .panel :where(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea) {background:var(--c-surface);color:var(--c-text);border-color:var(--c-border);border-radius:9px}
-        .college-web th,.college-web td {border-color:var(--c-border);color:var(--c-text)}
-        .college-web th {background:var(--c-bg);color:var(--c-muted)}
-        .college-web .table-scroll {max-width:100%;overflow-x:auto}
-        .college-web .child-card b {color:var(--c-text)}
-        .college-web .child-card-active {background:var(--c-soft);border-color:var(--c-accent)}
-        .college-web .content table[data-cards] tr {background:var(--c-surface);border-color:var(--c-border)}
-        .college-web .content table[data-cards] td::before {color:var(--c-muted)}
-        .college-web .content :where(button,a,input,select,textarea):focus-visible {outline:3px solid var(--focus-ring);outline-offset:2px}
-        .college-web .college-search-results {position:absolute;top:100%;left:12px;right:12px;max-height:45vh;overflow:auto;background:var(--c-surface);border:1px solid var(--c-border);border-radius:12px;padding:8px;box-shadow:0 12px 32px #0002;z-index:32}
-        .college-web .college-search-results button {display:block;width:100%;text-align:left;padding:12px;border-radius:8px;color:var(--c-text)}
-        .college-web .college-search-results button:hover {background:var(--c-soft)}
-        @media(min-width:901px){.college-web.college-collapsed{grid-template-columns:76px minmax(0,1fr)}.college-collapsed .sidebar .institution,.college-collapsed .side-brand>div:last-child,.college-collapsed .menu button span{display:none}.college-collapsed .menu button{justify-content:center}}
-        @media(max-width:900px){.college-web{display:flex;flex-direction:column}.college-web .main{display:contents}.college-web .sidebar{display:none;order:-1;height:auto;max-height:55dvh;position:sticky;top:0;z-index:21}.college-web .sidebar.mobile-menu-open{display:block}.college-web .topbar{order:-2;padding:10px 12px;position:relative}.college-web .college-tools{flex-basis:100%}.college-web .topuser{flex:1;justify-content:flex-start}.college-web .topuser .text-btn,.college-web .language-choice{display:block}.college-web .network-status{position:static;transform:none;max-width:100%}.college-web .content{padding:16px}.college-web .page-title h1{font-size:26px}.college-web .school-dashboard-header{padding:18px}}
-        @media(max-width:480px){.college-web .cards,.college-web .dashboard-grid,.college-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.college-web .page-title{flex-wrap:wrap}.college-web .topuser{font-size:12px}.college-web .content{padding:12px}}
-      `}</style>}
-      <aside className={college && mobileMenu ? "sidebar mobile-menu-open" : "sidebar"}>
+    <div className="shell">
+      <aside
+        id="academy-navigation"
+        className={`sidebar ${mobileMenu ? "mobile-menu-open" : ""}`}
+      >
         <div className="side-brand">
-          <div className="mini-mark">G</div>
+          {branding?.logo_data_url ? (
+            <img className="brand-logo" src={branding.logo_data_url} alt="" />
+          ) : (
+            <div className="mini-mark" aria-hidden="true">
+              {(branding?.display_name || "G")[0].toUpperCase()}
+            </div>
+          )}
           <div>
-            <b>GAINT</b>
-            <small>ACADEMY</small>
+            <b>{branding?.configured ? branding.display_name : "GAINT"}</b>
+            <small>
+              {branding?.configured ? branding.tagline || "ACADEMY" : "ACADEMY"}
+            </small>
           </div>
         </div>
 
         <div className="institution">
-          <b>{college ? (user.institution?.name || t("College Edition")) : "GAINT Demo University"}</b>
-          <small>{college ? t("College workspace") : "Academic Year 2026-27"}</small>
+          <b>{institution?.name || "GAINT Academy"}</b>
+          <small>
+            {t(institution?.kind || "Institution")}{" "}
+            {institution?.academic_year || ""}
+          </small>
+          {scopes.length > 1 && (
+            <label className="scope-switch">
+              <span>{t("Institution / campus")}</span>
+              <select
+                disabled={switching}
+                value={`${user.tenant_id}:${user.campus_id}`}
+                onChange={(e) => {
+                  const [t, c] = e.target.value.split(":");
+                  switchScope(t, c);
+                }}
+              >
+                {scopes.map((s) => (
+                  <option key={scopeKey(s)} value={scopeKey(s)}>
+                    {s.institution} — {s.campus} ({t(s.role)})
+                    {s.status !== "Active" ? " · onboarding" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {scopeError && (
+            <small role="alert" className="scope-error">
+              {scopeError}
+            </small>
+          )}
         </div>
 
-        {menuError && <div className="sidebar-error">{menuError}</div>}
-
-        <div className="menu">
-          {menu.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={active === item ? "active" : ""}
-              onClick={() => college ? navigate(item) : setActive(item)}
-              aria-current={college && active === item ? "page" : undefined}
-              aria-label={college ? t(displayMenuLabel(item, ui)) : undefined}
-              title={college ? t(displayMenuLabel(item, ui)) : undefined}
-            >
-              {college ? <>{item === "Dashboard" ? <Home size={19}/> : <LayoutGrid size={19}/>}<span>{t(displayMenuLabel(item, ui))}</span></> : item}
+        {menuError && (
+          <div className="sidebar-error" role="alert">
+            {menuError}
+            <button onClick={() => setRevision((v) => v + 1)}>
+              {t("Retry")}
             </button>
-          ))}
-        </div>
+          </div>
+        )}
+        <label className="nav-search">
+          <Search size={16} />
+          <input
+            aria-label={t("Filter modules")}
+            placeholder={t("search")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+
+        <nav className="menu" aria-label="Role navigation">
+          {menu
+            .filter((item) =>
+              [item, t(item)].some((label) =>
+                label.toLowerCase().includes(query.toLowerCase()),
+              ),
+            )
+            .map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={active === item ? "active" : ""}
+                aria-current={active === item ? "page" : undefined}
+                onClick={() => {
+                  setActive(item);
+                  setMobileMenu(false);
+                }}
+              >
+                {t(item)}
+              </button>
+            ))}
+        </nav>
       </aside>
 
       <div className="main">
         <header className="topbar">
-          {college ? <div className="college-tools">
-            <button className="college-icon" type="button" aria-label={t("Toggle navigation")} onClick={() => { if (window.matchMedia("(max-width:900px)").matches) setMobileMenu(v=>!v); else setCollapsed(v=>!v); }}><Menu size={20}/></button>
-            <label className="college-search"><Search size={18}/><input aria-label={t("Search modules")} placeholder={t("Search modules")} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")setQuery("");}}/></label>
-            {notification && <button className="college-icon" type="button" aria-label={t(notification)} onClick={()=>navigate(notification)}><Bell size={20}/></button>}
-            <button className="college-icon" type="button" aria-label={t("Dark mode")} aria-pressed={dark} onClick={()=>setDark(v=>!v)}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
-            {query.trim() && <div className="college-search-results">{menu.filter(item=>t(displayMenuLabel(item,ui)).toLowerCase().includes(query.trim().toLowerCase())).map(item=><button key={item} onClick={()=>navigate(item)}>{t(displayMenuLabel(item,ui))}</button>)}{!menu.some(item=>t(displayMenuLabel(item,ui)).toLowerCase().includes(query.trim().toLowerCase())) && <p>{t("No matching modules")}</p>}</div>}
-          </div> : <input placeholder="Search students, classes, reports..." />}
+          <button
+            type="button"
+            className="mobile-nav-toggle"
+            aria-label={t(mobileMenu ? "Close navigation" : "Open navigation")}
+            aria-expanded={mobileMenu}
+            aria-controls="academy-navigation"
+            onClick={() => setMobileMenu((v) => !v)}
+          >
+            {mobileMenu ? <X size={22} /> : <Menu size={22} />}
+          </button>
+          <div className="workspace-heading">
+            <b>GAINT Academy</b>
+            <small>{t(active)}</small>
+          </div>
           <div className="topuser">
             <button
               type="button"
@@ -325,15 +802,69 @@ export default function Shell({ user, onLogout }) {
             <div className="avatar">{initials}</div>
             <div>
               <b>{user.name}</b>
-              <small>{user.role}</small>
+              <small>{t(user.role)}</small>
             </div>
+            {onDeleteAccount && <button type="button" className="text-btn" onClick={onDeleteAccount}>Request account deletion</button>}
             <button type="button" className="text-btn" onClick={onLogout}>
-              Logout
+              {t("logout")}
             </button>
           </div>
         </header>
 
-        <main className="content">{college && <nav className="college-breadcrumb" aria-label={t("Breadcrumb")}><button onClick={()=>navigate("Dashboard")}>{t("Dashboard")}</button>{active !== "Dashboard" && <span>/ {t(displayMenuLabel(active,ui))}</span>}</nav>}{content}</main>
+        <main
+          className="content"
+          ref={contentRef}
+          id="main-content"
+          tabIndex={-1}
+          aria-label={active}
+        >
+          {active !== "Dashboard" && (
+            <button
+              type="button"
+              className="mobile-back"
+              onClick={() => {
+                setActive("Dashboard");
+                setMobileMenu(false);
+              }}
+            >
+              <ArrowLeft size={18} /> {t("Dashboard")}
+            </button>
+          )}
+          <Suspense
+            fallback={
+              <div className="center" role="status">
+                {t("Loading module...")}
+              </div>
+            }
+          >
+            <React.Fragment key={`${user.tenant_id}:${user.campus_id}:${user.id}:${user.role}:${active}`}>{content}</React.Fragment>
+          </Suspense>
+          {active === "Dashboard" && <Notices user={user} />}
+          {active === "Dashboard" && <NativeTools />}
+        </main>
+        <nav className="mobile-tabbar" aria-label="Mobile shortcuts">
+          <button
+            aria-current={active === "Dashboard" ? "page" : undefined}
+            onClick={() => {
+              setActive("Dashboard");
+              setMobileMenu(false);
+            }}
+          >
+            <Home size={20} />
+            {t("home")}
+          </button>
+          <button
+            aria-expanded={mobileMenu}
+            onClick={() => setMobileMenu((v) => !v)}
+          >
+            <LayoutGrid size={20} />
+            {t("modules")}
+          </button>
+          <button onClick={onLogout}>
+            <LogOut size={20} />
+            {t("logout")}
+          </button>
+        </nav>
       </div>
     </div>
   );
