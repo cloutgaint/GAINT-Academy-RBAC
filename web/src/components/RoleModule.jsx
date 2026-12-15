@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { t } from "../i18n.js";
+import { resolveInstitutionType } from "../institutionUI.js";
+import { Search, Database, ChevronLeft, ChevronRight, Plus, Pencil } from "lucide-react";
 
 const DEMO = {
   Attendance: [
