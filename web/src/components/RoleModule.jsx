@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { resolveInstitutionType } from "../institutionUI.js";
+import { t } from "../i18n.js";
+import { Search, Database, ChevronLeft, ChevronRight, Plus, Pencil } from "lucide-react";
 
 const DEMO = {
   Attendance: [
@@ -63,6 +66,7 @@ function csvEscape(value) {
 }
 
 export default function RoleModule({ title, user }) {
+  const college = resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.();
   const [access, setAccess] = useState(null);
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState({
@@ -111,7 +115,7 @@ export default function RoleModule({ title, user }) {
     const perms = new Set(accessData?.permissions || []);
     const mutatingPage = perms.has("create") || perms.has("update") || perms.has("delete");
 
-    if (!mutatingPage && DEMO[title]) {
+    if (!college && !mutatingPage && DEMO[title]) {
       setRows(demoRows(title));
       return;
     }
@@ -135,7 +139,7 @@ export default function RoleModule({ title, user }) {
         `/api/v1/module-access/${encodeURIComponent(title)}`
       );
       setAccess(accessResponse.data);
-      await fetchRows();
+      await fetchRows(accessResponse.data);
     } catch (err) {
       setError(
         err?.response?.data?.detail ||
@@ -320,7 +324,36 @@ export default function RoleModule({ title, user }) {
   if (!access) return <div>{t("Loading module...")}</div>;
 
   return (
-    <div>
+    <div className={college ? "college-records" : undefined}>
+      {college && <style>{`
+        .college-web .college-records{display:grid;gap:18px}
+        .college-web .college-records .page-title{margin:0;align-items:flex-start}
+        .college-web .college-records .panel{padding:0;overflow:hidden}
+        .college-web .college-records .record-form{display:grid;gap:14px;padding:20px;background:var(--c-bg);border-bottom:1px solid var(--c-border);margin:0}
+        .college-web .college-records .inline-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:0}
+        .college-web .college-records .inline-form input,.college-web .college-records .inline-form select{width:100%;min-width:0;min-height:44px}
+        .college-web .college-records .record-form textarea{width:100%;resize:vertical}
+        .college-web .college-records .record-form-heading{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;margin:0}
+        .college-web .college-records .record-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;flex-wrap:wrap}
+        .college-web .college-records .record-toolbar h2{font-size:18px;font-weight:700;margin:0}
+        .college-web .college-records .record-toolbar small{color:var(--c-muted)}
+        .college-web .college-records .record-search{display:flex;align-items:center;gap:8px;border:1px solid var(--c-border);border-radius:10px;padding:0 12px;flex:0 1 320px;min-width:0;color:var(--c-muted)}
+        .college-web .college-records .record-search input{width:100%;min-width:0;border:0;background:transparent;min-height:44px}
+        .college-web .college-records th,.college-web .college-records td{padding:14px 18px;font-size:14px}
+        .college-web .college-records tbody tr:hover{background:var(--c-bg)}
+        .college-web .college-records td:first-child{font-weight:600}
+        .college-web .college-records .record-status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;background:var(--c-soft);color:var(--c-text);font-size:12px;font-weight:650}
+        .college-web .college-records .record-status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c-accent)}
+        .college-web .college-records .record-status[data-tone=good]:before{background:#16a34a}
+        .college-web .college-records .record-status[data-tone=warn]:before{background:#d97706}
+        .college-web .college-records .record-status[data-tone=bad]:before{background:#dc2626}
+        .college-web .college-records .record-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px;border-top:1px solid var(--c-border);flex-wrap:wrap}
+        .college-web .college-records .record-pagination button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+        .college-web .college-records .record-empty{display:grid;justify-items:center;gap:8px;padding:32px 12px;color:var(--c-muted)}
+        .college-web .college-records .readonly-note,.college-web .college-records .error,.college-web .college-records .success-message{margin:12px 20px}
+        .college-web .college-records .readonly-note{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
+        @media(max-width:600px){.college-web .college-records .record-toolbar,.college-web .college-records .record-form{padding:14px}.college-web .college-records .record-search{flex-basis:100%}.college-web .college-records .table-scroll{overflow-x:auto}.college-web .college-records table{min-width:540px}.college-web .college-records .record-pagination{padding:10px 14px}}
+      `}</style>}
       <div className="page-title">
         <div>
           <h1>{t(title)}</h1>
@@ -397,6 +430,7 @@ export default function RoleModule({ title, user }) {
       <section className="panel">
         {(canCreate || (canUpdate && editingId !== null)) ? (
           <div className="record-form">
+            {college && <h2 className="record-form-heading">{editingId !== null ? <Pencil size={18}/> : <Plus size={18}/>} {t(editingId !== null ? "Edit record" : "Add record")}</h2>}
             <div className="inline-form">
               <input
                 type="text"
@@ -463,8 +497,8 @@ export default function RoleModule({ title, user }) {
         {error && <div className="error">{error}</div>}
         {success && <div className="success-message">{success}</div>}
 
-        <label>{t("Search records")} <input aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>
-        <div className="page-actions"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>
+        {college ? <div className="record-toolbar"><div><h2>{t("Records")}</h2><small>{rows.length} {t("records on this page")}</small></div><label className="record-search"><Search size={18} aria-hidden="true"/><input placeholder={t("Search records")} aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label></div> : <label>{t("Search records")} <input aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>}
+        {!college && <div className="page-actions"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>}
         {loading ? (
           <div className="readonly-note">{t("Loading records...")}</div>
         ) : (
@@ -486,7 +520,7 @@ export default function RoleModule({ title, user }) {
                       colSpan={canUpdate || canDelete ? 5 : 4}
                       className="empty-cell"
                     >
-                      {t("No records available.")}
+                      {college ? <div className="record-empty"><Database size={32} aria-hidden="true"/><strong>{t("No records available.")}</strong></div> : t("No records available.")}
                     </td>
                   </tr>
                 ) : (
@@ -495,7 +529,7 @@ export default function RoleModule({ title, user }) {
                       <td>{record.name}</td>
                       <td>{record.code || "—"}</td>
                       <td>{record.category || "—"}</td>
-                      <td>{record.status || "—"}</td>
+                      <td>{college ? <span className="record-status" data-tone={/^(active|approved|completed|paid|present|success)$/i.test(record.status)?"good":/^(pending|in review)$/i.test(record.status)?"warn":/^(inactive|absent|failed|rejected)$/i.test(record.status)?"bad":"neutral"}>{record.status || "—"}</span> : record.status || "—"}</td>
                       {(canUpdate || canDelete) && (
                         <td>
                           {canUpdate && !record.isDemo && (
@@ -525,6 +559,7 @@ export default function RoleModule({ title, user }) {
             </table>
           </div>
         )}
+        {college && <div className="record-pagination"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}><ChevronLeft size={16}/>{t("Previous")}</button><span>{t("Page {{number}}", {number:page+1})}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}<ChevronRight size={16}/></button></div>}
       </section>
     </div>
   );
