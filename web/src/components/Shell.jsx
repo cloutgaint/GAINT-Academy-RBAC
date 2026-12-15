@@ -698,6 +698,23 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .nav-search{display:flex;align-items:center;padding:8px;gap:8px}
 .college-web .nav-search input{min-width:0;width:100%;border:0;background:transparent}
 @media(min-width:768px){.college-web .topuser{display:flex;flex-wrap:wrap;justify-content:flex-end}.college-web .workspace-heading{flex-shrink:0}}
+.college-web .college-module-content{min-width:0;display:flex;flex-direction:column;gap:16px}
+.college-web .college-module-content>.panel{min-width:0;padding:clamp(14px,2vw,24px);margin:0}
+.college-web .college-module-content .panel h1{font-size:clamp(22px,2.4vw,28px);line-height:1.25;letter-spacing:-.025em}
+.college-web .college-module-content .panel h2{font-size:20px;line-height:1.35}
+.college-web .college-module-content .panel h3{font-size:17px;line-height:1.4}
+.college-web .college-module-content .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;align-items:end;min-width:0}
+.college-web .college-module-content .record-form>label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.college-web .college-module-content .record-form>label:has(input[type=checkbox]),.college-web .college-module-content .record-form>label:has(input[type=radio]){flex-direction:row;align-items:center}
+.college-web .college-module-content .record-form>fieldset,.college-web .college-module-content .record-form>section,.college-web .college-module-content .record-form>p{grid-column:1/-1;min-width:0}
+.college-web .college-module-content .record-form input:not([type=radio]):not([type=checkbox]),.college-web .college-module-content .record-form select,.college-web .college-module-content .record-form textarea{min-width:0;width:100%;max-width:100%;min-height:44px;border-radius:9px}
+.college-web .college-module-content .record-form button{min-height:44px;border-radius:9px;white-space:normal}
+.college-web .college-module-content .table-scroll{max-width:100%;overflow:auto;border:1px solid var(--c-border);border-radius:12px}
+.college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:10px 12px;vertical-align:top;overflow-wrap:anywhere}
+.college-web .college-module-content .table-scroll td button{margin:3px;white-space:normal}
+.college-web .college-module-content .table-scroll>p{padding:12px;margin:0;color:var(--c-muted)}
+.college-web .college-module-content .panel [role=alert]{overflow-wrap:anywhere}
+@media(max-width:600px){.college-web .college-module-content{gap:12px}.college-web .college-module-content .record-form{grid-template-columns:minmax(0,1fr)}.college-web .college-module-content .panel{min-width:0}.college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:8px 10px}}
 .college-web :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px}
 `}</style>}
       <aside
@@ -870,7 +887,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         </header>
 
         <main
-          className="content"
+          className={`content${collegeWeb && active !== "Dashboard" ? " college-module-content" : ""}`}
           ref={contentRef}
           id="main-content"
           tabIndex={-1}
