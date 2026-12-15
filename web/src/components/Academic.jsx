@@ -127,7 +127,8 @@ export default function Academic({ user, title }) {
     }
   }
   return (
-    <section className="panel">
+    <section className="panel academic-group-workspace">
+      <style>{` .college-web .academic-group-workspace{display:grid;gap:16px;padding:clamp(16px,2vw,24px)} .college-web .academic-group-workspace h1{font-size:26px;font-weight:700;margin:0} .college-web .academic-group-workspace .academic-group-picker{display:grid;gap:8px;max-width:440px;width:100%;font-weight:600} .college-web .academic-group-picker select{min-height:44px;width:100%;border-radius:9px} .college-web .academic-group-workspace>p[role=status]:empty{display:none} .academic-group-hint{display:none} .college-web .academic-group-hint{display:block;background:var(--c-bg);border:1px dashed var(--c-border);border-radius:12px;padding:16px;color:var(--c-muted);margin:0} .college-web .academic-group-workspace .plain-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;padding:0;list-style:none} .college-web .academic-group-workspace .plain-list li{padding:12px;border:1px solid var(--c-border);border-radius:10px;background:var(--c-bg)} @media(max-width:600px){.college-web .academic-group-workspace h1{font-size:22px}} `}</style>
       <h1>{t(title)}</h1>
       <p role="status">{t(msg)}</p>
       {admin && title === "Academics" && (
@@ -156,7 +157,7 @@ export default function Academic({ user, title }) {
           <button disabled={busy}>{t("Create academic group")}</button>
         </form>
       )}
-      <label>
+      <label className="academic-group-picker">
         {t("Academic group")}
         <select value={gid} onChange={(e) => setGid(e.target.value)}>
           <option value="">{t("Select group")}</option>
@@ -167,6 +168,7 @@ export default function Academic({ user, title }) {
           ))}
         </select>
       </label>
+      {!gid && ["My Classes","My Students"].includes(title) && <p className="academic-group-hint">{t("Select an academic group to view enrolled students.")}</p>}
       {gid && admin && title === "Academics" && (
         <form
           onSubmit={(e) => {
