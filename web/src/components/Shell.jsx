@@ -720,7 +720,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .side-brand>div:last-child,.college-web .institution{min-width:0;overflow-wrap:anywhere}
 .college-web .scope-switch{display:grid;gap:6px;min-width:0}
 .college-web .scope-switch select{width:100%;min-width:0}
-.college-web .nav-search svg{flex-shrink:0;color:var(--c-muted)}
+.college-web .college-search-clear{display:grid;place-items:center;flex:0 0 32px;min-height:32px;padding:0;background:transparent;color:var(--c-text);border:0;border-radius:6px}.college-web .college-search-count{font-size:12px;color:var(--c-muted);padding:4px 12px;margin:0}.college-web .panel :is(input,select,textarea){max-width:100%;min-width:0}.college-web .panel :is(h1,h2,h3,td,label){overflow-wrap:anywhere}.college-web .panel :is(button,a):focus-visible,.college-web .nav-search:focus-within{outline:2px solid var(--c-accent);outline-offset:2px}.college-web.college-dark .panel :is(p,legend){color:var(--c-text)}.college-web.college-dark .panel :is(input,textarea)::placeholder{opacity:1;color:var(--c-muted)}@media(max-width:768px){.college-web .college-module-content .panel{min-width:0;max-width:100%}.college-web .college-module-content .table-scroll{overscroll-behavior-inline:contain}.college-web .college-search-clear{min-height:44px;flex-basis:44px}} .college-web .nav-search svg{flex-shrink:0;color:var(--c-muted)}
 .college-web .menu{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-border) transparent}
 .college-web .menu button{width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
 .college-web .menu-empty{padding:12px;color:var(--c-muted);font-size:13px}
@@ -797,22 +797,25 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             </button>
           </div>
         )}
-        <label className="nav-search">
+        <div className="nav-search">
           <Search size={16} />
           <input
             aria-label={t("Filter modules")}
             placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={e=>{if(!collegeWeb)return;if(e.key==="Escape"){setQuery("");return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
           />
-        </label>
+          {collegeWeb&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
+        </div>
 
         <nav className="menu" aria-label="Role navigation">
-          {collegeWeb && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(query.toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
+          {collegeWeb&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
+          {collegeWeb && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes((collegeWeb?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
           {menu
             .filter((item) =>
               [item, t(item)].some((label) =>
-                label.toLowerCase().includes(query.toLowerCase()),
+                label.toLowerCase().includes((collegeWeb?query.trim():query).toLowerCase()),
               ),
             )
             .map((item) => (
@@ -823,6 +826,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 aria-current={active === item ? "page" : undefined}
                 onClick={() => {
                   setActive(item);
+                  if(collegeWeb)setQuery("");
                   setMobileMenu(false);
                 }}
               >
