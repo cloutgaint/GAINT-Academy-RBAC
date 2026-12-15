@@ -10,6 +10,8 @@ import {
   LayoutGrid,
   LogOut,
   Search,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
@@ -666,6 +668,29 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web input:not([type=checkbox]):not([type=radio]),.college-web select,.college-web textarea{background:var(--c-surface);color:var(--c-text);border-color:var(--c-border)}
 .college-web th,.college-web td{color:var(--c-text);border-color:var(--c-border)}.college-web th{background:var(--c-bg)}
 .college-web .college-theme-toggle{border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text);border-radius:9px;padding:10px;min-height:44px}
+.college-web .college-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.college-web .mobile-tabbar{background:var(--c-surface);border-color:var(--c-border)}
+.college-web .mobile-tabbar button{color:var(--c-text)}
+.college-web .mobile-tabbar button[aria-current=page]{background:var(--c-soft);color:var(--c-accent)}
+@media(max-width:767px){
+.college-web .topbar{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px 12px;align-items:center;height:auto;min-height:0}
+.college-web .workspace-heading{min-width:0;display:flex;flex-direction:column;gap:2px}
+.college-web .workspace-heading b,.college-web .workspace-heading small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}
+.college-web .topuser{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;width:100%;min-width:0}
+.college-web .topuser .avatar{order:-2;flex:0 0 32px;width:32px;height:32px;background:var(--c-soft);color:var(--c-text)}
+.college-web .workspace-profile{order:-1;flex:1 1 100px;min-width:0}
+.college-web .workspace-profile b,.college-web .workspace-profile small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.college-web .college-theme-toggle{width:44px;height:44px;padding:0;flex-shrink:0}
+.college-web .college-theme-toggle span{display:none}
+.college-web .topuser .network-status{position:static;min-height:32px;white-space:normal;max-width:100%;margin:0}
+.college-web .college-dashboard .college-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.college-web .college-dashboard .college-action-grid button{min-height:64px;padding:8px;gap:6px;font-size:12px;line-height:1.35}
+.college-web .college-dashboard .college-action-grid button>svg:last-child{display:none}
+.college-web .college-dashboard .college-action-grid .college-metric-icon{width:28px;height:28px}
+.college-web .college-dashboard .college-action-grid .college-metric-icon svg{width:16px;height:16px}
+.college-web .college-dashboard .panel{padding:12px;min-width:0}
+.college-web .content{min-width:0}
+}
 .college-web :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px}
 `}</style>}
       <aside
@@ -780,7 +805,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             <small>{t(active)}</small>
           </div>
           <div className="topuser">
-            {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} onClick={()=>setCollegeDark(v=>!v)}>{t(collegeDark ? "Light mode" : "Dark mode")}</button>}
+            {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}<span>{t(collegeDark ? "Light mode" : "Dark mode")}</span></button>}
             <button
               type="button"
               className={`network-status ${network.online ? "online" : "offline"}`}
@@ -826,7 +851,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               </select>
             </label>
             <div className="avatar">{initials}</div>
-            <div>
+            <div className="workspace-profile">
               <b>{user.name}</b>
               <small>{t(user.role)}</small>
             </div>
