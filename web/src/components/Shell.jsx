@@ -414,7 +414,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     );
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
     content = (
-      <Academic
+      <Academic collegeWeb={collegeWeb}
         key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
         user={user}
         title={active}
@@ -447,7 +447,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     active === "Results" &&
     ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
   ) {
-    content = <AcademicResults />;
+    content = <AcademicResults collegeWeb={collegeWeb} />;
   } else if (["Communication", "Messages", "Notifications"].includes(active)) {
     content = (
       <>
@@ -461,7 +461,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           "Student",
           "Parent / Guardian",
         ].includes(user.role) && (
-          <RoleWorkflows
+          <RoleWorkflows collegeWeb={collegeWeb}
             key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
             title={active}
             user={user}
@@ -519,10 +519,10 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <AcademicItems key={active} user={user} title={active} />
+        <AcademicItems collegeWeb={collegeWeb} key={active} user={user} title={active} />
         {["Exams", "Exams & Results"].includes(active) &&
           ["Teacher", "Institution Admin"].includes(user.role) && (
-            <RoleWorkflows
+            <RoleWorkflows collegeWeb={collegeWeb}
               key={active + "-online"}
               title="Online Exams"
               user={user}
@@ -540,7 +540,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <Academic key={active} user={user} title={active} />
+        <Academic collegeWeb={collegeWeb} key={active} user={user} title={active} />
         {user.role === "Institution Admin" && active === "Academics" && (
           <>
             <AcademicWorkflows user={user} mode="masters" />
@@ -601,7 +601,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     ].includes(active)
   ) {
     content = (
-      <RoleWorkflows
+      <RoleWorkflows collegeWeb={collegeWeb}
         key={active}
         title={
           ["Inventory", "Assets"].includes(active)
@@ -635,7 +635,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       user.role,
     )
   ) {
-    content = <RoleWorkflows key={active} title={active} user={user} />;
+    content = <RoleWorkflows collegeWeb={collegeWeb} key={active} title={active} user={user} />;
   } else {
     content = <RoleModule key={active} title={active} user={collegeWeb ? {...user,institution_type:"COLLEGE",institution:{...user.institution,institution_type:"COLLEGE"}} : user} />;
   }
