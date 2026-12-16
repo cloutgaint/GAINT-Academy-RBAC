@@ -779,8 +779,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .weekly-period{overflow-wrap:anywhere;border-radius:8px}
 @media(max-width:600px){.school-web .academic-group-picker{align-items:stretch;flex-direction:column}.school-web .academic-group-picker select{width:100%}.school-web .college-table-pagination{justify-content:flex-start}.school-web :is(.academic-workspace,.college-results,.college-academic-items)>h3{font-size:16px}}
 
-.school-web{--s-bg:#fff8f3;--s-surface:#fff;--s-text:#2d2d2d;--s-muted:#655b55;--s-border:#eaded5;--s-accent:#b94720;--s-soft:#fff0e5;background:var(--s-bg);color:var(--s-text);font-family:Poppins,"Noto Sans Telugu",system-ui,sans-serif}
-.school-web.school-dark{color-scheme:dark;--s-bg:#121212;--s-surface:#1e1e1e;--s-text:#f5f5f5;--s-muted:#c2b7af;--s-border:#45403d;--s-accent:#ffab85;--s-soft:#392a23}
+.school-web{--s-bg:#f4f7fc;--s-surface:#fff;--s-text:#172b46;--s-muted:#52647a;--s-border:#e2e8f0;--s-accent:#2563eb;--s-soft:#eff6ff;background:var(--s-bg);color:var(--s-text);font-family:Poppins,"Noto Sans Telugu",system-ui,sans-serif}
+.school-web.school-dark{color-scheme:dark;--s-bg:#0f172a;--s-surface:#1e293b;--s-text:#f1f5f9;--s-muted:#b6c5d8;--s-border:#334155;--s-accent:#93c5fd;--s-soft:#233653}
 .school-web :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
 .school-web :is(th,td){color:var(--s-text);border-color:var(--s-border)}
 .school-web th{background:var(--s-soft)}
@@ -807,7 +807,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .sidebar .menu{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:8px}
 .school-web .menu button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;padding:9px 12px;border-radius:9px;color:var(--s-text);text-align:left;white-space:normal;overflow-wrap:anywhere;text-transform:none;flex-shrink:0}
 .school-web .menu button svg{flex-shrink:0}
-.school-web .menu button.active,.school-web .menu button:hover{background:var(--s-soft);color:var(--s-accent);box-shadow:inset 3px 0 #ff7a45}
+.school-web .menu button.active,.school-web .menu button:hover{background:var(--s-soft);color:var(--s-accent);box-shadow:inset 3px 0 var(--s-accent)}
 .school-web .nav-search{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:42px}
 .school-web .sidebar .nav-search input{flex:1;min-width:0;width:100%;background:transparent;border:0;box-shadow:none;padding:8px 0;color:var(--s-text)}
 .school-web .nav-search:focus-within{outline:2px solid var(--s-accent)}
