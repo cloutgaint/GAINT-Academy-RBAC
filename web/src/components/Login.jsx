@@ -135,6 +135,12 @@ export default function Login({ onLogin }) {
   return (
     <main className="school-auth min-h-screen flex items-center justify-center bg-slate-50 p-4 text-black">
       {!globalThis.Capacitor?.isNativePlatform?.() && <style>{`
+        .school-auth .login-input-group { min-width:0; box-sizing:border-box; }
+        .school-auth .login-input-group:focus-within { border-color:#2563eb; outline:2px solid #2563eb; outline-offset:1px; box-shadow:none; }
+        .school-auth .login-input-group input:is(:focus,:focus-visible) { outline:none!important; box-shadow:none!important; border:0!important; }
+        .school-auth .login-input-group input { min-width:0; flex:1 1 0; }
+        .school-auth .login-input-group button { flex-shrink:0; }
+        .school-auth .login-input-group button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; border-radius:4px; }
         @media (max-width: 767px) {
           .school-auth { box-sizing:border-box; min-height:100dvh; padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px)); }
           .school-auth .school-auth-card { min-width:0; max-width:440px; }
@@ -228,7 +234,7 @@ export default function Login({ onLogin }) {
               >
                 {t("Email address")}
               </label>
-              <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
+              <div className="login-input-group flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
                 <Mail size={17} className="shrink-0 text-gray-500" />
 
                 <input
@@ -276,7 +282,7 @@ export default function Login({ onLogin }) {
               >
                 {t("Password")}
               </label>
-              <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
+              <div className="login-input-group flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
                 <LockKeyhole size={17} className="shrink-0 text-gray-500" />
                 <input
                   id="login-password"
