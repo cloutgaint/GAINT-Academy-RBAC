@@ -11,6 +11,7 @@ import {
   LogOut,
   Search,
   Moon,
+  ChevronDown,
   Sun,
 } from "lucide-react";
 import { api } from "../api";
@@ -821,6 +822,21 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .topuser .text-btn{font-size:13px;white-space:normal}
 .college-web .workspace-profile{min-width:0}
 .college-web .nav-search{display:flex;align-items:center;padding:8px;gap:8px}
+.college-web .topuser{gap:12px;align-items:center}
+.college-web .topuser .college-theme-toggle{width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center}
+.college-web .topuser .language-choice select{height:40px;border:1px solid var(--c-border);border-radius:9px;background:var(--c-surface);color:var(--c-text);padding:0 8px}
+.college-web .college-profile-menu{position:relative;min-width:0;color:var(--c-text)}
+.college-web .college-profile-menu summary{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;list-style:none;padding:4px 8px;border-radius:10px}
+.college-web .college-profile-menu summary::-webkit-details-marker{display:none}
+.college-web .college-profile-menu summary:focus-visible{outline:2px solid var(--c-accent)}
+.college-web .college-profile-label,.college-web .college-profile-identity{display:grid;gap:2px;min-width:0}
+.college-web .college-profile-label b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.college-web .college-profile-label small,.college-web .college-profile-identity small{font-size:12px;color:var(--c-muted)}
+.college-web .college-profile-popover{position:absolute;right:0;top:calc(100% + 8px);width:min(250px,80vw);padding:8px;z-index:100;background:var(--c-surface);border:1px solid var(--c-border);border-radius:12px;box-shadow:0 8px 24px #0002}
+.college-web .college-profile-identity{padding:10px;border-bottom:1px solid var(--c-border)}
+.college-web .college-profile-popover button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;background:transparent;border:0;border-radius:8px;color:var(--c-text);padding:10px;font-size:13px}
+.college-web .college-profile-popover button:hover{background:var(--c-soft)}
+@media(max-width:600px){.college-web .college-profile-label{display:none}.college-web .topuser{gap:8px}.college-web .college-profile-menu summary{padding:4px}}
 .college-web .sidebar .nav-search{box-sizing:border-box;min-height:42px;padding:0 10px;gap:8px;border:1px solid var(--c-border);border-radius:10px;align-items:center}
 .college-web .sidebar .nav-search>svg{flex:0 0 16px;color:var(--c-muted)}
 .college-web .sidebar .nav-search input{appearance:none;box-sizing:border-box;flex:1 1 0;min-width:0;width:100%;height:40px;padding:0!important;margin:0;border:0!important;border-radius:0;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--c-text);font-size:14px;line-height:normal}
@@ -1062,7 +1078,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           </div>
           <div className="topuser">
             {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
-            {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}<span>{t(collegeDark ? "Light mode" : "Dark mode")}</span></button>}
+            {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}</button>}
             {(!(collegeWeb||universityWeb) || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
               type="button"
               className={`network-status ${network.online ? "online" : "offline"}`}
@@ -1107,7 +1123,10 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 <option value="hi">हिन्दी</option>
               </select>
             </label>
-            <div className="avatar">{initials}</div>
+            {collegeWeb ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
+              <summary><div className="avatar">{initials}</div><div className="college-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></div><ChevronDown size={16} aria-hidden="true"/></summary>
+              <div className="college-profile-popover"><div className="college-profile-identity"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
+            </details> : <><div className="avatar">{initials}</div>
             <div className="workspace-profile">
               <b>{user.name}</b>
               <small>{t(user.role)}</small>
@@ -1115,7 +1134,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             {onDeleteAccount && <button type="button" className="text-btn" onClick={onDeleteAccount}>Request account deletion</button>}
             <button type="button" className={`text-btn${collegeWeb ? " college-logout" : ""}`} onClick={onLogout} aria-label={t("logout")}>
               {collegeWeb && <LogOut size={17} aria-hidden="true"/>}{t("logout")}
-            </button>
+            </button></>}
           </div>
         </header>
 
