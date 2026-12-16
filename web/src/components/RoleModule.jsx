@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { saveDownload } from "../downloads.js";
 import { t } from "../i18n.js";
@@ -84,6 +84,9 @@ export default function RoleModule({ title, user, collegeWeb }) {
   const [saving, setSaving] = useState(false);
   const [query,setQuery]=useState("");
   const [page,setPage]=useState(0);
+  const deleteDialog = useRef(null);
+  const [deleteTarget,setDeleteTarget] = useState(null);
+  useEffect(()=>{if(deleteTarget && deleteDialog.current && !deleteDialog.current.open) deleteDialog.current.showModal();},[deleteTarget]);
 
   const permissions = useMemo(
     () => new Set(access?.permissions || []),
@@ -239,7 +242,7 @@ export default function RoleModule({ title, user, collegeWeb }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function handleDelete(record) {
+  async function handleDelete(record, confirmed = false) {
     if (!canDelete || record.isDemo) {
       setError(
         record.isDemo
@@ -249,7 +252,10 @@ export default function RoleModule({ title, user, collegeWeb }) {
       return;
     }
 
-    if (!window.confirm(t('Delete "{{name}}"?', { name: record.name }))) return;
+    if (!confirmed) {
+      if (college && typeof deleteDialog.current?.showModal === "function") {setDeleteTarget(record);return;}
+      if (!window.confirm(t('Delete "{{name}}"?', { name: record.name }))) return;
+    }
 
     try {
       setError("");
@@ -326,6 +332,14 @@ export default function RoleModule({ title, user, collegeWeb }) {
 
   return (
     <div className={college ? "college-records" : undefined}>
+      {college && <dialog ref={deleteDialog} className="college-delete-dialog" aria-labelledby="college-delete-title" onClose={()=>setDeleteTarget(null)}>
+        <style>{`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`}</style>
+        <h2 id="college-delete-title">{t('Delete "{{name}}"?',{name:deleteTarget?.name || ""})}</h2>
+        <div className="college-delete-dialog-actions">
+          <button type="button" autoFocus onClick={()=>deleteDialog.current.close()}>{t("Cancel")}</button>
+          <button type="button" className="danger" onClick={()=>{const target=deleteTarget;deleteDialog.current.close();setDeleteTarget(null);if(target)handleDelete(target,true);}}>{t("Delete")}</button>
+        </div>
+      </dialog>}
       {college && <style>{`
         .college-web .college-records{display:grid;gap:18px}
         .college-web .college-records .page-title{margin:0;align-items:flex-start}
