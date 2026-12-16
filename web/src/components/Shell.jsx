@@ -1513,6 +1513,29 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-reportcards-detail{min-width:0;max-width:100%}
 @media(max-width:600px){.college-web .college-profile-label{display:block;position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.college-web .college-dashboard .college-action-grid{grid-template-columns:1fr}.college-web .academic-allocation-form>button{width:100%}.college-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination){justify-content:flex-start}.college-web .college-records .record-search{width:100%}}
 @media(max-width:400px){.college-web .college-dashboard .cards{grid-template-columns:1fr}}
+
+/* Operational workspaces: consistent responsive controls and readable surfaces. */
+.college-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-communication,.college-communityworkspace,.college-notices,.college-studentsafety,.college-hrworkspace,.audit-workspace,.college-complianceworkspace-detail,.settings-section){min-width:0;max-width:100%}
+.college-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+.college-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form)>:is(h2,h3,.form-actions,.error,.success-message,fieldset){grid-column:1/-1}
+.college-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form)>label{display:grid;gap:6px;min-width:0}
+.college-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form)>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-width:0;min-height:40px}
+.college-web :is(.finance-workspace,.transport-workspace,.college-operations) .inline-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.college-web :is(.finance-workspace,.transport-workspace,.college-operations) .inline-form>label{flex:1 1 200px;min-width:0}
+.college-web :is(.college-communication,.college-communityworkspace,.college-notices) textarea{min-height:100px;resize:vertical;max-width:100%}
+.college-web :is(.college-communication,.college-communityworkspace) fieldset{min-width:0;max-width:100%;border-color:var(--c-border)}
+.college-web :is(.college-communication,.college-communityworkspace) article{overflow-wrap:break-word;border-color:var(--c-border)}
+.college-web :is(.college-hrworkspace,.finance-ledger-workspace) .grid-cols-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.college-web :is(.college-hrworkspace,.finance-ledger-workspace,.college-communication,.college-communityworkspace,.college-studentsafety,.audit-workspace) :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600){color:var(--c-muted)}
+.college-web.college-dark :is(.college-hrworkspace,.finance-ledger-workspace,.college-communication,.college-communityworkspace,.college-studentsafety,.audit-workspace) :is(.bg-white,.bg-gray-50,.bg-slate-50,.bg-slate-100){background:var(--c-surface);color:var(--c-text)}
+.college-web .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.college-web .tracking-grid .child-card{min-width:0;overflow-wrap:break-word;border-color:var(--c-border)}
+.college-web .tracking-grid .child-card.active{border-color:var(--c-accent);background:var(--c-soft)}
+.college-web :is(.audit-workspace,.college-complianceworkspace-detail) pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.college-web .settings-section .row-form{align-items:flex-end}
+.college-web .settings-section .tree-wrap{max-width:100%;overflow:auto}
+.college-web .content :is(.error,.success-message,.readonly-note){padding:10px 12px;border-radius:9px;overflow-wrap:break-word}
+@media(max-width:600px){.college-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form){grid-template-columns:minmax(0,1fr)}.college-web :is(.finance-workspace,.transport-workspace,.college-operations) .inline-form>button{width:100%}.college-web .tracking-status-grid{grid-template-columns:minmax(0,1fr)}.college-web :is(.college-communication,.college-communityworkspace,.college-notices) .form-actions button{flex:1 1 120px;min-height:44px}}
 `}</style>}
       <aside
         id="academy-navigation"
