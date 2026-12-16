@@ -181,6 +181,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
       {!gid && ["My Classes","My Students"].includes(title) && <p className="academic-group-hint">{t("Select an academic group to view enrolled students.")}</p>}
       {gid && admin && title === "Academics" && (
         <form
+          className="academic-allocation-form"
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
@@ -224,7 +225,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
             </ul>
           ) : (
             <p>{t("No students enrolled.")}</p>
-          )}{collegeWeb&&students.length>0&&<div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}><span>{filteredRoster.length?t("Showing")+" "+(rosterIndex*rosterSize+1)+"–"+Math.min((rosterIndex+1)*rosterSize,filteredRoster.length)+" / "+filteredRoster.length:t("No matching students")}</span><label>{t("Rows per page")}<select value={rosterSize} onChange={e=>setRosterSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!rosterIndex} onClick={()=>setRosterPage(rosterIndex-1)}>{t("Previous")}</button><span aria-live="polite">{rosterIndex+1} / {rosterPages}</span><button type="button" disabled={rosterIndex+1>=rosterPages} onClick={()=>setRosterPage(rosterIndex+1)}>{t("Next")}</button></div>}
+          )}{collegeWeb&&students.length>0&&<div className="academic-roster-pagination" style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}><span>{filteredRoster.length?t("Showing")+" "+(rosterIndex*rosterSize+1)+"–"+Math.min((rosterIndex+1)*rosterSize,filteredRoster.length)+" / "+filteredRoster.length:t("No matching students")}</span><label>{t("Rows per page")}<select value={rosterSize} onChange={e=>setRosterSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!rosterIndex} onClick={()=>setRosterPage(rosterIndex-1)}>{t("Previous")}</button><span aria-live="polite">{rosterIndex+1} / {rosterPages}</span><button type="button" disabled={rosterIndex+1>=rosterPages} onClick={()=>setRosterPage(rosterIndex+1)}>{t("Next")}</button></div>}
         </>
       )}
       {gid && write && title === "Attendance" && (
@@ -307,7 +308,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
                 </tr>
               ))}
             </tbody>
-          </table>{collegeWeb&&rows.length>0&&<div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,padding:12}}><span>{recordIndex*recordSize+1}–{Math.min((recordIndex+1)*recordSize,rows.length)} / {rows.length}</span><label>{t("Rows per page")}<select value={recordSize} onChange={e=>setRecordSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!recordIndex} onClick={()=>setRecordPage(recordIndex-1)}>{t("Previous")}</button><span aria-live="polite">{recordIndex+1} / {recordPages}</span><button type="button" disabled={recordIndex+1>=recordPages} onClick={()=>setRecordPage(recordIndex+1)}>{t("Next")}</button></div>}{!rows.length && <p>{t("No attendance recorded yet.")}</p>}
+          </table>{collegeWeb&&rows.length>0&&<div className="academic-record-pagination" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,padding:12}}><span>{recordIndex*recordSize+1}–{Math.min((recordIndex+1)*recordSize,rows.length)} / {rows.length}</span><label>{t("Rows per page")}<select value={recordSize} onChange={e=>setRecordSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!recordIndex} onClick={()=>setRecordPage(recordIndex-1)}>{t("Previous")}</button><span aria-live="polite">{recordIndex+1} / {recordPages}</span><button type="button" disabled={recordIndex+1>=recordPages} onClick={()=>setRecordPage(recordIndex+1)}>{t("Next")}</button></div>}{!rows.length && <p>{t("No attendance recorded yet.")}</p>}
         </div>
       )}
     </section>
