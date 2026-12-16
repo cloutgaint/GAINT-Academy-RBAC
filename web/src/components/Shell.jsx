@@ -1207,6 +1207,46 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .university-dashboard .college-action-grid button svg{flex-shrink:0}
 @media(max-width:600px){.university-web .content{padding:10px}.university-web .content .panel{padding:12px}.university-web .topuser{gap:8px}.university-web .language-choice select{max-width:112px}.university-web .university-dashboard .college-action-grid{grid-template-columns:1fr}.university-web .content .primary{min-height:44px}}
 @media(max-width:400px){.university-web .university-dashboard .cards{grid-template-columns:1fr}}
+
+/* University academic and operational workspace refinement */
+.university-web :is(.academic-group-workspace,.college-academic-items,.college-results,.academic-workspace,.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-communication,.college-communityworkspace,.college-notices,.college-studentsafety,.college-hrworkspace,.audit-workspace,.settings-section,.college-reportcards-detail){min-width:0;max-width:100%}
+.university-web :is(.academic-group-workspace,.college-academic-items,.college-results,.academic-workspace,.college-reportcards-detail)>label{display:grid;gap:6px;max-width:440px}
+.university-web :is(.academic-group-workspace,.college-academic-items,.college-results,.academic-workspace,.college-reportcards-detail)>label select{width:100%;min-height:44px}
+.university-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination,.directory-pagination){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:10px;border-top:1px solid var(--u-border)}
+.university-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination) label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.university-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination) :is(button,select){width:auto;min-height:40px}
+.university-web .academic-allocation-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:12px;border:1px solid var(--u-border);border-radius:10px}
+.university-web .academic-allocation-form label{flex:1 1 220px;min-width:0}
+.university-web .weekly-calendar-scroll{max-width:100%;overflow-x:auto}
+.university-web .academic-assessment{display:grid;gap:8px;min-width:0}
+.university-web .academic-assessment-body{display:grid;gap:10px;padding:12px;background:var(--u-bg);border:1px solid var(--u-border);border-radius:10px}
+.university-web .academic-assessment-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;align-items:end}
+.university-web .academic-assessment-form label{display:grid;gap:6px;min-width:0}
+.university-web .academic-assessment-form label:has(textarea){grid-column:1/-1}
+.university-web .academic-assessment-form textarea{min-height:100px;resize:vertical;width:100%}
+.university-web .academic-assessment-form>button,.university-web .college-reportcards-detail>button:last-child{background:#087579;color:white;border-radius:9px;min-height:44px}
+.university-web .academic-assessment-response,.university-web #academy-report-card{padding:14px;border:1px solid var(--u-border);border-radius:10px;background:var(--u-surface);overflow-wrap:break-word;min-width:0}
+.university-web #academy-report-card :is(th,td):nth-child(4){text-align:end;font-variant-numeric:tabular-nums}
+.university-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+.university-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form)>:is(h2,h3,.form-actions,.error,.success-message,fieldset){grid-column:1/-1}
+.university-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form)>label{display:grid;gap:6px;min-width:0}
+.university-web :is(.finance-workspace,.college-operations,.transport-workspace) .inline-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.university-web :is(.finance-workspace,.college-operations,.transport-workspace) .inline-form>label{flex:1 1 200px;min-width:0}
+.university-web :is(.college-communication,.college-communityworkspace,.college-notices) textarea{min-height:100px;resize:vertical;width:100%}
+.university-web :is(.college-communication,.college-communityworkspace) article{overflow-wrap:break-word;border-color:var(--u-border)}
+.university-web :is(.college-hrworkspace,.finance-ledger-workspace) .grid-cols-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.university-web .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.university-web .tracking-grid .child-card{min-width:0;overflow-wrap:break-word;border-color:var(--u-border)}
+.university-web .tracking-grid .child-card.active{border-color:var(--u-accent);background:var(--u-soft)}
+.university-web :is(.tracking-grid,.google-map-wrapper,.tree-wrap){min-width:0;max-width:100%}
+.university-web .settings-section .tree-wrap{overflow:auto}
+.university-web :is(.audit-workspace,.college-complianceworkspace-detail) pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.university-web .content :is(.error,.success-message,.readonly-note){padding:10px 12px;border-radius:9px;overflow-wrap:break-word}
+.university-web .content :is(input,select,textarea,fieldset){min-width:0;max-width:100%;box-sizing:border-box}
+.university-web .content input[type=file]{width:100%}
+.university-web .content .record-empty{text-align:center;padding:20px 12px;color:var(--u-muted)}
+@media(max-width:600px){.university-web .content :is(.form-grid,.record-form,.academic-assessment-form,.tracking-grid,.tracking-status-grid){grid-template-columns:minmax(0,1fr)}.university-web :is(.academic-allocation-form,.academic-assessment-form,.inline-form)>button,.university-web .college-reportcards-detail>button{width:100%;min-height:44px}.university-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination,.directory-pagination){justify-content:flex-start}.university-web .content .form-actions{flex-wrap:wrap}.university-web .content .form-actions button{flex:1 1 120px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.university-web .content :is(button,a,input,select,textarea){transition:none;animation:none}}
 `}</style>}
       {collegeWeb && <style>{`
 .college-web{--c-bg:#f7f7fc;--c-surface:#fff;--c-text:#0f172a;--c-muted:#64748b;--c-border:#e2e8f0;--c-accent:#6c5ce7;--c-soft:#efedff;background:var(--c-bg);color:var(--c-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
