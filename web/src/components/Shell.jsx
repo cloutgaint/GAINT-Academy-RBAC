@@ -674,6 +674,20 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     >
       {schoolWeb && <style>{`
 
+.school-web :is(.college-studentsafety,.live-safety-map-workspace){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace)>h2{font-size:18px;line-height:1.4;margin:0 0 8px;color:var(--s-text);overflow-wrap:anywhere}
+.school-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;min-width:0;align-items:start}
+.school-web .tracking-grid>.panel{min-width:0;max-width:100%}
+.school-web .tracking-grid .child-card{width:100%;min-width:0;text-align:start;overflow-wrap:anywhere;border-radius:10px;min-height:44px}
+.school-web .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;min-width:0;overflow-wrap:anywhere}
+.school-web :is(.live-safety-map-workspace,.tracking-grid) :is(.map-placeholder,.google-map-wrapper){min-width:0;max-width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--s-border)}
+.school-web :is(.college-studentsafety,.tracking-grid) .readonly-note{color:var(--s-muted);line-height:1.5;overflow-wrap:anywhere;padding:10px;border:1px solid var(--s-border);border-radius:9px}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace,.tracking-grid) :is(.actions,.form-actions){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace,.tracking-grid) :is(.actions,.form-actions) button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace,.tracking-grid) [role="alert"]{overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:767px){.school-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.school-web :is(.college-studentsafety,.live-safety-map-workspace)>h2{font-size:16px}}
+
+
 .school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
 .school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(h2,h3){margin:0 0 8px;font-size:18px;line-height:1.4;color:var(--s-text);overflow-wrap:anywhere}
 .school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(.actions,.form-actions){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
