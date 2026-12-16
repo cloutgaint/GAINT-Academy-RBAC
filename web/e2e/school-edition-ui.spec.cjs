@@ -122,6 +122,42 @@ test.describe('School Edition UI',()=>{
       }
     });
   }
+  test('role scoped navigation',async({page})=>{
+    const allowed=process.env.ACADEMY_SCHOOL_ALLOWED_MODULE;
+    const denied=process.env.ACADEMY_SCHOOL_DENIED_MODULE;
+    test.skip(!allowed||!denied,'Configure allowed and denied module labels for this role');
+    await page.setViewportSize({width:1440,height:900});
+    await login(page,email,password);
+    await expect(page.locator('.shell')).toHaveClass(/school-web/);
+    const nav=page.locator('.sidebar');
+    await expect(nav.getByRole('button',{name:allowed,exact:true})).toBeVisible();
+    await expect(nav.getByRole('button',{name:denied,exact:true})).toHaveCount(0);
+    await nav.getByRole('button',{name:allowed,exact:true}).click();
+    await expect(page.locator('.content').getByRole('heading',{name:allowed,exact:true}).first()).toBeVisible();
+  });
+  test('record validation and delete cancellation',async({page})=>{
+    const module=process.env.ACADEMY_SCHOOL_WRITABLE_RECORD_MODULE;
+    test.skip(!module,'Configure writable generic module with an existing test record');
+    await page.setViewportSize({width:1440,height:900});
+    await login(page,email,password);
+    await page.locator('.sidebar').getByRole('button',{name:module,exact:true}).click();
+    const workspace=page.locator('.college-records');
+    await expect(workspace).toBeVisible();
+    const form=workspace.locator('.record-form');
+    await form.getByRole('textbox',{name:'Record name'}).fill('   ');
+    await form.getByRole('button',{name:'Add',exact:true}).click();
+    await expect(workspace.locator('.error')).toContainText('Please enter a record name first.');
+    const row=workspace.locator('tbody tr').filter({has:page.getByRole('button',{name:'Delete',exact:true})}).first();
+    await expect(row).toBeVisible();
+    const original=await row.innerText();
+    await row.getByRole('button',{name:'Delete',exact:true}).click();
+    const dialog=workspace.locator('.college-delete-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
+    await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(row).toHaveText(original);
+  });
   test('accessibility in both themes',async({page})=>{
     await login(page,email,password);
     const {default:AxeBuilder}=require('@axe-core/playwright');
