@@ -788,6 +788,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .school-profile-menu{position:relative;min-width:0}
 .school-web .school-profile-menu summary{display:flex;align-items:center;gap:8px;min-height:40px;list-style:none;cursor:pointer;padding:4px 8px;border-radius:9px}
 .school-web .school-profile-menu summary::-webkit-details-marker{display:none}
+.school-web .school-profile-menu[open] summary>svg:last-child{transform:rotate(180deg)}
 .school-web .school-profile-menu summary:hover{background:var(--s-soft)}
 .school-web .school-profile-label{display:grid;min-width:0}
 .school-web .school-profile-label b{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -808,7 +809,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .menu button svg{flex-shrink:0}
 .school-web .menu button.active,.school-web .menu button:hover{background:var(--s-soft);color:var(--s-accent);box-shadow:inset 3px 0 #ff7a45}
 .school-web .nav-search{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:42px}
-.school-web .nav-search input{flex:1;min-width:0;width:100%;background:transparent;border:0;box-shadow:none;padding:8px 0;color:var(--s-text)}
+.school-web .sidebar .nav-search input{flex:1;min-width:0;width:100%;background:transparent;border:0;box-shadow:none;padding:8px 0;color:var(--s-text)}
 .school-web .nav-search:focus-within{outline:2px solid var(--s-accent)}
 .school-web .school-sidebar-footer{flex:0 0 auto;margin-top:auto;padding:12px;border-top:1px solid var(--s-border)}
 .school-web .school-sidebar-footer button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--s-border);border-radius:9px;background:transparent;color:var(--s-text);font-weight:600}
@@ -1359,7 +1360,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 <option value="hi">हिन्दी</option>
               </select>
             </label>
-            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary><div className="avatar">{initials}</div><div className="school-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></div><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : collegeWeb ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
+            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary aria-label={`${user.name || initials} · ${t(user.role)}`}><span className="avatar" aria-hidden="true">{initials}</span><span className="school-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : collegeWeb ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
               <summary><div className="avatar">{initials}</div><div className="college-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></div><ChevronDown size={16} aria-hidden="true"/></summary>
               <div className="college-profile-popover"><div className="college-profile-identity"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
             </details> : <><div className="avatar">{initials}</div>
