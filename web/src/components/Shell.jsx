@@ -425,7 +425,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     );
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
     content = (
-      <Academic collegeWeb={collegeWeb}
+      <Academic collegeWeb={collegeWeb || universityWeb}
         key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
         user={user}
         title={active}
@@ -458,7 +458,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     active === "Results" &&
     ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
   ) {
-    content = <AcademicResults collegeWeb={collegeWeb} />;
+    content = <AcademicResults collegeWeb={collegeWeb || universityWeb} />;
   } else if (["Communication", "Messages", "Notifications"].includes(active)) {
     content = (
       <>
@@ -472,7 +472,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           "Student",
           "Parent / Guardian",
         ].includes(user.role) && (
-          <RoleWorkflows collegeWeb={collegeWeb}
+          <RoleWorkflows collegeWeb={collegeWeb || universityWeb}
             key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
             title={active}
             user={user}
@@ -534,10 +534,10 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <AcademicItems collegeWeb={collegeWeb} key={active} user={user} title={active} />
+        <AcademicItems collegeWeb={collegeWeb || universityWeb} key={active} user={user} title={active} />
         {["Exams", "Exams & Results"].includes(active) &&
           ["Teacher", "Institution Admin"].includes(user.role) && (
-            <RoleWorkflows collegeWeb={collegeWeb}
+            <RoleWorkflows collegeWeb={collegeWeb || universityWeb}
               key={active + "-online"}
               title="Online Exams"
               user={user}
@@ -555,7 +555,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <Academic collegeWeb={collegeWeb} key={active} user={user} title={active} />
+        <Academic collegeWeb={collegeWeb || universityWeb} key={active} user={user} title={active} />
         {user.role === "Institution Admin" && active === "Academics" && (
           <>
             <AcademicWorkflows user={user} mode="masters" />
@@ -567,7 +567,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   } else if (user.role === "Institution Admin" && active === "Users & Roles") {
     content = (
       <>
-        <AccountAdmin user={user} collegeWeb={collegeWeb} />
+        <AccountAdmin user={user} collegeWeb={collegeWeb || universityWeb} />
         <AccessControl />
       </>
     );
@@ -616,7 +616,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     ].includes(active)
   ) {
     content = (
-      <RoleWorkflows collegeWeb={collegeWeb}
+      <RoleWorkflows collegeWeb={collegeWeb || universityWeb}
         key={active}
         title={
           ["Inventory", "Assets"].includes(active)
@@ -650,7 +650,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       user.role,
     )
   ) {
-    content = <RoleWorkflows collegeWeb={collegeWeb} key={active} title={active} user={user} />;
+    content = <RoleWorkflows collegeWeb={collegeWeb || universityWeb} key={active} title={active} user={user} />;
   } else {
     content = <RoleModule key={active} title={active} user={user} collegeWeb={collegeWeb} />;
   }
@@ -741,6 +741,15 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .directory-search{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 .university-web .directory-workspace{display:grid;gap:14px;min-width:0}
 .university-web .panel :is(.text-gray-500,.text-slate-500,.text-gray-600,.text-slate-600){color:var(--u-muted)}
+.university-web .college-confirm-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--u-surface);color:var(--u-text);border:1px solid var(--u-border);border-radius:12px;padding:20px}
+.university-web .college-confirm-dialog::backdrop{background:#0f172a99}
+.university-web .college-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+.university-web .college-confirm-actions button{min-height:44px}
+.university-web .college-confirm-actions .danger{background:#b91c1c;color:white}
+.university-web .college-table-pagination{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0}
+.university-web .college-table-pagination button{min-height:44px}
+.university-web .college-module-loading{display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--u-muted)}
+.university-web .empty-cell{text-align:center;padding:20px;color:var(--u-muted)}
 .university-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
 .university-web.university-dark .panel :is(.bg-slate-100,.bg-white){background:var(--u-surface);color:var(--u-text)}
 @media(max-width:767px){.university-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.university-web .panel :is(button,input,select){min-height:44px}.university-web .panel input{font-size:16px}.university-web .page-title{flex-wrap:wrap}.university-web .content{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
@@ -1104,7 +1113,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           )}
           <Suspense
             fallback={
-              <div className={`center${collegeWeb ? " college-module-loading" : ""}`} role="status" aria-busy="true">
+              <div className={`center${collegeWeb || universityWeb ? " college-module-loading" : ""}`} role="status" aria-busy="true">
                 {collegeWeb && <span className="college-spinner" aria-hidden="true"/>}{t("Loading module...")}
               </div>
             }
