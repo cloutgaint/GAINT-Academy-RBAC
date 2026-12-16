@@ -250,5 +250,30 @@ for(const edition of ['college','university']){
     await login(page,email,password);
     await expect(page.locator('.shell')).toHaveClass(new RegExp('institution-'+edition));
     await expect(page.locator('.school-web,.school-dark,.school-theme-toggle,.school-profile-menu,.school-sidebar-footer')).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.shell')).toHaveClass(new RegExp('institution-'+edition));
+    await expect(page.locator('.school-web,.school-dark,.school-theme-toggle,.school-profile-menu,.school-sidebar-footer')).toHaveCount(0);
+  });
+}
+
+for(const role of ['STUDENT','PARENT','PRINCIPAL','ADMIN']){
+  test('School dashboard role '+role.toLowerCase(),async({page})=>{
+    const email=process.env['ACADEMY_SCHOOL_'+role+'_EMAIL'];
+    const password=process.env['ACADEMY_SCHOOL_'+role+'_PASSWORD'];
+    test.skip(!email||!password,'Configure dedicated School role test credentials');
+    await page.setViewportSize({width:1440,height:900});
+    await login(page,email,password);
+    await expect(page.locator('.shell')).toHaveClass(/school-web/);
+    await expect(page.locator('.school-role-dashboard')).toBeVisible();
+    const toggle=page.locator('.school-theme-toggle');
+    for(const dark of [false,true]){
+      if(await toggle.getAttribute('aria-pressed')!==String(dark)) await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+      for(const width of [1440,768,390,360]){
+        await page.setViewportSize({width,height:900});
+        await expect(page.locator('.school-role-dashboard')).toBeVisible();
+        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      }
+    }
   });
 }
