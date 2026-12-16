@@ -22,7 +22,7 @@ export default function StudentSafety() {
         </div>
       </div>
       {error && <div className="error">{error}</div>}
-      <section className="panel">
+      <section className="panel college-studentsafety"><style>{`.college-web .college-studentsafety{display:grid;gap:12px;min-width:0}.college-web .college-studentsafety>p[role=status]:empty{display:none}.college-web .college-studentsafety .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-studentsafety .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-studentsafety .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-studentsafety .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-studentsafety fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-studentsafety td button{margin:3px}.college-web .college-studentsafety :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-studentsafety .record-form{grid-template-columns:1fr}}`}</style>
         <h3>Location Sharing</h3>
         <p>
           <b>Status:</b> {loc?.available ? loc.status : "Unavailable"}

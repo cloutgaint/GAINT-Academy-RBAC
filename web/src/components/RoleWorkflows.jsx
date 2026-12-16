@@ -137,7 +137,7 @@ function Profile() {
   }, []);
   if (!form)
     return (
-      <section className="panel">
+      <section className="panel college-roleworkflows-detail"><style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
         <h1>{t("My profile")}</h1>
         <p>{message || t("Loading…")}</p>
       </section>
@@ -172,7 +172,7 @@ function Profile() {
     }
   }
   return (
-    <section className="panel">
+    <section className="panel college-roleworkflows-detail"><style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
       <h1>{t("My profile")}</h1>
       <p>
         {form.name} · {form.email}
@@ -292,7 +292,7 @@ function Reports({ user }) {
     }
   }
   return (
-    <section className="panel">
+    <section className="panel college-roleworkflows-detail"><style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
       <h1>
         {t(
           user.role === "Campus Admin"
