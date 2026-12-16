@@ -1945,3 +1945,18 @@ for (const [key, en, te, hi] of accountRetentionStatusLabels) {
   words.te[key] = te;
   words.hi[key] = hi;
 }
+
+
+export const collegePaginationTranslations = [
+  ["Rows per page", "పేజీకి వరుసలు", "प्रति पृष्ठ पंक्तियाँ"],
+  ["Previous", "మునుపటి", "पिछला"],
+  ["Next", "తదుపరి", "अगला"],
+  ["Showing", "చూపిస్తున్నవి", "दिखाए जा रहे हैं"],
+  ["No matching students", "సరిపోలే విద్యార్థులు లేరు", "कोई मेल खाने वाला छात्र नहीं है"],
+];
+
+for (const [en, te, hi] of collegePaginationTranslations) {
+  words.en[en] ??= en;
+  if (!words.te[en] || words.te[en] === en) words.te[en] = te;
+  if (!words.hi[en] || words.hi[en] === en) words.hi[en] = hi;
+}
