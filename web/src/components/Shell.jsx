@@ -965,6 +965,22 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .panel :is(input,textarea)::placeholder{color:var(--c-muted);opacity:1}
 .college-web .panel :is(button,select){text-transform:none}
 .college-web .table-scroll:focus-visible{outline-offset:-3px}
+.college-web .content{line-height:1.5}
+.college-web .content .page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0;margin-bottom:12px}
+.college-web .content .page-title h1{font-size:clamp(20px,2vw,26px);line-height:1.3;margin:0;overflow-wrap:anywhere}
+.college-web .content .panel :is(h2,h3){line-height:1.35;overflow-wrap:anywhere;text-transform:none}
+.college-web .content .panel :is(button,label,th){text-transform:none;letter-spacing:normal}
+.college-web .content .panel :is(.actions,.form-actions,.page-actions){gap:8px;flex-wrap:wrap;min-width:0}
+.college-web .content .panel :is(button,a):focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.college-web .content .panel :is(button,input,select,textarea):disabled{cursor:not-allowed}
+.college-web.college-dark .content :is(.text-black,.text-gray-900,.text-slate-900,.text-gray-800,.text-slate-800){color:var(--c-text)}
+.college-web.college-dark .content :is(.text-gray-500,.text-slate-500,.text-gray-600,.text-slate-600){color:var(--c-muted)}
+.college-web.college-dark .content :is(.bg-white,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100){background:var(--c-surface)}
+.college-web.college-dark .content :is(.border-gray-200,.border-slate-200){border-color:var(--c-border)}
+.college-web .content :is(.panel,.kpi) :is(pre,code){white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.college-web .content .panel{padding:12px}.college-web .content .page-title{gap:6px;margin-bottom:10px}.college-web .content .panel :is(.actions,.form-actions){align-items:stretch}.college-web .content .panel :is(.actions,.form-actions)>button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.college-web .college-profile-menu summary>svg,.college-web .college-sidebar-logout{transition:none}}
+
 .college-web :is(.college-hrworkspace,.college-communication,.college-communityworkspace,.college-reportcards-detail,.settings-section,.live-safety-map-workspace,.college-studentsafety,.audit-workspace){min-width:0;max-width:100%;box-sizing:border-box}
 .college-web :is(.college-hrworkspace,.college-communication,.college-communityworkspace,.college-reportcards-detail,.settings-section,.live-safety-map-workspace,.college-studentsafety,.audit-workspace)>h2{font-size:19px;line-height:1.35;margin:0 0 12px;overflow-wrap:anywhere}
 .college-web .college-hrworkspace .bg-slate-100{background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-border);border-radius:10px;min-width:0;overflow-wrap:anywhere}
