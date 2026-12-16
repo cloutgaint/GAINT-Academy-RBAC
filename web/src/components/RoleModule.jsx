@@ -115,22 +115,22 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
     setEditingId(null);
   };
 
-  async function fetchRows(accessData) {
+  async function fetchRows(accessData, isCurrent = () => true) {
     const perms = new Set(accessData?.permissions || []);
     const mutatingPage = perms.has("create") || perms.has("update") || perms.has("delete");
 
     if (!college && !mutatingPage && DEMO[title]) {
-      setRows(demoRows(title));
+      if (isCurrent()) setRows(demoRows(title));
       return;
     }
 
     const response = await api.get("/api/v1/records", {
       params: { module: title,q:query,offset:page*50,limit:50 },
     });
-    setRows(response.data);
+    if (isCurrent()) setRows(response.data);
   }
 
-  async function initialize() {
+  async function initialize(isCurrent = () => true) {
     try {
       setLoading(true);
       setError("");
@@ -142,22 +142,33 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       const accessResponse = await api.get(
         `/api/v1/module-access/${encodeURIComponent(title)}`
       );
+      if (!isCurrent()) return;
       setAccess(accessResponse.data);
-      await fetchRows(accessResponse.data);
+      if (!universityWeb) await fetchRows(accessResponse.data,isCurrent);
     } catch (err) {
+      if (!isCurrent()) return;
       setError(
         err?.response?.data?.detail ||
           err.message ||
           t("Unable to load module.")
       );
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }
 
   useEffect(() => {
-    initialize();
-  }, [title, user.role,page,query]);
+    let current=true;
+    initialize(()=>current);
+    return ()=>{current=false};
+  }, [title,user.role,universityWeb,universityWeb?0:page,universityWeb?"":query]);
+  useEffect(()=>{
+    if(!universityWeb||!access)return;
+    let current=true;
+    setLoading(true);
+    fetchRows(access,()=>current).catch(err=>{if(current)setError(err?.response?.data?.detail||err.message||t("Unable to load module."));}).finally(()=>{if(current)setLoading(false)});
+    return ()=>{current=false};
+  },[universityWeb,access,title,page,query]);
 
   function setField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
