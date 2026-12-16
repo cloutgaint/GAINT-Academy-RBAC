@@ -89,6 +89,39 @@ test.describe('School Edition UI',()=>{
       }
     });
   }
+  for(const [key,selector] of [
+    ['FEES','.finance-workspace'],
+    ['LEDGER','.finance-ledger-workspace'],
+    ['LIBRARY','.college-operations'],
+    ['TRANSPORT','.transport-workspace'],
+    ['COMMUNICATION','.college-communication'],
+    ['SAFETY','.college-studentsafety'],
+    ['PARENT_TRACKING','.tracking-grid'],
+    ['HR','.college-hrworkspace'],
+    ['ACCESS_CONTROL','.settings-section']
+  ]){
+    test('operational workspace '+key.toLowerCase(),async({page})=>{
+      const module=process.env['ACADEMY_SCHOOL_'+key+'_MODULE'];
+      test.skip(!module,'Configure authorized operational module label');
+      await page.setViewportSize({width:1440,height:900});
+      await login(page,email,password);
+      await expect(page.locator('.shell')).toHaveClass(/school-web/);
+      await page.locator('.sidebar').getByRole('button',{name:module,exact:true}).click();
+      const workspace=page.locator(selector).first();
+      await expect(workspace).toBeVisible();
+      const toggle=page.locator('.school-theme-toggle');
+      for(const dark of [false,true]){
+        if(await toggle.getAttribute('aria-pressed')!==String(dark)) await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+        for(const width of [1440,768,390,360]){
+          await page.setViewportSize({width,height:900});
+          await expect(workspace).toBeVisible();
+          await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+        }
+        await page.setViewportSize({width:1440,height:900});
+      }
+    });
+  }
   test('accessibility in both themes',async({page})=>{
     await login(page,email,password);
     const {default:AxeBuilder}=require('@axe-core/playwright');
