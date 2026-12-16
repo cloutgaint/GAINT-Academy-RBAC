@@ -57,7 +57,7 @@ export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb=
     return <div className="school-role-dashboard">
       <style>{`
 .school-web .school-role-dashboard{display:grid;gap:16px;min-width:0}
-.school-web .school-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(115deg,#a43e1c,#ba5526);color:#fff;padding:clamp(16px,3vw,24px);border-radius:16px}
+.school-web .school-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(115deg,#1d4ed8,#0f766e);color:#fff;padding:clamp(16px,3vw,24px);border-radius:16px}
 .school-web .school-welcome h1{font-size:clamp(22px,3vw,30px);margin:6px 0;overflow-wrap:anywhere;color:#fff}
 .school-web .school-welcome p{margin:0;color:#fff}
 .school-web .school-welcome svg{flex-shrink:0}
@@ -69,8 +69,13 @@ export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb=
 .school-web .school-metric-icon{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;border-radius:10px;background:var(--s-soft);color:var(--s-accent)}
 .school-web .school-role-dashboard .kpi button,.school-web .school-quick-actions button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px;border:1px solid var(--s-border);border-radius:9px;background:var(--s-soft);color:var(--s-text);text-align:left;white-space:normal;overflow-wrap:anywhere}
 .school-web .school-role-dashboard .kpi button{margin-top:auto}
-.school-web .school-quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
-.school-web .school-quick-actions button span{flex:1;min-width:0}
+.school-web .school-quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px}
+.school-web .school-quick-actions button{background:var(--s-surface);min-height:62px;padding:10px;gap:10px;word-break:normal;overflow-wrap:normal}
+.school-web .school-quick-actions button:hover{background:var(--s-soft);border-color:var(--s-accent)}
+.school-web .school-quick-actions button span{flex:1;min-width:0;word-break:normal;overflow-wrap:break-word;line-height:1.4}
+.school-web .school-quick-actions .school-metric-icon{width:32px;height:32px;background:var(--s-soft);color:var(--s-accent)}
+.school-web .school-quick-actions button>svg{color:var(--s-muted)}
+@media(max-width:480px){.school-web .school-quick-actions{grid-template-columns:minmax(0,1fr)}}
 .school-web .school-quick-actions button svg{flex-shrink:0}
 @media(max-width:600px){.school-web .school-role-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.school-web .school-role-dashboard .kpi{padding:10px}.school-web .school-welcome>svg{display:none}}
 @media(max-width:359px){.school-web .school-role-dashboard .cards{grid-template-columns:1fr}}
