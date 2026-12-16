@@ -1049,6 +1049,27 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .college-communityworkspace section[aria-label] form label{display:grid;gap:6px}
 .school-web .college-communityworkspace section[aria-label] form textarea{width:100%;box-sizing:border-box;min-height:80px}
 @media(max-width:600px){.school-web .academic-assessment-form button,.school-web .college-reportcards-detail>button{width:100%}}
+
+.school-web .content :is(.finance-workspace,.transport-workspace) form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;min-width:0}
+.school-web .content :is(.finance-workspace,.transport-workspace) form>label{display:grid;gap:6px;flex:1 1 200px;min-width:0}
+.school-web .content :is(.finance-workspace,.transport-workspace) form>label :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;box-sizing:border-box;min-height:44px}
+.school-web .content :is(.finance-workspace,.transport-workspace) form>button{min-height:44px}
+.school-web .finance-workspace table :is(th,td):nth-child(3){text-align:end;font-variant-numeric:tabular-nums}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100{min-width:0;overflow-wrap:anywhere}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100 p{margin:0 0 6px;color:var(--s-muted)}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100 strong{font-size:20px;font-variant-numeric:tabular-nums}
+.school-web .college-operations .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .college-operations .actions button{min-height:44px;white-space:normal}
+.school-web .tracking-grid .panel-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.school-web .tracking-grid .panel-title :is(h2,h3){margin:0}
+.school-web .tracking-grid .child-card{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:start}
+.school-web .tracking-grid .child-card .avatar{flex-shrink:0}
+.school-web .tracking-grid .child-card>*{min-width:0;overflow-wrap:anywhere}
+.school-web .settings-section .perm-table .chip{display:inline-flex;align-items:center;margin:2px;white-space:normal;overflow-wrap:anywhere}
+.school-web .settings-section .row-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .settings-section .row-form button{min-height:40px}
+@media(max-width:600px){.school-web .content :is(.finance-workspace,.transport-workspace) form>label{flex-basis:100%}.school-web .content :is(.finance-workspace,.transport-workspace) form>button{width:100%}.school-web .college-operations .actions button{flex:1 1 140px}}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
