@@ -965,6 +965,25 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .panel :is(input,textarea)::placeholder{color:var(--c-muted);opacity:1}
 .college-web .panel :is(button,select){text-transform:none}
 .college-web .table-scroll:focus-visible{outline-offset:-3px}
+.college-web :is(.academic-workspace,.college-operations,.finance-workspace,.transport-workspace,.college-notices){min-width:0;max-width:100%;box-sizing:border-box}
+.college-web :is(.academic-workspace,.college-operations,.finance-workspace,.transport-workspace,.college-notices)>h2{font-size:19px;line-height:1.35;margin:0 0 12px;overflow-wrap:anywhere}
+.college-web .academic-group-picker{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.college-web .academic-group-picker select{min-height:44px;max-width:100%;min-width:0}
+.college-web .academic-group-hint{font-size:13px;line-height:1.5;color:var(--c-muted);overflow-wrap:anywhere}
+.college-web .attendance-state{white-space:normal;line-height:1.4;text-align:center}
+.college-web .weekly-calendar-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.college-web .weekly-calendar-day{min-width:0;border:1px solid var(--c-border);border-radius:10px;padding:8px;background:var(--c-surface)}
+.college-web .weekly-period{min-width:0;overflow-wrap:anywhere;border-radius:8px;line-height:1.45}
+.college-web .college-operations .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.college-web .college-operations .actions button{min-height:40px;border-radius:8px}
+.college-web .transport-workspace .bus-tracking{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.college-web .college-notices .record-form{min-width:0;max-width:100%;margin-bottom:12px}
+.college-web .college-notices :is(p,li){overflow-wrap:anywhere;line-height:1.5}
+.college-web .college-confirm-dialog{max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box}
+.college-web .college-confirm-dialog :is(h2,p){overflow-wrap:anywhere}
+.college-web .college-confirm-actions button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+@media(max-width:600px){.college-web .academic-group-picker{align-items:stretch;flex-direction:column}.college-web .academic-group-picker select{width:100%}.college-web :is(.academic-workspace,.college-operations,.finance-workspace,.transport-workspace,.college-notices)>h2{font-size:17px}.college-web .college-confirm-actions button{flex:1 1 110px}}
+
 .college-web .college-module-content :is(.form-grid,.row-form,.record-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{border-color:var(--c-accent);outline:2px solid var(--c-accent);outline-offset:1px}
 .college-web .college-module-content :is(input,textarea)::placeholder{color:var(--c-muted);opacity:1}
 .college-web .college-module-content :is(input,select,textarea)[aria-invalid=true]{border-color:#dc2626}
