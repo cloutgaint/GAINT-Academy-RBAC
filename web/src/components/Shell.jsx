@@ -136,6 +136,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   const collegeWeb = institutionType === "college" && !globalThis.Capacitor?.isNativePlatform?.();
   const [universityDark,setUniversityDark]=useState(()=>{try{return localStorage.getItem("gaint.university.web.theme")==="dark"}catch{return false}});
   useEffect(()=>{if(universityWeb){try{localStorage.setItem("gaint.university.web.theme",universityDark?"dark":"light")}catch{}}},[universityWeb,universityDark]);
+  const [schoolDark,setSchoolDark]=useState(()=>{try{return globalThis.localStorage?.getItem("gaint.school.web.theme")==="dark"}catch{return false}});
+  useEffect(()=>{if(schoolWeb){try{globalThis.localStorage?.setItem("gaint.school.web.theme",schoolDark?"dark":"light")}catch{}}},[schoolWeb,schoolDark]);
   const [collegeDark, setCollegeDark] = useState(() => {
     try { return globalThis.localStorage?.getItem("gaint.college.web.theme") === "dark"; }
     catch { return false; }
@@ -668,10 +670,28 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 
   return (
     <div
-      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${schoolWeb ? " school-web" : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}${universityWeb ? ` university-web${universityDark ? " university-dark" : ""}` : ""}`}
+      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${schoolWeb ? ` school-web${schoolDark ? " school-dark" : ""}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}${universityWeb ? ` university-web${universityDark ? " university-dark" : ""}` : ""}`}
     >
       {schoolWeb && <style>{`
 .school-web{--s-bg:#fff8f3;--s-surface:#fff;--s-text:#2d2d2d;--s-muted:#655b55;--s-border:#eaded5;--s-accent:#b94720;--s-soft:#fff0e5;background:var(--s-bg);color:var(--s-text);font-family:Poppins,"Noto Sans Telugu",system-ui,sans-serif}
+.school-web.school-dark{color-scheme:dark;--s-bg:#121212;--s-surface:#1e1e1e;--s-text:#f5f5f5;--s-muted:#c2b7af;--s-border:#45403d;--s-accent:#ffab85;--s-soft:#392a23}
+.school-web :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
+.school-web :is(th,td){color:var(--s-text);border-color:var(--s-border)}
+.school-web th{background:var(--s-soft)}
+.school-web .school-theme-toggle{display:grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0;border:1px solid var(--s-border);border-radius:9px;background:var(--s-surface);color:var(--s-text)}
+.school-web .school-profile-menu{position:relative;min-width:0}
+.school-web .school-profile-menu summary{display:flex;align-items:center;gap:8px;min-height:40px;list-style:none;cursor:pointer;padding:4px 8px;border-radius:9px}
+.school-web .school-profile-menu summary::-webkit-details-marker{display:none}
+.school-web .school-profile-menu summary:hover{background:var(--s-soft)}
+.school-web .school-profile-label{display:grid;min-width:0}
+.school-web .school-profile-label b{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.school-web .school-profile-menu small{color:var(--s-muted)}
+.school-web .school-profile-popover{position:absolute;right:0;top:calc(100% + 8px);z-index:100;width:min(250px,80vw);box-sizing:border-box;display:grid;gap:6px;padding:12px;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:12px;box-shadow:0 8px 24px #0003;overflow-wrap:anywhere}
+.school-web .school-profile-menu:not([open]) .school-profile-popover{display:none}
+.school-web .school-profile-popover button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;border:0;border-radius:8px;background:transparent;color:var(--s-text);text-align:left}
+.school-web .school-profile-popover button:hover{background:var(--s-soft)}
+.school-web .school-profile-menu summary:focus-visible{outline:2px solid var(--s-accent)}
+@media(max-width:600px){.school-web .school-profile-label{display:none}.school-web .school-profile-menu{margin-inline-start:auto}}
 .school-web .main,.school-web .content{background:var(--s-bg);color:var(--s-text);min-width:0}
 .school-web :is(.sidebar,.topbar,.panel,.kpi,.mobile-tabbar){background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
 .school-web :is(.panel,.kpi){border:1px solid var(--s-border);border-radius:14px;min-width:0}
@@ -1187,8 +1207,9 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           </div>
           <div className="topuser">
             {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
+            {schoolWeb && <button type="button" className="school-theme-toggle" aria-pressed={schoolDark} aria-label={t(schoolDark?"Light mode":"Dark mode")} title={t(schoolDark?"Light mode":"Dark mode")} onClick={()=>setSchoolDark(v=>!v)}>{schoolDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}</button>}
-            {(!(collegeWeb||universityWeb) || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
+            {(!(schoolWeb||collegeWeb||universityWeb) || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
               type="button"
               className={`network-status ${network.online ? "online" : "offline"}`}
               onClick={() =>
@@ -1232,7 +1253,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 <option value="hi">हिन्दी</option>
               </select>
             </label>
-            {collegeWeb ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
+            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary><div className="avatar">{initials}</div><div className="school-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></div><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : collegeWeb ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
               <summary><div className="avatar">{initials}</div><div className="college-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></div><ChevronDown size={16} aria-hidden="true"/></summary>
               <div className="college-profile-popover"><div className="college-profile-identity"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
             </details> : <><div className="avatar">{initials}</div>
