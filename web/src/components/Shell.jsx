@@ -772,6 +772,16 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .panel :is(pre,code){overflow-wrap:anywhere}
 .college-web .panel pre{white-space:pre-wrap}
 .college-web .panel .table-scroll{overflow-x:auto}
+.college-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.audit-workspace,.college-complianceworkspace-detail,.settings-section) :is(h1,h2,h3){margin-block:0 8px;line-height:1.35}
+.college-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.audit-workspace,.college-complianceworkspace-detail,.settings-section) :is(.actions,.form-actions){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.college-web .finance-ledger-workspace .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.college-web .finance-ledger-workspace .bg-slate-100{background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-border);overflow-wrap:anywhere}
+.college-web .transport-workspace .bus-tracking{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.college-web .settings-section .checklist{display:grid;gap:8px;padding-inline-start:24px}
+.college-web .settings-section .checklist li{line-height:1.5;overflow-wrap:anywhere}
+.college-web .settings-section .success-message{padding:10px 12px;border:1px solid #86efac;background:#f0fdf4;color:#166534;border-radius:9px}
+.college-web.college-dark .settings-section .success-message{background:#143524;color:#bbf7d0;border-color:#166534}
+@media(max-width:600px){.college-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.audit-workspace,.college-complianceworkspace-detail,.settings-section) :is(.actions,.form-actions) button{min-height:44px}}
 .college-web .college-confirm-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}
 .college-web .college-confirm-dialog::backdrop{background:#0f172a88}
 .college-web .college-confirm-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}
