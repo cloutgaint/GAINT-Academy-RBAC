@@ -1,6 +1,6 @@
 import { attachNativeLinks } from "../native-links.js";
 import {cancelNativeSync, retryNativeFailed} from "../native-sync.js";
-import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
   Menu,
@@ -170,6 +170,11 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     nativeFailed: 0,
   });
   const [language, setLanguageState] = useState(getLanguage());
+  const collegeFilteredMenu = useMemo(() => {
+    if (!collegeWeb) return null;
+    const term = query.trim().toLowerCase();
+    return term ? menu.filter(item => [item,t(item)].some(label => label.toLowerCase().includes(term))) : menu;
+  }, [collegeWeb, menu, query, language, revision]);
   useEffect(() => {
     let active = true;
     const status = (event) => {
@@ -1871,14 +1876,14 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 
         <nav className="menu" aria-label={t("Role navigation")}>
           {collegeWeb && !query.trim() && <p className="college-menu-label">{t("modules")}</p>}
-          {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
-          {(schoolWeb||collegeWeb||universityWeb) && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
-          {menu
+          {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{(collegeFilteredMenu ?? menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())))).length} {t("matching modules")}</p>}
+          {(schoolWeb||collegeWeb||universityWeb) && query.trim() && (collegeWeb ? collegeFilteredMenu.length === 0 : !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase())))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
+          {(collegeFilteredMenu ?? menu
             .filter((item) =>
               [item, t(item)].some((label) =>
                 label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase()),
               ),
-            )
+            ))
             .map((item) => (
               <button
                 key={item}
