@@ -23,3 +23,25 @@ test.describe('College Edition UI',()=>{
     });
   }
 });
+
+for(const edition of ['school','university']){
+  test(edition+' edition remains isolated from College theme',async({page})=>{
+    const email=process.env['ACADEMY_'+edition.toUpperCase()+'_TEST_EMAIL'];
+    const secret=process.env['ACADEMY_'+edition.toUpperCase()+'_TEST_PASSWORD'];
+    test.skip(!email||!secret,'Configure dedicated '+edition+' test account credentials');
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>localStorage.setItem('gaint.college.web.theme','dark'));
+    await page.goto('/');
+    await page.getByLabel('Email address').fill(email);
+    await page.locator('#login-password').fill(secret);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    const shell=page.locator('.shell');
+    await expect(shell).toHaveClass(new RegExp('institution-'+edition));
+    await expect(shell).not.toHaveClass(/college-web|college-dark/);
+    await expect(page.locator('.college-theme-toggle')).toHaveCount(0);
+    await page.reload();
+    await expect(shell).toHaveClass(new RegExp('institution-'+edition));
+    await expect(shell).not.toHaveClass(/college-web|college-dark/);
+    await expect(page.locator('.college-theme-toggle')).toHaveCount(0);
+  });
+}
