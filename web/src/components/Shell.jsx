@@ -652,7 +652,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = <RoleWorkflows collegeWeb={collegeWeb || universityWeb} key={active} title={active} user={user} />;
   } else {
-    content = <RoleModule key={active} title={active} user={user} collegeWeb={collegeWeb} />;
+    content = <RoleModule universityWeb={universityWeb} key={active} title={active} user={user} collegeWeb={collegeWeb} />;
   }
 
   const initials = user.name
@@ -750,6 +750,13 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .college-table-pagination button{min-height:44px}
 .university-web .college-module-loading{display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--u-muted)}
 .university-web .empty-cell{text-align:center;padding:20px;color:var(--u-muted)}
+.university-web .workspace-heading :is(h1,h2,p),.university-web .workspace-profile{overflow-wrap:anywhere;min-width:0}
+.university-web .menu button.active{background:#087f83;color:white}
+.university-web .record-toolbar,.university-web .record-pagination{flex-wrap:wrap}
+.university-web .record-search input{min-width:0;width:100%}
+.university-web .panel :is(button,a):focus-visible{outline:2px solid var(--u-accent);outline-offset:2px}
+.university-web .panel :is(input,select,textarea)[aria-invalid=true]{border-color:#dc2626}
+.university-web .panel :is(pre,code){white-space:pre-wrap;overflow-wrap:anywhere}
 .university-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
 .university-web.university-dark .panel :is(.bg-slate-100,.bg-white){background:var(--u-surface);color:var(--u-text)}
 @media(max-width:767px){.university-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.university-web .panel :is(button,input,select){min-height:44px}.university-web .panel input{font-size:16px}.university-web .page-title{flex-wrap:wrap}.university-web .content{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
