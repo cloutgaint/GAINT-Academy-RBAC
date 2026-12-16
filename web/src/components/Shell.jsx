@@ -1443,6 +1443,26 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 @media(min-width:768px) and (max-width:1100px){.college-web .topbar{flex-wrap:wrap}.college-web .workspace-heading{flex:1 1 180px}.college-web .topuser{flex:1 1 320px;min-width:0}}
 @media(max-width:767px){.college-web .page-title{flex-wrap:wrap;gap:10px}.college-web .page-title>div{min-width:0;max-width:100%}.college-web .panel :is(.actions,.form-actions,.page-actions){flex-wrap:wrap;max-width:100%}.college-web .topuser button{white-space:normal;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.college-web .menu button,.college-web .panel button,.college-web .topuser button{transition:none;animation:none}}
+
+/* College workspace refinement: compact surfaces and consistent accessible controls. */
+.college-web{--c-accent:#5946d2;--c-muted:#526178;--c-teal:#087f83;--c-border:#dce2ee}
+.college-web.college-dark{--c-accent:#b5a9ff;--c-muted:#b8bfd4;--c-teal:#5eead4;--c-border:#38394f}
+.college-web .content{padding:clamp(12px,1.6vw,24px);max-width:100%;min-width:0}
+.college-web .content .panel{padding:16px;border-radius:12px;box-shadow:0 2px 8px rgb(15 23 42 / 4%);min-width:0}
+.college-web .content .page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.college-web .content h1{font-size:clamp(20px,2vw,26px);line-height:1.25;letter-spacing:-.025em;overflow-wrap:break-word}
+.college-web .content h2{font-size:18px;line-height:1.4;letter-spacing:-.015em}
+.college-web .content h3{font-size:16px;line-height:1.4}
+.college-web .content .primary{background:#5946d2;color:#fff;border-radius:9px;min-height:40px}
+.college-web .content .primary:hover:not(:disabled){background:#4836b9;color:#fff}
+.college-web :is(button,input,select,textarea,summary,a):focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.college-web .institution>small{color:var(--c-muted)}
+.college-web .content .table-scroll{max-width:100%;overflow-x:auto}
+.college-web .content .table-scroll th{background:var(--c-soft);color:var(--c-text);font-weight:600}
+.college-web .content .table-scroll :is(th,td){padding:10px 12px;vertical-align:middle}
+.college-web .content .table-scroll tbody tr:hover{background:var(--c-soft)}
+.college-web .content input::placeholder,.college-web .content textarea::placeholder{color:var(--c-muted);opacity:1}
+@media(max-width:600px){.college-web .content{padding:10px}.college-web .content .panel{padding:12px}.college-web .content .primary{min-height:44px}.college-web .content .table-scroll :is(th,td){padding:8px 10px}}
 `}</style>}
       <aside
         id="academy-navigation"
