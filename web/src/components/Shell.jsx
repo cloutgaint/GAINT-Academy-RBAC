@@ -132,6 +132,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ).toLowerCase();
 
   const universityWeb = institutionType === "university" && !globalThis.Capacitor?.isNativePlatform?.();
+  const schoolWeb = institutionType === "school" && !globalThis.Capacitor?.isNativePlatform?.();
   const collegeWeb = institutionType === "college" && !globalThis.Capacitor?.isNativePlatform?.();
   const [universityDark,setUniversityDark]=useState(()=>{try{return localStorage.getItem("gaint.university.web.theme")==="dark"}catch{return false}});
   useEffect(()=>{if(universityWeb){try{localStorage.setItem("gaint.university.web.theme",universityDark?"dark":"light")}catch{}}},[universityWeb,universityDark]);
@@ -667,8 +668,32 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 
   return (
     <div
-      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}${universityWeb ? ` university-web${universityDark ? " university-dark" : ""}` : ""}`}
+      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${schoolWeb ? " school-web" : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}${universityWeb ? ` university-web${universityDark ? " university-dark" : ""}` : ""}`}
     >
+      {schoolWeb && <style>{`
+.school-web{--s-bg:#fff8f3;--s-surface:#fff;--s-text:#2d2d2d;--s-muted:#655b55;--s-border:#eaded5;--s-accent:#b94720;--s-soft:#fff0e5;background:var(--s-bg);color:var(--s-text);font-family:Poppins,"Noto Sans Telugu",system-ui,sans-serif}
+.school-web .main,.school-web .content{background:var(--s-bg);color:var(--s-text);min-width:0}
+.school-web :is(.sidebar,.topbar,.panel,.kpi,.mobile-tabbar){background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
+.school-web :is(.panel,.kpi){border:1px solid var(--s-border);border-radius:14px;min-width:0}
+.school-web .sidebar{display:flex;flex-direction:column;min-width:0}
+.school-web .sidebar .institution,.school-web .nav-search{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border);border-radius:10px}
+.school-web .sidebar .menu{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:8px}
+.school-web .menu button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;padding:9px 12px;border-radius:9px;color:var(--s-text);text-align:left;white-space:normal;overflow-wrap:anywhere;text-transform:none;flex-shrink:0}
+.school-web .menu button svg{flex-shrink:0}
+.school-web .menu button.active,.school-web .menu button:hover{background:var(--s-soft);color:var(--s-accent);box-shadow:inset 3px 0 #ff7a45}
+.school-web .nav-search{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:42px}
+.school-web .nav-search input{flex:1;min-width:0;width:100%;background:transparent;border:0;box-shadow:none;padding:8px 0;color:var(--s-text)}
+.school-web .nav-search:focus-within{outline:2px solid var(--s-accent)}
+.school-web .school-sidebar-footer{flex:0 0 auto;margin-top:auto;padding:12px;border-top:1px solid var(--s-border)}
+.school-web .school-sidebar-footer button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--s-border);border-radius:9px;background:transparent;color:var(--s-text);font-weight:600}
+.school-web .school-sidebar-footer button:hover{background:var(--s-soft);color:var(--s-accent)}
+.school-web .topuser{gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.school-web .topuser select{min-height:40px;border:1px solid var(--s-border);border-radius:9px;background:var(--s-surface);color:var(--s-text)}
+.school-web .topuser .avatar{background:var(--s-soft);color:var(--s-accent);flex-shrink:0}
+.school-web .workspace-profile{min-width:0;overflow-wrap:anywhere}
+.school-web :is(button,select,input,a):focus-visible{outline:2px solid var(--s-accent);outline-offset:2px}
+@media(max-width:767px){.school-web .topuser{gap:8px}.school-web .school-sidebar-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}.school-web .content .panel{padding:12px}}
+`}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
 .university-web{--u-surface:#fff;--u-muted:#52657b;--u-soft:#e6f5f4}
@@ -1140,6 +1165,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               </button>
             ))}
         </nav>
+        {schoolWeb && <div className="school-sidebar-footer"><button type="button" onClick={onLogout}><LogOut size={18} aria-hidden="true"/>{t("logout")}</button></div>}
         {collegeWeb && <div className="college-sidebar-footer"><button type="button" className="college-sidebar-logout" onClick={onLogout}><LogOut size={18} aria-hidden="true"/><span>{t("logout")}</span></button></div>}
       </aside>
 
