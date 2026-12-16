@@ -733,12 +733,19 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .side-brand>div:last-child,.college-web .institution{min-width:0;overflow-wrap:anywhere}
 .college-web .scope-switch{display:grid;gap:6px;min-width:0}
 .college-web .scope-switch select{width:100%;min-width:0}
-.college-web .college-search-clear{display:grid;place-items:center;flex:0 0 32px;min-height:32px;padding:0;background:transparent;color:var(--c-text);border:0;border-radius:6px}.college-web .college-search-count{font-size:12px;color:var(--c-muted);padding:4px 12px;margin:0}.college-web .panel :is(input,select,textarea){max-width:100%;min-width:0}.college-web .panel :is(h1,h2,h3,td,label){overflow-wrap:anywhere}.college-web .panel :is(button,a):focus-visible,.college-web .nav-search:focus-within{outline:2px solid var(--c-accent);outline-offset:2px}.college-web.college-dark .panel :is(p,legend){color:var(--c-text)}.college-web.college-dark .panel :is(input,textarea)::placeholder{opacity:1;color:var(--c-muted)}@media(max-width:768px){.college-web .college-module-content .panel{min-width:0;max-width:100%}.college-web .college-module-content .table-scroll{overscroll-behavior-inline:contain}.college-web .college-search-clear{min-height:44px;flex-basis:44px}} .college-web .nav-search svg{flex-shrink:0;color:var(--c-muted)}
+.college-web .college-search-clear{display:grid;place-items:center;flex:0 0 32px;min-height:32px;padding:0;background:transparent;color:var(--c-text);border:0;border-radius:6px}.college-web .college-search-count{font-size:12px;color:var(--c-muted);padding:4px 12px;margin:0}.college-web .panel :is(input,select,textarea){max-width:100%;min-width:0}.college-web .panel :is(h1,h2,h3,td,label){overflow-wrap:anywhere}.college-web .panel :is(button,a):focus-visible,.college-web .nav-search:focus-within{outline:2px solid var(--c-accent);outline-offset:2px}.college-web.college-dark .panel legend{color:var(--c-text)}.college-web.college-dark .panel :is(input,textarea)::placeholder{opacity:1;color:var(--c-muted)}@media(max-width:768px){.college-web .college-module-content .panel{min-width:0;max-width:100%}.college-web .college-module-content .table-scroll{overscroll-behavior-inline:contain}.college-web .college-search-clear{min-height:44px;flex-basis:44px}} .college-web .nav-search svg{flex-shrink:0;color:var(--c-muted)}
 .college-web .menu{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-border) transparent}
 .college-web .menu button{width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
 .college-web .menu-empty{padding:12px;color:var(--c-muted);font-size:13px}
 .college-web .topuser select{max-width:100%;min-height:36px}
 .college-web .panel,.college-web .record-form,.college-web .table-scroll{max-width:100%;box-sizing:border-box}
+.college-web .panel :is(fieldset,section,.plain-list,.row-form){min-width:0;max-width:100%;box-sizing:border-box}
+.college-web .panel :is(pre,code){overflow-wrap:anywhere}
+.college-web .panel pre{white-space:pre-wrap}
+.college-web .panel .table-scroll{overflow-x:auto}
+.college-web .college-action-grid button{min-width:0;overflow-wrap:anywhere}
+.college-web .panel input[type=file]{max-width:100%}
+@media(max-width:600px){.college-web .panel .row-form{flex-wrap:wrap}.college-web .panel .form-actions{flex-wrap:wrap}.college-web .panel .form-actions button{max-width:100%;white-space:normal}}
 .college-web .panel img{max-width:100%;height:auto}
 .college-web .panel button:disabled{opacity:.6;cursor:not-allowed}
 .college-web.college-dark .panel :is(h1,h2,h3,h4,label,legend){color:var(--c-text)}
