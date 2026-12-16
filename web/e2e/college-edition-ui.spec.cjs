@@ -135,3 +135,37 @@ test.describe('College navigation and accessibility',()=>{
     }
   });
 });
+
+test.describe('College header and logout regression',()=>{
+  test.skip(!collegeEmail||!password,'Configure dedicated College test account credentials');
+  test.beforeEach(async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/');
+    await page.getByLabel('Email address').fill(collegeEmail);
+    await page.locator('#login-password').fill(password);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await expect(page.locator('.shell')).toHaveClass(/college-web/);
+  });
+  test('profile disclosure opens and closes with Escape',async({page})=>{
+    const profile=page.locator('.college-profile-menu');
+    const trigger=profile.locator('summary');
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    await expect(profile.locator('.college-profile-popover')).toBeVisible();
+    await expect(profile.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
+    await trigger.press('Escape');
+    await expect(profile.locator('.college-profile-popover')).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+  });
+  for(const width of [390,1440]){
+    test('sidebar logout returns to sign in at '+width,async({page})=>{
+      await page.setViewportSize({width,height:844});
+      if(width===390) await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+      const logout=page.locator('.college-sidebar-logout');
+      await expect(logout).toBeVisible();
+      await logout.click();
+      await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+      await expect(page.locator('.college-web')).toHaveCount(0);
+    });
+  }
+});
