@@ -1945,3 +1945,15 @@ for (const [key, en, te, hi] of accountRetentionStatusLabels) {
   words.te[key] = te;
   words.hi[key] = hi;
 }
+
+const collegePaginationTranslations = [
+  ["Rows per page", "పేజీకి వరుసలు", "प्रति पृष्ठ पंक्तियाँ"],
+  ["Previous", "మునుపటి", "पिछला"],
+  ["Next", "తదుపరి", "अगला"],
+  ["Showing", "చూపిస్తున్నవి", "दिखाए जा रहे हैं"],
+];
+for (const [en, te, hi] of collegePaginationTranslations) {
+  words.en[en] = en;
+  words.te[en] = te;
+  words.hi[en] = hi;
+}
