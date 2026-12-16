@@ -727,6 +727,15 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-module-content .table-scroll td button{margin:3px;white-space:normal}
 .college-web .college-module-content .table-scroll>p{padding:12px;margin:0;color:var(--c-muted)}
 .college-web .college-module-content .panel [role=alert]{overflow-wrap:anywhere}
+.college-web .college-module-content :is(.record-form,.form-grid,.row-form) label{font-size:14px;line-height:1.4;min-width:0}
+.college-web .college-module-content :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;min-height:44px;border-radius:9px;font-size:14px}
+.college-web .college-module-content :is(.record-form,.form-grid,.row-form) textarea{min-height:96px;resize:vertical}
+.college-web .college-module-content :is(input,select,textarea)[aria-invalid=true]{border-color:#b91c1c;outline-color:#b91c1c}
+.college-web.college-dark .college-module-content :is(input,select,textarea)[aria-invalid=true]{border-color:#fca5a5;outline-color:#fca5a5}
+.college-web .college-module-content :is(.record-form,.form-grid)>[role=alert]{grid-column:1/-1;min-width:0}
+.college-web .college-module-content :is(.record-form,.form-grid) :is(input[type=checkbox],input[type=radio]){accent-color:var(--c-accent);flex-shrink:0}
+.college-web .college-module-content .form-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.college-web .college-module-content :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}.college-web .college-module-content .form-actions button{min-height:44px}}
 @media(max-width:600px){.college-web .college-module-content{gap:12px}.college-web .college-module-content .record-form{grid-template-columns:minmax(0,1fr)}.college-web .college-module-content .panel{min-width:0}.college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:8px 10px}}
 .college-web .sidebar{min-width:0}
 .college-web .side-brand{display:flex;align-items:center;gap:10px}
