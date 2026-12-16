@@ -88,7 +88,7 @@ function IdentityContent({ user }) {
     return () => clearTimeout(timer);
   }, [token]);
   return (
-    <section className="panel">
+    <section className="panel college-identitydocuments"><style>{`.college-web .college-identitydocuments{display:grid;gap:14px;min-width:0}.college-web .college-identitydocuments>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-identitydocuments>p[role=status]:empty{display:none}.college-web .college-identitydocuments .record-form{min-width:0;align-items:end}.college-web .college-identitydocuments .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-identitydocuments :is(article,p,td){overflow-wrap:anywhere}.college-web .college-identitydocuments .table-scroll{min-width:0;max-width:100%}.college-web .college-identitydocuments .record-form button{min-height:44px}.college-web .college-identitydocuments iframe{max-width:100%;border:1px solid var(--c-border);border-radius:9px}.college-web .college-identitydocuments .flex.items-center{flex-wrap:wrap}`}</style>
       <h2>{t("Identity & Documents")}</h2>
       {error && <p role="alert">{error}</p>}
       {admin && (
