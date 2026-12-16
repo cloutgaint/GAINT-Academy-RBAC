@@ -232,7 +232,7 @@ export default function ParentTracking() {
       )}
 
 
-      <div className="tracking-grid">
+      <div className="tracking-grid"><style>{`.college-web .tracking-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:14px;align-items:start}.college-web .tracking-grid>.panel{min-width:0;padding:16px}.college-web .tracking-grid .child-card{width:100%;text-align:start;overflow-wrap:anywhere;border-radius:10px}.college-web .tracking-grid .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.college-web .tracking-grid .google-map-wrapper{min-width:0;overflow:hidden;border-radius:12px}.college-web .tracking-grid .panel-title{flex-wrap:wrap;gap:8px}@media(max-width:800px){.college-web .tracking-grid{grid-template-columns:minmax(0,1fr)}}`}</style>
 
         {/* CHILD LIST */}
 
