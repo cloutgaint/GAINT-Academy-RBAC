@@ -482,7 +482,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     );
   } else if (active === "Dashboard") {
     content = (
-      <Dashboard
+      <Dashboard universityWeb={universityWeb}
         collegeWeb={collegeWeb}
         user={user}
         onNavigate={(page) => {
