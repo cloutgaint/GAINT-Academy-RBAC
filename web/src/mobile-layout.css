@@ -52,3 +52,27 @@
 
 /* Keep existing mobile navigation usable on narrow screens and with longer translations. */
 @media(max-width:720px){.mobile-tabbar button{flex:1 1 0;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}.workspace-heading{overflow-wrap:anywhere}.content iframe{max-width:100%}.content .record-form>*{min-width:0}.content .table-scroll{overscroll-behavior-inline:contain}.network-status{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}}
+
+
+/* Mobile interactive control visibility */
+@media(max-width:720px){
+  html{
+    scroll-padding-top:120px;
+    scroll-padding-bottom:90px;
+  }
+  .content button,
+  .content a,
+  .content [role="button"]{
+    scroll-margin-block:100px;
+  }
+  .topuser .workspace-profile{
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .topuser .language-choice{
+    flex:0 0 auto;
+  }
+  .topuser .language-choice select{
+    box-sizing:border-box;
+  }
+}
