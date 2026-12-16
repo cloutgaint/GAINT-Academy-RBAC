@@ -981,6 +981,33 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button{min-height:44px}
 .school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
 @media(max-width:600px){.school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button{flex:1 1 120px}.school-web :is(.college-confirm-dialog,.college-delete-dialog){padding:16px}}
+
+/* Compact workspace rhythm, preserving accessible control sizes. */
+.school-web .content{padding:clamp(12px,1.5vw,20px)}
+.school-web .content .panel{padding:16px;margin-block:0 12px}
+.school-web .content .panel:last-child{margin-bottom:0}
+.school-web .content .panel .panel{padding:12px;margin-block:0}
+.school-web .content .panel>h1{font-size:22px;line-height:1.3;margin:0 0 12px}
+.school-web .content .panel>h2{font-size:18px;line-height:1.4;margin:0 0 10px}
+.school-web .content .panel>h3{font-size:16px;line-height:1.4;margin:8px 0 4px}
+.school-web .content :is(.record-form,.form-grid){gap:10px;margin-block:0 10px}
+.school-web .content :is(.record-form,.form-grid):last-child{margin-bottom:0}
+.school-web .content :is(.record-form,.form-grid)>label{gap:5px}
+.school-web .content :is(.record-form,.form-grid) textarea{min-height:80px}
+.school-web .content .table-scroll :is(th,td){padding:8px 10px;font-size:14px}
+.school-web .content .table-scroll th{font-weight:600}
+.school-web .content .table-scroll td .table-action{min-height:36px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){padding-block:8px;gap:8px}
+.school-web .content :is(.record-empty,.empty-cell){padding:18px 12px}
+.school-web .content .page-title{margin-block:0 12px}
+.school-web .content .page-title h1{font-size:24px}
+@media(max-width:600px){
+.school-web .content{padding:10px}
+.school-web .content .panel{padding:12px;margin-bottom:10px}
+.school-web .content .panel>h1,.school-web .content .page-title h1{font-size:20px}
+.school-web .content .table-scroll :is(th,td){padding:8px}
+.school-web .content .table-scroll td .table-action{min-height:44px}
+}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
