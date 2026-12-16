@@ -10,16 +10,82 @@ import {
   LayoutGrid,
   LogOut,
   Search,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
 import RoleModule from "./RoleModule";
-import ParentTracking from "./ParentTracking";
-import LiveSafetyMap from "./LiveSafetyMap";
-import Audit from "./Audit";
-import StudentSafety from "./StudentSafety";
+import AccessControl, { PermissionMatrix } from "./AccessControl";
+import { backgroundTracking } from "../background-tracking.js";
+import { session } from "../session.js";
+import {
+  stopPush,
+  configurePush,
+  consumePushNavigation,
+} from "../push-registration.js";
+import {
+  clearOfflineScope,
+  emitStatus,
+  offlineStatus,
+  resolveOfflineConflicts,
+  syncOffline,
+} from "../offline.js";
+import { getLanguage, setLanguage, t } from "../i18n.js";
 
-export default function Shell({ user, onLogout }) {
+const IdentityDocuments = lazy(() => import("./IdentityDocuments"));
+const Transport = lazy(() => import("./Transport"));
+const Communication = lazy(() => import("./Communication"));
+const ComplianceWorkspace = lazy(() => import("./ComplianceWorkspace"));
+const HRWorkspace = lazy(() => import("./HRWorkspace"));
+const AcademicWorkflows = lazy(() => import("./AcademicWorkflows"));
+const AcademicResults = lazy(() => import("./AcademicResults"));
+const LiveSafetyMap = lazy(() => import("./LiveSafetyMap"));
+const Audit = lazy(() => import("./Audit"));
+const StudentSafety = lazy(() => import("./StudentSafety"));
+const NativeTools = lazy(() => import("./NativeTools"));
+const InstitutionSettings = lazy(() => import("./InstitutionSettings"));
+const AccountAdmin = lazy(() => import("./AccountAdmin"));
+const Academic = lazy(() => import("./Academic"));
+const AcademicItems = lazy(() => import("./AcademicItems"));
+const Notices = lazy(() => import("./Notices"));
+const Finance = lazy(() => import("./Finance"));
+const FinanceLedger = lazy(() => import("./FinanceLedger"));
+const Operations = lazy(() => import("./Operations"));
+const RoleWorkflows = lazy(() => import("./RoleWorkflows"));
+const StudentDirectory = lazy(() => import("./StudentDirectory"));
+const CommunityWorkspace = lazy(() => import("./CommunityWorkspace"));
+const COMMUNITY_PAGES = [
+  "K-Links",
+  "Webinars",
+  "Campus Tube",
+  "Photo Gallery",
+  "Feedback Surveys",
+  "Extra Curricular",
+  "Discussion Forum",
+  "Question Banks",
+  "Campus News",
+  "E-Circulars",
+  "Mailing Groups",
+  "Birthday Greetings",
+];
+const ParentTracking = lazy(() => import("./ParentTracking"));
+
+const BRAND_VARS = {
+  primary_color: "--brand-primary",
+  on_primary: "--brand-on-primary",
+  accent_color: "--brand-accent",
+  on_accent: "--brand-on-accent",
+};
+function applyBranding(b) {
+  const root = document.documentElement;
+  Object.entries(BRAND_VARS).forEach(([k, v]) => {
+    if (b?.[k]) root.style.setProperty(v, b[k]);
+    else root.style.removeProperty(v);
+  });
+}
+
+export default function Shell({ user, onLogout, onUserChange, onDeleteAccount }) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
   useEffect(() => {
@@ -58,25 +124,219 @@ export default function Shell({ user, onLogout }) {
   }, [menu]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [menuError, setMenuError] = useState("");
+  const [query, setQuery] = useState("");
+  const [institution, setInstitution] = useState(null);
+  const institutionType = String(
+    user.institution?.institution_type || institution?.kind || "",
+  ).toLowerCase();
+
+  const collegeWeb = institutionType === "college" && !globalThis.Capacitor?.isNativePlatform?.();
+  const [collegeDark, setCollegeDark] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    api
+      .get("/api/v1/institutions", { signal: controller.signal })
+      .then((r) => {
+        if (live) setInstitution(r.data[0]);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      live = false;
+    };
+  }, [user.id, user.tenant_id]);
+  const [revision, setRevision] = useState(0);
+  const [network, setNetwork] = useState({
+    online: navigator.onLine,
+    pending: 0,
+    conflicts: 0,
+    lastSuccessfulSync: null,
+    nativeFailed: 0,
+  });
+  const [language, setLanguageState] = useState(getLanguage());
+  useEffect(() => {
+    let active = true;
+    const status = (event) => {
+      if (active) setNetwork(event.detail);
+    };
+    const refresh = () => {
+      setLanguageState(getLanguage());
+      setRevision((v) => v + 1);
+    };
+    const connectivity = () => emitStatus();
+    window.addEventListener("gaint:offline-status", status);
+    window.addEventListener("gaint:language", refresh);
+    window.addEventListener("online", connectivity);
+    window.addEventListener("offline", connectivity);
+    offlineStatus()
+      .then((value) => {
+        if (active) setNetwork(value);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      window.removeEventListener("gaint:offline-status", status);
+      window.removeEventListener("gaint:language", refresh);
+      window.removeEventListener("online", connectivity);
+      window.removeEventListener("offline", connectivity);
+    };
+  }, []);
+
+  const contentRef = useRef(null);
+  useEffect(() => observeTables(contentRef.current), []);
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const close = (e) => {
+      if (e.key === "Escape") setMobileMenu(false);
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [mobileMenu]);
+  const [branding, setBranding] = useState(null);
+  const [scopes, setScopes] = useState([]);
+  const [scopeError, setScopeError] = useState("");
+  const [switching, setSwitching] = useState(false);
+  const switchLock = useRef(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    api
+      .get("/api/v1/institutions/current/branding", {
+        signal: controller.signal,
+      })
+      .then((r) => {
+        if (live) {
+          setBranding(r.data);
+          applyBranding(r.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      live = false;
+      applyBranding(null);
+    };
+  }, [user.tenant_id]);
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    api
+      .get("/api/v1/session/scopes", { signal: controller.signal })
+      .then((r) => {
+        if (live) setScopes(r.data.scopes || []);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      live = false;
+    };
+  }, [user.id, user.tenant_id, user.campus_id]);
+  // A remembered institution/campus may differ from the login response; trust the token.
+  useEffect(() => {
+    const controller = new AbortController();
+    let live = true;
+    const expected = session.getToken();
+    api
+      .get("/api/v1/auth/me", { signal: controller.signal })
+      .then((r) => {
+        const m = r.data;
+        if (
+          live &&
+          session.getToken() === expected &&
+          onUserChange &&
+          (m.tenant_id !== user.tenant_id ||
+            m.campus_id !== user.campus_id ||
+            m.role !== user.role)
+        )
+          onUserChange(m);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      controller.abort();
+    };
+  }, []);
+  async function switchScope(tenant_id, campus_id) {
+    if (switchLock.current) return;
+    switchLock.current = true;
+    setSwitching(true);
+    setScopeError("");
+    const expected = session.getToken();
+    let transitionStarted = false;
+    try {
+      if (!navigator.onLine)
+        throw new Error("Connect to the internet before switching institution");
+      const queued = await offlineStatus();
+      if (
+        (queued.pending || queued.conflicts) &&
+        !window.confirm(
+          "Unsynchronized records will be removed when switching institution. Continue?",
+        )
+      )
+        return;
+      if (session.getToken() !== expected) throw new Error("Session changed");
+      transitionStarted = true;
+      await backgroundTracking.stop();
+      await stopPush();
+      const { data } = await api.post("/api/v1/session/switch", {
+        tenant_id: Number(tenant_id),
+        ...(campus_id ? { campus_id: Number(campus_id) } : {}),
+      });
+      if (session.getToken() !== expected)
+        throw new Error("Session changed during switch");
+      if (
+        !data.user ||
+        data.user.id !== user.id ||
+        Number(data.user.tenant_id) !== Number(tenant_id) ||
+        (campus_id && Number(data.user.campus_id) !== Number(campus_id))
+      )
+        throw new Error("Invalid institution scope response");
+      await clearOfflineScope();
+      await cancelNativeSync();
+      if (session.getToken() !== expected)
+        throw new Error("Session changed during cleanup");
+      const refresh = session.getRefreshToken?.();
+      if (refresh && session.setTokens)
+        await session.setTokens(data.access_token, refresh);
+      else await session.setToken(data.access_token);
+      configurePush(data.user);
+      onUserChange?.(data.user);
+    } catch (e) {
+      if (transitionStarted && session.getToken() === expected) {
+        try {
+          await session.clearToken(expected);
+        } catch {
+          window.dispatchEvent(new Event("gaint:session-storage-error"));
+        }
+        configurePush(null);
+        await clearOfflineScope().catch(() => {});
+        window.dispatchEvent(new Event("gaint:session-expired"));
+      }
+      setScopeError(
+        typeof e?.response?.data?.detail === "string"
+          ? e.response.data.detail
+          : e?.message || "Unable to switch institution",
+      );
+    } finally {
+      switchLock.current = false;
+      setSwitching(false);
+    }
+  }
+  const scopeKey = (s) => `${s.tenant_id}:${s.campus_id}`;
 
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
 
-    api.get("/api/v1/navigation")
+    api
+      .get("/api/v1/navigation", { signal: controller.signal })
       .then((response) => {
         if (cancelled) return;
-        let items = response.data.items || ["Dashboard"];
-        if (user.role === "Institution Admin") {
-          if (!items.includes("Institution Setup")) items = [...items, "Institution Setup"];
-          if (!items.includes("Academic Structure")) items = [...items, "Academic Structure"];
-          if (!items.includes("Enrollment & Assignments")) items = [...items, "Enrollment & Assignments"];
-          if (!items.includes("Grading Scheme")) items = [...items, "Grading Scheme"];
-          if (!items.includes("Parent ↔ Student Links")) items = [...items, "Parent ↔ Student Links"];
-        }
+        const items = response.data.items || ["Dashboard"];
         setMenu(items);
         setActive((current) =>
-          items.includes(current) ? current : "Dashboard"
+          items.includes(current) ? current : "Dashboard",
         );
         setMenuError("");
       })
@@ -88,14 +348,214 @@ export default function Shell({ user, onLogout }) {
       });
 
     return () => {
+      controller.abort();
       cancelled = true;
     };
-  }, [user.role]);
+  }, [user.id, user.tenant_id, user.campus_id, user.role, revision]);
 
   let content;
 
-  if (active === "Dashboard") {
-    content = <Dashboard user={user} />;
+  if (
+    active === "Students" ||
+    (user.role === "Parent / Guardian" && active === "My Children") ||
+    (user.role === "Teacher" && active === "My Students")
+  ) {
+    content = (
+      <StudentDirectory
+        user={user}
+        title={active}
+        onManageAccounts={
+          menu.includes("Users & Roles")
+            ? () => setActive("Users & Roles")
+            : undefined
+        }
+      />
+    );
+  } else if (active === "Staff" && user.role === "Campus Admin") {
+    content = <StudentDirectory user={user} title={active} staff />;
+  } else if (COMMUNITY_PAGES.includes(active)) {
+    content = <CommunityWorkspace user={user} title={active} />;
+  } else if (
+    active === "Institution Settings" &&
+    user.role === "Institution Admin"
+  ) {
+    content = (
+      <InstitutionSettings
+        institution={institution}
+        onChange={setInstitution}
+        onBrandingChange={(b) => {
+          setBranding(b);
+          applyBranding(b);
+        }}
+        onSwitch={(t) => switchScope(t)}
+      />
+    );
+  } else if (
+    (user.role === "HR" &&
+      [
+        "Staff",
+        "Attendance",
+        "Leave",
+        "Documents",
+        "Recruitment",
+        "Performance",
+        "HR Reports",
+        "Payroll",
+      ].includes(active)) ||
+    (user.role === "Institution Admin" && ["Staff", "Payroll"].includes(active))
+  ) {
+    content = (
+      <>
+        <HRWorkspace key={active + user.tenant_id} user={user} title={active} />
+        {active === "Leave" && (
+          <Operations key="staff-leave" user={user} title={active} />
+        )}
+      </>
+    );
+  } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
+    content = (
+      <Academic collegeWeb={collegeWeb}
+        key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
+        user={user}
+        title={active}
+      />
+    );
+  } else if (
+    user.role === "Auditor" &&
+    ["Compliance", "Exception Reports", "Evidence", "Export Reports"].includes(
+      active,
+    )
+  ) {
+    content = (
+      <>
+        <ComplianceWorkspace key={active} user={user} title={active} />
+        {active === "Compliance" && <PermissionMatrix readOnly />}
+      </>
+    );
+  } else if (active === "Admissions" && user.role === "Institution Admin") {
+    content = <AcademicWorkflows key={active} user={user} mode="admissions" />;
+  } else if (
+    active === "Timetable" &&
+    ["Institution Admin", "Teacher", "Student"].includes(user.role)
+  ) {
+    content = <AcademicWorkflows key={active} user={user} mode="timetable" />;
+  } else if (active === "Courses" && user.role === "Student") {
+    content = <AcademicWorkflows key={active} user={user} mode="masters" />;
+  } else if (active === "Leave Request" && user.role === "Parent / Guardian") {
+    content = <AcademicWorkflows key={active} user={user} mode="leave" />;
+  } else if (
+    active === "Results" &&
+    ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
+  ) {
+    content = <AcademicResults collegeWeb={collegeWeb} />;
+  } else if (["Communication", "Messages", "Notifications"].includes(active)) {
+    content = (
+      <>
+        <Communication
+          key={active + user.tenant_id + user.campus_id}
+          user={user}
+        />
+        {[
+          "Institution Admin",
+          "Teacher",
+          "Student",
+          "Parent / Guardian",
+        ].includes(user.role) && (
+          <RoleWorkflows collegeWeb={collegeWeb}
+            key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
+            title={active}
+            user={user}
+          />
+        )}
+      </>
+    );
+  } else if (active === "Dashboard") {
+    content = (
+      <Dashboard
+        user={collegeWeb ? {...user, institution_type:"COLLEGE", institution:{...user.institution,institution_type:"COLLEGE"}} : user}
+        onNavigate={(page) => {
+          if (menu.includes(page)) setActive(page);
+        }}
+      />
+    );
+  } else if (
+    (active === "Library" &&
+      ["Institution Admin", "Student"].includes(user.role)) ||
+    (active === "Leave" && ["Teacher", "HR"].includes(user.role))
+  ) {
+    content = <Operations key={active} user={user} title={active} />;
+  } else if (
+    ["Fees", "Fees & Payments", "Payments", "Receipts"].includes(active) &&
+    ["Institution Admin", "Accounts", "Student", "Parent / Guardian"].includes(
+      user.role,
+    )
+  ) {
+    content = (
+      <>
+        <Finance key={active} user={user} title={active} />
+        {["Institution Admin", "Accounts"].includes(user.role) && (
+          <FinanceLedger key={active + "ledger"} user={user} title={active} />
+        )}
+      </>
+    );
+  } else if (
+    user.role === "Accounts" &&
+    ["Concessions", "Refunds", "Reconciliation", "Finance Reports"].includes(
+      active,
+    )
+  ) {
+    content = <FinanceLedger key={active} user={user} title={active} />;
+  } else if (
+    [
+      "Timetable",
+      "Homework",
+      "Assignments",
+      "Exams",
+      "Exams & Results",
+    ].includes(active) &&
+    ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
+      user.role,
+    )
+  ) {
+    content = (
+      <>
+        <AcademicItems collegeWeb={collegeWeb} key={active} user={user} title={active} />
+        {["Exams", "Exams & Results"].includes(active) &&
+          ["Teacher", "Institution Admin"].includes(user.role) && (
+            <RoleWorkflows collegeWeb={collegeWeb}
+              key={active + "-online"}
+              title="Online Exams"
+              user={user}
+            />
+          )}
+      </>
+    );
+  } else if (
+    (active === "Attendance" &&
+      ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
+        user.role,
+      )) ||
+    (user.role === "Institution Admin" && active === "Academics") ||
+    (user.role === "Teacher" && ["My Classes", "My Students"].includes(active))
+  ) {
+    content = (
+      <>
+        <Academic collegeWeb={collegeWeb} key={active} user={user} title={active} />
+        {user.role === "Institution Admin" && active === "Academics" && (
+          <>
+            <AcademicWorkflows user={user} mode="masters" />
+            <AcademicWorkflows user={user} mode="leave" />
+          </>
+        )}
+      </>
+    );
+  } else if (user.role === "Institution Admin" && active === "Users & Roles") {
+    content = (
+      <>
+        <AccountAdmin user={user} />
+        <AccessControl />
+      </>
+    );
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
     content = <ParentTracking />;
   } else if (active === "Identity & Documents") {
@@ -111,60 +571,290 @@ export default function Shell({ user, onLogout }) {
     );
   } else if (user.role === "Campus Admin" && active === "Live Safety Map") {
     content = <LiveSafetyMap />;
-  } else if (user.role === "Student" && active === "Leave Request") {
-    content = <StudentLeave ui={ui} />;
   } else if (user.role === "Student" && active === "My Safety") {
     content = <StudentSafety />;
   } else if (
     (user.role === "Auditor" && active === "Audit Trail") ||
     (user.role === "Institution Admin" && active === "Audit")
   ) {
-    content = <Audit />;
+    content = (
+      <>
+        <Audit />
+        {user.role === "Institution Admin" && (
+          <ComplianceWorkspace user={user} title="Audit" />
+        )}
+      </>
+    );
+  } else if (
+    user.role === "Campus Admin" &&
+    [
+      "Inventory",
+      "Assets",
+      "Visitors",
+      "Events",
+      "Grievance",
+      "Hostel",
+      "Health",
+      "Online Exams",
+      "Learning Materials",
+      "Reports",
+    ].includes(active)
+  ) {
+    content = (
+      <RoleWorkflows collegeWeb={collegeWeb}
+        key={active}
+        title={
+          ["Inventory", "Assets"].includes(active)
+            ? "Inventory & Assets"
+            : active
+        }
+        user={user}
+      />
+    );
+  } else if (
+    [
+      "My Profile",
+      "Online Exams",
+      "Learning Materials",
+      "Learning / LMS",
+      "Teacher Notes",
+      "Communication",
+      "Messages",
+      "Parent-Teacher Meetings",
+      "Notifications",
+      "Events",
+      "Grievance",
+      "Transport",
+      "Hostel",
+      "Inventory & Assets",
+      "Visitors",
+      "Health",
+      "Reports",
+    ].includes(active) &&
+    ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(
+      user.role,
+    )
+  ) {
+    content = <RoleWorkflows collegeWeb={collegeWeb} key={active} title={active} user={user} />;
   } else {
-    content = <RoleModule title={active} user={user} />;
+    content = <RoleModule key={active} title={active} user={collegeWeb ? {...user,institution_type:"COLLEGE",institution:{...user.institution,institution_type:"COLLEGE"}} : user} />;
   }
 
   const initials = user.name
-    ? user.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()
+    ? user.name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase()
     : "GA";
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div
+      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}`}
+    >
+      {collegeWeb && <style>{`
+.college-web{--c-bg:#f7f7fc;--c-surface:#fff;--c-text:#0f172a;--c-muted:#64748b;--c-border:#e2e8f0;--c-accent:#6c5ce7;--c-soft:#efedff;background:var(--c-bg);color:var(--c-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
+.college-web.college-dark{color-scheme:dark;--c-bg:#0f0f1a;--c-surface:#1c1c2e;--c-text:#f5f5ff;--c-muted:#a5a5bd;--c-border:#303047;--c-accent:#8b7cf6;--c-soft:#30284f}
+.college-web .sidebar,.college-web .topbar,.college-web .panel,.college-web .kpi{background:var(--c-surface);color:var(--c-text);border-color:var(--c-border)}
+.college-web .content,.college-web .main{background:var(--c-bg);color:var(--c-text);min-width:0}
+.college-web .sidebar .institution,.college-web .nav-search{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
+.college-web .sidebar small,.college-web .workspace-heading small,.college-web .kpi small{color:var(--c-muted)}
+.college-web .menu button{color:var(--c-text);border-radius:9px;min-height:44px;text-align:left}
+.college-web .menu button.active,.college-web .menu button:hover{background:var(--c-soft);color:var(--c-text);box-shadow:inset 3px 0 var(--c-accent)}
+.college-web .mini-mark,.college-web .primary{background:#6c5ce7;color:white}
+.college-web .panel,.college-web .kpi{border-radius:16px;border:1px solid var(--c-border)}
+.college-web .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.college-web input:not([type=checkbox]):not([type=radio]),.college-web select,.college-web textarea{background:var(--c-surface);color:var(--c-text);border-color:var(--c-border)}
+.college-web th,.college-web td{color:var(--c-text);border-color:var(--c-border)}.college-web th{background:var(--c-bg)}
+.college-web .college-theme-toggle{border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text);border-radius:9px;padding:10px;min-height:44px}
+.college-web .college-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.college-web .mobile-tabbar{background:var(--c-surface);border-color:var(--c-border)}
+.college-web .mobile-tabbar button{color:var(--c-text)}
+.college-web .mobile-tabbar button[aria-current=page]{background:var(--c-soft);color:var(--c-accent)}
+@media(max-width:767px){
+.college-web .topbar{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px 12px;align-items:center;height:auto;min-height:0}
+.college-web .workspace-heading{min-width:0;display:flex;flex-direction:column;gap:2px}
+.college-web .workspace-heading b,.college-web .workspace-heading small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}
+.college-web .topuser{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;width:100%;min-width:0}
+.college-web .topuser .avatar{order:-2;flex:0 0 32px;width:32px;height:32px;background:var(--c-soft);color:var(--c-text)}
+.college-web .workspace-profile{order:-1;flex:1 1 100px;min-width:0}
+.college-web .workspace-profile b,.college-web .workspace-profile small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.college-web .college-theme-toggle{width:44px;height:44px;padding:0;flex-shrink:0}
+.college-web .college-theme-toggle span{display:none}
+.college-web .topuser .network-status{position:static;min-height:32px;white-space:normal;max-width:100%;margin:0}
+.college-web .college-dashboard .college-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.college-web .college-dashboard .college-action-grid button{min-height:64px;padding:8px;gap:6px;font-size:12px;line-height:1.35}
+.college-web .college-dashboard .college-action-grid button>svg:last-child{display:none}
+.college-web .college-dashboard .college-action-grid .college-metric-icon{width:28px;height:28px}
+.college-web .college-dashboard .college-action-grid .college-metric-icon svg{width:16px;height:16px}
+.college-web .college-dashboard .panel{padding:12px;min-width:0}
+.college-web .content{min-width:0}
+}
+.college-web .topbar{gap:12px}
+.college-web .topuser{align-items:center;gap:10px}
+.college-web .topuser .text-btn{font-size:13px;white-space:normal}
+.college-web .workspace-profile{min-width:0}
+.college-web .nav-search{display:flex;align-items:center;padding:8px;gap:8px}
+.college-web .nav-search input{min-width:0;width:100%;border:0;background:transparent}
+@media(min-width:768px){.college-web .topuser{display:flex;flex-wrap:wrap;justify-content:flex-end}.college-web .workspace-heading{flex-shrink:0}}
+.college-web .college-module-content{min-width:0;display:flex;flex-direction:column;gap:16px}
+.college-web .college-module-content>.panel{min-width:0;padding:clamp(14px,2vw,24px);margin:0}
+.college-web .college-module-content .panel h1{font-size:clamp(22px,2.4vw,28px);line-height:1.25;letter-spacing:-.025em}
+.college-web .college-module-content .panel h2{font-size:20px;line-height:1.35}
+.college-web .college-module-content .panel h3{font-size:17px;line-height:1.4}
+.college-web .college-module-content .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;align-items:end;min-width:0}
+.college-web .college-module-content .record-form>label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.college-web .college-module-content .record-form>label:has(input[type=checkbox]),.college-web .college-module-content .record-form>label:has(input[type=radio]){flex-direction:row;align-items:center}
+.college-web .college-module-content .record-form>fieldset,.college-web .college-module-content .record-form>section,.college-web .college-module-content .record-form>p{grid-column:1/-1;min-width:0}
+.college-web .college-module-content .record-form input:not([type=radio]):not([type=checkbox]),.college-web .college-module-content .record-form select,.college-web .college-module-content .record-form textarea{min-width:0;width:100%;max-width:100%;min-height:44px;border-radius:9px}
+.college-web .college-module-content .record-form button{min-height:44px;border-radius:9px;white-space:normal}
+.college-web .college-module-content .table-scroll{max-width:100%;overflow:auto;border:1px solid var(--c-border);border-radius:12px}
+.college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:10px 12px;vertical-align:top;overflow-wrap:anywhere}
+.college-web .college-module-content .table-scroll td button{margin:3px;white-space:normal}
+.college-web .college-module-content .table-scroll>p{padding:12px;margin:0;color:var(--c-muted)}
+.college-web .college-module-content .panel [role=alert]{overflow-wrap:anywhere}
+@media(max-width:600px){.college-web .college-module-content{gap:12px}.college-web .college-module-content .record-form{grid-template-columns:minmax(0,1fr)}.college-web .college-module-content .panel{min-width:0}.college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:8px 10px}}
+.college-web .sidebar{min-width:0}
+.college-web .side-brand{display:flex;align-items:center;gap:10px}
+.college-web .side-brand>div:last-child,.college-web .institution{min-width:0;overflow-wrap:anywhere}
+.college-web .scope-switch{display:grid;gap:6px;min-width:0}
+.college-web .scope-switch select{width:100%;min-width:0}
+.college-web .college-search-clear{display:grid;place-items:center;flex:0 0 32px;min-height:32px;padding:0;background:transparent;color:var(--c-text);border:0;border-radius:6px}.college-web .college-search-count{font-size:12px;color:var(--c-muted);padding:4px 12px;margin:0}.college-web .panel :is(input,select,textarea){max-width:100%;min-width:0}.college-web .panel :is(h1,h2,h3,td,label){overflow-wrap:anywhere}.college-web .panel :is(button,a):focus-visible,.college-web .nav-search:focus-within{outline:2px solid var(--c-accent);outline-offset:2px}.college-web.college-dark .panel :is(p,legend){color:var(--c-text)}.college-web.college-dark .panel :is(input,textarea)::placeholder{opacity:1;color:var(--c-muted)}@media(max-width:768px){.college-web .college-module-content .panel{min-width:0;max-width:100%}.college-web .college-module-content .table-scroll{overscroll-behavior-inline:contain}.college-web .college-search-clear{min-height:44px;flex-basis:44px}} .college-web .nav-search svg{flex-shrink:0;color:var(--c-muted)}
+.college-web .menu{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-border) transparent}
+.college-web .menu button{width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+.college-web .menu-empty{padding:12px;color:var(--c-muted);font-size:13px}
+.college-web .topuser select{max-width:100%;min-height:36px}
+.college-web .panel,.college-web .record-form,.college-web .table-scroll{max-width:100%;box-sizing:border-box}
+.college-web .panel img{max-width:100%;height:auto}
+.college-web .panel button:disabled{opacity:.6;cursor:not-allowed}
+.college-web.college-dark .panel :is(h1,h2,h3,h4,label,legend){color:var(--c-text)}
+.college-web.college-dark .panel input::placeholder,.college-web.college-dark .nav-search input::placeholder{color:var(--c-muted)}
+.college-web.college-dark .panel fieldset{border-color:var(--c-border)}
+.college-web .mobile-tabbar button{min-height:48px}
+@media(max-width:767px){.college-web .topbar{gap:8px}.college-web .topuser{gap:6px}.college-web .workspace-profile{flex:1 1 90px}.college-web .topuser .language-choice{max-width:100%}.college-web .mobile-tabbar{padding-bottom:env(safe-area-inset-bottom,0px)}.college-web .content{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.college-web *,.college-web *::before,.college-web *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.college-web :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px}
+`}</style>}
+      <aside
+        id="academy-navigation"
+        className={`sidebar ${mobileMenu ? "mobile-menu-open" : ""}`}
+      >
         <div className="side-brand">
-          <div className="mini-mark">G</div>
+          {branding?.logo_data_url ? (
+            <img className="brand-logo" src={branding.logo_data_url} alt="" />
+          ) : (
+            <div className="mini-mark" aria-hidden="true">
+              {(branding?.display_name || "G")[0].toUpperCase()}
+            </div>
+          )}
           <div>
-            <b>GAINT</b>
-            <small>ACADEMY</small>
+            <b>{branding?.configured ? branding.display_name : "GAINT"}</b>
+            <small>
+              {branding?.configured ? branding.tagline || "ACADEMY" : "ACADEMY"}
+            </small>
           </div>
         </div>
 
         <div className="institution">
-          <b>GAINT Demo University</b>
-          <small>Academic Year 2026-27</small>
+          <b>{institution?.name || "GAINT Academy"}</b>
+          <small>
+            {t(institution?.kind || "Institution")}{" "}
+            {institution?.academic_year || ""}
+          </small>
+          {scopes.length > 1 && (
+            <label className="scope-switch">
+              <span>{t("Institution / campus")}</span>
+              <select
+                disabled={switching}
+                value={`${user.tenant_id}:${user.campus_id}`}
+                onChange={(e) => {
+                  const [t, c] = e.target.value.split(":");
+                  switchScope(t, c);
+                }}
+              >
+                {scopes.map((s) => (
+                  <option key={scopeKey(s)} value={scopeKey(s)}>
+                    {s.institution} — {s.campus} ({t(s.role)})
+                    {s.status !== "Active" ? " · onboarding" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {scopeError && (
+            <small role="alert" className="scope-error">
+              {scopeError}
+            </small>
+          )}
         </div>
 
-        {menuError && <div className="sidebar-error">{menuError}</div>}
-
-        <div className="menu">
-          {menu.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={active === item ? "active" : ""}
-              onClick={() => setActive(item)}
-            >
-              {item}
+        {menuError && (
+          <div className="sidebar-error" role="alert">
+            {menuError}
+            <button onClick={() => setRevision((v) => v + 1)}>
+              {t("Retry")}
             </button>
-          ))}
+          </div>
+        )}
+        <div className="nav-search">
+          <Search size={16} />
+          <input
+            aria-label={t("Filter modules")}
+            placeholder={t("search")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={e=>{if(!collegeWeb)return;if(e.key==="Escape"){setQuery("");return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
+          />
+          {collegeWeb&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
+
+        <nav className="menu" aria-label="Role navigation">
+          {collegeWeb&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
+          {collegeWeb && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes((collegeWeb?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
+          {menu
+            .filter((item) =>
+              [item, t(item)].some((label) =>
+                label.toLowerCase().includes((collegeWeb?query.trim():query).toLowerCase()),
+              ),
+            )
+            .map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={active === item ? "active" : ""}
+                aria-current={active === item ? "page" : undefined}
+                onClick={() => {
+                  setActive(item);
+                  if(collegeWeb)setQuery("");
+                  setMobileMenu(false);
+                }}
+              >
+                {t(item)}
+              </button>
+            ))}
+        </nav>
       </aside>
 
       <div className="main">
         <header className="topbar">
-          <input placeholder="Search students, classes, reports..." />
+          <button
+            type="button"
+            className="mobile-nav-toggle"
+            aria-label={t(mobileMenu ? "Close navigation" : "Open navigation")}
+            aria-expanded={mobileMenu}
+            aria-controls="academy-navigation"
+            onClick={() => setMobileMenu((v) => !v)}
+          >
+            {mobileMenu ? <X size={22} /> : <Menu size={22} />}
+          </button>
+          <div className="workspace-heading">
+            <b>GAINT Academy</b>
+            <small>{t(active)}</small>
+          </div>
           <div className="topuser">
-            <button
+            {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}<span>{t(collegeDark ? "Light mode" : "Dark mode")}</span></button>}
+            {(!collegeWeb || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
               type="button"
               className={`network-status ${network.online ? "online" : "offline"}`}
               onClick={() =>
@@ -180,7 +870,7 @@ export default function Shell({ user, onLogout }) {
                 ? ` · ${network.conflicts} ${t("conflicts")}`
                 : ""}
               {network.nativeFailed ? ` · ${network.nativeFailed} require attention` : ""}
-            </button>
+            </button> : null}
             {network.nativeFailed > 0 && (
               <button type="button" className="text-btn"
                 title="Retry failed background attendance after signing in"
@@ -209,17 +899,71 @@ export default function Shell({ user, onLogout }) {
               </select>
             </label>
             <div className="avatar">{initials}</div>
-            <div>
+            <div className="workspace-profile">
               <b>{user.name}</b>
-              <small>{user.role}</small>
+              <small>{t(user.role)}</small>
             </div>
+            {onDeleteAccount && <button type="button" className="text-btn" onClick={onDeleteAccount}>Request account deletion</button>}
             <button type="button" className="text-btn" onClick={onLogout}>
-              Logout
+              {t("logout")}
             </button>
           </div>
         </header>
 
-        <main className="content">{content}</main>
+        <main
+          className={`content${collegeWeb && active !== "Dashboard" ? " college-module-content" : ""}`}
+          ref={contentRef}
+          id="main-content"
+          tabIndex={-1}
+          aria-label={active}
+        >
+          {active !== "Dashboard" && (
+            <button
+              type="button"
+              className="mobile-back"
+              onClick={() => {
+                setActive("Dashboard");
+                setMobileMenu(false);
+              }}
+            >
+              <ArrowLeft size={18} /> {t("Dashboard")}
+            </button>
+          )}
+          <Suspense
+            fallback={
+              <div className="center" role="status">
+                {t("Loading module...")}
+              </div>
+            }
+          >
+            <React.Fragment key={`${user.tenant_id}:${user.campus_id}:${user.id}:${user.role}:${active}`}>{content}</React.Fragment>
+          </Suspense>
+          {active === "Dashboard" && <Notices user={user} />}
+          {active === "Dashboard" && <NativeTools />}
+        </main>
+        <nav className="mobile-tabbar" aria-label="Mobile shortcuts">
+          <button
+            aria-current={active === "Dashboard" ? "page" : undefined}
+            onClick={() => {
+              setActive("Dashboard");
+              setMobileMenu(false);
+            }}
+          >
+            <Home size={20} />
+            {t("home")}
+          </button>
+          <button
+            aria-expanded={mobileMenu}
+            onClick={() => setMobileMenu((v) => !v)}
+          >
+            <LayoutGrid size={20} />
+            {t("modules")}
+          </button>
+          <button onClick={onLogout}>
+            <LogOut size={20} />
+            {t("logout")}
+          </button>
+        </nav>
       </div>
     </div>
   );

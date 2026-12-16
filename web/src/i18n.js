@@ -398,6 +398,8 @@ export const roleModuleTranslations = [
   ["Notes", "గమనికలు", "टिप्पणियाँ"],
   ["No record create/edit controls are available for {{role}} on this page.", "ఈ పేజీలో {{role}} కోసం రికార్డు సృష్టి లేదా సవరణ నియంత్రణలు లేవు.", "इस पृष्ठ पर {{role}} के लिए रिकॉर्ड बनाने या संपादित करने के नियंत्रण उपलब्ध नहीं हैं।"],
   ["Search records", "రికార్డులను వెతకండి", "रिकॉर्ड खोजें"],
+  ["Records", "రికార్డులు", "रिकॉर्ड"],
+  ["records on this page", "ఈ పేజీలోని రికార్డులు", "इस पृष्ठ पर रिकॉर्ड"],
   ["Previous", "మునుపటి", "पिछला"],
   ["Page {{number}}", "పేజీ {{number}}", "पृष्ठ {{number}}"],
   ["Next", "తదుపరి", "अगला"],

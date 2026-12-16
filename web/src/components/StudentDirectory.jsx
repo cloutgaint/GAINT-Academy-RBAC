@@ -81,15 +81,18 @@ function Directory({ user, title, onManageAccounts, staff }) {
     }
   }
   return (
-    <section className="panel">
+    <section className="panel directory-workspace">
+<style>{` .college-web .directory-workspace{display:grid;gap:14px;min-width:0}.college-web .directory-workspace>p[role=status]:empty{display:none}.college-web .directory-workspace>button{justify-self:start}.college-web .directory-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.college-web .directory-search label{flex:1 1 240px;max-width:480px;display:grid;gap:6px}.college-web .directory-search button{min-height:44px}.college-web .directory-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.college-web .directory-page-info{display:inline;color:var(--c-muted);font-size:13px;margin-inline-end:auto}.college-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}.college-web .directory-workspace .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.college-web .directory-workspace td{overflow-wrap:anywhere}.directory-page-info{display:none}@media(max-width:600px){.college-web .directory-search label{max-width:none;flex-basis:100%}.college-web .directory-pagination button{flex:1}.college-web .directory-page-info{flex-basis:100%}} `}</style>
       <h1>{t(title)}</h1>
       {error && <p role="alert">{t(error)}</p>}
       <p role="status">{t(message)}</p>
       {onManageAccounts && user.role === "Institution Admin" && (
-        <button onClick={onManageAccounts}>{t("Manage student accounts")}</button>
+        <button onClick={onManageAccounts}>
+          {t("Manage student accounts")}
+        </button>
       )}
       {
-        <form
+        <form className="directory-search"
           onSubmit={(e) => {
             e.preventDefault();
             setOffset(0);
@@ -147,7 +150,8 @@ function Directory({ user, title, onManageAccounts, staff }) {
       </div>
       {!rows.length && <p>{t("No accounts in the current scope.")}</p>}
       {
-        <div>
+        <div className="directory-pagination">
+          <span className="directory-page-info" aria-live="polite">{t("Page")} {Math.floor(offset/25)+1} · {rows.length ? `${offset+1}–${offset+rows.length}` : "0"} {t("accounts")}</span>
           <button
             disabled={busy || offset === 0}
             onClick={() => setOffset(Math.max(0, offset - 25))}

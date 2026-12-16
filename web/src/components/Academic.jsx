@@ -3,7 +3,7 @@ import { t } from "../i18n.js";
 import { api } from "../api";
 import {pendingAttendance, discardOfflineEntry} from "../offline.js";
 import {validateAttendancePayload} from "../attendance-input.js";
-export default function Academic({ user, title }) {
+export default function Academic({ user, title , collegeWeb=false}) {
   const admin = user.role === "Institution Admin",
     write = admin || user.role === "Teacher",
     roster = write || user.role === "Campus Admin",
@@ -126,8 +126,19 @@ export default function Academic({ user, title }) {
       setBusy(false);
     }
   }
+ const [rosterQuery,setRosterQuery]=useState(""),[rosterPage,setRosterPage]=useState(0),[rosterSize,setRosterSize]=useState(10);
+ useEffect(()=>{setRosterQuery("");setRosterPage(0)},[gid]);
+ useEffect(()=>{setRosterPage(0)},[rosterQuery,rosterSize]);
+ const filteredRoster=collegeWeb?students.filter(s=>String(s.name||"").toLowerCase().includes(rosterQuery.trim().toLowerCase())):students;
+ const rosterPages=Math.max(1,Math.ceil(filteredRoster.length/rosterSize)),rosterIndex=Math.min(rosterPage,rosterPages-1);
+ const visibleRoster=collegeWeb?filteredRoster.slice(rosterIndex*rosterSize,(rosterIndex+1)*rosterSize):students;
+ const [recordPage,setRecordPage]=useState(0),[recordSize,setRecordSize]=useState(10);
+ useEffect(()=>{setRecordPage(0)},[gid,recordSize]);
+ const recordPages=Math.max(1,Math.ceil(rows.length/recordSize)),recordIndex=Math.min(recordPage,recordPages-1);
+ const pageRows=collegeWeb?rows.slice(recordIndex*recordSize,(recordIndex+1)*recordSize):rows;
   return (
-    <section className="panel">
+    <section className={`panel academic-group-workspace${showAttendance ? " college-attendance-workspace" : ""}`}>
+      <style>{` .college-web .academic-group-workspace{display:grid;gap:16px;padding:clamp(16px,2vw,24px)} .college-web .college-attendance-workspace .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;gap:12px;padding:16px;border:1px solid var(--c-border);border-radius:12px;background:var(--c-bg)} .college-web .college-attendance-workspace .record-form label{display:grid;gap:6px;font-weight:600} .college-web .college-attendance-workspace .record-form input,.college-web .college-attendance-workspace .record-form select{width:100%;min-height:44px;border-radius:9px} .college-web .college-attendance-workspace .record-form button{min-height:44px;border-radius:9px} .college-web .college-attendance-workspace .record-form p{grid-column:1/-1;margin:0;color:var(--c-muted)} .college-web .college-attendance-workspace .table-scroll{overflow:auto;border:1px solid var(--c-border);border-radius:12px} .college-web .college-attendance-workspace th,.college-web .college-attendance-workspace td{padding:12px;text-align:left} .college-web .college-attendance-workspace .table-scroll>p{padding:12px;margin:0;color:var(--c-muted)} .college-web .attendance-state{display:inline-block;padding:4px 10px;border-radius:20px;font-weight:600;background:var(--c-soft);color:var(--c-text)} .college-web .attendance-state[data-state=Present]{background:#dcfce7;color:#166534} .college-web .attendance-state[data-state=Absent]{background:#fee2e2;color:#991b1b} .college-web .attendance-state[data-state=Late]{background:#fef3c7;color:#92400e} .college-web .academic-group-workspace h1{font-size:26px;font-weight:700;margin:0} .college-web .academic-group-workspace .academic-group-picker{display:grid;gap:8px;max-width:440px;width:100%;font-weight:600} .college-web .academic-group-picker select{min-height:44px;width:100%;border-radius:9px} .college-web .academic-group-workspace>p[role=status]:empty{display:none} .academic-group-hint{display:none} .college-web .academic-group-hint{display:block;background:var(--c-bg);border:1px dashed var(--c-border);border-radius:12px;padding:16px;color:var(--c-muted);margin:0} .college-web .academic-group-workspace .plain-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;padding:0;list-style:none} .college-web .academic-group-workspace .plain-list li{padding:12px;border:1px solid var(--c-border);border-radius:10px;background:var(--c-bg)} @media(max-width:600px){.college-web .academic-group-workspace h1{font-size:22px}} `}</style>
       <h1>{t(title)}</h1>
       <p role="status">{t(msg)}</p>
       {admin && title === "Academics" && (
@@ -156,7 +167,7 @@ export default function Academic({ user, title }) {
           <button disabled={busy}>{t("Create academic group")}</button>
         </form>
       )}
-      <label>
+      <label className="academic-group-picker">
         {t("Academic group")}
         <select value={gid} onChange={(e) => setGid(e.target.value)}>
           <option value="">{t("Select group")}</option>
@@ -167,6 +178,7 @@ export default function Academic({ user, title }) {
           ))}
         </select>
       </label>
+      {!gid && ["My Classes","My Students"].includes(title) && <p className="academic-group-hint">{t("Select an academic group to view enrolled students.")}</p>}
       {gid && admin && title === "Academics" && (
         <form
           onSubmit={(e) => {
@@ -203,16 +215,16 @@ export default function Academic({ user, title }) {
       {gid && admin && title === "Academics" && <GroupPlacement gid={gid} />}
       {gid && roster && (
         <>
-          <h3>{t("Enrolled students")}</h3>
+          <h3>{t("Enrolled students")}</h3>{collegeWeb&&<label className="academic-group-picker">{t("Search students")}<input value={rosterQuery} onChange={e=>setRosterQuery(e.target.value)} type="search"/></label>}
           {students.length ? (
             <ul className="plain-list">
-              {students.map((s) => (
+              {visibleRoster.map((s) => (
                 <li key={s.id}>{s.name}</li>
               ))}
             </ul>
           ) : (
             <p>{t("No students enrolled.")}</p>
-          )}
+          )}{collegeWeb&&students.length>0&&<div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}><span>{filteredRoster.length?t("Showing")+" "+(rosterIndex*rosterSize+1)+"–"+Math.min((rosterIndex+1)*rosterSize,filteredRoster.length)+" / "+filteredRoster.length:t("No matching students")}</span><label>{t("Rows per page")}<select value={rosterSize} onChange={e=>setRosterSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!rosterIndex} onClick={()=>setRosterPage(rosterIndex-1)}>{t("Previous")}</button><span aria-live="polite">{rosterIndex+1} / {rosterPages}</span><button type="button" disabled={rosterIndex+1>=rosterPages} onClick={()=>setRosterPage(rosterIndex+1)}>{t("Next")}</button></div>}
         </>
       )}
       {gid && write && title === "Attendance" && (
@@ -282,7 +294,7 @@ export default function Academic({ user, title }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((a) => (
+              {pageRows.map((a) => (
                 <tr key={a.student_id + ":" + a.day}>
                   <td>
                     {students.find((s) => s.id === a.student_id)?.name ||
@@ -291,12 +303,11 @@ export default function Academic({ user, title }) {
                         : t("Student") + " " + a.student_id)}
                   </td>
                   <td>{a.day}</td>
-                  <td>{t(a.status)}</td>
+                  <td><span className="attendance-state" data-state={a.status}>{t(a.status)}</span></td>
                 </tr>
               ))}
             </tbody>
-          </table>
-          {!rows.length && <p>{t("No attendance recorded yet.")}</p>}
+          </table>{collegeWeb&&rows.length>0&&<div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,padding:12}}><span>{recordIndex*recordSize+1}–{Math.min((recordIndex+1)*recordSize,rows.length)} / {rows.length}</span><label>{t("Rows per page")}<select value={recordSize} onChange={e=>setRecordSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!recordIndex} onClick={()=>setRecordPage(recordIndex-1)}>{t("Previous")}</button><span aria-live="polite">{recordIndex+1} / {recordPages}</span><button type="button" disabled={recordIndex+1>=recordPages} onClick={()=>setRecordPage(recordIndex+1)}>{t("Next")}</button></div>}{!rows.length && <p>{t("No attendance recorded yet.")}</p>}
         </div>
       )}
     </section>
