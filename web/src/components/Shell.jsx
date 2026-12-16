@@ -737,7 +737,13 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .menu{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-border) transparent}
 .college-web .menu button{width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
 .college-web .menu-empty{padding:12px;color:var(--c-muted);font-size:13px}
-.college-web .topuser select{max-width:100%;min-height:36px}
+.college-web .topuser select{max-width:100%;min-height:40px;border-radius:9px}
+.college-web .topuser .language-choice{display:flex;align-items:center;flex:0 0 auto;margin:0}
+.college-web .topuser .avatar{flex-shrink:0;background:var(--c-soft);color:var(--c-text)}
+.college-web .topuser .text-btn{min-height:40px;border-radius:9px;color:var(--c-text)}
+.college-web .topuser .college-logout{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.college-web .college-sync-time{font-size:11px;color:var(--c-muted);max-width:160px;overflow-wrap:anywhere}
+@media(max-width:767px){.college-web .topuser .college-sync-time{flex-basis:100%;max-width:none}.college-web .topuser .text-btn,.college-web .topuser select{min-height:44px}}
 .college-web .panel,.college-web .record-form,.college-web .table-scroll{max-width:100%;box-sizing:border-box}
 .college-web .panel :is(fieldset,section,.plain-list,.row-form){min-width:0;max-width:100%;box-sizing:border-box}
 .college-web .panel :is(pre,code){overflow-wrap:anywhere}
@@ -899,7 +905,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               </button>
             )}
             {network.lastSuccessfulSync && (
-              <small title={"Last successful background sync: "+new Date(network.lastSuccessfulSync).toLocaleString()}>
+              <small className={collegeWeb ? "college-sync-time" : undefined} title={"Last successful background sync: "+new Date(network.lastSuccessfulSync).toLocaleString()}>
                 Synced {new Date(network.lastSuccessfulSync).toLocaleString()}
               </small>
             )}
@@ -924,8 +930,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               <small>{t(user.role)}</small>
             </div>
             {onDeleteAccount && <button type="button" className="text-btn" onClick={onDeleteAccount}>Request account deletion</button>}
-            <button type="button" className="text-btn" onClick={onLogout}>
-              {t("logout")}
+            <button type="button" className={`text-btn${collegeWeb ? " college-logout" : ""}`} onClick={onLogout} aria-label={t("logout")}>
+              {collegeWeb && <LogOut size={17} aria-hidden="true"/>}{t("logout")}
             </button>
           </div>
         </header>
