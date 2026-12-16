@@ -86,7 +86,7 @@ export default function RoleModule({ title, user, collegeWeb }) {
   const [page,setPage]=useState(0);
   const deleteDialog = useRef(null);
   const [deleteTarget,setDeleteTarget] = useState(null);
-  useEffect(()=>{if(deleteTarget && deleteDialog.current && !deleteDialog.current.open) deleteDialog.current.showModal();},[deleteTarget]);
+  useEffect(()=>{if(deleteTarget && deleteDialog.current && !deleteDialog.current.open){deleteDialog.current.showModal();deleteDialog.current.querySelector("button")?.focus();}},[deleteTarget]);
 
   const permissions = useMemo(
     () => new Set(access?.permissions || []),
@@ -336,7 +336,7 @@ export default function RoleModule({ title, user, collegeWeb }) {
         <style>{`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`}</style>
         <h2 id="college-delete-title">{t('Delete "{{name}}"?',{name:deleteTarget?.name || ""})}</h2>
         <div className="college-delete-dialog-actions">
-          <button type="button" autoFocus onClick={()=>deleteDialog.current.close()}>{t("Cancel")}</button>
+          <button type="button" onClick={()=>deleteDialog.current.close()}>{t("Cancel")}</button>
           <button type="button" className="danger" onClick={()=>{const target=deleteTarget;deleteDialog.current.close();setDeleteTarget(null);if(target)handleDelete(target,true);}}>{t("Delete")}</button>
         </div>
       </dialog>}
