@@ -1678,6 +1678,28 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-dashboard .college-section-heading{flex-wrap:wrap;gap:6px}
 .college-web .college-dashboard .college-metric button{white-space:normal;overflow-wrap:break-word}
 @media(max-width:600px){.college-web .topuser{flex-wrap:wrap;gap:8px}.college-web .language-choice select{max-width:120px}.college-web .college-dashboard .college-action-grid button{font-size:14px;min-height:48px}}
+
+/* College web: narrow viewport and accessible overflow safeguards. */
+.college-web .content :is(.work-grid,.form-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.college-web .content :is(.work-grid,.form-grid,.row-form,.inline-form)>*{min-width:0;max-width:100%}
+.college-web .content :is(.panel-title,.page-actions,.attendance-actions){flex-wrap:wrap}
+.college-web .content :is(.panel-title,.page-title) > *{min-width:0;overflow-wrap:anywhere}
+.college-web .content :is(.table-scroll,.weekly-calendar-scroll,.tree-wrap){overscroll-behavior-inline:contain}
+.college-web .content :is(input,select,textarea,button,a,summary):focus-visible{scroll-margin-block:96px}
+.college-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){max-width:100%;flex-wrap:wrap}
+.college-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination)>*{min-width:0;max-width:100%}
+@media(max-width:600px){
+  .college-web .content :is(.work-grid,.form-grid){grid-template-columns:minmax(0,1fr)}
+  .college-web .content .row-form label{min-width:0;width:100%}
+  .college-web .content :is(.page-actions,.form-actions) button{white-space:normal;overflow-wrap:anywhere}
+  .college-web .content :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .college-web :is(.sidebar,.mobile-tabbar,.college-profile-popover,.college-spinner){animation:none;transition:none}
+}
+@media(forced-colors:active){
+  .college-web :focus-visible{outline:2px solid Highlight;outline-offset:2px}
+}
 `}</style>}
       <aside
         id="academy-navigation"
