@@ -1574,6 +1574,18 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-reportcards-detail>button{min-height:44px;border-radius:9px;padding:8px 16px}
 .college-web .college-reportcards-detail>button:last-child{background:#5946d2;color:white}
 @media(max-width:600px){.college-web .academic-assessment-form{grid-template-columns:1fr}.college-web .academic-assessment-form>button,.college-web .college-reportcards-detail>button{width:100%}.college-web #academy-report-card{padding:10px}}
+
+/* Multilingual College layouts: retain readable words and flexible controls. */
+.college-web{font-family:Inter,"Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif}
+.college-web .menu button,.college-web .college-action-grid button{line-height:1.5;height:auto;white-space:normal}
+.college-web .menu button span,.college-web .college-action-grid button span{min-width:0;word-break:normal;overflow-wrap:break-word}
+.college-web .language-choice{flex-shrink:0;min-width:0}
+.college-web .language-choice select{font-family:inherit;max-width:100%}
+.college-web .content :is(label,legend,button){line-height:1.5}
+.college-web .content :is(.record-pagination,.academic-record-pagination,.academic-roster-pagination,.directory-pagination) button{white-space:normal;overflow-wrap:break-word}
+.college-web .college-dashboard .college-section-heading{flex-wrap:wrap;gap:6px}
+.college-web .college-dashboard .college-metric button{white-space:normal;overflow-wrap:break-word}
+@media(max-width:600px){.college-web .topuser{flex-wrap:wrap;gap:8px}.college-web .language-choice select{max-width:120px}.college-web .college-dashboard .college-action-grid button{font-size:14px;min-height:48px}}
 `}</style>}
       <aside
         id="academy-navigation"
