@@ -73,7 +73,15 @@ export default function Dashboard({ user, onNavigate, collegeWeb }) {
         .college-web .college-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
         .college-web .college-section-heading h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0}
         .college-web .college-section-heading small{color:var(--c-muted)}
-        .college-web .college-metric{display:flex;flex-direction:column;gap:8px;padding:16px;min-height:140px}
+        .college-web .college-dashboard .cards{align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+        .college-web .college-metric{display:flex;flex-direction:column;gap:8px;padding:16px;min-height:140px;min-width:0;box-sizing:border-box}
+        .college-web .college-metric strong,.college-web .college-metric small{overflow-wrap:anywhere;color:var(--c-text)}
+        .college-web .college-metric-icon{flex-shrink:0}
+        .college-web .college-hero>div:first-child{min-width:0;overflow-wrap:anywhere}
+        .college-web .college-section-heading{flex-wrap:wrap}
+        .college-web .college-action-grid button{height:100%;min-width:0;line-height:1.4}
+        @media(max-width:600px){.college-web .college-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.college-web .college-dashboard .college-metric{padding:12px;min-height:132px}.college-web .college-metric strong{font-size:22px}.college-web .college-metric small{font-size:12px}.college-web .college-metric-top{gap:4px}.college-web .college-metric .college-metric-icon{width:32px;height:32px}.college-web .college-metric .college-ring{width:36px;height:36px}.college-web .college-metric button{padding:8px;font-size:12px;overflow-wrap:anywhere}}
+        @media(max-width:359px){.college-web .college-dashboard .cards{grid-template-columns:minmax(0,1fr)}}
         .college-web .college-metric-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
         .college-web .college-metric-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--c-soft);color:var(--c-accent)}
         .college-web .college-metric:nth-child(3n+2) .college-metric-icon{background:#00cec91c;color:#087f7b}
