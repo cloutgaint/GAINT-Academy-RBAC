@@ -1720,6 +1720,37 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   .college-web .workspace-heading{overflow-wrap:anywhere}
   .college-web .college-profile-popover{max-height:calc(100dvh - 100px);overflow-y:auto}
 }
+
+/* College web: shared academic, operations and finance component polish. */
+.college-web .content :is(.session-row,.quick-tile-grid button,.attendance-actions button,.setup-summary>div,.structure-flow span,.grade-box,.module-kpis article,.student-kpi,.finance-kpis article){background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border);border-radius:12px;min-width:0}
+.college-web .content :is(.session-row,.quick-tile-grid button,.attendance-actions button):hover:not(:disabled){background:var(--c-soft);border-color:var(--c-accent)}
+.college-web .content .session-row.selected{outline:2px solid var(--c-accent);outline-offset:-2px;background:var(--c-soft)}
+.college-web .content :is(.module-kpis,.student-kpis,.finance-kpis,.setup-summary,.grade-box) :is(strong,b){color:var(--c-text)}
+.college-web .content :is(.module-kpis,.student-kpis,.finance-kpis,.setup-summary,.grade-box,.timeline-row) small,.college-web .content :is(.session-row span,.work-meta,.student-kpi span,.transcript-note){color:var(--c-muted)}
+.college-web .content :is(.timeline-row,.row-form){border-color:var(--c-border)}
+.college-web .content .timeline-row>span{color:var(--c-accent)}
+.college-web .content .setup-form label{color:var(--c-text)}
+.college-web .content :is(.setup-form input,.setup-form select,.work-grid textarea){background:var(--c-surface);color:var(--c-text);border-color:var(--c-border);min-width:0;max-width:100%}
+.college-web .content .readonly-note{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
+.college-web .content :is(.module-kpis,.student-kpis,.finance-kpis){gap:12px}
+.college-web .content :is(.module-kpis article,.student-kpi,.finance-kpis article){padding:14px;overflow-wrap:anywhere}
+.college-web .content :is(.module-kpis strong,.student-kpi strong,.finance-kpis strong){font-variant-numeric:tabular-nums}
+.college-web .content .quick-tile-grid button{gap:8px;align-items:center;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.college-web .content .quick-tile-grid button svg{flex-shrink:0}
+.college-web .content :is(.setup-grid,.student-grid,.transcript-head,.timeline-row,.work-meta){min-width:0}
+.college-web .content .transcript-head{flex-wrap:wrap;gap:12px}
+.college-web .content .timeline-row>*{min-width:0;overflow-wrap:anywhere}
+.college-web .content .attendance-actions button{min-height:32px;padding:6px 10px}
+.college-web .content .attendance-actions button[aria-pressed=true]{outline:2px solid var(--c-accent);outline-offset:-2px}
+@media(max-width:720px){
+  .college-web .content :is(.setup-grid,.student-grid,.quick-tile-grid){grid-template-columns:minmax(0,1fr)}
+  .college-web .content :is(.module-kpis,.student-kpis,.finance-kpis){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .college-web .content :is(.attendance-actions button,.session-row,.quick-tile-grid button){min-height:44px}
+  .college-web .content .timeline-row{grid-template-columns:minmax(0,80px) minmax(0,1fr)}
+  .college-web .content .timeline-row small{grid-column:2;text-align:start}
+}
+@media(max-width:380px){.college-web .content :is(.module-kpis,.student-kpis,.finance-kpis){grid-template-columns:minmax(0,1fr)}}
+@media print{.college-web .content .transcript{background:#fff;color:#111}.college-web .content .transcript :is(h1,h2,h3,p,small,th,td){color:#111}}
 `}</style>}
       <aside
         id="academy-navigation"
