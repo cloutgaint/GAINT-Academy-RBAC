@@ -52,3 +52,58 @@ for(const edition of ['school','college']){
     await expect(page.locator('.university-theme-toggle')).toHaveCount(0);
   });
 }
+
+test.describe('University module workflows',()=>{
+  test.skip(!email||!password,'Configure University test credentials');
+  async function openModule(page,name){
+    const nav=page.getByRole('navigation',{name:'Role navigation'});
+    await nav.getByRole('button',{name,exact:true}).click();
+  }
+  test.beforeEach(async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await login(page,email,password);
+    await expect(page.locator('.university-dashboard')).toBeVisible();
+  });
+  test('authorized and unauthorized module visibility',async({page})=>{
+    const allowed=process.env.ACADEMY_UNIVERSITY_ALLOWED_MODULE;
+    const denied=process.env.ACADEMY_UNIVERSITY_DENIED_MODULE;
+    test.skip(!allowed||!denied,'Configure expected role permissions');
+    const nav=page.getByRole('navigation',{name:'Role navigation'});
+    await expect(nav.getByRole('button',{name:allowed,exact:true})).toBeVisible();
+    await expect(nav.getByRole('button',{name:denied,exact:true})).toHaveCount(0);
+    await openModule(page,allowed);
+    await expect(page.locator('#main-content')).toHaveAttribute('aria-label',allowed);
+  });
+  test('academic group selection workspace',async({page})=>{
+    const name=process.env.ACADEMY_UNIVERSITY_ACADEMIC_TEST_MODULE;
+    test.skip(!name,'Configure an authorized academic group module');
+    await openModule(page,name);
+    await expect(page.locator('.academic-group-workspace')).toBeVisible();
+    await expect(page.locator('.academic-group-picker select')).toBeVisible();
+  });
+  test('record search and pagination',async({page})=>{
+    const name=process.env.ACADEMY_UNIVERSITY_RECORD_TEST_MODULE;
+    test.skip(!name,'Configure an authorized generic record module');
+    await openModule(page,name);
+    const pagination=page.locator('.record-pagination');
+    await expect(pagination.getByRole('button',{name:'Previous'})).toBeDisabled();
+    await page.getByRole('textbox',{name:'Search records'}).fill('no-match-'+Date.now());
+    await expect(page.locator('.record-empty')).toBeVisible();
+    await expect(pagination.getByRole('button',{name:'Next'})).toBeDisabled();
+  });
+  test('delete cancellation preserves record',async({page})=>{
+    const name=process.env.ACADEMY_UNIVERSITY_RECORD_TEST_MODULE;
+    test.skip(!name,'Configure a writable test module with a deletable record');
+    await openModule(page,name);
+    const row=page.locator('.college-records tbody tr').filter({has:page.getByRole('button',{name:'Delete',exact:true})}).first();
+    await expect(row).toBeVisible();
+    const original=await row.innerText();
+    await row.getByRole('button',{name:'Delete',exact:true}).click();
+    const dialog=page.locator('.college-delete-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button',{name:'Cancel'})).toBeFocused();
+    await dialog.getByRole('button',{name:'Cancel'}).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(row).toHaveText(original);
+  });
+});
