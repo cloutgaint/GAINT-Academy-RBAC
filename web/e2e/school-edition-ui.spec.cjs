@@ -199,6 +199,36 @@ test.describe('School Edition UI',()=>{
     await page.setViewportSize({width:360,height:900});
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   });
+  test('multilingual dashboard layout',async({page})=>{
+    await login(page,email,password);
+    const language=page.locator('.language-choice select');
+    for(const value of ['en','te','hi']){
+      await language.selectOption(value);
+      await expect(language).toHaveValue(value);
+      for(const width of [1440,768,390,360]){
+        await page.setViewportSize({width,height:900});
+        await expect(page.locator('.school-role-dashboard')).toBeVisible();
+        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      }
+    }
+    await language.selectOption('en');
+  });
+  test('mobile sidebar search keyboard controls',async({page})=>{
+    await page.setViewportSize({width:390,height:900});
+    await login(page,email,password);
+    await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+    const search=page.locator('.sidebar .nav-search input');
+    await expect(search).toBeVisible();
+    await search.fill('no-match-'+Date.now());
+    await expect(page.locator('.sidebar .menu-empty')).toBeVisible();
+    await search.press('Escape');
+    await expect(search).toHaveValue('');
+    await search.fill('no-match-'+Date.now());
+    await page.locator('.sidebar .college-search-clear').click();
+    await expect(search).toHaveValue('');
+    await page.getByRole('button',{name:'Close navigation',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Open navigation',exact:true})).toBeVisible();
+  });
   test('accessibility in both themes',async({page})=>{
     await login(page,email,password);
     const {default:AxeBuilder}=require('@axe-core/playwright');
