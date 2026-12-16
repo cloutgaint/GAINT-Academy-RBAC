@@ -674,6 +674,28 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     >
       {schoolWeb && <style>{`
 
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices){padding:20px;gap:14px}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices)>h1{margin:0;font-size:22px;font-weight:650}
+.school-web :is(.college-communication,.college-communityworkspace)>p[role=status]:empty{display:none}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .record-form{padding:14px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .record-form>h2{grid-column:1/-1;margin:0}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .record-form>button:not([type=button]){background:#2563eb;color:#fff;border:1px solid #2563eb;min-height:44px;border-radius:9px}
+.school-web .college-communication article{display:grid;gap:8px;margin:0;border-inline-start:3px solid var(--s-accent)}
+.school-web .college-communication article p{margin:0}
+.school-web .college-communication article button{justify-self:start;min-height:40px}
+.school-web .college-communication label.flex{align-items:center;gap:8px;min-height:36px}
+.school-web .college-communityworkspace article.panel{padding:14px;margin:0;background:var(--s-surface)}
+.school-web .college-communityworkspace article.panel p{margin-block:8px}
+.school-web .content .page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .content .page-actions button{min-height:40px;border-radius:9px}
+.school-web .content .inline-form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;min-width:0}
+.school-web .content .inline-form>*{min-width:0;max-width:100%}
+.school-web .content .record-form-heading{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.school-web .content button.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.school-web .content button.primary:hover:not(:disabled){background:#1d4ed8}
+@media(max-width:600px){.school-web :is(.college-communication,.college-communityworkspace,.college-notices){padding:12px;gap:12px}.school-web .content .inline-form>*{flex-basis:100%}.school-web .content .page-actions button{min-height:44px}}
+
+
 .school-web :is(.academic-group-workspace,.college-academic-items,.college-results){padding:20px;gap:16px}
 .school-web :is(.academic-group-workspace,.college-academic-items,.college-results)>h1{margin:0;font-size:22px;font-weight:650}
 .school-web :is(.college-academic-items,.college-results)>label,.school-web .academic-group-picker{display:grid;gap:6px;width:100%;max-width:440px;font-weight:500}
