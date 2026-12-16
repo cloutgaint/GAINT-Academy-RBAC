@@ -190,7 +190,14 @@ test.describe('College module responsive regression',()=>{
     ['COMMUNICATION','.college-communication'],
     ['SAFETY','.college-studentsafety'],
     ['HR','.college-hrworkspace'],
-    ['ACCESS_CONTROL','.settings-section']
+    ['ACCESS_CONTROL','.settings-section'],
+    ['DIRECTORY','.directory-workspace'],
+    ['ACCOUNT_ADMIN','.college-accountadmin'],
+    ['AUDIT','.audit-workspace'],
+    ['COMPLIANCE','.college-complianceworkspace-detail'],
+    ['COMMUNITY','.college-communityworkspace'],
+    ['NOTICES','.college-notices'],
+    ['LIVE_SAFETY_MAP','.live-safety-map-workspace']
   ];
   for(const [key,selector] of modules){
     test(key.toLowerCase()+' workspace fits desktop and mobile',async({page})=>{
