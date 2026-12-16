@@ -393,13 +393,14 @@ export default function RoleWorkflows({ title, user, collegeWeb = false }) {
   if (title === "Reports") return <Reports user={user} />;
   return (
     <WorkflowContent
+      collegeWeb={collegeWeb}
       key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${title}`}
       title={title}
       user={user}
     />
   );
 }
-function WorkflowContent({ title, user }) {
+function WorkflowContent({ title, user, collegeWeb = false }) {
   const cfg = CONFIG[title];
   const [rows, setRows] = useState([]),
     [groups, setGroups] = useState([]),
