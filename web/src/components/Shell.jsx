@@ -1023,6 +1023,32 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .college-academic-items #academy-hall-ticket{padding:12px;border:1px solid var(--s-border);border-radius:10px}
 .school-web .content :is(.college-academic-items,.college-results,.academic-group-workspace) .table-scroll>p{margin:0;padding:16px;text-align:center;color:var(--s-muted)}
 @media(max-width:600px){.school-web .content :is(.academic-roster-pagination,.academic-record-pagination,.college-academic-items .college-table-pagination){justify-content:flex-start}.school-web .content :is(.academic-roster-pagination,.academic-record-pagination)>span:first-child{flex-basis:100%}.school-web .academic-allocation-form button{width:100%}}
+
+.school-web .academic-assessment{margin-top:8px;min-width:0}
+.school-web .academic-assessment-body{display:grid;gap:10px;padding:10px;margin-top:8px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:9px;min-width:0}
+.school-web .academic-assessment-body>p:empty{display:none}
+.school-web .academic-assessment-form{display:grid;gap:8px;min-width:0}
+.school-web .academic-assessment-form label{display:grid;gap:5px;min-width:0}
+.school-web .academic-assessment-form :is(input,select,textarea){width:100%;min-width:0;box-sizing:border-box;min-height:44px}
+.school-web .academic-assessment-form textarea{min-height:80px}
+.school-web .academic-assessment-form button{justify-self:start;min-height:44px}
+.school-web .academic-assessment-response{padding:10px;background:var(--s-surface);border:1px solid var(--s-border);border-radius:8px;overflow-wrap:anywhere}
+.school-web .academic-assessment-response p{margin:6px 0;white-space:pre-wrap}
+.school-web .college-reportcards-detail>label{display:grid;gap:6px;width:min(100%,440px)}
+.school-web .college-reportcards-detail>label select{width:100%;min-height:44px}
+.school-web .college-reportcards-detail #academy-report-card{padding:14px;border:1px solid var(--s-border);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.school-web #academy-report-card :is(h2,h3){margin:0 0 8px}
+.school-web #academy-report-card p{margin:8px 0}
+.school-web #academy-report-card table :is(th,td):nth-child(4){text-align:end;font-variant-numeric:tabular-nums}
+.school-web .college-reportcards-detail>button,.school-web .college-communication>button{justify-self:start;min-height:44px}
+.school-web .college-communication .record-form>label:has(textarea),.school-web .college-communityworkspace .record-form>label:has(textarea){grid-column:1/-1}
+.school-web .college-communication .record-form fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px;border:1px solid var(--s-border);border-radius:9px}
+.school-web .college-communication .record-form fieldset label{display:flex;align-items:center;gap:6px}
+.school-web .college-communication select[multiple]{min-height:110px}
+.school-web .college-communityworkspace section[aria-label] form:not(.record-form){display:grid;gap:8px;min-width:0}
+.school-web .college-communityworkspace section[aria-label] form label{display:grid;gap:6px}
+.school-web .college-communityworkspace section[aria-label] form textarea{width:100%;box-sizing:border-box;min-height:80px}
+@media(max-width:600px){.school-web .academic-assessment-form button,.school-web .college-reportcards-detail>button{width:100%}}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
