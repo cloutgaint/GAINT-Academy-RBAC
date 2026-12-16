@@ -674,6 +674,23 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     >
       {schoolWeb && <style>{`
 
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results){padding:20px;gap:16px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results)>h1{margin:0;font-size:22px;font-weight:650}
+.school-web :is(.college-academic-items,.college-results)>label,.school-web .academic-group-picker{display:grid;gap:6px;width:100%;max-width:440px;font-weight:500}
+.school-web :is(.college-academic-items,.college-results,.academic-group-workspace) .academic-group-picker,.school-web :is(.college-academic-items,.college-results)>label{min-width:0}
+.school-web :is(.college-academic-items,.college-results)>label select,.school-web .academic-group-picker :is(select,input){width:100%;min-height:44px;border-radius:9px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .record-form{padding:14px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .record-form>button:not([type=button]),.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .record-form button[type=submit]{background:#2563eb;color:#fff;border:1px solid #2563eb;min-height:44px;border-radius:9px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .table-scroll>p{padding:20px 12px;text-align:center;color:var(--s-muted);margin:0}
+.school-web .college-results-hint{display:block;padding:14px;border:1px dashed var(--s-border);border-radius:10px;background:var(--s-bg);color:var(--s-muted);margin:0}
+.school-web .academic-ticket-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.school-web .academic-ticket-actions>div{flex-basis:100%;min-width:0;overflow-x:auto}
+.school-web .academic-ticket-actions>button{min-height:44px;border-radius:9px}
+.school-web .academic-group-workspace .plain-list li{background:var(--s-surface);color:var(--s-text)}
+.school-web .college-attendance-workspace .attendance-state{min-width:64px;text-align:center}
+@media(max-width:600px){.school-web :is(.academic-group-workspace,.college-academic-items,.college-results){padding:12px;gap:12px}.school-web :is(.academic-group-workspace,.college-academic-items,.college-results)>h1{font-size:20px}.school-web .academic-ticket-actions>button{flex:1 1 140px}}
+
+
 .school-web .content .panel>h1{font-size:22px;font-weight:650;line-height:1.35;margin:0 0 14px;color:var(--s-text)}
 .school-web .content .table-scroll table{width:100%;border-collapse:collapse}
 .school-web .content .table-scroll th{background:var(--s-soft);color:var(--s-text);font-weight:600;text-align:start}
