@@ -219,7 +219,7 @@ function TransportContent({ user }) {
     });
   }
   return (
-    <section className="panel">
+    <section className="panel transport-workspace"><style>{`.college-web .transport-workspace{display:grid;gap:14px;min-width:0}.college-web .transport-workspace>p[role=status]:empty{display:none}.college-web .transport-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .transport-workspace form label{display:grid;gap:6px;min-width:0}.college-web .transport-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .transport-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .transport-workspace td{overflow-wrap:anywhere}.college-web .transport-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .transport-workspace form{grid-template-columns:1fr}}`}</style>
       <h2>{t("Transport and safety")}</h2>
       {error && <p role="alert">{String(error)}</p>}
       {admin && (
