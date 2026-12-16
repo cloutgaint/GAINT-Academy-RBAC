@@ -1463,6 +1463,25 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .content .table-scroll tbody tr:hover{background:var(--c-soft)}
 .college-web .content input::placeholder,.college-web .content textarea::placeholder{color:var(--c-muted);opacity:1}
 @media(max-width:600px){.college-web .content{padding:10px}.college-web .content .panel{padding:12px}.college-web .content .primary{min-height:44px}.college-web .content .table-scroll :is(th,td){padding:8px 10px}}
+
+.college-web .sidebar .menu{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.college-web .menu button{display:flex;align-items:center;gap:10px;min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.4}
+.college-web .menu button svg{flex-shrink:0}
+.college-web .topbar,.college-web .topuser,.college-web .workspace-heading{min-width:0;max-width:100%}
+.college-web .topuser .language-choice select{max-width:100%;min-height:44px}
+.college-web .topuser .college-theme-toggle{width:44px;height:44px;min-width:44px}
+.college-web .college-profile-menu summary{min-height:44px}
+.college-web .nav-search input{min-width:0;width:100%}
+.college-web .college-search-clear{flex-shrink:0;min-width:32px;min-height:32px}
+.college-web .college-dashboard .cards{align-items:stretch;gap:12px}
+.college-web .college-dashboard .college-metric{height:100%;min-height:128px}
+.college-web .college-dashboard .college-metric strong{font-variant-numeric:tabular-nums}
+.college-web .college-dashboard .college-metric small,.college-web .college-dashboard .college-action-grid button span{word-break:normal;overflow-wrap:break-word}
+.college-web .college-dashboard .college-action-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch;gap:10px}
+.college-web .college-dashboard .college-action-grid button{min-height:58px;background:var(--c-surface);height:100%;font-size:14px}
+.college-web .college-dashboard .college-action-grid button:hover{background:var(--c-soft)}
+@media(max-width:600px){.college-web .topuser .language-choice select{max-width:112px}.college-web .college-dashboard .college-action-grid{grid-template-columns:1fr}.college-web .college-dashboard .college-action-grid button{min-height:48px}.college-web .college-dashboard .college-metric{min-height:116px}}
+@media(max-width:380px){.college-web .college-dashboard .cards{grid-template-columns:1fr}}
 `}</style>}
       <aside
         id="academy-navigation"
