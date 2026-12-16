@@ -1536,6 +1536,24 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .settings-section .tree-wrap{max-width:100%;overflow:auto}
 .college-web .content :is(.error,.success-message,.readonly-note){padding:10px 12px;border-radius:9px;overflow-wrap:break-word}
 @media(max-width:600px){.college-web :is(.finance-workspace,.college-operations,.transport-workspace,.college-notices,.college-hrworkspace,.settings-section) :is(.form-grid,.record-form){grid-template-columns:minmax(0,1fr)}.college-web :is(.finance-workspace,.transport-workspace,.college-operations) .inline-form>button{width:100%}.college-web .tracking-status-grid{grid-template-columns:minmax(0,1fr)}.college-web :is(.college-communication,.college-communityworkspace,.college-notices) .form-actions button{flex:1 1 120px;min-height:44px}}
+
+.college-web .content :is(.form-grid,.record-form) label{min-width:0;overflow-wrap:break-word}
+.college-web .content :is(input,select,textarea){max-width:100%;box-sizing:border-box}
+.college-web .content input[type=file]{width:100%;min-width:0}
+.college-web .content fieldset{min-width:0;max-width:100%}
+.college-web .content legend{max-width:100%;white-space:normal}
+.college-web .content :is(.record-pagination,.academic-record-pagination,.academic-roster-pagination) button:disabled{opacity:.6;cursor:not-allowed}
+.college-web .content .record-empty{padding:20px 12px;text-align:center;color:var(--c-muted)}
+.college-web .content .record-status[data-tone=good]{background:#dcfce7;color:#166534}
+.college-web .content .record-status[data-tone=warn]{background:#fef3c7;color:#92400e}
+.college-web .content .record-status[data-tone=bad]{background:#fee2e2;color:#991b1b}
+.college-web .content .record-status[data-tone=neutral]{background:var(--c-soft);color:var(--c-text)}
+.college-web.college-dark .content :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-gray-700,.text-gray-800,.text-gray-900){color:var(--c-text)}
+.college-web.college-dark .content :is(.border-slate-200,.border-gray-200){border-color:var(--c-border)}
+.college-web .content :is(.college-confirm-dialog,.college-delete-dialog){max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border);border-radius:12px}
+.college-web .content :is(.college-confirm-dialog,.college-delete-dialog)::backdrop{background:rgb(15 23 42 / 55%)}
+@media(max-width:600px){.college-web .content :is(.form-grid,.record-form){grid-template-columns:minmax(0,1fr)}.college-web .content :is(.table-action,.record-pagination button,.academic-record-pagination button,.academic-roster-pagination button){min-height:44px}.college-web .content .page-title>*{min-width:0;max-width:100%}.college-web .content .form-actions{flex-wrap:wrap}.college-web .content .form-actions button{flex:1 1 120px}.college-web .content .tracking-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.college-web .content :is(button,a,input,select,textarea){transition:none;animation:none}}
 `}</style>}
       <aside
         id="academy-navigation"
