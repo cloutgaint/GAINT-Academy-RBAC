@@ -1,8 +1,130 @@
-import React,{useEffect,useState} from "react"; import {api} from "../api";
-export default function StudentLeave({ui}){
- const [rows,setRows]=useState([]),[form,setForm]=useState({leave_type:"Casual",start_date:"",end_date:"",reason:""}),[err,setErr]=useState(""),[msg,setMsg]=useState("");
- const load=()=>api.get("/api/v1/student/leave").then(r=>{setRows(r.data||[]);setErr("")}).catch(e=>setErr(e?.response?.data?.detail||"Unable to load leave requests."));
- useEffect(()=>{load()},[]);
- async function submit(e){e.preventDefault();try{await api.post("/api/v1/student/leave",form);setForm({leave_type:"Casual",start_date:"",end_date:"",reason:""});setMsg("Leave request submitted.");setErr("");load()}catch(x){setMsg("");setErr(x?.response?.data?.detail||"Unable to submit leave request.")}}
- return <div><div className="page-title"><div><span className="eyebrow">{ui.label} Student</span><h1>Leave Request</h1><p>Request leave and track approval status.</p></div></div>{err&&<div className="error">{err}</div>}{msg&&<div className="success">{msg}</div>}<section className="panel"><form onSubmit={submit}><label>Leave Type</label><select value={form.leave_type} onChange={e=>setForm({...form,leave_type:e.target.value})}><option>Casual</option><option>Sick</option><option>Emergency</option><option>Other</option></select><label>Start Date</label><input required type="date" value={form.start_date} onChange={e=>setForm({...form,start_date:e.target.value})}/><label>End Date</label><input required type="date" value={form.end_date} onChange={e=>setForm({...form,end_date:e.target.value})}/><label>Reason</label><textarea required value={form.reason} onChange={e=>setForm({...form,reason:e.target.value})}/><div className="actions"><button className="primary">Submit Leave Request</button></div></form></section><section className="panel structure-table"><div className="table-scroll"><table><thead><tr><th>Type</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th>Reviewer Note</th></tr></thead><tbody>{rows.length?rows.map(x=><tr key={x.id}><td>{x.leave_type}</td><td>{new Date(x.start_date).toLocaleDateString()}</td><td>{new Date(x.end_date).toLocaleDateString()}</td><td>{x.reason}</td><td>{x.status}</td><td>{x.reviewer_note||"—"}</td></tr>):<tr><td colSpan="6" className="empty-cell">No leave requests.</td></tr>}</tbody></table></div></section></div>
+import React, { useEffect, useState } from "react";
+import { api } from "../api";
+export default function StudentLeave({ ui }) {
+  const [rows, setRows] = useState([]),
+    [form, setForm] = useState({
+      leave_type: "Casual",
+      start_date: "",
+      end_date: "",
+      reason: "",
+    }),
+    [err, setErr] = useState(""),
+    [msg, setMsg] = useState("");
+  const load = () =>
+    api
+      .get("/api/v1/student/leave")
+      .then((r) => {
+        setRows(r.data || []);
+        setErr("");
+      })
+      .catch((e) =>
+        setErr(e?.response?.data?.detail || "Unable to load leave requests."),
+      );
+  useEffect(() => {
+    load();
+  }, []);
+  async function submit(e) {
+    e.preventDefault();
+    try {
+      await api.post("/api/v1/student/leave", form);
+      setForm({
+        leave_type: "Casual",
+        start_date: "",
+        end_date: "",
+        reason: "",
+      });
+      setMsg("Leave request submitted.");
+      setErr("");
+      load();
+    } catch (x) {
+      setMsg("");
+      setErr(x?.response?.data?.detail || "Unable to submit leave request.");
+    }
+  }
+  return (
+    <div>
+      <div className="page-title">
+        <div>
+          <span className="eyebrow">{ui.label} Student</span>
+          <h1>Leave Request</h1>
+          <p>Request leave and track approval status.</p>
+        </div>
+      </div>
+      {err && <div className="error">{err}</div>}
+      {msg && <div className="success">{msg}</div>}
+      <section className="panel">
+        <form onSubmit={submit}>
+          <label>Leave Type</label>
+          <select
+            value={form.leave_type}
+            onChange={(e) => setForm({ ...form, leave_type: e.target.value })}
+          >
+            <option>Casual</option>
+            <option>Sick</option>
+            <option>Emergency</option>
+            <option>Other</option>
+          </select>
+          <label>Start Date</label>
+          <input
+            required
+            type="date"
+            value={form.start_date}
+            onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+          />
+          <label>End Date</label>
+          <input
+            required
+            type="date"
+            value={form.end_date}
+            onChange={(e) => setForm({ ...form, end_date: e.target.value })}
+          />
+          <label>Reason</label>
+          <textarea
+            required
+            value={form.reason}
+            onChange={(e) => setForm({ ...form, reason: e.target.value })}
+          />
+          <div className="actions">
+            <button className="primary">Submit Leave Request</button>
+          </div>
+        </form>
+      </section>
+      <section className="panel structure-table">
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Reviewer Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length ? (
+                rows.map((x) => (
+                  <tr key={x.id}>
+                    <td>{x.leave_type}</td>
+                    <td>{new Date(x.start_date).toLocaleDateString()}</td>
+                    <td>{new Date(x.end_date).toLocaleDateString()}</td>
+                    <td>{x.reason}</td>
+                    <td>{x.status}</td>
+                    <td>{x.reviewer_note || "—"}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="6" className="empty-cell">
+                    No leave requests.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
 }

@@ -1,8 +1,116 @@
-import React,{useEffect,useState} from "react";
-import {api} from "../api";
-export default function TeacherEvents({ui}){
- const [rows,setRows]=useState(null),[err,setErr]=useState(""),[msg,setMsg]=useState("");
- const load=()=>api.get("/api/v1/teacher/events").then(r=>{setRows(r.data||[]);setErr("")}).catch(e=>setErr(e?.response?.data?.detail||"Unable to load teacher events.")); useEffect(()=>{load()},[]); async function register(id){try{await api.post("/api/v1/teacher/events/"+id+"/register");setMsg("Event registration completed.");load()}catch(e){setErr(e?.response?.data?.detail||"Unable to register for event.")}}
- return <div><section className="module-context"><div><span className="eyebrow">{ui.label} • Faculty</span><h1>Events</h1><p>Published campus and faculty events available to your teacher account.</p></div></section>{err&&<div className="error">{err}</div>}{msg&&<div className="success">{msg}</div>}
- <section className="panel structure-table"><div className="panel-title"><b>Teacher Events</b><span>{rows?.length||0}</span></div><div className="table-scroll"><table><thead><tr><th>Event</th><th>Type</th><th>Date</th><th>Time</th><th>Venue</th><th>Organizer</th><th>Registration</th><th>Status</th><th>Action</th></tr></thead><tbody>{rows===null?<tr><td colSpan="9" className="empty-cell">Loading events...</td></tr>:rows.length?rows.map(x=>{const d=new Date(x.starts_at);return <tr key={x.id}><td><b>{x.title}</b></td><td>{x.event_type||"—"}</td><td>{d.toLocaleDateString()}</td><td>{d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td><td>{x.venue||"—"}</td><td>{x.organizer||"—"}</td><td>{x.registration_status}</td><td>{x.status}</td><td>{x.registration_required&&x.registration_status==="Not Registered"?<button type="button" onClick={()=>register(x.id)}>Register</button>:"—"}</td></tr>}):<tr><td colSpan="8" className="empty-cell">No published events are available for your teacher account.</td></tr>}</tbody></table></div></section></div>
+import React, { useEffect, useState } from "react";
+import { api } from "../api";
+export default function TeacherEvents({ ui }) {
+  const [rows, setRows] = useState(null),
+    [err, setErr] = useState(""),
+    [msg, setMsg] = useState("");
+  const load = () =>
+    api
+      .get("/api/v1/teacher/events")
+      .then((r) => {
+        setRows(r.data || []);
+        setErr("");
+      })
+      .catch((e) =>
+        setErr(e?.response?.data?.detail || "Unable to load teacher events."),
+      );
+  useEffect(() => {
+    load();
+  }, []);
+  async function register(id) {
+    try {
+      await api.post("/api/v1/teacher/events/" + id + "/register");
+      setMsg("Event registration completed.");
+      load();
+    } catch (e) {
+      setErr(e?.response?.data?.detail || "Unable to register for event.");
+    }
+  }
+  return (
+    <div>
+      <section className="module-context">
+        <div>
+          <span className="eyebrow">{ui.label} • Faculty</span>
+          <h1>Events</h1>
+          <p>
+            Published campus and faculty events available to your teacher
+            account.
+          </p>
+        </div>
+      </section>
+      {err && <div className="error">{err}</div>}
+      {msg && <div className="success">{msg}</div>}
+      <section className="panel structure-table">
+        <div className="panel-title">
+          <b>Teacher Events</b>
+          <span>{rows?.length || 0}</span>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+                <th>Organizer</th>
+                <th>Registration</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows === null ? (
+                <tr>
+                  <td colSpan="9" className="empty-cell">
+                    Loading events...
+                  </td>
+                </tr>
+              ) : rows.length ? (
+                rows.map((x) => {
+                  const d = new Date(x.starts_at);
+                  return (
+                    <tr key={x.id}>
+                      <td>
+                        <b>{x.title}</b>
+                      </td>
+                      <td>{x.event_type || "—"}</td>
+                      <td>{d.toLocaleDateString()}</td>
+                      <td>
+                        {d.toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+                      <td>{x.venue || "—"}</td>
+                      <td>{x.organizer || "—"}</td>
+                      <td>{x.registration_status}</td>
+                      <td>{x.status}</td>
+                      <td>
+                        {x.registration_required &&
+                        x.registration_status === "Not Registered" ? (
+                          <button type="button" onClick={() => register(x.id)}>
+                            Register
+                          </button>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan="8" className="empty-cell">
+                    No published events are available for your teacher account.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
 }

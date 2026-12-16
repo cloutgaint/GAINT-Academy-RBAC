@@ -146,11 +146,13 @@ function ReportCardContent({ gid, termId }) {
                   </table>
                 </div>
                 <p>
-                  {t("Total")}: {c.total} / {c.maximum} | {t("Percentage")}: {c.percentage}% |
-                  {t("Grade")}: {c.grade}
+                  {t("Total")}: {c.total} / {c.maximum} | {t("Percentage")}:{" "}
+                  {c.percentage}% |{t("Grade")}: {c.grade}
                 </p>
                 <p>
-                  {t("Based on published exams only. Equal weighting; provisional grading scale.")}
+                  {t(
+                    "Based on published exams only. Equal weighting; provisional grading scale.",
+                  )}
                 </p>
               </div>
               <button disabled={downloading} onClick={print}>

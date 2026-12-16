@@ -86,7 +86,9 @@ function Directory({ user, title, onManageAccounts, staff }) {
       {error && <p role="alert">{t(error)}</p>}
       <p role="status">{t(message)}</p>
       {onManageAccounts && user.role === "Institution Admin" && (
-        <button onClick={onManageAccounts}>{t("Manage student accounts")}</button>
+        <button onClick={onManageAccounts}>
+          {t("Manage student accounts")}
+        </button>
       )}
       {
         <form

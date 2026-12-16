@@ -1,7 +1,119 @@
-import React,{useEffect,useState} from "react"; import {api} from "../api";
-export default function StudentAttendanceTimetable({title,ui}){
- const [sessions,setSessions]=useState([]),[summary,setSummary]=useState(null),[err,setErr]=useState("");
- useEffect(()=>{const request=title==="Attendance"?api.get("/api/v1/my-attendance"):api.get("/api/v1/class-sessions");request.then(r=>{if(title==="Attendance")setSummary(r.data);else setSessions(r.data||[]);setErr("")}).catch(e=>setErr(e?.response?.data?.detail||"Unable to load "+title.toLowerCase()+"."))},[title]);
- const rows=title==="Attendance"?(summary?.sessions||[]):sessions;
- return <div><div className="page-title"><div><span className="eyebrow">{ui.label} Student</span><h1>{title}</h1><p>Live academic records from your enrolled classes.</p></div></div>{err&&<div className="error">{err}</div>}{title==="Attendance"&&<div className="module-kpis"><article><small>Attendance</small><strong>{summary?.percentage==null?"—":summary.percentage+"%"}</strong></article><article><small>Attended</small><strong>{summary?.attended||0}</strong></article><article><small>Absent</small><strong>{summary?.absent||0}</strong></article><article><small>Late</small><strong>{summary?.late||0}</strong></article><article><small>Excused</small><strong>{summary?.excused||0}</strong></article><article><small>Counted Sessions</small><strong>{summary?.counted_sessions||0}</strong></article></div>}<section className="panel structure-table"><div className="panel-title"><b>{title}</b><span>{rows.length} sessions</span></div><div className="table-scroll"><table><thead><tr><th>Course / Subject</th><th>Session</th><th>Date & Time</th><th>Faculty</th><th>Room</th>{title==="Attendance"&&<th>Status</th>}</tr></thead><tbody>{rows.length?rows.map(s=><tr key={s.session_id||s.id}><td><b>{s.unit_name||"—"}</b>{s.unit_code&&<><br/><small>{s.unit_code}</small></>}</td><td>{s.title}</td><td>{new Date(s.starts_at).toLocaleString()}</td><td>{s.teacher||"—"}</td><td>{s.room||"—"}</td>{title==="Attendance"&&<td>{s.status}</td>}</tr>):<tr><td colSpan={title==="Attendance"?6:5} className="empty-cell">No class sessions available.</td></tr>}</tbody></table></div></section></div>
+import React, { useEffect, useState } from "react";
+import { api } from "../api";
+export default function StudentAttendanceTimetable({ title, ui }) {
+  const [sessions, setSessions] = useState([]),
+    [summary, setSummary] = useState(null),
+    [err, setErr] = useState("");
+  useEffect(() => {
+    const request =
+      title === "Attendance"
+        ? api.get("/api/v1/my-attendance")
+        : api.get("/api/v1/class-sessions");
+    request
+      .then((r) => {
+        if (title === "Attendance") setSummary(r.data);
+        else setSessions(r.data || []);
+        setErr("");
+      })
+      .catch((e) =>
+        setErr(
+          e?.response?.data?.detail ||
+            "Unable to load " + title.toLowerCase() + ".",
+        ),
+      );
+  }, [title]);
+  const rows = title === "Attendance" ? summary?.sessions || [] : sessions;
+  return (
+    <div>
+      <div className="page-title">
+        <div>
+          <span className="eyebrow">{ui.label} Student</span>
+          <h1>{title}</h1>
+          <p>Live academic records from your enrolled classes.</p>
+        </div>
+      </div>
+      {err && <div className="error">{err}</div>}
+      {title === "Attendance" && (
+        <div className="module-kpis">
+          <article>
+            <small>Attendance</small>
+            <strong>
+              {summary?.percentage == null ? "—" : summary.percentage + "%"}
+            </strong>
+          </article>
+          <article>
+            <small>Attended</small>
+            <strong>{summary?.attended || 0}</strong>
+          </article>
+          <article>
+            <small>Absent</small>
+            <strong>{summary?.absent || 0}</strong>
+          </article>
+          <article>
+            <small>Late</small>
+            <strong>{summary?.late || 0}</strong>
+          </article>
+          <article>
+            <small>Excused</small>
+            <strong>{summary?.excused || 0}</strong>
+          </article>
+          <article>
+            <small>Counted Sessions</small>
+            <strong>{summary?.counted_sessions || 0}</strong>
+          </article>
+        </div>
+      )}
+      <section className="panel structure-table">
+        <div className="panel-title">
+          <b>{title}</b>
+          <span>{rows.length} sessions</span>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Course / Subject</th>
+                <th>Session</th>
+                <th>Date & Time</th>
+                <th>Faculty</th>
+                <th>Room</th>
+                {title === "Attendance" && <th>Status</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length ? (
+                rows.map((s) => (
+                  <tr key={s.session_id || s.id}>
+                    <td>
+                      <b>{s.unit_name || "—"}</b>
+                      {s.unit_code && (
+                        <>
+                          <br />
+                          <small>{s.unit_code}</small>
+                        </>
+                      )}
+                    </td>
+                    <td>{s.title}</td>
+                    <td>{new Date(s.starts_at).toLocaleString()}</td>
+                    <td>{s.teacher || "—"}</td>
+                    <td>{s.room || "—"}</td>
+                    {title === "Attendance" && <td>{s.status}</td>}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={title === "Attendance" ? 6 : 5}
+                    className="empty-cell"
+                  >
+                    No class sessions available.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
 }
