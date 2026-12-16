@@ -880,7 +880,19 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-module-content .form-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.college-web .college-module-content :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}.college-web .college-module-content .form-actions button{min-height:44px}}
 @media(max-width:600px){.college-web .college-module-content{gap:12px}.college-web .college-module-content .record-form{grid-template-columns:minmax(0,1fr)}.college-web .college-module-content .panel{min-width:0}.college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:8px 10px}}
-.college-web .sidebar{min-width:0}
+.college-web .sidebar{min-width:0;display:flex;flex-direction:column}
+.college-web .sidebar .menu{flex:1 1 auto;min-height:0;overflow-y:auto}
+.college-web .college-sidebar-footer{flex:0 0 auto;margin-top:auto;padding:12px;border-top:1px solid var(--c-border);background:var(--c-surface)}
+.college-web .college-sidebar-logout{box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--c-border);border-radius:9px;background:transparent;color:var(--c-text);font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.college-web .college-sidebar-logout:hover{background:var(--c-soft);border-color:var(--c-accent)}
+.college-web .college-sidebar-logout:focus-visible,.college-web .college-profile-popover button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.college-web .college-profile-menu summary:hover{background:var(--c-soft)}
+.college-web .college-profile-menu summary>svg{flex-shrink:0}
+.college-web .college-profile-menu[open] summary>svg{transform:rotate(180deg)}
+.college-web .college-profile-identity b{overflow-wrap:anywhere}
+.college-web .topuser .language-choice select:focus-visible,.college-web .college-theme-toggle:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+@media(max-width:767px){.college-web .college-sidebar-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}.college-web .topuser .college-profile-menu{margin-inline-start:auto}}
+
 .college-web .side-brand{display:flex;align-items:center;gap:10px}
 .college-web .side-brand>div:last-child,.college-web .institution{min-width:0;overflow-wrap:anywhere}
 .college-web .scope-switch{display:grid;gap:6px;min-width:0}
@@ -1058,6 +1070,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               </button>
             ))}
         </nav>
+        {collegeWeb && <div className="college-sidebar-footer"><button type="button" className="college-sidebar-logout" onClick={onLogout}><LogOut size={18} aria-hidden="true"/><span>{t("logout")}</span></button></div>}
       </aside>
 
       <div className="main">
