@@ -1181,7 +1181,33 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 @media(max-width:767px){.university-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.university-web .panel :is(button,input,select){min-height:44px}.university-web .panel input{font-size:16px}.university-web .page-title{flex-wrap:wrap}.university-web .content{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.university-web button{transition:none;animation:none}}
 @media(max-width:767px){.university-web .topbar,.university-web .topuser{flex-wrap:wrap}.university-web .panel{max-width:100%}.university-web .mobile-tabbar button[aria-current=page]{color:#087f83}}
-      `}</style>}
+      
+/* University institutional workspace refinement */
+.university-web{font-family:Inter,"Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;--u-muted:#465b73}
+.university-web.university-dark{--u-muted:#b5c5d8}
+.university-web .content{max-width:100%;min-width:0;padding:clamp(12px,1.6vw,24px)}
+.university-web .content .panel{padding:16px;border-radius:12px;box-shadow:0 2px 8px rgb(15 23 42 / 4%)}
+.university-web .content h1{font-size:clamp(20px,2vw,26px);line-height:1.3;letter-spacing:-.025em}
+.university-web .content h2{font-size:18px;line-height:1.4}
+.university-web .content h3{font-size:16px;line-height:1.4}
+.university-web .content .page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.university-web .sidebar .institution>small{color:#cbd5e1}
+.university-web .menu button{gap:10px;word-break:normal;overflow-wrap:break-word;line-height:1.45}
+.university-web .nav-search input{background:transparent!important;color:#fff;border:0!important;box-shadow:none!important}
+.university-web .nav-search:focus-within{outline:2px solid #5eead4;outline-offset:2px}
+.university-web .topbar,.university-web .topuser,.university-web .workspace-heading{max-width:100%;min-width:0}
+.university-web .topuser>button{flex-shrink:0}
+.university-web .language-choice select{max-width:100%;min-height:40px;background:var(--u-surface);color:var(--u-text);border-color:var(--u-border)}
+.university-web .content .primary{background:#087579;color:#fff;border-radius:9px;min-height:40px}
+.university-web .content .primary:hover:not(:disabled){background:#065f63;color:#fff}
+.university-web .university-dashboard .cards{align-items:stretch;gap:12px}
+.university-web .university-dashboard .college-metric{min-width:0;height:100%;font-variant-numeric:tabular-nums}
+.university-web .university-dashboard .college-metric small,.university-web .university-dashboard .college-action-grid button span{word-break:normal;overflow-wrap:break-word;min-width:0}
+.university-web .university-dashboard .college-action-grid button{min-height:54px;border-radius:10px}
+.university-web .university-dashboard .college-action-grid button svg{flex-shrink:0}
+@media(max-width:600px){.university-web .content{padding:10px}.university-web .content .panel{padding:12px}.university-web .topuser{gap:8px}.university-web .language-choice select{max-width:112px}.university-web .university-dashboard .college-action-grid{grid-template-columns:1fr}.university-web .content .primary{min-height:44px}}
+@media(max-width:400px){.university-web .university-dashboard .cards{grid-template-columns:1fr}}
+`}</style>}
       {collegeWeb && <style>{`
 .college-web{--c-bg:#f7f7fc;--c-surface:#fff;--c-text:#0f172a;--c-muted:#64748b;--c-border:#e2e8f0;--c-accent:#6c5ce7;--c-soft:#efedff;background:var(--c-bg);color:var(--c-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
 .college-web.college-dark{color-scheme:dark;--c-bg:#0f0f1a;--c-surface:#1c1c2e;--c-text:#f5f5ff;--c-muted:#a5a5bd;--c-border:#303047;--c-accent:#8b7cf6;--c-soft:#30284f}
