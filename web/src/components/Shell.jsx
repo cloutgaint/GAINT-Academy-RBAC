@@ -1751,6 +1751,29 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 }
 @media(max-width:380px){.college-web .content :is(.module-kpis,.student-kpis,.finance-kpis){grid-template-columns:minmax(0,1fr)}}
 @media print{.college-web .content .transcript{background:#fff;color:#111}.college-web .content .transcript :is(h1,h2,h3,p,small,th,td){color:#111}}
+
+/* College web: communication and administration workspace consistency. */
+.college-web .content :is(.college-communication,.college-communityworkspace,.college-notices,.college-accountadmin,.audit-workspace,.college-hrworkspace,.college-complianceworkspace-detail){display:grid;gap:12px;min-width:0;max-width:100%;align-content:start}
+.college-web .content :is(.college-communication,.college-communityworkspace,.college-notices,.college-accountadmin,.audit-workspace,.college-hrworkspace,.college-complianceworkspace-detail)>:is(h1,h2,h3,p){margin-block:0;overflow-wrap:anywhere}
+.college-web .content :is(.college-communication,.college-communityworkspace,.college-notices,.college-accountadmin,.audit-workspace,.college-hrworkspace,.college-complianceworkspace-detail)>h1{font-size:clamp(20px,2vw,24px);line-height:1.35}
+.college-web .content :is(.college-communication,.college-communityworkspace,.college-notices,.college-accountadmin,.college-hrworkspace,.college-complianceworkspace-detail) .record-form{padding:14px;background:var(--c-bg);border:1px solid var(--c-border);border-radius:12px;margin:0;min-width:0}
+.college-web .content :is(.college-communication,.college-communityworkspace) :is(article,.rounded-xl.border,.border.rounded-xl){background:var(--c-surface);color:var(--c-text);border-color:var(--c-border);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.college-web .content :is(.college-communication,.college-communityworkspace) .whitespace-pre-wrap{overflow-wrap:anywhere;line-height:1.55}
+.college-web .content .college-communication .flex.gap-2{flex-wrap:wrap;align-items:center}
+.college-web .content .college-communityworkspace .panel{margin:0;box-shadow:none}
+.college-web .content :is(.college-accountadmin,.college-hrworkspace,.college-complianceworkspace-detail) .record-form :is(input,select,textarea){min-width:0;max-width:100%}
+.college-web .content :is(.college-accountadmin,.college-hrworkspace,.college-complianceworkspace-detail,.audit-workspace) .table-scroll{margin:0;border-radius:10px;min-width:0}
+.college-web .content .college-hrworkspace .bg-slate-100{background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-border);overflow-wrap:anywhere}
+.college-web .content :is(.audit-workspace,.college-complianceworkspace-detail) :is(pre,code){overflow-wrap:anywhere;white-space:pre-wrap}
+.college-web .content :is(.college-confirm-actions,.college-delete-dialog-actions){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.college-web .content :is(.college-confirm-actions,.college-delete-dialog-actions) button{min-height:44px;white-space:normal}
+.college-web .content :is(.college-confirm-dialog,.college-delete-dialog){width:min(440px,calc(100% - 24px));padding:20px;overflow-wrap:anywhere}
+.college-web .content :is(.college-communication,.college-communityworkspace,.college-notices,.college-accountadmin,.audit-workspace,.college-hrworkspace,.college-complianceworkspace-detail) [role=status]:empty{display:none}
+@media(max-width:600px){
+ .college-web .content :is(.college-communication,.college-communityworkspace,.college-notices,.college-accountadmin,.college-hrworkspace,.college-complianceworkspace-detail) .record-form{padding:10px}
+ .college-web .content :is(.college-confirm-actions,.college-delete-dialog-actions) button{flex:1 1 120px}
+ .college-web .content .college-hrworkspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}
+}
 `}</style>}
       <aside
         id="academy-navigation"
