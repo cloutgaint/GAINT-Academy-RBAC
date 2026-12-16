@@ -1554,6 +1554,26 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .content :is(.college-confirm-dialog,.college-delete-dialog)::backdrop{background:rgb(15 23 42 / 55%)}
 @media(max-width:600px){.college-web .content :is(.form-grid,.record-form){grid-template-columns:minmax(0,1fr)}.college-web .content :is(.table-action,.record-pagination button,.academic-record-pagination button,.academic-roster-pagination button){min-height:44px}.college-web .content .page-title>*{min-width:0;max-width:100%}.college-web .content .form-actions{flex-wrap:wrap}.college-web .content .form-actions button{flex:1 1 120px}.college-web .content .tracking-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.college-web .content :is(button,a,input,select,textarea){transition:none;animation:none}}
+
+.college-web .academic-assessment{min-width:0;max-width:100%;display:grid;gap:8px}
+.college-web .academic-assessment>button{justify-self:start;min-height:40px;border:1px solid var(--c-border);border-radius:9px;color:var(--c-text);background:var(--c-soft)}
+.college-web .academic-assessment-body{background:var(--c-bg)}
+.college-web .academic-assessment-body>p[role=status]:empty{display:none}
+.college-web .academic-assessment-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}
+.college-web .academic-assessment-form label:has(textarea){grid-column:1/-1}
+.college-web .academic-assessment-form textarea{min-height:100px;resize:vertical;width:100%}
+.college-web .academic-assessment-form :is(input,select){width:100%;min-height:44px}
+.college-web .academic-assessment-form>button{justify-self:start;background:#5946d2;color:white;min-height:44px;border-radius:9px;padding:8px 16px}
+.college-web .academic-assessment-response{background:var(--c-surface);white-space:pre-wrap}
+.college-web .academic-assessment-response p{margin:6px 0;overflow-wrap:anywhere}
+.college-web .college-reportcards-detail>label{display:grid;gap:6px;max-width:440px}
+.college-web .college-reportcards-detail>label select{width:100%}
+.college-web #academy-report-card{min-width:0;padding:16px;border:1px solid var(--c-border);border-radius:12px;background:var(--c-surface);overflow-wrap:break-word}
+.college-web #academy-report-card :is(th,td):nth-child(4){text-align:end;font-variant-numeric:tabular-nums}
+.college-web #academy-report-card>p{line-height:1.5}
+.college-web .college-reportcards-detail>button{min-height:44px;border-radius:9px;padding:8px 16px}
+.college-web .college-reportcards-detail>button:last-child{background:#5946d2;color:white}
+@media(max-width:600px){.college-web .academic-assessment-form{grid-template-columns:1fr}.college-web .academic-assessment-form>button,.college-web .college-reportcards-detail>button{width:100%}.college-web #academy-report-card{padding:10px}}
 `}</style>}
       <aside
         id="academy-navigation"
