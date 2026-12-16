@@ -43,7 +43,7 @@ export default function Notices({ user }) {
     }
   }
   return (
-    <section className="panel">
+    <section className="panel college-notices"><style>{`.college-web .college-notices{display:grid;gap:14px;min-width:0}.college-web .college-notices>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-notices>p[role=status]:empty{display:none}.college-web .college-notices .record-form{min-width:0;align-items:end}.college-web .college-notices .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-notices :is(article,p,td){overflow-wrap:anywhere}.college-web .college-notices .table-scroll{min-width:0;max-width:100%}.college-web .college-notices .record-form button{min-height:44px}`}</style>
       <h3>Institution notices</h3>
       <p>
         Visible to all authenticated users in this institution. Do not include
