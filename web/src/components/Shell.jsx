@@ -829,7 +829,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           {collegeWeb&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
 
-        <nav className="menu" aria-label="Role navigation">
+        <nav className="menu" aria-label={t("Role navigation")}>
           {collegeWeb&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
           {collegeWeb && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes((collegeWeb?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
           {menu
@@ -935,7 +935,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           ref={contentRef}
           id="main-content"
           tabIndex={-1}
-          aria-label={active}
+          aria-label={t(active)}
         >
           {active !== "Dashboard" && (
             <button
@@ -961,7 +961,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           {active === "Dashboard" && <Notices user={user} />}
           {active === "Dashboard" && <NativeTools />}
         </main>
-        <nav className="mobile-tabbar" aria-label="Mobile shortcuts">
+        <nav className="mobile-tabbar" aria-label={t("Mobile shortcuts")}>
           <button
             aria-current={active === "Dashboard" ? "page" : undefined}
             onClick={() => {
@@ -974,6 +974,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           </button>
           <button
             aria-expanded={mobileMenu}
+            aria-controls="academy-navigation"
             onClick={() => setMobileMenu((v) => !v)}
           >
             <LayoutGrid size={20} />
