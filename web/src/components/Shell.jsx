@@ -1008,6 +1008,21 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .content .table-scroll :is(th,td){padding:8px}
 .school-web .content .table-scroll td .table-action{min-height:44px}
 }
+
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination,.college-academic-items .college-table-pagination){justify-content:flex-end;gap:8px!important;padding:10px!important;border-top:1px solid var(--s-border)}
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination,.college-academic-items .college-table-pagination)>span:first-child{margin-inline-end:auto;color:var(--s-muted)}
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination) label{display:flex;flex-direction:row;align-items:center;gap:6px}
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination) :is(select,button){width:auto;min-height:40px;border-radius:8px}
+.school-web .academic-allocation-form{display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding:12px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web .academic-allocation-form label{display:grid;gap:6px;flex:1 1 220px;min-width:0}
+.school-web .academic-allocation-form :is(select,button){min-height:44px}
+.school-web .content :is(.college-academic-items,.college-results)>label{display:grid;gap:6px;width:min(100%,440px)}
+.school-web .content :is(.college-academic-items,.college-results)>label select{width:100%;min-height:44px}
+.school-web .college-results table :is(th,td):nth-child(5){text-align:end;font-variant-numeric:tabular-nums}
+.school-web .college-academic-items .academic-ticket-actions>div{flex-basis:100%;min-width:0;overflow:auto}
+.school-web .college-academic-items #academy-hall-ticket{padding:12px;border:1px solid var(--s-border);border-radius:10px}
+.school-web .content :is(.college-academic-items,.college-results,.academic-group-workspace) .table-scroll>p{margin:0;padding:16px;text-align:center;color:var(--s-muted)}
+@media(max-width:600px){.school-web .content :is(.academic-roster-pagination,.academic-record-pagination,.college-academic-items .college-table-pagination){justify-content:flex-start}.school-web .content :is(.academic-roster-pagination,.academic-record-pagination)>span:first-child{flex-basis:100%}.school-web .academic-allocation-form button{width:100%}}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
