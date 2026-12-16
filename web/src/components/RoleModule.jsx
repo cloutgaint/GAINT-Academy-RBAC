@@ -66,8 +66,8 @@ function csvEscape(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-export default function RoleModule({ title, user, collegeWeb }) {
-  const college = collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.());
+export default function RoleModule({ title, user, collegeWeb, universityWeb=false }) {
+  const college = universityWeb || (collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.()));
   const [access, setAccess] = useState(null);
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState({
@@ -333,7 +333,7 @@ export default function RoleModule({ title, user, collegeWeb }) {
   return (
     <div className={college ? "college-records" : undefined}>
       {college && <dialog ref={deleteDialog} className="college-delete-dialog" aria-labelledby="college-delete-title" onClose={()=>setDeleteTarget(null)}>
-        <style>{`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`}</style>
+        <style>{`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`.replaceAll(".college-web",universityWeb?".university-web":".college-web").replaceAll("var(--c-",universityWeb?"var(--u-":"var(--c-")}</style>
         <h2 id="college-delete-title">{t('Delete "{{name}}"?',{name:deleteTarget?.name || ""})}</h2>
         <div className="college-delete-dialog-actions">
           <button type="button" onClick={()=>deleteDialog.current.close()}>{t("Cancel")}</button>
@@ -368,7 +368,7 @@ export default function RoleModule({ title, user, collegeWeb }) {
         .college-web .college-records .readonly-note,.college-web .college-records .error,.college-web .college-records .success-message{margin:12px 20px}
         .college-web .college-records .readonly-note{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
         @media(max-width:600px){.college-web .college-records .record-toolbar,.college-web .college-records .record-form{padding:14px}.college-web .college-records .record-search{flex-basis:100%}.college-web .college-records .table-scroll{overflow-x:auto}.college-web .college-records table{min-width:540px}.college-web .college-records .record-pagination{padding:10px 14px}}
-      `}</style>}
+      `.replaceAll(".college-web",universityWeb?".university-web":".college-web").replaceAll("var(--c-",universityWeb?"var(--u-":"var(--c-")}</style>}
       <div className="page-title">
         <div>
           <h1>{t(title)}</h1>
