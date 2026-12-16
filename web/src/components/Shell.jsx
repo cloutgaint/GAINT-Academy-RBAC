@@ -727,6 +727,20 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .attendance-state[data-state="Absent"]{background:#fee2e2;color:#991b1b}
 .university-web .attendance-state[data-state="Late"]{background:#fef3c7;color:#92400e}
 .university-web .college-results .table-scroll{min-width:0}
+.university-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.audit-workspace,.college-complianceworkspace-detail,.settings-section,.college-workflow,.college-communication,.college-studentsafety,.live-safety-map-workspace){display:grid;gap:14px;min-width:0}
+.university-web :is(.finance-ledger-workspace,.college-workflow) .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.university-web .finance-ledger-workspace .bg-slate-100{background:var(--u-bg);color:var(--u-text);border:1px solid var(--u-border);overflow-wrap:anywhere}
+.university-web :is(.transport-workspace .bus-tracking,.live-safety-map-workspace .map-placeholder,.tracking-grid .google-map-wrapper){min-width:0;max-width:100%;overflow:hidden;border-radius:10px}
+.university-web .tracking-grid .child-card{width:100%;text-align:start;overflow-wrap:anywhere}
+.university-web .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.university-web .college-communication article{background:var(--u-surface);color:var(--u-text);border:1px solid var(--u-border);border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.university-web .college-communication article small{color:var(--u-muted)}
+.university-web .settings-section .checklist{display:grid;gap:8px;padding-inline-start:24px}
+.university-web .settings-section .tree-wrap{max-width:100%;overflow:auto}
+.university-web .settings-section .success-message{background:#dcfce7;color:#166534;border-radius:8px;padding:10px}
+.university-web .directory-search{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.university-web .directory-workspace{display:grid;gap:14px;min-width:0}
+.university-web .panel :is(.text-gray-500,.text-slate-500,.text-gray-600,.text-slate-600){color:var(--u-muted)}
 .university-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
 .university-web.university-dark .panel :is(.bg-slate-100,.bg-white){background:var(--u-surface);color:var(--u-text)}
 @media(max-width:767px){.university-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.university-web .panel :is(button,input,select){min-height:44px}.university-web .panel input{font-size:16px}.university-web .page-title{flex-wrap:wrap}.university-web .content{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
