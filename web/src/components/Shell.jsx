@@ -131,7 +131,15 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ).toLowerCase();
 
   const collegeWeb = institutionType === "college" && !globalThis.Capacitor?.isNativePlatform?.();
-  const [collegeDark, setCollegeDark] = useState(false);
+  const [collegeDark, setCollegeDark] = useState(() => {
+    try { return globalThis.localStorage?.getItem("gaint.college.web.theme") === "dark"; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    if (!collegeWeb) return;
+    try { globalThis.localStorage?.setItem("gaint.college.web.theme", collegeDark ? "dark" : "light"); }
+    catch { /* Storage may be unavailable. */ }
+  }, [collegeWeb, collegeDark]);
   useEffect(() => {
     const controller = new AbortController();
     let live = true;
