@@ -965,6 +965,26 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .panel :is(input,textarea)::placeholder{color:var(--c-muted);opacity:1}
 .college-web .panel :is(button,select){text-transform:none}
 .college-web .table-scroll:focus-visible{outline-offset:-3px}
+.college-web :is(.college-hrworkspace,.college-communication,.college-communityworkspace,.college-reportcards-detail,.settings-section,.live-safety-map-workspace,.college-studentsafety,.audit-workspace){min-width:0;max-width:100%;box-sizing:border-box}
+.college-web :is(.college-hrworkspace,.college-communication,.college-communityworkspace,.college-reportcards-detail,.settings-section,.live-safety-map-workspace,.college-studentsafety,.audit-workspace)>h2{font-size:19px;line-height:1.35;margin:0 0 12px;overflow-wrap:anywhere}
+.college-web .college-hrworkspace .bg-slate-100{background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-border);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.college-web .college-communication :is(.border,.rounded-xl){border-color:var(--c-border);min-width:0}
+.college-web :is(.college-communication,.college-communityworkspace) .whitespace-pre-wrap{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.college-web .college-communication .flex.gap-2{flex-wrap:wrap;align-items:center}
+.college-web .college-communityworkspace .panel{box-shadow:none;border:1px solid var(--c-border);margin-block:8px}
+.college-web .settings-section :is(.checklist,.tree-wrap,.plain-list){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.college-web .settings-section .tree-wrap{overflow:auto;overscroll-behavior-inline:contain}
+.college-web .settings-section .color-field{min-width:0;max-width:100%}
+.college-web .settings-section .perm-table :is(th,td){vertical-align:middle}
+.college-web .settings-section .table-action{min-height:36px;border-radius:8px}
+.college-web .settings-section .table-action.danger{color:#b91c1c}
+.college-web.college-dark .settings-section .table-action.danger{color:#fca5a5}
+.college-web :is(.live-safety-map-workspace,.tracking-grid) :is(.map-placeholder,.google-map-wrapper){min-width:0;max-width:100%;border-radius:12px;overflow:hidden}
+.college-web .tracking-grid>.panel{min-width:0}
+.college-web .tracking-status-grid{min-width:0;overflow-wrap:anywhere}
+.college-web :is(.college-studentsafety,.tracking-grid) .readonly-note{color:var(--c-muted);line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:600px){.college-web .college-hrworkspace .grid.grid-cols-2{grid-template-columns:minmax(0,1fr)}.college-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.college-web .settings-section .table-action{min-height:44px}.college-web :is(.college-hrworkspace,.college-communication,.college-communityworkspace,.college-reportcards-detail,.settings-section,.live-safety-map-workspace,.college-studentsafety,.audit-workspace)>h2{font-size:17px}}
+
 .college-web :is(.academic-workspace,.college-operations,.finance-workspace,.transport-workspace,.college-notices){min-width:0;max-width:100%;box-sizing:border-box}
 .college-web :is(.academic-workspace,.college-operations,.finance-workspace,.transport-workspace,.college-notices)>h2{font-size:19px;line-height:1.35;margin:0 0 12px;overflow-wrap:anywhere}
 .college-web .academic-group-picker{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
