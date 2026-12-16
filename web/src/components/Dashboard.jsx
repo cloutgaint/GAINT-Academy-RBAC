@@ -1,223 +1,328 @@
-import {t} from "../i18n.js";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight, BarChart3, BellRing, BookOpen, BriefcaseBusiness, Building2,
+  CalendarDays, CheckCircle2, ChevronRight, CircleDollarSign, ClipboardCheck,
+  Clock3, FileCheck2, GraduationCap, HeartHandshake, Library, MapPinned,
+  RefreshCw, ShieldCheck, Sparkles, TrendingUp, UserRoundCheck, Users, WalletCards,
+} from "lucide-react";
 import { api } from "../api";
 import { resolveInstitutionType } from "../institutionUI.js";
-import { GraduationCap, Clock, CalendarDays, Library, ShieldCheck, Layers, Sparkles } from "lucide-react";
-import { Users, CalendarCheck, Wallet, UserPlus, FolderOpen, ChartNoAxesCombined, ArrowUpRight, BookOpenCheck } from "lucide-react";
-const hrIcons={Staff:Users,Attendance:CalendarCheck,Leave:CalendarCheck,Payroll:Wallet,Recruitment:UserPlus,Documents:FolderOpen,Performance:ChartNoAxesCombined};
-const currencyFormatter=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
-const money=n=>currencyFormatter.format(n/100);
-function HRDetails({sections={},asOf}){return <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Object.entries(sections).map(([key,rows])=><section className="panel" key={key}><h3>{t({departments:"Department headcount",attendance:"Attendance — last 7 days",payroll:"Current month payroll",recruitment:"Recruitment pipeline"}[key])}</h3>{!rows.length?<p>{t("No records yet")}</p>:key==="attendance"?<div className="table-scroll"><table><thead><tr>{["Date","Present","Absent","Leave","Holiday"].map(x=><th key={x}>{t(x)}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.day}>{["day","Present","Absent","Leave","Holiday"].map(x=><td key={x}>{r[x]}</td>)}</tr>)}</tbody></table></div>:rows.map(r=><div className="flex items-center justify-between gap-3 py-2" key={r.name||r.status}><span>{r.name||r.status}</span><strong>{r.count}{key==="payroll"?" · "+money(r.amount_paise):""}</strong></div>)}</section>)}</div>}
+import { t } from "../i18n.js";
 
-export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb=false }) {
-  const [data, setData] = useState(null),
-    [error, setError] = useState(""),
-    [retry, setRetry] = useState(0);
+const ROLE_LAYOUT = {
+  "Institution Admin": "executive", Teacher: "faculty", Student: "student",
+  "Parent / Guardian": "guardian", Accounts: "finance", HR: "people",
+  "Campus Admin": "operations", Auditor: "assurance",
+};
+
+const ROLE_PRIORITY = {
+  "Institution Admin": /student|teacher|academic|fee|attendance|admission|approval|safety/i,
+  Teacher: /class|student|attendance|assignment|homework|exam|result/i,
+  Student: /attendance|class|course|homework|assignment|exam|result|fee|library|safety/i,
+  "Parent / Guardian": /child|attendance|result|fee|message|location|transport|safety/i,
+  Accounts: /fee|payment|receipt|refund|reconciliation|finance/i,
+  HR: /staff|attendance|leave|payroll|recruitment|performance/i,
+  "Campus Admin": /student|staff|attendance|transport|safety|visitor|asset/i,
+  Auditor: /audit|compliance|exception|evidence|report/i,
+};
+
+const ROLE_HERO = {
+  "Institution Admin": {
+    icon: Building2,
+    title: { School: "School command center", College: "College operations center", University: "University executive overview" },
+    subtitle: "Academics, people, finance and operations—one decision-ready view.",
+  },
+  Teacher: {
+    icon: BookOpen,
+    title: { School: "Teaching studio", College: "Faculty command desk", University: "Faculty & research workspace" },
+    subtitle: "Stay ahead of classes, attendance, assessments and student progress.",
+  },
+  Student: {
+    icon: GraduationCap,
+    title: { School: "My learning journey", College: "My semester cockpit", University: "My academic command center" },
+    subtitle: "Everything important today, from classes and work to fees and safety.",
+  },
+  "Parent / Guardian": {
+    icon: HeartHandshake,
+    title: { School: "Family connection", College: "Student support overview", University: "Guardian insight center" },
+    subtitle: "Follow progress, attendance, payments, communication and student wellbeing.",
+  },
+  Accounts: {
+    icon: CircleDollarSign,
+    title: { School: "School finance desk", College: "College finance control", University: "University finance intelligence" },
+    subtitle: "Collections, balances, receipts and reconciliation at a glance.",
+  },
+  HR: {
+    icon: BriefcaseBusiness,
+    title: { School: "People & culture", College: "Faculty and staff operations", University: "University workforce intelligence" },
+    subtitle: "A focused view of workforce, attendance, leave, payroll and hiring.",
+  },
+  "Campus Admin": {
+    icon: MapPinned,
+    title: { School: "School operations", College: "Campus operations hub", University: "Campus services command" },
+    subtitle: "Keep people, facilities, transport and safety operations moving.",
+  },
+  Auditor: {
+    icon: ShieldCheck,
+    title: { School: "Assurance & compliance", College: "Audit oversight", University: "Governance, risk & assurance" },
+    subtitle: "Read-only evidence, exceptions and control health in one trusted view.",
+  },
+};
+
+const ICON_RULES = [
+  [/attendance|present|presence/i, UserRoundCheck],
+  [/fee|payment|collection|balance|payroll|finance|refund/i, WalletCards],
+  [/student|child|people|staff|teacher|faculty|user/i, Users],
+  [/class|course|subject|learning|homework|assignment/i, BookOpen],
+  [/exam|result|grade|cgpa|credit|academic/i, GraduationCap],
+  [/library|book/i, Library],
+  [/safety|location|transport|visitor|campus/i, ShieldCheck],
+  [/audit|compliance|evidence|exception|control/i, FileCheck2],
+  [/leave|approval|pending|action/i, ClipboardCheck],
+  [/schedule|session|time|timetable/i, CalendarDays],
+  [/performance|report|analytics|trend/i, BarChart3],
+  [/notification|message|communication/i, BellRing],
+];
+
+const money = (value) => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", maximumFractionDigits: 0,
+}).format(Number(value || 0));
+
+function iconFor(label = "") {
+  return ICON_RULES.find(([pattern]) => pattern.test(label))?.[1] || TrendingUp;
+}
+
+function safeDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? "" : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+const asArray = (value) => Array.isArray(value) ? value : [];
+const asObject = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+
+function useRoleDetails(user, refresh) {
+  const [state, setState] = useState({ status: "idle", data: null });
   useEffect(() => {
-    let live = true;
+    const controller = new AbortController();
+    const config = { signal: controller.signal };
+    let requests = [];
+    switch (user.role) {
+      case "Student": requests = ["/api/v1/class-sessions", "/api/v1/my-attendance", "/api/v1/academic-work", "/api/v1/fee-ledger"]; break;
+      case "Parent / Guardian": requests = ["/api/v1/parents/dashboard"]; break;
+      case "Teacher": requests = ["/api/v1/teacher-roster", "/api/v1/class-sessions", "/api/v1/academic-work"]; break;
+      case "Institution Admin": requests = ["/api/v1/admin/dashboard"]; break;
+      case "Campus Admin": requests = ["/api/v1/campus/dashboard"]; break;
+      case "Accounts": requests = ["/api/v1/finance/summary", "/api/v1/finance/payments"]; break;
+      default: requests = [];
+    }
+    if (!requests.length) {
+      setState({ status: "ready", data: null });
+      return () => controller.abort();
+    }
+    setState({ status: "loading", data: null });
+    Promise.allSettled(requests.map((url) => api.get(url, config))).then((results) => {
+      if (controller.signal.aborted) return;
+      const values = results.map((result) => result.status === "fulfilled" ? result.value.data : null);
+      setState({ status: values.some(Boolean) ? "ready" : "unavailable", data: values });
+    });
+    return () => controller.abort();
+  }, [user.id, user.role, user.tenant_id, user.campus_id, refresh]);
+  return state;
+}
+
+function deriveRoleContent(user, dashboard, details) {
+  const allowed = new Set(dashboard.quick_actions || []);
+  const link = (page) => allowed.has(page) ? page : undefined;
+  const fallbackCards = (dashboard.cards || []).map((card) => ({ ...card, page: link(card.page) }));
+  const output = { cards: fallbackCards, title: "Live priorities", rows: [], secondaryTitle: "At a glance", secondary: [] };
+  if (!details) return output;
+
+  if (user.role === "Student") {
+    const sessions = asArray(details[0]);
+    const attendance = asObject(details[1]);
+    const work = asArray(details[2]);
+    const fees = asArray(details[3]);
+    const now = new Date();
+    const upcoming = sessions.filter((row) => new Date(row.starts_at) >= now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+    const pending = work.filter((row) => ["HOMEWORK", "ASSIGNMENT"].includes(row.work_type) && !["SUBMITTED", "GRADED"].includes(row.submission?.status)).length;
+    const balance = fees.reduce((sum, row) => sum + Number(row.balance || 0), 0);
+    output.cards = [
+      { label: "Attendance", value: attendance?.percentage == null ? "—" : `${attendance.percentage}%`, hint: "Current attendance", page: link("Attendance") },
+      { label: "Pending work", value: pending, hint: "Homework and assignments", page: link("Assignments") || link("Homework") },
+      { label: "Upcoming classes", value: upcoming.length, hint: "Scheduled ahead", page: link("Timetable") },
+      { label: "Fee balance", value: money(balance), hint: "Outstanding fees", page: link("Fees") },
+    ];
+    output.title = "Today & upcoming";
+    output.rows = upcoming.slice(0, 4).map((row) => ({ eyebrow: safeDate(row.starts_at), title: row.title || row.unit_name, meta: row.room || "Room not assigned", page: link("Timetable") }));
+    output.secondaryTitle = "Academic pulse";
+    output.secondary = [
+      { label: "Attended", value: attendance?.attended ?? 0 }, { label: "Absent", value: attendance?.absent ?? 0 },
+      { label: "Published work", value: work.length },
+    ];
+  } else if (user.role === "Parent / Guardian") {
+    const parent = details[0] || {};
+    const children = parent.children || [];
+    const percentages = children.map((child) => Number(child.attendance_percentage)).filter(Number.isFinite);
+    output.cards = [
+      { label: "Linked children", value: parent.linked_children ?? children.length, hint: "Authorized student profiles", page: link("My Children") },
+      { label: "Average attendance", value: percentages.length ? `${Math.round(percentages.reduce((a, b) => a + b, 0) / percentages.length)}%` : "—", hint: "Across linked children", page: link("Attendance") },
+      { label: "Total fee balance", value: money(parent.total_fee_balance), hint: "Outstanding student fees", page: link("Fees") },
+      { label: "Safety access", value: allowed.has("Live Location") ? "Live" : "—", hint: "Location and transport", page: link("Live Location") || link("Transport") },
+    ];
+    output.title = "Children overview";
+    output.rows = children.slice(0, 4).map((child) => ({ eyebrow: child.relationship || "Student", title: child.name, meta: `${child.attendance_percentage == null ? "—" : `${child.attendance_percentage}%`} attendance · ${money(child.fee_balance)} due`, page: link("My Children") }));
+    output.secondaryTitle = "Family essentials";
+    output.secondary = [
+      { label: "Messages", value: allowed.has("Messages") ? "Open" : "—" }, { label: "Transport", value: allowed.has("Transport") ? "Available" : "—" },
+      { label: "Events", value: allowed.has("Events") ? "View" : "—" },
+    ];
+  } else if (user.role === "Teacher") {
+    const roster = asObject(details[0]);
+    const sessions = asArray(details[1]);
+    const work = asArray(details[2]);
+    const now = new Date();
+    const upcoming = sessions.filter((row) => new Date(row.starts_at) >= now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+    output.cards = [
+      { label: "Assigned classes", value: roster.classes?.length || 0, hint: "Current teaching scope", page: link("My Classes") },
+      { label: "My students", value: roster.students?.length || 0, hint: "Unique enrolled students", page: link("My Students") },
+      { label: "Upcoming sessions", value: upcoming.length, hint: "Scheduled ahead", page: link("Timetable") },
+      { label: "Published work", value: work.length, hint: "Assignments and assessments", page: link("Assignments") },
+    ];
+    output.title = "Teaching schedule";
+    output.rows = upcoming.slice(0, 4).map((row) => ({ eyebrow: safeDate(row.starts_at), title: row.unit_name || row.title, meta: row.room || "Room not assigned", page: link("Timetable") }));
+    output.secondaryTitle = "Teaching scope";
+    output.secondary = (roster.classes || []).slice(0, 3).map((row) => ({ label: row.name, value: `${row.student_count || 0} students` }));
+  } else if (user.role === "Institution Admin") {
+    const summary = details[0]?.summary || {};
+    output.cards = [
+      { label: "Students", value: summary.students ?? 0, hint: `${summary.active_students ?? 0} active`, page: link("Students") },
+      { label: "Teachers", value: summary.teachers ?? 0, hint: `${summary.active_teachers ?? 0} active`, page: link("Staff") },
+      { label: "Academic units", value: summary.academic_units ?? 0, hint: "Institution structure", page: link("Academics") },
+      { label: "Fee collected", value: money(summary.fee_collected), hint: `${money(summary.fee_assigned)} assigned`, page: link("Fees & Payments") },
+      { label: "Open grievances", value: summary.open_grievances ?? 0, hint: "Require oversight", page: link("Grievance") },
+      { label: "Visitors inside", value: summary.visitors_inside ?? 0, hint: "Live campus presence", page: link("Visitors") },
+    ];
+    output.title = "Operational attention";
+    output.rows = [
+      { eyebrow: "Operations", title: "Assets requiring attention", meta: String(summary.assets_attention ?? 0), page: link("Inventory & Assets") },
+      { eyebrow: "Inventory", title: "Low-stock items", meta: String(summary.low_stock ?? 0), page: link("Inventory & Assets") },
+      { eyebrow: "Residential", title: "Hostel occupancy", meta: String(summary.hostel_occupancy ?? 0), page: link("Hostel") },
+    ];
+    output.secondaryTitle = "Financial position";
+    output.secondary = [
+      { label: "Assigned", value: money(summary.fee_assigned) }, { label: "Collected", value: money(summary.fee_collected) },
+      { label: "Outstanding", value: money(Math.max(0, Number(summary.fee_assigned || 0) - Number(summary.fee_collected || 0))) },
+    ];
+  } else if (user.role === "Campus Admin") {
+    const campus = details[0] || {};
+    output.cards = [
+      { label: "Students", value: campus.students?.total ?? 0, hint: `${campus.students?.active ?? 0} active`, page: link("Students") },
+      { label: "Staff", value: campus.staff?.total ?? 0, hint: `${campus.staff?.active ?? 0} active`, page: link("Staff") },
+      { label: "Campus attendance", value: allowed.has("Campus Attendance") ? "Ready" : "—", hint: "Daily operations", page: link("Campus Attendance") },
+      { label: "Safety operations", value: allowed.has("Live Safety Map") ? "Live" : "—", hint: "Tracking and response", page: link("Live Safety Map") },
+    ];
+    output.title = "Campus priorities";
+    output.rows = (dashboard.quick_actions || []).filter((page) => /transport|visitor|inventory|asset|hostel|health/i.test(page)).slice(0, 4).map((page) => ({ eyebrow: "Operations", title: page, meta: "Open workspace", page }));
+  } else if (user.role === "Accounts") {
+    const summary = asObject(details[0]);
+    const payments = asArray(details[1]);
+    output.cards = [
+      { label: "Assigned", value: money(summary.assigned), hint: "Total fee assignment", page: link("Fees") },
+      { label: "Collected", value: money(summary.collected), hint: "Recorded collection", page: link("Payments") },
+      { label: "Outstanding", value: money(summary.outstanding), hint: "Pending balance", page: link("Fees") },
+      { label: "Due accounts", value: summary.due_count ?? 0, hint: `${summary.partial_count ?? 0} partially paid`, page: link("Reconciliation") },
+    ];
+    output.title = "Recent payments";
+    output.rows = payments.slice(0, 4).map((row) => ({ eyebrow: row.receipt_no || "Receipt", title: row.student_name, meta: `${money(row.amount)} · ${row.fee_title}`, page: link("Payments") }));
+    output.secondaryTitle = "Collection status";
+    output.secondary = [
+      { label: "Paid", value: summary.paid_count ?? 0 }, { label: "Partial", value: summary.partial_count ?? 0 },
+      { label: "Due", value: summary.due_count ?? 0 },
+    ];
+  } else if (user.role === "HR" && dashboard.sections) {
+    const entries = Object.entries(dashboard.sections);
+    output.title = "Workforce pulse";
+    output.rows = entries.flatMap(([section, rows]) => (rows || []).slice(0, 2).map((row) => ({ eyebrow: section, title: row.name || row.day || row.status, meta: String(row.count ?? row.Present ?? row.amount_paise ?? "Live") }))).slice(0, 4);
+    output.secondaryTitle = "People priorities";
+    output.secondary = (dashboard.cards || []).slice(0, 3).map((card) => ({ label: card.label, value: card.value }));
+  } else if (user.role === "Auditor") {
+    output.title = "Assurance priorities";
+    output.rows = (dashboard.cards || []).slice(0, 4).map((card) => ({ eyebrow: "Read-only oversight", title: card.label, meta: `${card.value} · ${card.hint}`, page: link(card.page) }));
+    output.secondaryTitle = "Control posture";
+    output.secondary = (dashboard.cards || []).slice(0, 3).map((card) => ({ label: card.label, value: card.value }));
+  }
+  return output;
+}
+
+function MetricCard({ card, onNavigate }) {
+  const Icon = iconFor(card.label);
+  const percent = /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(String(card.value || ""));
+  return <article className="role-metric">
+    <div className="role-metric-head"><span className="role-icon"><Icon size={20} aria-hidden="true" /></span>{percent && <span className="role-percent">{percent[1]}%</span>}</div>
+    <small>{t(card.label)}</small><strong>{card.value ?? "—"}</strong><span>{t(card.hint || "Live institution data")}</span>
+    {card.page && <button type="button" onClick={() => onNavigate?.(card.page)}>{t("View details")}<ArrowRight size={15} aria-hidden="true" /></button>}
+  </article>;
+}
+
+function ActivityRows({ rows, onNavigate }) {
+  if (!rows.length) return <div className="role-empty"><CheckCircle2 size={20} aria-hidden="true" /><span>{t("No immediate items need attention.")}</span></div>;
+  return <div className="role-activity-list">{rows.map((row, index) => {
+    const content = <><span className="role-activity-dot" aria-hidden="true" /><span><small>{t(row.eyebrow || "Update")}</small><b>{t(row.title || "Untitled")}</b><em>{t(row.meta || "")}</em></span>{row.page && <ChevronRight size={17} aria-hidden="true" />}</>;
+    return row.page ? <button type="button" key={`${row.title}-${index}`} onClick={() => onNavigate?.(row.page)}>{content}</button> : <div key={`${row.title}-${index}`}>{content}</div>;
+  })}</div>;
+}
+
+export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb = false }) {
+  const [dashboard, setDashboard] = useState(null), [error, setError] = useState(""), [refresh, setRefresh] = useState(0);
+  useEffect(() => {
     const controller = new AbortController();
     setError("");
-    setData(null);
-    api
-      .get("/api/v1/dashboard", { signal: controller.signal })
-      .then((r) => {
-        if (live) setData(r.data);
-      })
-      .catch(() => {
-        if (live) setError("Unable to load dashboard");
-      });
-    return () => {
-      live = false;
-      controller.abort();
-    };
-  }, [user.id, user.tenant_id, user.campus_id, user.role, retry]);
-  const college = collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.());
-  if (college && !error && !data) return <section aria-busy="true" role="status" className="college-loading"><p>{t("Loading dashboard...")}</p><div className="cards">{[0,1,2,3].map(i=><div className="kpi college-skeleton" key={i}/>)}</div></section>;
-  if (error)
-    return (
-      <div role="alert">
-        {t(error)}
-        <button onClick={() => setRetry((v) => v + 1)}>{t("Retry")}</button>
-      </div>
-    );
-  if (!data) return <div role="status">{t("Loading dashboard...")}</div>;
-  const school = !college && !universityWeb && String(resolveInstitutionType(user)).toLowerCase()==="school" && !globalThis.Capacitor?.isNativePlatform?.();
-  if(school){
-    const profiles=[
-      [/parent|guardian/i,"Student progress",/attendance|result|fee|safety|location|child/i,ShieldCheck],
-      [/^student$/i,"Learning overview",/attendance|homework|assignment|class|exam|result|library/i,GraduationCap],
-      [/principal|headmaster/i,"School performance",/attendance|student|teacher|report|exam|approval/i,ChartNoAxesCombined],
-      [/teacher|faculty/i,"Teaching overview",/class|attendance|homework|assignment|student|exam/i,BookOpenCheck],
-      [/admin|management/i,"School operations",/student|staff|admission|fee|attendance|transport/i,Users]
-    ];
-    const [,heading,priority,HeroIcon]=profiles.find(p=>p[0].test(user.role||""))||[/./,"Overview",/./,GraduationCap];
-    const cards=Array.isArray(data.cards)?data.cards:[];
-    const actions=Array.isArray(data.quick_actions)?data.quick_actions:[];
-    const iconFor=label=>/attendance/i.test(label)?CalendarCheck:/fee|payment/i.test(label)?Wallet:/library/i.test(label)?Library:/safety|location/i.test(label)?ShieldCheck:/class|timetable/i.test(label)?CalendarDays:/homework|exam|result/i.test(label)?BookOpenCheck:Users;
-    return <div className="school-role-dashboard">
-      <style>{`
-.school-web .school-role-dashboard{display:grid;gap:16px;min-width:0}
-.school-web .school-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(115deg,#1d4ed8,#0f766e);color:#fff;padding:clamp(16px,3vw,24px);border-radius:16px}
-.school-web .school-welcome h1{font-size:clamp(22px,3vw,30px);margin:6px 0;overflow-wrap:anywhere;color:#fff}
-.school-web .school-welcome p{margin:0;color:#fff}
-.school-web .school-welcome svg{flex-shrink:0}
-.school-web .school-role-dashboard h2{font-size:18px;margin:0 0 12px;color:var(--s-text)}
-.school-web .school-role-dashboard .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
-.school-web .school-role-dashboard .kpi{display:flex;flex-direction:column;gap:8px;padding:14px;min-width:0;color:var(--s-text);overflow-wrap:anywhere}
-.school-web .school-role-dashboard .kpi strong{font-size:clamp(22px,3vw,30px);color:var(--s-text)}
-.school-web .school-role-dashboard .kpi small,.school-web .school-role-dashboard .kpi span{color:var(--s-muted)}
-.school-web .school-metric-icon{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;border-radius:10px;background:var(--s-soft);color:var(--s-accent)}
-.school-web .school-role-dashboard .kpi button,.school-web .school-quick-actions button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px;border:1px solid var(--s-border);border-radius:9px;background:var(--s-soft);color:var(--s-text);text-align:left;white-space:normal;overflow-wrap:anywhere}
-.school-web .school-role-dashboard .kpi button{margin-top:auto}
-.school-web .school-quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px}
-.school-web .school-quick-actions button{background:var(--s-surface);min-height:62px;padding:10px;gap:10px;word-break:normal;overflow-wrap:normal}
-.school-web .school-quick-actions button:hover{background:var(--s-soft);border-color:var(--s-accent)}
-.school-web .school-quick-actions button span{flex:1;min-width:0;word-break:normal;overflow-wrap:break-word;line-height:1.4}
-.school-web .school-quick-actions .school-metric-icon{width:32px;height:32px;background:var(--s-soft);color:var(--s-accent)}
-.school-web .school-quick-actions button>svg{color:var(--s-muted)}
-@media(max-width:480px){.school-web .school-quick-actions{grid-template-columns:minmax(0,1fr)}}
-.school-web .school-quick-actions button svg{flex-shrink:0}
-@media(max-width:600px){.school-web .school-role-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.school-web .school-role-dashboard .kpi{padding:10px}.school-web .school-welcome>svg{display:none}}
-@media(max-width:359px){.school-web .school-role-dashboard .cards{grid-template-columns:1fr}}
-.school-web .school-role-dashboard,.school-web .school-role-dashboard>section{min-width:0;max-width:100%}
-.school-web .school-role-dashboard>section>h2{margin:0 0 12px;line-height:1.35;overflow-wrap:anywhere}
-.school-web .school-role-dashboard .cards{align-items:stretch}
-.school-web .school-role-dashboard .kpi{height:100%;box-sizing:border-box;align-items:stretch}
-.school-web .school-role-dashboard .kpi :is(small,span){word-break:normal;overflow-wrap:break-word;line-height:1.4}
-.school-web .school-role-dashboard .kpi strong{overflow-wrap:anywhere;line-height:1.2}
-.school-web .school-role-dashboard .kpi button{width:100%;box-sizing:border-box}
-.school-web .school-role-dashboard .kpi button svg{flex-shrink:0}
-.school-web .school-welcome>div{min-width:0;overflow-wrap:anywhere}
-.school-web .school-welcome>svg{flex-shrink:0}
-.school-web .school-quick-actions{align-items:stretch}
-.school-web .school-quick-actions button{width:100%;height:100%;box-sizing:border-box}
-@media(max-width:420px){.school-web .school-role-dashboard .cards{grid-template-columns:minmax(0,1fr)}.school-web .school-role-dashboard .kpi{padding:12px}}
+    api.get("/api/v1/dashboard", { signal: controller.signal }).then((response) => setDashboard(response.data)).catch((failure) => {
+      if (!controller.signal.aborted) setError(failure?.response?.data?.detail || "Unable to load dashboard");
+    });
+    return () => controller.abort();
+  }, [user.id, user.role, user.tenant_id, user.campus_id, refresh]);
 
-      `}</style>
-      <header className="school-welcome"><div><small>{t(user.role)} · {t("School Edition")}</small><h1>{t("Welcome back")}{user.name?", "+user.name:""}</h1><p>{t(data.title)}{data.subtitle?" — "+t(data.subtitle):""}</p>{data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}</div><HeroIcon size={42} aria-hidden="true"/></header>
-      <section><h2>{t(heading)}</h2><div className="cards">{[...cards].sort((a,b)=>Number(priority.test(b.label))-Number(priority.test(a.label))).map(c=>{const Icon=iconFor(c.label);return <article className="kpi" key={c.label}><div className="school-metric-icon"><Icon size={20} aria-hidden="true"/></div><small>{t(c.label)}</small><strong>{c.value}</strong><span>{t(c.hint)}</span>{c.page&&<button onClick={()=>onNavigate?.(c.page)}>{t("View details")}<ArrowUpRight size={16} aria-hidden="true"/></button>}</article>})}</div>{!cards.length&&<p>{t("No accessible records yet.")}</p>}</section>
-      {data.type==="hr"&&<HRDetails sections={data.sections} asOf={data.as_of}/>}
-      <section className="panel"><h2>{t("Quick actions")}</h2><div className="school-quick-actions">{[...actions].sort((a,b)=>Number(priority.test(b))-Number(priority.test(a))).map(p=>{const Icon=iconFor(p);return <button key={p} onClick={()=>onNavigate?.(p)}><div className="school-metric-icon"><Icon size={18} aria-hidden="true"/></div><span>{t(p)}</span><ArrowUpRight size={16} aria-hidden="true"/></button>})}</div>{!actions.length&&<p>{t("No accessible records yet.")}</p>}</section>
-    </div>;
-  }
-  if (college || universityWeb) {
-    const iconFor = label => /attendance|presence/i.test(label) ? CalendarCheck : /fee|payment|payroll/i.test(label) ? Wallet : /student|faculty|staff/i.test(label) ? Users : /library/i.test(label) ? Library : /exam|result|cgpa|grade/i.test(label) ? GraduationCap : /safety|sos/i.test(label) ? ShieldCheck : /class|schedule|timetable/i.test(label) ? Clock : /assignment|course|learning/i.test(label) ? BookOpenCheck : Layers;
-    const cards = Array.isArray(data.cards) ? data.cards : [];
-    const actions = Array.isArray(data.quick_actions) ? data.quick_actions : [];
-    const profiles = [
-      [/parent|guardian/i,"parent","Student progress","Family essentials",/attendance|result|fee|safety|location|student/i,ShieldCheck],
-      [/^student$/i,"student","Academic progress","Study essentials",/attendance|cgpa|sgpa|assignment|class|course|exam|credit|library/i,GraduationCap],
-      [/principal/i,"principal","Institution performance","Leadership priorities",/performance|attendance|exam|faculty|approval|report/i,ChartNoAxesCombined],
-      [/hod|head of department|department head/i,"hod","Department performance","Department operations",/department|faculty|student|subject|attendance|exam/i,Layers],
-      [/faculty|teacher|lecturer|professor/i,"faculty","Teaching overview","Teaching essentials",/class|subject|attendance|assignment|evaluation|student/i,BookOpenCheck],
-      [/admin|management/i,"admin","Institution overview","Administrative priorities",/student|faculty|admission|fee|attendance|approval|safety/i,Users]
-    ];
-    if(universityWeb) profiles.unshift([/vice.chancellor|registrar|dean|chancellor/i,"leadership","University overview","Administrative priorities",/department|research|faculty|admission|report|approval/i,ChartNoAxesCombined]);
-    const [,kind,heading,actionHeading,priority,HeroIcon] = profiles.find(p=>p[0].test(user.role || "")) || [/./,"general","Overview","Quick actions",/./,GraduationCap];
-    const orderedCards = [...cards].sort((a,b)=>Number(priority.test(b.label))-Number(priority.test(a.label)));
-    const orderedActions = [...actions].sort((a,b)=>Number(priority.test(b))-Number(priority.test(a)));
-    return <div className={universityWeb?"university-dashboard":"college-dashboard"} data-role-layout={kind}>
-      <style>{`
-        .college-web .college-dashboard{display:grid;gap:16px}
-        .college-web .college-role-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;min-width:0}
-        .college-web .college-role-body>section{min-width:0}
-        .college-web .college-dashboard[data-role-layout="parent"] .college-hero{background:linear-gradient(115deg,#3346a0,#126b70)}
-        .college-web .college-dashboard[data-role-layout="faculty"] .college-hero{background:linear-gradient(115deg,#40349e,#176b83)}
-        .college-web .college-dashboard[data-role-layout="principal"] .college-hero,.college-web .college-dashboard[data-role-layout="admin"] .college-hero{background:linear-gradient(115deg,#34305f,#344ca0)}
-        .college-web .college-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#5140c5,#3159b7);color:#fff;border-radius:16px;padding:clamp(16px,2vw,24px);display:flex;justify-content:space-between;align-items:center;gap:20px}
-        .college-web .college-hero:after{content:"";position:absolute;z-index:-1;width:280px;height:280px;border:42px solid #ffffff12;border-radius:50%;right:-65px;top:-110px}
-        .college-web .college-hero h1{font-size:clamp(24px,3vw,32px);font-weight:750;letter-spacing:-.035em;margin:8px 0}
-        .college-web .college-hero p{color:#fff;max-width:620px;margin:0}
-        .college-web .college-eyebrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
-        .college-web .college-hero-symbol{flex-shrink:0;padding:14px;background:#ffffff18;border:1px solid #ffffff30;border-radius:24px}
-        .college-web .college-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-        .college-web .college-section-heading h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0}
-        .college-web .college-section-heading small{color:var(--c-muted)}
-        .college-web .college-dashboard .cards{align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
-        .college-web .college-metric{display:flex;flex-direction:column;gap:8px;padding:16px;min-height:140px;min-width:0;box-sizing:border-box}
-        .college-web .college-metric strong,.college-web .college-metric small{overflow-wrap:anywhere;color:var(--c-text)}
-        .college-web .college-metric-icon{flex-shrink:0}
-        .college-web .college-hero>div:first-child{min-width:0;overflow-wrap:anywhere}
-        .college-web .college-section-heading{flex-wrap:wrap}
-        .college-web .college-action-grid button{height:100%;min-width:0;line-height:1.4}
-        @media(max-width:600px){.college-web .college-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.college-web .college-dashboard .college-metric{padding:12px;min-height:132px}.college-web .college-metric strong{font-size:22px}.college-web .college-metric small{font-size:12px}.college-web .college-metric-top{gap:4px}.college-web .college-metric .college-metric-icon{width:32px;height:32px}.college-web .college-metric .college-ring{width:36px;height:36px}.college-web .college-metric button{padding:8px;font-size:12px;overflow-wrap:anywhere}}
-        @media(max-width:359px){.college-web .college-dashboard .cards{grid-template-columns:minmax(0,1fr)}}
-        .college-web .college-metric-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-        .college-web .college-metric-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--c-soft);color:var(--c-accent)}
-        .college-web .college-metric:nth-child(3n+2) .college-metric-icon{background:#00cec91c;color:#087f7b}
-        .college-web.college-dark .college-metric:nth-child(3n+2) .college-metric-icon{color:#5eead4}
-        .college-web .college-metric strong{font-size:clamp(24px,2.5vw,32px);line-height:1.2;margin:0}
-        .college-web .college-metric small{font-size:14px;font-weight:600}
-        .college-web .college-metric button{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;color:var(--c-text);background:var(--c-soft);border-radius:9px;padding:9px 12px;min-height:44px;text-align:left}
-        .college-web .college-ring{width:54px;height:54px;flex-shrink:0;transform:rotate(-90deg)}
-        .college-web .college-action-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
-        .college-web .college-action-grid button{display:flex;align-items:center;gap:9px;text-align:left;padding:10px;min-height:54px;background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-border);border-radius:12px}
-        .college-web .college-action-grid .college-metric-icon{width:32px;height:32px;flex-shrink:0;border-radius:9px}
-        .college-web .college-overview-empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--c-border);border-radius:12px;background:var(--c-surface)}
-        .college-web .college-overview-empty .college-section-heading{margin:0}
-        .college-web .college-overview-empty p{margin:0;color:var(--c-muted)}
-        .college-web .college-action-grid button:hover{border-color:var(--c-accent);background:var(--c-soft)}
-        .college-web .college-action-grid button span{flex:1;overflow-wrap:anywhere}
-        .college-web .college-action-grid button svg{flex-shrink:0}
-        .college-web .college-skeleton{min-height:174px;background:var(--c-surface);border:1px solid var(--c-border)}
-        @media(max-width:600px){.college-web .college-hero-symbol{display:none}.college-web .college-dashboard{gap:16px}.college-web .college-metric{min-height:150px;padding:16px}}
-        ${universityWeb?"":`
-        .college-web .college-dashboard .college-hero{min-width:0;overflow-wrap:anywhere}
-        .college-web .college-dashboard .college-section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
-        .college-web .college-dashboard .college-section-heading h2{margin:0;font-size:18px;line-height:1.35}
-        .college-web .college-dashboard .college-metric{min-width:0;overflow-wrap:anywhere}
-        .college-web .college-dashboard .college-action-grid button{min-width:0;min-height:64px;text-align:left}
-        .college-web .college-dashboard .college-action-grid button span{min-width:0;overflow-wrap:anywhere}
-        .college-web .college-dashboard .college-action-grid button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
-        @media(max-width:600px){.college-web .college-dashboard .college-metric{min-height:116px;padding:12px}.college-web .college-dashboard .college-hero h1{font-size:23px;line-height:1.25}.college-web .college-dashboard .college-section-heading h2{font-size:16px}.college-web .college-dashboard .college-action-grid{gap:8px}}
-        `}
-      `.replaceAll(".college-web",universityWeb?".university-web":".college-web").replaceAll(".college-dashboard",universityWeb?".university-dashboard":".college-dashboard").replaceAll("var(--c-",universityWeb?"var(--u-":"var(--c-")}</style>
-      {universityWeb&&<style>{`
-.university-web .university-dashboard .college-hero{background:linear-gradient(115deg,#142b46,#087f83)}
-.university-web .university-dashboard .college-metric{background:var(--u-surface);border:1px solid var(--u-border);border-radius:12px;color:var(--u-text)}
-.university-web .university-dashboard .college-metric span{color:var(--u-muted)}
-.university-web .university-dashboard .college-metric-icon{color:var(--u-accent);background:var(--u-soft)}
-      `}</style>}
-      <header className="college-hero"><div><div className="college-eyebrow"><Sparkles size={17} aria-hidden="true"/>{t(user.role)} · {t(universityWeb?"University Edition":"College Edition")}</div><h1>{t("Welcome back")}{user.name ? ", "+user.name : ""}</h1><p>{t(data.title)}{data.subtitle ? " — "+t(data.subtitle) : ""}</p>{data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}</div><div className="college-hero-symbol"><HeroIcon size={40} strokeWidth={1.4} aria-hidden="true"/></div></header>
-      <div className="college-role-body"><section className={cards.length ? "" : "college-overview-empty"} aria-label={t(heading)}><div className="college-section-heading"><h2>{t(heading)}</h2>{cards.length>0&&<small>{t("Academic workspace")}</small>}</div>{cards.length>0&&<div className="cards">{orderedCards.map(c=>{const Icon=iconFor(c.label);const match=/^\s*(\d+(?:\.\d+)?)\s*%\s*$/.exec(String(c.value));const percent=/attendance/i.test(c.label)&&match&&Number(match[1])<=100?Number(match[1]):null;return <article className="kpi college-metric" key={c.label}><div className="college-metric-top"><div className="college-metric-icon"><Icon size={22} aria-hidden="true"/></div>{percent!==null&&<svg className="college-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--c-border)" strokeWidth="5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--c-accent)" strokeWidth="5" pathLength="100" strokeDasharray={percent+" 100"} strokeLinecap="round"/></svg>}</div><small>{t(c.label)}</small><strong>{c.value}</strong><span>{t(c.hint)}</span>{c.page&&<button onClick={()=>onNavigate?.(c.page)}>{t("View details")}<ArrowUpRight size={16} aria-hidden="true"/></button>}</article>})}</div>}{!cards.length&&<p>{t("No accessible records yet.")}</p>}</section>
-      <section className="panel"><div className="college-section-heading"><h2>{t(actionHeading)}</h2></div><div className="college-action-grid">{orderedActions.map(p=>{const Icon=iconFor(p);return <button key={p} onClick={()=>onNavigate?.(p)}><div className="college-metric-icon"><Icon size={20} aria-hidden="true"/></div><span>{t(p)}</span><ArrowUpRight size={17} aria-hidden="true"/></button>})}</div>{!actions.length&&<p>{t("No accessible records yet.")}</p>}</section>
-      </div>
-      {data.type==="hr"&&<HRDetails sections={data.sections} asOf={data.as_of}/>}
-    </div>;
-  }
-  return (
-    <>
-      <div className="page-title school-dashboard-header">
-        <div>
-          <h1>{t(data.title)}</h1>
-          <p>{t(data.subtitle)}</p>
-          {data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}
-        </div>
-      </div>
-      <div className="cards school-dashboard-cards">
-        {data.cards.map((c) => {const Icon=hrIcons[c.page];return (
-          <div className="kpi school-dashboard-kpi" key={c.label}>
-            {data.type==="hr"&&Icon&&<Icon size={20} aria-hidden="true"/>}
-            <small>{t(c.label)}</small>
-            <strong>{c.value}</strong>
-            <span>{t(c.hint)}</span>
-            {c.page&&<button onClick={()=>onNavigate(c.page)}>{t("View details")} <ArrowUpRight size={16} aria-hidden="true"/></button>}
-          </div>
-        )})}
-      </div>
-      {!data.cards.length && <p>{t("No accessible records yet.")}</p>}
-      {data.type==="hr"&&<HRDetails sections={data.sections} asOf={data.as_of}/>}
-      <section className="panel school-dashboard-shortcuts">
-        <h3><BookOpenCheck size={22} aria-hidden="true"/> {t("Modules")}</h3>
-        <div className="actions school-dashboard-actions">
-          {data.quick_actions.map((p) => (
-            <button key={p} onClick={() => onNavigate(p)}>
-              {t(p)}
-              <ArrowUpRight size={18} aria-hidden="true"/>
-            </button>
-          ))}
-        </div>
+  const details = useRoleDetails(user, refresh);
+  const resolved = resolveInstitutionType(user);
+  const edition = universityWeb ? "University" : collegeWeb ? "College" : resolved === "SCHOOL" ? "School" : resolved === "COLLEGE" ? "College" : "University";
+  const role = ROLE_HERO[user.role] || ROLE_HERO.Student;
+  const layout = ROLE_LAYOUT[user.role] || "general";
+  const rootClass = edition === "School" ? "school-role-dashboard" : edition === "College" ? "college-dashboard" : "university-dashboard";
+  const content = useMemo(() => dashboard ? deriveRoleContent(user, dashboard, details.data) : null, [dashboard, details.data, user]);
+  const actions = useMemo(() => {
+    if (!dashboard) return [];
+    const priority = ROLE_PRIORITY[user.role] || /./;
+    return [...(dashboard.quick_actions || [])].sort((a, b) => Number(priority.test(b)) - Number(priority.test(a))).slice(0, 8);
+  }, [dashboard, user.role]);
+
+  if (error) return <div className="dashboard-error" role="alert"><ShieldCheck size={24} aria-hidden="true" /><div><b>{t("Dashboard unavailable")}</b><span>{t(error)}</span></div><button type="button" onClick={() => setRefresh((value) => value + 1)}><RefreshCw size={16} />{t("Retry")}</button></div>;
+  if (!dashboard || !content) return <section className="premium-dashboard-loading" role="status" aria-busy="true"><span /><span /><span /><p>{t("Loading dashboard...")}</p></section>;
+
+  const HeroIcon = role.icon;
+  return <div className={`premium-role-dashboard ${rootClass}`} data-edition={edition.toLowerCase()} data-role-layout={layout}>
+    <header className="role-welcome"><div className="role-welcome-copy">
+      <span className="role-eyebrow"><Sparkles size={15} aria-hidden="true" />{t(user.role)} · {t(`${edition} Edition`)}</span>
+      <h1>{t(role.title[edition] || dashboard.title)}</h1><p>{t(role.subtitle)}</p>
+      <div className="role-live"><span />{t("Live workspace")}<b>{user.name}</b></div>
+    </div><div className="role-hero-mark" aria-hidden="true"><HeroIcon size={42} strokeWidth={1.45} /></div></header>
+
+    <section className="role-metrics-section" aria-labelledby="role-overview-heading">
+      <div className="role-section-heading"><div><span>{t("Overview")}</span><h2 id="role-overview-heading">{t(dashboard.title)}</h2></div><small>{details.status === "loading" ? t("Updating live details…") : t(dashboard.subtitle)}</small></div>
+      <div className="role-metrics">{content.cards.slice(0, 6).map((card) => <MetricCard key={card.label} card={card} onNavigate={onNavigate} />)}</div>
+      {!content.cards.length && <div className="role-empty"><CheckCircle2 size={20} /><span>{t("No accessible records yet.")}</span></div>}
+    </section>
+
+    <div className="role-dashboard-grid">
+      <section className="role-surface role-focus-panel"><div className="role-panel-title"><div><span>{t("Now")}</span><h2>{t(content.title)}</h2></div><Clock3 size={20} aria-hidden="true" /></div><ActivityRows rows={content.rows} onNavigate={onNavigate} /></section>
+      <section className="role-surface role-snapshot-panel"><div className="role-panel-title"><div><span>{t("Snapshot")}</span><h2>{t(content.secondaryTitle)}</h2></div><TrendingUp size={20} aria-hidden="true" /></div>
+        <div className="role-snapshot-list">{content.secondary.length ? content.secondary.map((item) => <div key={item.label}><span>{t(item.label)}</span><strong>{item.value}</strong></div>) : <div className="role-empty"><CheckCircle2 size={20} /><span>{t("No additional live details available.")}</span></div>}</div>
       </section>
-    </>
-  );
+      <section className="role-surface role-actions-panel"><div className="role-panel-title"><div><span>{t("Shortcuts")}</span><h2>{t("Quick actions")}</h2></div><Sparkles size={20} aria-hidden="true" /></div>
+        <div className="role-actions">{actions.map((page) => { const Icon = iconFor(page); return <button type="button" key={page} onClick={() => onNavigate?.(page)}><span className="role-icon"><Icon size={18} aria-hidden="true" /></span><span>{t(page)}</span><ArrowRight size={15} aria-hidden="true" /></button>; })}</div>
+        {!actions.length && <div className="role-empty"><CheckCircle2 size={20} /><span>{t("No accessible modules yet.")}</span></div>}
+      </section>
+    </div>
+  </div>;
 }

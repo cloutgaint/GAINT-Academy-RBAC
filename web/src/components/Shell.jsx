@@ -1084,6 +1084,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .menu button:hover{background:#233e59;color:white}
 .university-web .menu button[aria-current=page]{background:#087f83;color:white}
 .university-web .topbar{background:var(--u-surface);color:var(--u-text);border-bottom:1px solid var(--u-border);gap:12px}
+.university-web .workspace-heading small{color:var(--u-muted)}
+.university-web .topbar .text-btn{color:var(--u-accent)}
 .university-web .content,.university-web .workspace-heading,.university-web .topuser{min-width:0}
 .university-web .panel{background:var(--u-surface);border:1px solid var(--u-border);border-radius:12px;min-width:0}
 .university-web .panel :is(h1,h2,h3){color:var(--u-text);line-height:1.35;overflow-wrap:anywhere}
