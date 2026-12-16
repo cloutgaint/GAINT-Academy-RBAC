@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Search, Users } from "lucide-react";
 import { api } from "../api";
 import { t } from "../i18n.js";
 export default function StudentDirectory({
@@ -82,7 +83,32 @@ function Directory({ user, title, onManageAccounts, staff }) {
   }
   return (
     <section className="panel directory-workspace">
-<style>{` .college-web .directory-workspace{display:grid;gap:14px;min-width:0}.college-web .directory-workspace>p[role=status]:empty{display:none}.college-web .directory-workspace>button{justify-self:start}.college-web .directory-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.college-web .directory-search label{flex:1 1 240px;max-width:480px;display:grid;gap:6px}.college-web .directory-search button{min-height:44px}.college-web .directory-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.college-web .directory-page-info{display:inline;color:var(--c-muted);font-size:13px;margin-inline-end:auto}.college-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}.college-web .directory-workspace .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.college-web .directory-workspace td{overflow-wrap:anywhere}.directory-page-info{display:none}@media(max-width:600px){.college-web .directory-search label{max-width:none;flex-basis:100%}.college-web .directory-pagination button{flex:1}.college-web .directory-page-info{flex-basis:100%}} `}</style>
+<style>{`
+
+.school-web .directory-workspace{display:grid;gap:16px;padding:20px;min-width:0}
+.school-web .directory-workspace>h1{margin:0;font-size:22px;font-weight:650;color:var(--s-text)}
+.school-web .directory-workspace>p[role=status]:empty{display:none}
+.school-web .directory-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.school-web .directory-search label{display:grid;gap:6px;flex:1 1 240px;max-width:420px}
+.school-web .directory-search input{width:100%;min-height:44px;padding:10px 12px;border-radius:9px}
+.school-web .directory-search button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;background:#2563eb;color:#fff;border:1px solid #2563eb;border-radius:9px}
+.school-web .directory-search button:hover:not(:disabled){background:#1d4ed8}
+.school-web .directory-workspace .table-scroll{border:1px solid var(--s-border);border-radius:10px}
+.school-web .directory-workspace table{width:100%;border-collapse:collapse}
+.school-web .directory-workspace th{background:var(--s-soft);text-align:start;padding:12px}
+.school-web .directory-workspace td{padding:12px;overflow-wrap:anywhere}
+.school-directory-empty,.school-directory-search-icon{display:none}
+.school-web .school-directory-search-icon{display:inline-flex}
+.school-web .school-directory-empty{display:table-row}
+.school-web .school-directory-empty td{text-align:center;padding:30px 12px;color:var(--s-muted)}
+.school-web .school-directory-empty svg{display:block;margin:0 auto 10px;color:var(--s-accent)}
+.school-web .directory-legacy-empty{display:none}
+.school-web .directory-pagination{justify-content:flex-end;gap:8px;padding:0}
+.school-web .directory-page-info{display:inline;margin-inline-end:auto;color:var(--s-muted);font-size:13px}
+.school-web .directory-pagination button{min-height:40px;padding:8px 12px;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:8px}
+.school-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}
+@media(max-width:600px){.school-web .directory-workspace{padding:12px;gap:12px}.school-web .directory-search label{max-width:none;flex-basis:100%}.school-web .directory-search button{width:100%}.school-web .directory-page-info{flex-basis:100%}.school-web .directory-pagination button{flex:1}}
+ .college-web .directory-workspace{display:grid;gap:14px;min-width:0}.college-web .directory-workspace>p[role=status]:empty{display:none}.college-web .directory-workspace>button{justify-self:start}.college-web .directory-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.college-web .directory-search label{flex:1 1 240px;max-width:480px;display:grid;gap:6px}.college-web .directory-search button{min-height:44px}.college-web .directory-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.college-web .directory-page-info{display:inline;color:var(--c-muted);font-size:13px;margin-inline-end:auto}.college-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}.college-web .directory-workspace .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.college-web .directory-workspace td{overflow-wrap:anywhere}.directory-page-info{display:none}@media(max-width:600px){.college-web .directory-search label{max-width:none;flex-basis:100%}.college-web .directory-pagination button{flex:1}.college-web .directory-page-info{flex-basis:100%}} `}</style>
       <h1>{t(title)}</h1>
       {error && <p role="alert">{t(error)}</p>}
       <p role="status">{t(message)}</p>
@@ -108,7 +134,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
             />
           </label>
           <button disabled={busy}>
-            {t(staff ? "Search staff" : "Search students")}
+            <span className="school-directory-search-icon"><Search size={17} aria-hidden="true"/></span>{t(staff ? "Search staff" : "Search students")}
           </button>
         </form>
       }
@@ -123,6 +149,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
             </tr>
           </thead>
           <tbody>
+            {!rows.length && <tr className="school-directory-empty"><td colSpan={4}><Users size={28} aria-hidden="true"/>{t("No accounts in the current scope.")}</td></tr>}
             {rows.map((row) => (
               <tr key={row.id + ":" + (row.membership_id || "home")}>
                 <td>{row.name}</td>
@@ -148,7 +175,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </tbody>
         </table>
       </div>
-      {!rows.length && <p>{t("No accounts in the current scope.")}</p>}
+      {!rows.length && <p className="directory-legacy-empty">{t("No accounts in the current scope.")}</p>}
       {
         <div className="directory-pagination">
           <span className="directory-page-info" aria-live="polite">{t("Page")} {Math.floor(offset/25)+1} · {rows.length ? `${offset+1}–${offset+rows.length}` : "0"} {t("accounts")}</span>
