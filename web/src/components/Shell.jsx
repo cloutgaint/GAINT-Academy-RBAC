@@ -429,7 +429,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     );
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
     content = (
-      <Academic collegeWeb={collegeWeb || universityWeb}
+      <Academic collegeWeb={collegeWeb || universityWeb || schoolWeb}
         key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
         user={user}
         title={active}
@@ -462,7 +462,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     active === "Results" &&
     ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
   ) {
-    content = <AcademicResults collegeWeb={collegeWeb || universityWeb} />;
+    content = <AcademicResults collegeWeb={collegeWeb || universityWeb || schoolWeb} />;
   } else if (["Communication", "Messages", "Notifications"].includes(active)) {
     content = (
       <>
@@ -538,7 +538,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <AcademicItems collegeWeb={collegeWeb || universityWeb} key={active} user={user} title={active} />
+        <AcademicItems collegeWeb={collegeWeb || universityWeb || schoolWeb} key={active} user={user} title={active} />
         {["Exams", "Exams & Results"].includes(active) &&
           ["Teacher", "Institution Admin"].includes(user.role) && (
             <RoleWorkflows collegeWeb={collegeWeb || universityWeb}
@@ -559,7 +559,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <Academic collegeWeb={collegeWeb || universityWeb} key={active} user={user} title={active} />
+        <Academic collegeWeb={collegeWeb || universityWeb || schoolWeb} key={active} user={user} title={active} />
         {user.role === "Institution Admin" && active === "Academics" && (
           <>
             <AcademicWorkflows user={user} mode="masters" />
@@ -673,6 +673,27 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       className={`shell${institutionType ? ` institution-${institutionType}` : ""}${schoolWeb ? ` school-web${schoolDark ? " school-dark" : ""}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}${universityWeb ? ` university-web${universityDark ? " university-dark" : ""}` : ""}`}
     >
       {schoolWeb && <style>{`
+
+.school-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results){display:grid;gap:12px;min-width:0}
+.school-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results)>h3{margin:6px 0 0;padding:10px 0 4px;border-top:1px solid var(--s-border);font-size:18px;color:var(--s-text)}
+.school-web .academic-group-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .academic-group-picker select{min-height:44px;max-width:100%;min-width:0}
+.school-web .academic-group-hint{color:var(--s-muted);font-size:13px;overflow-wrap:anywhere}
+.school-web .academic-group-workspace .plain-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;padding:0;list-style:none}
+.school-web .academic-group-workspace .plain-list li{padding:12px;border:1px solid var(--s-border);border-radius:10px;overflow-wrap:anywhere}
+.school-web .attendance-state{display:inline-block;padding:4px 8px;border-radius:7px;background:var(--s-soft);color:var(--s-text);font-weight:600}
+.school-web .attendance-state[data-state="Present"]{background:#dcfce7;color:#166534}
+.school-web .attendance-state[data-state="Absent"]{background:#fee2e2;color:#991b1b}
+.school-web .attendance-state[data-state="Late"]{background:#fef3c7;color:#92400e}
+.school-web .college-table-pagination{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:10px 0;color:var(--s-text)}
+.school-web .college-table-pagination :is(button,select){min-height:40px;border:1px solid var(--s-border);border-radius:8px;background:var(--s-surface);color:var(--s-text)}
+.school-web .college-table-pagination button:disabled{opacity:.5;cursor:not-allowed}
+.school-web .academic-workspace .table-scroll,.school-web .academic-group-workspace .table-scroll,.school-web .college-results .table-scroll,.school-web .college-academic-items .table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--s-border);border-radius:10px}
+.school-web .weekly-calendar-scroll{max-width:100%;overflow-x:auto}
+.school-web .weekly-calendar-day{min-width:0;border:1px solid var(--s-border);border-radius:10px;padding:8px;background:var(--s-surface)}
+.school-web .weekly-period{overflow-wrap:anywhere;border-radius:8px}
+@media(max-width:600px){.school-web .academic-group-picker{align-items:stretch;flex-direction:column}.school-web .academic-group-picker select{width:100%}.school-web .college-table-pagination{justify-content:flex-start}.school-web :is(.academic-workspace,.college-results,.college-academic-items)>h3{font-size:16px}}
+
 .school-web{--s-bg:#fff8f3;--s-surface:#fff;--s-text:#2d2d2d;--s-muted:#655b55;--s-border:#eaded5;--s-accent:#b94720;--s-soft:#fff0e5;background:var(--s-bg);color:var(--s-text);font-family:Poppins,"Noto Sans Telugu",system-ui,sans-serif}
 .school-web.school-dark{color-scheme:dark;--s-bg:#121212;--s-surface:#1e1e1e;--s-text:#f5f5f5;--s-muted:#c2b7af;--s-border:#45403d;--s-accent:#ffab85;--s-soft:#392a23}
 .school-web :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
