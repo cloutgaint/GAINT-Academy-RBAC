@@ -88,7 +88,7 @@ function ReportCardContent({ gid, termId }) {
   }
 
   return (
-    <section className="panel">
+    <section className="panel college-reportcards-detail"><style>{`.college-web .college-reportcards-detail{display:grid;gap:12px;min-width:0}.college-web .college-reportcards-detail>p[role=status]:empty{display:none}.college-web .college-reportcards-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-reportcards-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-reportcards-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-reportcards-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-reportcards-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-reportcards-detail td button{margin:3px}.college-web .college-reportcards-detail>button{justify-self:start}.college-web .college-reportcards-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-reportcards-detail .record-form{grid-template-columns:1fr}}`}</style>
       <h2>{t("Report cards")}</h2>
       {error && <p role="alert">{t(error)}</p>}
       {loading ? (
