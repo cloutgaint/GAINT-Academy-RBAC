@@ -674,6 +674,21 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     >
       {schoolWeb && <style>{`
 
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(h2,h3){margin:0 0 8px;font-size:18px;line-height:1.4;color:var(--s-text);overflow-wrap:anywhere}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(.actions,.form-actions){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(.actions,.form-actions) button{min-height:44px;border-radius:9px;white-space:normal;overflow-wrap:anywhere}
+.school-web .finance-ledger-workspace .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.school-web .finance-ledger-workspace .bg-slate-100{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border);border-radius:10px;overflow-wrap:anywhere}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) .table-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid var(--s-border);border-radius:10px;overscroll-behavior-inline:contain}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(th,td){padding:10px 12px;vertical-align:middle;line-height:1.4}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) th{font-weight:600;text-transform:none}
+.school-web .transport-workspace .bus-tracking{min-width:0;max-width:100%;overflow-wrap:anywhere;border:1px solid var(--s-border);border-radius:12px;padding:12px;background:var(--s-surface)}
+.school-web .transport-workspace .bus-tracking :is(iframe,img){max-width:100%;border-radius:8px}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:600px){.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(h2,h3){font-size:16px}.school-web .finance-ledger-workspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) .form-actions button{flex:1 1 120px}}
+
+
 .school-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results){display:grid;gap:12px;min-width:0}
 .school-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results)>h3{margin:6px 0 0;padding:10px 0 4px;border-top:1px solid var(--s-border);font-size:18px;color:var(--s-text)}
 .school-web .academic-group-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
