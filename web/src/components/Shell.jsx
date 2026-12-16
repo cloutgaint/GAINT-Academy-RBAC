@@ -1482,6 +1482,37 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-dashboard .college-action-grid button:hover{background:var(--c-soft)}
 @media(max-width:600px){.college-web .topuser .language-choice select{max-width:112px}.college-web .college-dashboard .college-action-grid{grid-template-columns:1fr}.college-web .college-dashboard .college-action-grid button{min-height:48px}.college-web .college-dashboard .college-metric{min-height:116px}}
 @media(max-width:380px){.college-web .college-dashboard .cards{grid-template-columns:1fr}}
+
+/* College navigation, dashboard and academic workspace refinement */
+.college-web .topbar,.college-web .topuser,.college-web .workspace-heading{min-width:0;max-width:100%}
+.college-web .menu button{gap:10px;white-space:normal;overflow-wrap:break-word;word-break:normal}
+.college-web .menu button svg,.college-web .topuser>button{flex-shrink:0}
+.college-web .college-search-clear{min-width:32px;min-height:32px;display:grid;place-items:center}
+.college-web .college-profile-popover{max-width:calc(100vw - 24px);overflow-wrap:break-word}
+.college-web .college-dashboard .cards{align-items:stretch;gap:12px}
+.college-web .college-dashboard .college-metric{height:100%;border-radius:12px}
+.college-web .college-dashboard .college-metric small,.college-web .college-dashboard .college-action-grid button span{word-break:normal;overflow-wrap:break-word;min-width:0}
+.college-web .college-dashboard .college-metric strong{font-variant-numeric:tabular-nums}
+.college-web .college-dashboard .college-action-grid button{border-radius:10px;min-height:56px}
+.college-web :is(.academic-group-workspace,.college-academic-items,.college-results,.academic-workspace){min-width:0;max-width:100%;display:grid;gap:12px}
+.college-web :is(.academic-group-workspace,.college-academic-items,.college-results,.academic-workspace)>label{display:grid;gap:6px;max-width:440px}
+.college-web :is(.academic-group-workspace,.college-academic-items,.college-results,.academic-workspace)>label select{width:100%;min-height:44px}
+.college-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:10px!important;border-top:1px solid var(--c-border)}
+.college-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination) label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.college-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination) :is(button,select){width:auto;min-height:40px}
+.college-web .academic-allocation-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:12px;border:1px solid var(--c-border);border-radius:10px}
+.college-web .academic-allocation-form label{flex:1 1 220px;min-width:0}
+.college-web .weekly-calendar-scroll{max-width:100%;overflow-x:auto}
+.college-web .college-records .record-form{gap:10px;min-width:0}
+.college-web .college-records .record-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.college-web .college-records .record-search{min-width:0;max-width:100%}
+.college-web .academic-assessment-body{display:grid;gap:10px;padding:12px;border:1px solid var(--c-border);border-radius:10px}
+.college-web .academic-assessment-form{display:grid;gap:10px;min-width:0}
+.college-web .academic-assessment-form label{display:grid;gap:6px;min-width:0}
+.college-web .academic-assessment-response{padding:12px;border:1px solid var(--c-border);border-radius:10px;overflow-wrap:break-word}
+.college-web .college-reportcards-detail{min-width:0;max-width:100%}
+@media(max-width:600px){.college-web .college-profile-label{display:block;position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.college-web .college-dashboard .college-action-grid{grid-template-columns:1fr}.college-web .academic-allocation-form>button{width:100%}.college-web :is(.academic-roster-pagination,.academic-record-pagination,.record-pagination){justify-content:flex-start}.college-web .college-records .record-search{width:100%}}
+@media(max-width:400px){.college-web .college-dashboard .cards{grid-template-columns:1fr}}
 `}</style>}
       <aside
         id="academy-navigation"
