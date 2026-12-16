@@ -878,7 +878,16 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .menu button svg{flex-shrink:0}
 .school-web .menu button.active,.school-web .menu button:hover{background:var(--s-soft);color:var(--s-accent);box-shadow:inset 3px 0 var(--s-accent)}
 .school-web .nav-search{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:42px}
-.school-web .sidebar .nav-search input{flex:1;min-width:0;width:100%;background:transparent;border:0;box-shadow:none;padding:8px 0;color:var(--s-text)}
+.school-web .sidebar .nav-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px}
+.school-web .sidebar .nav-search input{flex:1;min-width:0;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;outline:none;padding:8px 0;color:var(--s-text)}
+.school-web .sidebar .nav-search:focus-within{outline:2px solid var(--s-accent);outline-offset:1px}
+.school-web .sidebar .nav-search svg{flex-shrink:0}
+.school-web .sidebar .nav-search input::placeholder{color:var(--s-muted);opacity:1}
+.school-web .school-profile-menu summary>svg{flex-shrink:0}
+.school-web .school-profile-popover button:focus-visible{outline:2px solid var(--s-accent);outline-offset:1px}
+.school-web .school-profile-popover button{overflow-wrap:anywhere}
+.school-web .school-sidebar-footer button:focus-visible{outline:2px solid var(--s-accent);outline-offset:1px}
+@media(max-width:600px){.school-web .school-profile-menu summary{padding:4px;gap:4px}.school-web .school-profile-popover{max-width:calc(100vw - 24px)}}
 .school-web .nav-search:focus-within{outline:2px solid var(--s-accent)}
 .school-web .school-sidebar-footer{flex:0 0 auto;margin-top:auto;padding:12px;border-top:1px solid var(--s-border)}
 .school-web .school-sidebar-footer button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--s-border);border-radius:9px;background:transparent;color:var(--s-text);font-weight:600}
