@@ -674,6 +674,21 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     >
       {schoolWeb && <style>{`
 
+.school-web .content .panel>h1{font-size:22px;font-weight:650;line-height:1.35;margin:0 0 14px;color:var(--s-text)}
+.school-web .content .table-scroll table{width:100%;border-collapse:collapse}
+.school-web .content .table-scroll th{background:var(--s-soft);color:var(--s-text);font-weight:600;text-align:start}
+.school-web .content .table-scroll tbody tr:hover{background:var(--s-soft)}
+.school-web .content :is(.record-pagination,.college-table-pagination){justify-content:flex-end;gap:8px}
+.school-web .content :is(.record-pagination,.college-table-pagination) :is(button,select){background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border)}
+.school-web .content :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{border-color:var(--s-accent);outline:2px solid var(--s-accent);outline-offset:1px}
+.school-web .content :is(.record-form,.form-grid,.row-form) label{font-weight:500;font-size:14px;line-height:1.4}
+.school-web .content :is(.record-toolbar,.form-actions) button{min-height:40px;border-radius:9px}
+.school-web .content .record-search{min-width:0;max-width:100%}
+.school-web .content .record-search input{min-width:0;width:100%}
+.school-web .content :is(.record-empty,.empty-cell){padding:24px 12px;text-align:center;color:var(--s-muted)}
+@media(max-width:600px){.school-web .content .panel>h1{font-size:20px}.school-web .content .record-search{flex:1 1 100%}.school-web .content :is(.record-pagination,.college-table-pagination){justify-content:flex-start}.school-web .content :is(.record-pagination,.college-table-pagination,.form-actions) button{min-height:44px}}
+
+
 .school-web :is(.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace,.college-complianceworkspace-detail,.college-workflow){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
 .school-web :is(.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace,.college-complianceworkspace-detail,.college-workflow) :is(h2,h3){font-size:18px;line-height:1.4;margin:0 0 8px;overflow-wrap:anywhere;color:var(--s-text)}
 .school-web .college-hrworkspace .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
