@@ -20,7 +20,15 @@ export default function AcademicWorkflows({user,mode}){
  return <section className="panel academic-workspace"><style>{` .college-web .academic-workspace{display:grid;gap:16px;padding:clamp(16px,2.5vw,28px)} .college-weekly-calendar{display:none}
 .school-web .college-weekly-calendar{display:block;min-width:0}
 .school-web .weekly-calendar-scroll{overflow-x:auto;border:1px solid var(--s-border);border-radius:12px}
-.school-web .weekly-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));min-width:1015px;background:var(--s-bg)}
+.school-web .weekly-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));min-width:840px;background:var(--s-bg)}
+.school-web .weekly-calendar-day{min-width:0}
+.school-web .weekly-calendar-day:last-child{border-inline-end:0}
+.school-web .weekly-period strong{line-height:1.4;overflow-wrap:anywhere}
+.school-web .academic-workspace .weekly-calendar-scroll:focus-visible{outline:2px solid var(--s-accent);outline-offset:2px}
+.school-web .academic-workspace>label{display:grid;gap:6px;width:min(100%,420px)}
+.school-web .academic-workspace>label select{width:100%;min-height:44px}
+.school-web .academic-workspace .college-weekly-calendar h3{margin:0 0 10px}
+@media(max-width:600px){.school-web .weekly-calendar-grid{grid-template-columns:repeat(7,minmax(140px,1fr));min-width:980px}}
 .school-web .weekly-calendar-day{border:0;border-inline-end:1px solid var(--s-border);border-radius:0;padding:10px}
 .school-web .weekly-calendar-day h4{margin:0 0 10px;font-size:14px;color:var(--s-text)}
 .school-web .weekly-period{display:grid;gap:5px;padding:10px;margin-bottom:8px;border-inline-start:3px solid var(--s-accent);background:var(--s-soft);color:var(--s-text)}
