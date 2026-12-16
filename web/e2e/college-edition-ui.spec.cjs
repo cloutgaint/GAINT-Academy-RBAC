@@ -39,10 +39,14 @@ for(const edition of ['school','university']){
     await expect(shell).toHaveClass(new RegExp('institution-'+edition));
     await expect(shell).not.toHaveClass(/college-web|college-dark/);
     await expect(page.locator('.college-theme-toggle')).toHaveCount(0);
+    await expect(page.locator('.college-sidebar-logout')).toHaveCount(0);
+    await expect(page.locator('.college-profile-menu')).toHaveCount(0);
     await page.reload();
     await expect(shell).toHaveClass(new RegExp('institution-'+edition));
     await expect(shell).not.toHaveClass(/college-web|college-dark/);
     await expect(page.locator('.college-theme-toggle')).toHaveCount(0);
+    await expect(page.locator('.college-sidebar-logout')).toHaveCount(0);
+    await expect(page.locator('.college-profile-menu')).toHaveCount(0);
   });
 }
 
