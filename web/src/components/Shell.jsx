@@ -488,7 +488,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         onNavigate={(page) => {
           if (menu.includes(page)) {
             setActive(page);
-            if (collegeWeb) { setQuery(""); setMobileMenu(false); }
+            if (collegeWeb||universityWeb) { setQuery(""); setMobileMenu(false); }
           }
         }}
       />
@@ -685,6 +685,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web :focus-visible{outline:2px solid #0d9488;outline-offset:2px}
 .university-web .table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--u-border);border-radius:9px}
 .university-web .nav-search{display:flex;align-items:center;gap:8px;background:#233e59;border:1px solid #52657b;border-radius:8px;padding:8px;color:#fff}
+.university-web .college-search-clear{display:grid;place-items:center;flex:0 0 32px;min-height:32px;color:white;background:transparent;border:0;border-radius:6px}
+.university-web :is(.college-search-count,.menu-empty){color:#e2e8f0;padding:6px 12px;font-size:13px}
 .university-web .nav-search input{background:transparent;color:#fff;min-width:0;border:0;width:100%}
 .university-web .nav-search input::placeholder{color:#cbd5e1}
 .university-web .menu button svg{flex-shrink:0}
@@ -990,19 +992,19 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={e=>{if(!collegeWeb)return;if(e.key==="Escape"){setQuery("");return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
+            onKeyDown={e=>{if(!(collegeWeb||universityWeb))return;if(e.key==="Escape"){setQuery("");return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
           />
-          {collegeWeb&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
+          {(collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
 
         <nav className="menu" aria-label={t("Role navigation")}>
           {collegeWeb && !query.trim() && <p className="college-menu-label">{t("modules")}</p>}
-          {collegeWeb&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
-          {collegeWeb && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes((collegeWeb?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
+          {(collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
+          {(collegeWeb||universityWeb) && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((collegeWeb||universityWeb)?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
           {menu
             .filter((item) =>
               [item, t(item)].some((label) =>
-                label.toLowerCase().includes((collegeWeb?query.trim():query).toLowerCase()),
+                label.toLowerCase().includes(((collegeWeb||universityWeb)?query.trim():query).toLowerCase()),
               ),
             )
             .map((item) => (
@@ -1013,7 +1015,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 aria-current={active === item ? "page" : undefined}
                 onClick={() => {
                   setActive(item);
-                  if(collegeWeb)setQuery("");
+                  if(collegeWeb||universityWeb)setQuery("");
                   setMobileMenu(false);
                 }}
               >
