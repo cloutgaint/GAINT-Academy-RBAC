@@ -821,7 +821,13 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .topuser .text-btn{font-size:13px;white-space:normal}
 .college-web .workspace-profile{min-width:0}
 .college-web .nav-search{display:flex;align-items:center;padding:8px;gap:8px}
-.college-web .nav-search input{min-width:0;width:100%;border:0;background:transparent}
+.college-web .sidebar .nav-search{box-sizing:border-box;min-height:42px;padding:0 10px;gap:8px;border:1px solid var(--c-border);border-radius:10px;align-items:center}
+.college-web .sidebar .nav-search>svg{flex:0 0 16px;color:var(--c-muted)}
+.college-web .sidebar .nav-search input{appearance:none;box-sizing:border-box;flex:1 1 0;min-width:0;width:100%;height:40px;padding:0!important;margin:0;border:0!important;border-radius:0;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--c-text);font-size:14px;line-height:normal}
+.college-web .sidebar .nav-search input::placeholder{color:var(--c-muted);opacity:1}
+.college-web .sidebar .nav-search:focus-within{border-color:var(--c-accent);outline:1px solid var(--c-accent);outline-offset:0}
+.college-web .sidebar .nav-search .college-search-clear{flex:0 0 24px;min-height:28px;width:24px}
+
 @media(min-width:768px){.college-web .topuser{display:flex;flex-wrap:wrap;justify-content:flex-end}.college-web .workspace-heading{flex-shrink:0}}
 .college-web .college-module-content{min-width:0;display:flex;flex-direction:column;gap:16px}
 .college-web .college-module-content>.panel{min-width:0;padding:clamp(14px,2vw,24px);margin:0}
