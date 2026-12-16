@@ -67,7 +67,9 @@ function csvEscape(value) {
 }
 
 export default function RoleModule({ title, user, collegeWeb, universityWeb=false }) {
-  const college = universityWeb || (collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.()));
+  const school = String(resolveInstitutionType(user)).toLowerCase() === "school" && !globalThis.Capacitor?.isNativePlatform?.();
+  const college = school || universityWeb || (collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.()));
+  const separateSearch = school || universityWeb;
   const [access, setAccess] = useState(null);
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState({
@@ -144,7 +146,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       );
       if (!isCurrent()) return;
       setAccess(accessResponse.data);
-      if (!universityWeb) await fetchRows(accessResponse.data,isCurrent);
+      if (!separateSearch) await fetchRows(accessResponse.data,isCurrent);
     } catch (err) {
       if (!isCurrent()) return;
       setError(
@@ -161,14 +163,14 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
     let current=true;
     initialize(()=>current);
     return ()=>{current=false};
-  }, [title,user.role,universityWeb,universityWeb?0:page,universityWeb?"":query]);
+  }, [title,user.role,separateSearch,separateSearch?0:page,separateSearch?"":query]);
   useEffect(()=>{
-    if(!universityWeb||!access)return;
+    if(!separateSearch||!access)return;
     let current=true;
     setLoading(true);
     fetchRows(access,()=>current).catch(err=>{if(current)setError(err?.response?.data?.detail||err.message||t("Unable to load module."));}).finally(()=>{if(current)setLoading(false)});
     return ()=>{current=false};
-  },[universityWeb,access,title,page,query]);
+  },[separateSearch,access,title,page,query]);
 
   function setField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -344,7 +346,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
   return (
     <div className={college ? "college-records" : undefined}>
       {college && <dialog ref={deleteDialog} className="college-delete-dialog" aria-labelledby="college-delete-title" onClose={()=>setDeleteTarget(null)}>
-        <style>{`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`.replaceAll(".college-web",universityWeb?".university-web":".college-web").replaceAll("var(--c-",universityWeb?"var(--u-":"var(--c-")}</style>
+        <style>{`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`.replaceAll(".college-web",school?".school-web":universityWeb?".university-web":".college-web").replaceAll("var(--c-",school?"var(--s-":universityWeb?"var(--u-":"var(--c-")}</style>
         <h2 id="college-delete-title">{t('Delete "{{name}}"?',{name:deleteTarget?.name || ""})}</h2>
         <div className="college-delete-dialog-actions">
           <button type="button" onClick={()=>deleteDialog.current.close()}>{t("Cancel")}</button>
@@ -353,6 +355,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       </dialog>}
       {college && <style>{`
         .college-web .college-records{display:grid;gap:18px}
+        ${school ? `.school-web .college-records .record-form{grid-template-columns:1fr}.school-web .college-records .record-search input{background:transparent;border:0;box-shadow:none}.school-web .college-records .record-search:focus-within{outline:2px solid var(--s-accent)}.school-web .college-records .record-search svg{flex-shrink:0}` : ""}
         .college-web .college-records .page-title{margin:0;align-items:flex-start}
         .college-web .college-records .panel{padding:0;overflow:hidden}
         .college-web .college-records .record-form{display:grid;gap:14px;padding:20px;background:var(--c-bg);border-bottom:1px solid var(--c-border);margin:0}
@@ -379,7 +382,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
         .college-web .college-records .readonly-note,.college-web .college-records .error,.college-web .college-records .success-message{margin:12px 20px}
         .college-web .college-records .readonly-note{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
         @media(max-width:600px){.college-web .college-records .record-toolbar,.college-web .college-records .record-form{padding:14px}.college-web .college-records .record-search{flex-basis:100%}.college-web .college-records .table-scroll{overflow-x:auto}.college-web .college-records table{min-width:540px}.college-web .college-records .record-pagination{padding:10px 14px}}
-      `.replaceAll(".college-web",universityWeb?".university-web":".college-web").replaceAll("var(--c-",universityWeb?"var(--u-":"var(--c-")}</style>}
+      `.replaceAll(".college-web",school?".school-web":universityWeb?".university-web":".college-web").replaceAll("var(--c-",school?"var(--s-":universityWeb?"var(--u-":"var(--c-")}</style>}
       <div className="page-title">
         <div>
           <h1>{t(title)}</h1>
