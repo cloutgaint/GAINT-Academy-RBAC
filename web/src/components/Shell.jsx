@@ -952,6 +952,35 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .content .record-toolbar .record-search{flex:1 1 100%}
 .school-web .content .table-scroll{max-width:100%}
 }
+
+/* School feedback and contrast normalization */
+.school-web .content :is(.error,.success-message,.readonly-note){box-sizing:border-box;padding:12px;border-radius:9px;line-height:1.5;overflow-wrap:anywhere}
+.school-web .content .error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.school-web .content .success-message{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.school-web .content .readonly-note{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border)}
+.school-web.school-dark .content .error{background:#450a0a;color:#fecaca;border-color:#991b1b}
+.school-web.school-dark .content .success-message{background:#052e16;color:#bbf7d0;border-color:#166534}
+.school-web.school-dark .content :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600){color:var(--s-muted)}
+.school-web.school-dark .content :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-gray-700,.text-gray-800,.text-gray-900){color:var(--s-text)}
+.school-web.school-dark .content :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100){background:var(--s-surface);color:var(--s-text)}
+.school-web.school-dark .content :is(.border-slate-200,.border-gray-200){border-color:var(--s-border)}
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]),textarea,select){color:var(--s-text);background-color:var(--s-surface);border-color:var(--s-border)}
+.school-web .content :is(input,textarea)::placeholder{color:var(--s-muted);opacity:1}
+.school-web .content :is(input,textarea,select)[aria-invalid=true]{border-color:#dc2626}
+.school-web .content :is(input,textarea,select)[aria-invalid=true]:focus{outline-color:#dc2626}
+.school-web .content .record-empty{display:grid;justify-items:center;gap:8px}
+.school-web .content .record-empty svg{color:var(--s-muted)}
+.school-web .content :is(.record-status,.attendance-state){display:inline-flex;align-items:center;justify-content:center;line-height:1.4;white-space:normal;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:600}
+.school-web .content .record-status[data-tone=good]{background:#dcfce7;color:#166534}
+.school-web .content .record-status[data-tone=warn]{background:#fef3c7;color:#92400e}
+.school-web .content .record-status[data-tone=bad]{background:#fee2e2;color:#991b1b}
+.school-web .content .record-status[data-tone=neutral]{background:var(--s-soft);color:var(--s-text)}
+.school-web :is(.college-confirm-dialog,.college-delete-dialog){box-sizing:border-box;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:12px;padding:20px}
+.school-web :is(.college-confirm-dialog,.college-delete-dialog)::backdrop{background:#0f172a99}
+.school-web :is(.college-confirm-actions,.college-delete-dialog-actions){display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button{min-height:44px}
+.school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+@media(max-width:600px){.school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button{flex:1 1 120px}.school-web :is(.college-confirm-dialog,.college-delete-dialog){padding:16px}}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
