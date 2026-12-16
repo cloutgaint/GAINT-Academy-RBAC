@@ -898,6 +898,41 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .workspace-profile{min-width:0;overflow-wrap:anywhere}
 .school-web :is(button,select,input,a):focus-visible{outline:2px solid var(--s-accent);outline-offset:2px}
 @media(max-width:767px){.school-web .topuser{gap:8px}.school-web .school-sidebar-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}.school-web .content .panel{padding:12px}}
+
+/* School layout normalization: final cascade after module rules. */
+.school-web .content{min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .content :is(.panel,.record-form,.form-grid,.inline-form,.page-title,.page-actions,.table-scroll){min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .content .page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.school-web .content .page-title h1{margin:0;line-height:1.35;overflow-wrap:anywhere}
+.school-web .content .panel>h1{margin:0 0 12px;line-height:1.35}
+.school-web .content :is(.record-form,.form-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end;gap:12px}
+.school-web .content :is(.record-form,.form-grid)>:is(h1,h2,h3,h4,.inline-form,.form-actions,fieldset,section,p,[role=alert],[role=status]){grid-column:1/-1;min-width:0}
+.school-web .content :is(.record-form,.form-grid)>:is(h2,h3,h4){margin:0}
+.school-web .content :is(.record-form,.form-grid,.inline-form) label{min-width:0;line-height:1.4}
+.school-web .content :is(.record-form,.form-grid,.inline-form) label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;box-sizing:border-box;min-width:0;max-width:100%}
+.school-web .content :is(.record-form,.form-grid,.inline-form,.form-actions,.page-actions) button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:break-word}
+.school-web .content :is(.form-actions,.page-actions,.record-toolbar){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.school-web .content .inline-form{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.school-web .content .inline-form>label{flex:1 1 200px}
+.school-web .content .table-scroll{overflow-x:auto;overscroll-behavior-inline:contain}
+.school-web .content .table-scroll :is(th,td){vertical-align:middle;text-align:start;line-height:1.45}
+.school-web .content .table-scroll td{overflow-wrap:anywhere}
+.school-web .content .table-scroll td button{margin:2px;white-space:normal}
+.school-web .content .table-scroll .empty-cell{text-align:center}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) label{display:flex;flex-direction:row;align-items:center;gap:6px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) :is(button,select){min-height:40px;width:auto;max-width:100%}
+.school-web .content .academic-group-picker{display:grid;align-items:start;gap:6px}
+.school-web .topuser{align-items:center;gap:8px}
+@media(max-width:600px){
+.school-web .content :is(.record-form,.form-grid){grid-template-columns:minmax(0,1fr)}
+.school-web .content .page-title{align-items:flex-start}
+.school-web .content .page-title .page-actions{width:100%}
+.school-web .content .inline-form>label{flex-basis:100%}
+.school-web .content :is(.form-actions,.page-actions)>button{flex:1 1 120px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){justify-content:flex-start}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) button{min-height:44px}
+}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
