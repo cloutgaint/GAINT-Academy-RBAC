@@ -66,8 +66,8 @@ function csvEscape(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-export default function RoleModule({ title, user }) {
-  const college = resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.();
+export default function RoleModule({ title, user, collegeWeb }) {
+  const college = collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.());
   const [access, setAccess] = useState(null);
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState({
