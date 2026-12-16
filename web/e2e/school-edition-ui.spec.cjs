@@ -59,6 +59,36 @@ test.describe('School Edition UI',()=>{
     await search.clear();
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   });
+  for(const [key,selector] of [
+    ['ATTENDANCE','.academic-group-workspace'],
+    ['HOMEWORK','.college-academic-items'],
+    ['ASSIGNMENTS','.college-academic-items'],
+    ['EXAMS','.college-academic-items'],
+    ['RESULTS','.college-results'],
+    ['TIMETABLE','.academic-workspace']
+  ]){
+    test('academic workspace '+key.toLowerCase(),async({page})=>{
+      const module=process.env['ACADEMY_SCHOOL_'+key+'_MODULE'];
+      test.skip(!module,'Configure authorized academic module label');
+      await page.setViewportSize({width:1440,height:900});
+      await login(page,email,password);
+      await page.locator('.sidebar').getByRole('button',{name:module,exact:true}).click();
+      const workspace=page.locator(selector).first();
+      await expect(workspace).toBeVisible();
+      const group=workspace.locator('select').first();
+      await expect(group).toBeVisible();
+      await expect.poll(()=>group.locator('option:not([value=""])').count()).toBeGreaterThan(0);
+      const value=await group.locator('option:not([value=""])').first().getAttribute('value');
+      await group.selectOption(value);
+      await expect(group).toHaveValue(value);
+      if(key==='TIMETABLE') await expect(workspace.locator('.weekly-calendar-scroll')).toBeVisible();
+      for(const width of [1440,768,390,360]){
+        await page.setViewportSize({width,height:900});
+        await expect(group).toBeVisible();
+        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      }
+    });
+  }
   test('accessibility in both themes',async({page})=>{
     await login(page,email,password);
     const {default:AxeBuilder}=require('@axe-core/playwright');
