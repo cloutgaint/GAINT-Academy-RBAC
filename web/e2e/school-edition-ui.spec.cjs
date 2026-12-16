@@ -158,6 +158,47 @@ test.describe('School Edition UI',()=>{
     await expect(dialog).not.toBeVisible();
     await expect(row).toHaveText(original);
   });
+  test('assessment panel and grading controls',async({page})=>{
+    const module=process.env.ACADEMY_SCHOOL_ASSESSMENT_MODULE;
+    test.skip(!module,'Configure academic item module with existing assessments');
+    await login(page,email,password);
+    await page.locator('.sidebar').getByRole('button',{name:module,exact:true}).click();
+    const workspace=page.locator('.college-academic-items');
+    const group=workspace.locator('select').first();
+    await expect.poll(()=>group.locator('option:not([value=""])').count()).toBeGreaterThan(0);
+    await group.selectOption(await group.locator('option:not([value=""])').first().getAttribute('value'));
+    const assessment=workspace.locator('.academic-assessment').first();
+    const toggle=assessment.locator('button').first();
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    await expect(assessment.locator('.academic-assessment-body')).toBeVisible();
+    const marks=assessment.locator('input[type=number]');
+    if(await marks.count()){
+      await marks.fill('101');
+      expect(await marks.evaluate(el=>el.validity.rangeOverflow)).toBe(true);
+      await marks.fill('0');
+      expect(await marks.evaluate(el=>el.validity.valid)).toBe(true);
+    }
+    await expect(toggle).toBeEnabled();
+    await toggle.click();
+    await expect(assessment.locator('.academic-assessment-body')).toHaveCount(0);
+  });
+  test('published report card controls',async({page})=>{
+    const module=process.env.ACADEMY_SCHOOL_REPORT_CARD_MODULE;
+    test.skip(!module,'Configure module with published report cards');
+    await login(page,email,password);
+    await page.locator('.sidebar').getByRole('button',{name:module,exact:true}).click();
+    const group=page.locator('.college-results>label select,.college-academic-items>label select').first();
+    await expect.poll(()=>group.locator('option:not([value=""])').count()).toBeGreaterThan(0);
+    await group.selectOption(await group.locator('option:not([value=""])').first().getAttribute('value'));
+    const report=page.locator('.college-reportcards-detail');
+    await expect(report.locator('#academy-report-card')).toBeVisible();
+    await expect(report.getByRole('button',{name:'Download PDF',exact:true})).toBeEnabled();
+    await expect(report.getByRole('button',{name:'Print / Save as PDF',exact:true})).toBeEnabled();
+    await page.setViewportSize({width:360,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  });
   test('accessibility in both themes',async({page})=>{
     await login(page,email,password);
     const {default:AxeBuilder}=require('@axe-core/playwright');
