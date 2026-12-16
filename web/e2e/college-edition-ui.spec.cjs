@@ -3,7 +3,7 @@ const collegeEmail=process.env.ACADEMY_COLLEGE_TEST_EMAIL;
 const password=process.env.ACADEMY_COLLEGE_TEST_PASSWORD;
 test.describe('College Edition UI',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test account credentials');
-  for(const width of [360,390,768,1024,1440]){
+  for(const width of [320,360,390,430,768,1024,1440,1920]){
     test('dashboard fits viewport '+width,async({page})=>{
       await page.setViewportSize({width,height:900});
       await page.goto('/');
@@ -298,5 +298,34 @@ test.describe('College academic controls and language layouts',()=>{
     await expect(report.getByRole('button',{name:'Print / Save as PDF',exact:true})).toBeEnabled();
     await page.setViewportSize({width:360,height:900});
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  });
+});
+
+test.describe('College navigation search regression in both themes',()=>{
+  test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
+  test('search count, empty state and clearing stay consistent',async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/');
+    await page.getByLabel('Email address').fill(collegeEmail);
+    await page.locator('#login-password').fill(password);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await expect(page.locator('.shell')).toHaveClass(/college-web/);
+    const nav=page.getByRole('navigation',{name:'Role navigation'});
+    const filter=page.getByRole('textbox',{name:'Filter modules'});
+    const toggle=page.locator('.college-theme-toggle');
+    await expect(nav.getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
+    for(const dark of [false,true]){
+      if(await toggle.getAttribute('aria-pressed')!==String(dark)) await toggle.click();
+      await filter.fill('  Dashboard  ');
+      await expect(nav.getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
+      await expect.poll(async()=>Number((await nav.locator('.college-search-count').innerText()).trim().split(/\s+/)[0])).toBe(await nav.getByRole('button').count());
+      await filter.fill('no-match-'+Date.now());
+      await expect(nav.getByRole('button')).toHaveCount(0);
+      await expect(nav.locator('.menu-empty')).toBeVisible();
+      await page.getByRole('button',{name:'Clear search'}).click();
+      await expect(filter).toHaveValue('');
+      await expect(nav.getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
+      await expect(nav.locator('.menu-empty')).toHaveCount(0);
+    }
   });
 });
