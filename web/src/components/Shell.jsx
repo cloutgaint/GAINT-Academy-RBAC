@@ -712,6 +712,21 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .school-dashboard-kpi{background:var(--u-surface);color:var(--u-text);border:1px solid var(--u-border);border-top:3px solid var(--u-accent);border-radius:12px;padding:18px}
 .university-web .school-dashboard-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .university-web .school-dashboard-actions button{white-space:normal;min-height:44px}
+.university-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results){display:grid;gap:16px;min-width:0}
+.university-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results)>h3{margin:8px 0 0;padding:12px 0 6px;border-top:1px solid var(--u-border);font-size:18px}
+.university-web .academic-group-picker{display:grid;gap:6px;width:min(100%,440px)}
+.university-web .academic-group-picker select{width:100%}
+.university-web .academic-group-hint{display:block;padding:12px;border:1px dashed var(--u-border);border-radius:8px;color:var(--u-muted)}
+.university-web .academic-group-workspace .plain-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;padding:0;list-style:none}
+.university-web .academic-group-workspace .plain-list li{padding:12px;border:1px solid var(--u-border);border-radius:8px;overflow-wrap:anywhere}
+.university-web .academic-workspace .record-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;padding:12px;background:var(--u-bg);border:1px solid var(--u-border);border-radius:10px}
+.university-web .academic-workspace .record-form label{display:grid;gap:6px}
+.university-web .academic-ticket-actions{display:flex;flex-wrap:wrap;gap:8px}
+.university-web .attendance-state{display:inline-block;padding:4px 8px;border-radius:6px;background:var(--u-soft);color:var(--u-text);font-weight:600}
+.university-web .attendance-state[data-state="Present"]{background:#dcfce7;color:#166534}
+.university-web .attendance-state[data-state="Absent"]{background:#fee2e2;color:#991b1b}
+.university-web .attendance-state[data-state="Late"]{background:#fef3c7;color:#92400e}
+.university-web .college-results .table-scroll{min-width:0}
 .university-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
 .university-web.university-dark .panel :is(.bg-slate-100,.bg-white){background:var(--u-surface);color:var(--u-text)}
 @media(max-width:767px){.university-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.university-web .panel :is(button,input,select){min-height:44px}.university-web .panel input{font-size:16px}.university-web .page-title{flex-wrap:wrap}.university-web .content{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
