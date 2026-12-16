@@ -51,7 +51,7 @@ export default function AccountAdmin({ user }) {
     }
   }
   return (
-    <section className="panel">
+    <section className="panel college-accountadmin"><style>{`.college-web .college-accountadmin{display:grid;gap:12px;min-width:0}.college-web .college-accountadmin>p[role=status]:empty{display:none}.college-web .college-accountadmin .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-accountadmin .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-accountadmin .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-accountadmin .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-accountadmin fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-accountadmin td button{margin:3px}.college-web .college-accountadmin :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-accountadmin .record-form{grid-template-columns:1fr}}`}</style>
       <h1>{t("Users & roles")}</h1>
       <p role="status">{msg}</p>
       <form
