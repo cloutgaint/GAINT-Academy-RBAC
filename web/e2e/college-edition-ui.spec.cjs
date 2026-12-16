@@ -244,3 +244,59 @@ for(const role of ['STUDENT','FACULTY','HOD','PRINCIPAL','ADMIN']){
     }
   });
 }
+
+test.describe('College academic controls and language layouts',()=>{
+  test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
+  test.beforeEach(async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/');
+    await page.getByLabel('Email address').fill(collegeEmail);
+    await page.locator('#login-password').fill(password);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await expect(page.locator('.shell')).toHaveClass(/college-web/);
+  });
+  for(const language of ['en','te','hi']){
+    test('dashboard language layout '+language,async({page})=>{
+      const choice=page.locator('.language-choice select');
+      await choice.selectOption(language);
+      await expect(choice).toHaveValue(language);
+      for(const width of [1440,768,390,360]){
+        await page.setViewportSize({width,height:900});
+        await expect(page.locator('.college-dashboard')).toBeVisible();
+        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      }
+    });
+  }
+  test('assessment disclosure and grading constraints',async({page})=>{
+    const module=process.env.ACADEMY_COLLEGE_ASSESSMENT_MODULE;
+    test.skip(!module,'Configure module with existing assessment items');
+    await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:module,exact:true}).click();
+    const assessment=page.locator('.academic-assessment').first();
+    const toggle=assessment.locator('button[aria-expanded]').first();
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    await expect(assessment.locator('.academic-assessment-body')).toBeVisible();
+    await expect(toggle).toBeEnabled();
+    const marks=assessment.locator('input[type=number]');
+    if(await marks.count()){
+      await marks.fill('101');
+      expect(await marks.evaluate(el=>el.validity.rangeOverflow)).toBe(true);
+      await marks.fill('0');
+      expect(await marks.evaluate(el=>el.validity.valid)).toBe(true);
+    }
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+  });
+  test('published report card responsive controls',async({page})=>{
+    const module=process.env.ACADEMY_COLLEGE_REPORT_CARD_MODULE;
+    test.skip(!module,'Configure module with a selected group and published marks');
+    await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:module,exact:true}).click();
+    const report=page.locator('.college-reportcards-detail').first();
+    await expect(report.locator('#academy-report-card')).toBeVisible();
+    await expect(report.getByRole('button',{name:'Download PDF',exact:true})).toBeEnabled();
+    await expect(report.getByRole('button',{name:'Print / Save as PDF',exact:true})).toBeEnabled();
+    await page.setViewportSize({width:360,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  });
+});
