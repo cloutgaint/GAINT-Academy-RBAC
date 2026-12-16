@@ -173,3 +173,48 @@ test.describe('College header and logout regression',()=>{
     });
   }
 });
+
+test.describe('College module responsive regression',()=>{
+  test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
+  const modules=[
+    ['ATTENDANCE','.academic-group-workspace'],
+    ['TIMETABLE','.academic-workspace'],
+    ['ASSIGNMENTS','.college-academic-items'],
+    ['EXAMS','.college-academic-items'],
+    ['RESULTS','.college-results'],
+    ['FEES','.finance-workspace'],
+    ['LEDGER','.finance-ledger-workspace'],
+    ['LIBRARY','.college-operations'],
+    ['TRANSPORT','.transport-workspace'],
+    ['HOSTEL','.college-operations'],
+    ['COMMUNICATION','.college-communication'],
+    ['SAFETY','.college-studentsafety'],
+    ['HR','.college-hrworkspace'],
+    ['ACCESS_CONTROL','.settings-section']
+  ];
+  for(const [key,selector] of modules){
+    test(key.toLowerCase()+' workspace fits desktop and mobile',async({page})=>{
+      const module=process.env['ACADEMY_COLLEGE_'+key+'_MODULE'];
+      test.skip(!module,'Configure the module label and an authorized test account');
+      await page.setViewportSize({width:1440,height:900});
+      await page.goto('/');
+      await page.getByLabel('Email address').fill(collegeEmail);
+      await page.locator('#login-password').fill(password);
+      await page.getByRole('button',{name:'Sign in',exact:true}).click();
+      await expect(page.locator('.shell')).toHaveClass(/college-web/);
+      await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:module,exact:true}).click();
+      const workspace=page.locator(selector).first();
+      await expect(workspace).toBeVisible();
+      const toggle=page.locator('.college-theme-toggle');
+      for(const dark of [false,true]){
+        if(await toggle.getAttribute('aria-pressed')!==String(dark)) await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+        for(const width of [1440,768,390,360]){
+          await page.setViewportSize({width,height:900});
+          await expect(workspace).toBeVisible();
+          await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+        }
+      }
+    });
+  }
+});
