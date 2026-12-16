@@ -45,3 +45,45 @@ for(const edition of ['school','university']){
     await expect(page.locator('.college-theme-toggle')).toHaveCount(0);
   });
 }
+
+test.describe('College generic record workflows',()=>{
+  const moduleName=process.env.ACADEMY_COLLEGE_RECORD_TEST_MODULE;
+  test.skip(!collegeEmail||!password||!moduleName,'Configure a dedicated College test account and writable generic record module');
+  test.beforeEach(async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/');
+    await page.getByLabel('Email address').fill(collegeEmail);
+    await page.locator('#login-password').fill(password);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await expect(page.locator('.shell')).toHaveClass(/college-web/);
+    await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+    await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:moduleName,exact:true}).click();
+    await expect(page.locator('.college-records')).toBeVisible();
+    await expect(page.locator('.record-pagination')).toBeVisible();
+  });
+  test('empty record name displays validation',async({page})=>{
+    await page.getByRole('textbox',{name:'Record name',exact:true}).fill('');
+    await page.locator('.record-form').getByRole('button',{name:'Add',exact:true}).click();
+    await expect(page.locator('.college-records .error')).toContainText('Please enter a record name first.');
+  });
+  test('pagination starts at first page and search resets page',async({page})=>{
+    const pagination=page.locator('.record-pagination');
+    await expect(pagination.getByRole('button',{name:'Previous'})).toBeDisabled();
+    await page.getByRole('textbox',{name:'Search records'}).fill('no-match-'+Date.now());
+    await expect(page.locator('.record-empty')).toBeVisible();
+    await expect(pagination.getByRole('button',{name:'Previous'})).toBeDisabled();
+    await expect(pagination.getByRole('button',{name:'Next'})).toBeDisabled();
+  });
+  test('delete dialog cancellation preserves record',async({page})=>{
+    const row=page.locator('.college-records tbody tr').filter({has:page.getByRole('button',{name:'Delete',exact:true})}).first();
+    await expect(row).toBeVisible();
+    const name=await row.locator('td').first().innerText();
+    await row.getByRole('button',{name:'Delete',exact:true}).click();
+    const dialog=page.locator('.college-delete-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button',{name:'Cancel'})).toBeFocused();
+    await dialog.getByRole('button',{name:'Cancel'}).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(row.locator('td').first()).toHaveText(name);
+  });
+});
