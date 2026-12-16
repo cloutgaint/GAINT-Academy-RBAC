@@ -1774,6 +1774,27 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
  .college-web .content :is(.college-confirm-actions,.college-delete-dialog-actions) button{flex:1 1 120px}
  .college-web .content .college-hrworkspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}
 }
+
+/* College web: directory, ledger, transport and loading-state refinements. */
+.college-web .content :is(.directory-workspace,.finance-ledger-workspace,.transport-workspace,.college-operations,.live-safety-map-workspace){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.college-web .content .directory-search{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}
+.college-web .content .directory-search input{flex:1;min-width:0;width:100%;background:var(--c-surface);color:var(--c-text);border-color:var(--c-border)}
+.college-web .content .directory-search svg{flex-shrink:0;color:var(--c-muted)}
+.college-web .content :is(.school-directory-empty,.directory-legacy-empty){padding:20px 12px;text-align:center;color:var(--c-muted)}
+.college-web .content .directory-page-info{color:var(--c-muted);font-variant-numeric:tabular-nums}
+.college-web .content .directory-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:10px}
+.college-web .content .finance-ledger-workspace .bg-slate-100{background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-border);min-width:0}
+.college-web .content .bus-tracking{min-width:0;max-width:100%}
+.college-web .content .live-safety-map-workspace .map-placeholder{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
+.college-web .content .college-operations .actions{gap:8px}
+.college-web .content .college-module-loading{min-height:clamp(140px,24vh,220px);padding:16px;text-align:center;background:var(--c-surface);border:1px solid var(--c-border);border-radius:12px}
+.college-web .content .college-spinner{flex:0 0 22px}
+@media(max-width:600px){
+ .college-web .content .finance-ledger-workspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}
+ .college-web .content .directory-pagination{justify-content:flex-start}
+ .college-web .content .directory-page-info{flex-basis:100%}
+ .college-web .content .directory-pagination :is(button,select){min-height:44px}
+}
 `}</style>}
       <aside
         id="academy-navigation"
