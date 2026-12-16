@@ -1512,19 +1512,19 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={e=>{if(!(collegeWeb||universityWeb))return;if(e.key==="Escape"){setQuery("");return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
+            onKeyDown={e=>{if(!(schoolWeb||collegeWeb||universityWeb))return;if(e.key==="Escape"){setQuery("");return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
           />
-          {(collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
+          {(schoolWeb||collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
 
         <nav className="menu" aria-label={t("Role navigation")}>
           {collegeWeb && !query.trim() && <p className="college-menu-label">{t("modules")}</p>}
-          {(collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
-          {(collegeWeb||universityWeb) && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((collegeWeb||universityWeb)?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
+          {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase()))).length} {t("matching modules")}</p>}
+          {(schoolWeb||collegeWeb||universityWeb) && query.trim() && !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase()))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
           {menu
             .filter((item) =>
               [item, t(item)].some((label) =>
-                label.toLowerCase().includes(((collegeWeb||universityWeb)?query.trim():query).toLowerCase()),
+                label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase()),
               ),
             )
             .map((item) => (
@@ -1535,7 +1535,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 aria-current={active === item ? "page" : undefined}
                 onClick={() => {
                   setActive(item);
-                  if(collegeWeb||universityWeb)setQuery("");
+                  if(schoolWeb||collegeWeb||universityWeb)setQuery("");
                   setMobileMenu(false);
                 }}
               >
