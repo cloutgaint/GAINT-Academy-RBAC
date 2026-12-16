@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Search, Users } from "lucide-react";
 import { api } from "../api";
 import { t } from "../i18n.js";
+import { resolveInstitutionType } from "../institutionUI.js";
 export default function StudentDirectory({
   user,
   title,
@@ -19,6 +20,8 @@ export default function StudentDirectory({
   );
 }
 function Directory({ user, title, onManageAccounts, staff }) {
+  const school = String(resolveInstitutionType(user)).toLowerCase() === "school" && !globalThis.Capacitor?.isNativePlatform?.();
+  const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState([]),
     [selected, setSelected] = useState(null),
     [query, setQuery] = useState(""),
@@ -36,6 +39,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
   }
   useEffect(() => {
     let active = true;
+    if (school) { setLoading(true); setError(""); }
     const controller = new AbortController();
     api
       .get(staff ? "/api/v1/community/staff" : "/api/v1/community/students", {
@@ -48,12 +52,12 @@ function Directory({ user, title, onManageAccounts, staff }) {
       .catch((e) => {
         if (active && !controller.signal.aborted)
           setError(e.response?.data?.detail || "Unable to load directory");
-      });
+      }).finally(() => { if (active) setLoading(false); });
     return () => {
       active = false;
       controller.abort();
     };
-  }, [search, offset]);
+  }, [search, offset, school, staff]);
   async function save(e) {
     e.preventDefault();
     if (!selected || busy) return;
@@ -107,6 +111,12 @@ function Directory({ user, title, onManageAccounts, staff }) {
 .school-web .directory-page-info{display:inline;margin-inline-end:auto;color:var(--s-muted);font-size:13px}
 .school-web .directory-pagination button{min-height:40px;padding:8px 12px;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:8px}
 .school-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}
+.school-web .directory-workspace>button{justify-self:start;min-height:44px}
+.school-web .directory-workspace .record-form>button{min-height:44px}
+.school-web .directory-workspace td:last-child button{max-width:100%;white-space:normal;text-align:start}
+.school-web .directory-workspace td[role=status]{text-align:center;padding:20px;color:var(--s-muted)}
+.school-web .directory-search label{min-width:0}
+.school-web .directory-search input{box-sizing:border-box}
 @media(max-width:600px){.school-web .directory-workspace{padding:12px;gap:12px}.school-web .directory-search label{max-width:none;flex-basis:100%}.school-web .directory-search button{width:100%}.school-web .directory-page-info{flex-basis:100%}.school-web .directory-pagination button{flex:1}}
  .college-web .directory-workspace{display:grid;gap:14px;min-width:0}.college-web .directory-workspace>p[role=status]:empty{display:none}.college-web .directory-workspace>button{justify-self:start}.college-web .directory-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.college-web .directory-search label{flex:1 1 240px;max-width:480px;display:grid;gap:6px}.college-web .directory-search button{min-height:44px}.college-web .directory-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.college-web .directory-page-info{display:inline;color:var(--c-muted);font-size:13px;margin-inline-end:auto}.college-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}.college-web .directory-workspace .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.college-web .directory-workspace td{overflow-wrap:anywhere}.directory-page-info{display:none}@media(max-width:600px){.college-web .directory-search label{max-width:none;flex-basis:100%}.college-web .directory-pagination button{flex:1}.college-web .directory-page-info{flex-basis:100%}} `}</style>
       <h1>{t(title)}</h1>
@@ -122,7 +132,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           onSubmit={(e) => {
             e.preventDefault();
             setOffset(0);
-            setSearch(query);
+            setSearch(school ? query.trim() : query);
           }}
         >
           <label>
@@ -133,12 +143,12 @@ function Directory({ user, title, onManageAccounts, staff }) {
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <button disabled={busy}>
+          <button disabled={busy || (school && loading)}>
             <span className="school-directory-search-icon"><Search size={17} aria-hidden="true"/></span>{t(staff ? "Search staff" : "Search students")}
           </button>
         </form>
       }
-      <div className="table-scroll">
+      <div className="table-scroll" aria-busy={school ? loading : undefined}>
         <table>
           <thead>
             <tr>
@@ -149,8 +159,9 @@ function Directory({ user, title, onManageAccounts, staff }) {
             </tr>
           </thead>
           <tbody>
-            {!rows.length && <tr className="school-directory-empty"><td colSpan={4}><Users size={28} aria-hidden="true"/>{t("No accounts in the current scope.")}</td></tr>}
-            {rows.map((row) => (
+            {school && loading && <tr><td colSpan={4} role="status">{t("Loading records...")}</td></tr>}
+            {!rows.length && (!school || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><Users size={28} aria-hidden="true"/>{t("No accounts in the current scope.")}</td></tr>}
+            {(!school || !loading) && rows.map((row) => (
               <tr key={row.id + ":" + (row.membership_id || "home")}>
                 <td>{row.name}</td>
                 <td>{row.email}</td>
@@ -180,13 +191,13 @@ function Directory({ user, title, onManageAccounts, staff }) {
         <div className="directory-pagination">
           <span className="directory-page-info" aria-live="polite">{t("Page")} {Math.floor(offset/25)+1} · {rows.length ? `${offset+1}–${offset+rows.length}` : "0"} {t("accounts")}</span>
           <button
-            disabled={busy || offset === 0}
+            disabled={busy || (school && loading) || offset === 0}
             onClick={() => setOffset(Math.max(0, offset - 25))}
           >
             {t("Previous accounts")}
           </button>
           <button
-            disabled={busy || rows.length < 25}
+            disabled={busy || (school && loading) || rows.length < 25}
             onClick={() => setOffset(offset + 25)}
           >
             {t("Next accounts")}
