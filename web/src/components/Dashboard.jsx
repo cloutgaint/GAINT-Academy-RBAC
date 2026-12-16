@@ -9,7 +9,7 @@ const currencyFormatter=new Intl.NumberFormat("en-IN",{style:"currency",currency
 const money=n=>currencyFormatter.format(n/100);
 function HRDetails({sections={},asOf}){return <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Object.entries(sections).map(([key,rows])=><section className="panel" key={key}><h3>{t({departments:"Department headcount",attendance:"Attendance — last 7 days",payroll:"Current month payroll",recruitment:"Recruitment pipeline"}[key])}</h3>{!rows.length?<p>{t("No records yet")}</p>:key==="attendance"?<div className="table-scroll"><table><thead><tr>{["Date","Present","Absent","Leave","Holiday"].map(x=><th key={x}>{t(x)}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.day}>{["day","Present","Absent","Leave","Holiday"].map(x=><td key={x}>{r[x]}</td>)}</tr>)}</tbody></table></div>:rows.map(r=><div className="flex items-center justify-between gap-3 py-2" key={r.name||r.status}><span>{r.name||r.status}</span><strong>{r.count}{key==="payroll"?" · "+money(r.amount_paise):""}</strong></div>)}</section>)}</div>}
 
-export default function Dashboard({ user, onNavigate, collegeWeb }) {
+export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb=false }) {
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
@@ -41,7 +41,7 @@ export default function Dashboard({ user, onNavigate, collegeWeb }) {
       </div>
     );
   if (!data) return <div role="status">{t("Loading dashboard...")}</div>;
-  if (college) {
+  if (college || universityWeb) {
     const iconFor = label => /attendance|presence/i.test(label) ? CalendarCheck : /fee|payment|payroll/i.test(label) ? Wallet : /student|faculty|staff/i.test(label) ? Users : /library/i.test(label) ? Library : /exam|result|cgpa|grade/i.test(label) ? GraduationCap : /safety|sos/i.test(label) ? ShieldCheck : /class|schedule|timetable/i.test(label) ? Clock : /assignment|course|learning/i.test(label) ? BookOpenCheck : Layers;
     const cards = Array.isArray(data.cards) ? data.cards : [];
     const actions = Array.isArray(data.quick_actions) ? data.quick_actions : [];
@@ -53,10 +53,11 @@ export default function Dashboard({ user, onNavigate, collegeWeb }) {
       [/faculty|teacher|lecturer|professor/i,"faculty","Teaching overview","Teaching essentials",/class|subject|attendance|assignment|evaluation|student/i,BookOpenCheck],
       [/admin|management/i,"admin","Institution overview","Administrative priorities",/student|faculty|admission|fee|attendance|approval|safety/i,Users]
     ];
+    if(universityWeb) profiles.unshift([/vice.chancellor|registrar|dean|chancellor/i,"leadership","University overview","Administrative priorities",/department|research|faculty|admission|report|approval/i,ChartNoAxesCombined]);
     const [,kind,heading,actionHeading,priority,HeroIcon] = profiles.find(p=>p[0].test(user.role || "")) || [/./,"general","Overview","Quick actions",/./,GraduationCap];
     const orderedCards = [...cards].sort((a,b)=>Number(priority.test(b.label))-Number(priority.test(a.label)));
     const orderedActions = [...actions].sort((a,b)=>Number(priority.test(b))-Number(priority.test(a)));
-    return <div className="college-dashboard" data-role-layout={kind}>
+    return <div className={universityWeb?"university-dashboard":"college-dashboard"} data-role-layout={kind}>
       <style>{`
         .college-web .college-dashboard{display:grid;gap:16px}
         .college-web .college-role-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;min-width:0}
@@ -101,8 +102,14 @@ export default function Dashboard({ user, onNavigate, collegeWeb }) {
         .college-web .college-action-grid button svg{flex-shrink:0}
         .college-web .college-skeleton{min-height:174px;background:var(--c-surface);border:1px solid var(--c-border)}
         @media(max-width:600px){.college-web .college-hero-symbol{display:none}.college-web .college-dashboard{gap:16px}.college-web .college-metric{min-height:150px;padding:16px}}
-      `}</style>
-      <header className="college-hero"><div><div className="college-eyebrow"><Sparkles size={17} aria-hidden="true"/>{t(user.role)} · {t("College Edition")}</div><h1>{t("Welcome back")}{user.name ? ", "+user.name : ""}</h1><p>{t(data.title)}{data.subtitle ? " — "+t(data.subtitle) : ""}</p>{data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}</div><div className="college-hero-symbol"><HeroIcon size={40} strokeWidth={1.4} aria-hidden="true"/></div></header>
+      `.replaceAll(".college-web",universityWeb?".university-web":".college-web").replaceAll(".college-dashboard",universityWeb?".university-dashboard":".college-dashboard").replaceAll("var(--c-",universityWeb?"var(--u-":"var(--c-")}</style>
+      {universityWeb&&<style>{`
+.university-web .university-dashboard .college-hero{background:linear-gradient(115deg,#142b46,#087f83)}
+.university-web .university-dashboard .college-metric{background:var(--u-surface);border:1px solid var(--u-border);border-radius:12px;color:var(--u-text)}
+.university-web .university-dashboard .college-metric span{color:var(--u-muted)}
+.university-web .university-dashboard .college-metric-icon{color:var(--u-accent);background:var(--u-soft)}
+      `}</style>}
+      <header className="college-hero"><div><div className="college-eyebrow"><Sparkles size={17} aria-hidden="true"/>{t(user.role)} · {t(universityWeb?"University Edition":"College Edition")}</div><h1>{t("Welcome back")}{user.name ? ", "+user.name : ""}</h1><p>{t(data.title)}{data.subtitle ? " — "+t(data.subtitle) : ""}</p>{data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}</div><div className="college-hero-symbol"><HeroIcon size={40} strokeWidth={1.4} aria-hidden="true"/></div></header>
       <div className="college-role-body"><section className={cards.length ? "" : "college-overview-empty"} aria-label={t(heading)}><div className="college-section-heading"><h2>{t(heading)}</h2>{cards.length>0&&<small>{t("Academic workspace")}</small>}</div>{cards.length>0&&<div className="cards">{orderedCards.map(c=>{const Icon=iconFor(c.label);const match=/^\s*(\d+(?:\.\d+)?)\s*%\s*$/.exec(String(c.value));const percent=/attendance/i.test(c.label)&&match&&Number(match[1])<=100?Number(match[1]):null;return <article className="kpi college-metric" key={c.label}><div className="college-metric-top"><div className="college-metric-icon"><Icon size={22} aria-hidden="true"/></div>{percent!==null&&<svg className="college-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--c-border)" strokeWidth="5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--c-accent)" strokeWidth="5" pathLength="100" strokeDasharray={percent+" 100"} strokeLinecap="round"/></svg>}</div><small>{t(c.label)}</small><strong>{c.value}</strong><span>{t(c.hint)}</span>{c.page&&<button onClick={()=>onNavigate?.(c.page)}>{t("View details")}<ArrowUpRight size={16} aria-hidden="true"/></button>}</article>})}</div>}{!cards.length&&<p>{t("No accessible records yet.")}</p>}</section>
       <section className="panel"><div className="college-section-heading"><h2>{t(actionHeading)}</h2></div><div className="college-action-grid">{orderedActions.map(p=>{const Icon=iconFor(p);return <button key={p} onClick={()=>onNavigate?.(p)}><div className="college-metric-icon"><Icon size={20} aria-hidden="true"/></div><span>{t(p)}</span><ArrowUpRight size={17} aria-hidden="true"/></button>})}</div>{!actions.length&&<p>{t("No accessible records yet.")}</p>}</section>
       </div>
