@@ -9,7 +9,7 @@ const currencyFormatter=new Intl.NumberFormat("en-IN",{style:"currency",currency
 const money=n=>currencyFormatter.format(n/100);
 function HRDetails({sections={},asOf}){return <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Object.entries(sections).map(([key,rows])=><section className="panel" key={key}><h3>{t({departments:"Department headcount",attendance:"Attendance — last 7 days",payroll:"Current month payroll",recruitment:"Recruitment pipeline"}[key])}</h3>{!rows.length?<p>{t("No records yet")}</p>:key==="attendance"?<div className="table-scroll"><table><thead><tr>{["Date","Present","Absent","Leave","Holiday"].map(x=><th key={x}>{t(x)}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.day}>{["day","Present","Absent","Leave","Holiday"].map(x=><td key={x}>{r[x]}</td>)}</tr>)}</tbody></table></div>:rows.map(r=><div className="flex items-center justify-between gap-3 py-2" key={r.name||r.status}><span>{r.name||r.status}</span><strong>{r.count}{key==="payroll"?" · "+money(r.amount_paise):""}</strong></div>)}</section>)}</div>}
 
-export default function Dashboard({ user, onNavigate }) {
+export default function Dashboard({ user, onNavigate, collegeWeb }) {
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
@@ -31,7 +31,7 @@ export default function Dashboard({ user, onNavigate }) {
       controller.abort();
     };
   }, [user.id, user.tenant_id, user.campus_id, user.role, retry]);
-  const college = resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.();
+  const college = collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.());
   if (college && !error && !data) return <section aria-busy="true" role="status" className="college-loading"><p>{t("Loading dashboard...")}</p><div className="cards">{[0,1,2,3].map(i=><div className="kpi college-skeleton" key={i}/>)}</div></section>;
   if (error)
     return (
