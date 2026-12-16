@@ -102,6 +102,16 @@ export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb=
         .college-web .college-action-grid button svg{flex-shrink:0}
         .college-web .college-skeleton{min-height:174px;background:var(--c-surface);border:1px solid var(--c-border)}
         @media(max-width:600px){.college-web .college-hero-symbol{display:none}.college-web .college-dashboard{gap:16px}.college-web .college-metric{min-height:150px;padding:16px}}
+        ${universityWeb?"":`
+        .college-web .college-dashboard .college-hero{min-width:0;overflow-wrap:anywhere}
+        .college-web .college-dashboard .college-section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+        .college-web .college-dashboard .college-section-heading h2{margin:0;font-size:18px;line-height:1.35}
+        .college-web .college-dashboard .college-metric{min-width:0;overflow-wrap:anywhere}
+        .college-web .college-dashboard .college-action-grid button{min-width:0;min-height:64px;text-align:left}
+        .college-web .college-dashboard .college-action-grid button span{min-width:0;overflow-wrap:anywhere}
+        .college-web .college-dashboard .college-action-grid button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+        @media(max-width:600px){.college-web .college-dashboard .college-metric{min-height:116px;padding:12px}.college-web .college-dashboard .college-hero h1{font-size:23px;line-height:1.25}.college-web .college-dashboard .college-section-heading h2{font-size:16px}.college-web .college-dashboard .college-action-grid{gap:8px}}
+        `}
       `.replaceAll(".college-web",universityWeb?".university-web":".college-web").replaceAll(".college-dashboard",universityWeb?".university-dashboard":".college-dashboard").replaceAll("var(--c-",universityWeb?"var(--u-":"var(--c-")}</style>
       {universityWeb&&<style>{`
 .university-web .university-dashboard .college-hero{background:linear-gradient(115deg,#142b46,#087f83)}
