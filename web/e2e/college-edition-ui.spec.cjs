@@ -218,3 +218,29 @@ test.describe('College module responsive regression',()=>{
     });
   }
 });
+
+for(const role of ['STUDENT','FACULTY','HOD','PRINCIPAL','ADMIN']){
+  test('College '+role.toLowerCase()+' dashboard responsive themes',async({page})=>{
+    const email=process.env['ACADEMY_COLLEGE_'+role+'_EMAIL'];
+    const secret=process.env['ACADEMY_COLLEGE_'+role+'_PASSWORD'];
+    test.skip(!email||!secret,'Configure dedicated College role credentials');
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/');
+    await page.getByLabel('Email address').fill(email);
+    await page.locator('#login-password').fill(secret);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await expect(page.locator('.shell')).toHaveClass(/college-web/);
+    const dashboard=page.locator('.college-dashboard');
+    await expect(dashboard).toBeVisible();
+    const toggle=page.locator('.college-theme-toggle');
+    for(const dark of [false,true]){
+      if(await toggle.getAttribute('aria-pressed')!==String(dark)) await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+      for(const width of [1440,768,390,360]){
+        await page.setViewportSize({width,height:900});
+        await expect(dashboard).toBeVisible();
+        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      }
+    }
+  });
+}
