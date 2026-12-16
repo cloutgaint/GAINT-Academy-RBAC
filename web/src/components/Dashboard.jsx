@@ -79,6 +79,20 @@ export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb=
 .school-web .school-quick-actions button svg{flex-shrink:0}
 @media(max-width:600px){.school-web .school-role-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.school-web .school-role-dashboard .kpi{padding:10px}.school-web .school-welcome>svg{display:none}}
 @media(max-width:359px){.school-web .school-role-dashboard .cards{grid-template-columns:1fr}}
+.school-web .school-role-dashboard,.school-web .school-role-dashboard>section{min-width:0;max-width:100%}
+.school-web .school-role-dashboard>section>h2{margin:0 0 12px;line-height:1.35;overflow-wrap:anywhere}
+.school-web .school-role-dashboard .cards{align-items:stretch}
+.school-web .school-role-dashboard .kpi{height:100%;box-sizing:border-box;align-items:stretch}
+.school-web .school-role-dashboard .kpi :is(small,span){word-break:normal;overflow-wrap:break-word;line-height:1.4}
+.school-web .school-role-dashboard .kpi strong{overflow-wrap:anywhere;line-height:1.2}
+.school-web .school-role-dashboard .kpi button{width:100%;box-sizing:border-box}
+.school-web .school-role-dashboard .kpi button svg{flex-shrink:0}
+.school-web .school-welcome>div{min-width:0;overflow-wrap:anywhere}
+.school-web .school-welcome>svg{flex-shrink:0}
+.school-web .school-quick-actions{align-items:stretch}
+.school-web .school-quick-actions button{width:100%;height:100%;box-sizing:border-box}
+@media(max-width:420px){.school-web .school-role-dashboard .cards{grid-template-columns:minmax(0,1fr)}.school-web .school-role-dashboard .kpi{padding:12px}}
+
       `}</style>
       <header className="school-welcome"><div><small>{t(user.role)} · {t("School Edition")}</small><h1>{t("Welcome back")}{user.name?", "+user.name:""}</h1><p>{t(data.title)}{data.subtitle?" — "+t(data.subtitle):""}</p>{data.type==="hr"&&<p>{t("As of")} {data.as_of} · <button onClick={()=>setRetry(v=>v+1)}>{t("Refresh")}</button></p>}</div><HeroIcon size={42} aria-hidden="true"/></header>
       <section><h2>{t(heading)}</h2><div className="cards">{[...cards].sort((a,b)=>Number(priority.test(b.label))-Number(priority.test(a.label))).map(c=>{const Icon=iconFor(c.label);return <article className="kpi" key={c.label}><div className="school-metric-icon"><Icon size={20} aria-hidden="true"/></div><small>{t(c.label)}</small><strong>{c.value}</strong><span>{t(c.hint)}</span>{c.page&&<button onClick={()=>onNavigate?.(c.page)}>{t("View details")}<ArrowUpRight size={16} aria-hidden="true"/></button>}</article>})}</div>{!cards.length&&<p>{t("No accessible records yet.")}</p>}</section>
