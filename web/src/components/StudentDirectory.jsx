@@ -22,7 +22,8 @@ export default function StudentDirectory({
 function Directory({ user, title, onManageAccounts, staff }) {
   const school = String(resolveInstitutionType(user)).toLowerCase() === "school" && !globalThis.Capacitor?.isNativePlatform?.();
   const college = String(resolveInstitutionType(user)).toLowerCase() === "college" && !globalThis.Capacitor?.isNativePlatform?.();
-  const enhanced = school || college;
+  const university = String(resolveInstitutionType(user)).toLowerCase() === "university" && !globalThis.Capacitor?.isNativePlatform?.();
+  const enhanced = school || college || university;
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState([]),
     [selected, setSelected] = useState(null),
@@ -53,7 +54,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
       })
       .catch((e) => {
         if (active && !controller.signal.aborted) {
-          if (college) setRows([]);
+          if (college || university) setRows([]);
           setError(e.response?.data?.detail || "Unable to load directory");
         }
       }).finally(() => { if (active) setLoading(false); });
@@ -134,6 +135,33 @@ function Directory({ user, title, onManageAccounts, staff }) {
 .college-web .directory-workspace .table-scroll{border:1px solid var(--c-border);border-radius:10px}
 .college-web .directory-pagination button{min-height:40px}
 @media(max-width:600px){.college-web .directory-search button{width:100%}.college-web .directory-pagination button{min-height:44px}.college-web .directory-workspace .record-form{grid-template-columns:1fr}}
+
+.university-web .directory-workspace{display:grid;gap:14px;min-width:0;padding:16px}
+.university-web .directory-workspace>h1{margin:0;font-size:clamp(20px,2vw,25px);font-weight:650;color:var(--u-text)}
+.university-web .directory-workspace>p[role=status]:empty{display:none}
+.university-web .directory-search{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.university-web .directory-search label{display:grid;gap:6px;flex:1 1 260px;max-width:480px;min-width:0;color:var(--u-text)}
+.university-web .directory-search input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--u-border);border-radius:9px;background:var(--u-surface);color:var(--u-text);box-sizing:border-box}
+.university-web .directory-search button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;background:#087579;color:#fff;border:1px solid #087579;border-radius:9px}
+.university-web .directory-search button:hover:not(:disabled){background:#065f63}
+.university-web .directory-workspace .table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--u-border);border-radius:10px}
+.university-web .directory-workspace table{width:100%;border-collapse:collapse;color:var(--u-text)}
+.university-web .directory-workspace th{background:var(--u-soft);color:var(--u-text);text-align:start;padding:12px}
+.university-web .directory-workspace td{padding:12px;border-bottom:1px solid var(--u-border);overflow-wrap:anywhere;vertical-align:middle}
+.university-web .school-directory-search-icon{display:inline-flex}
+.university-web .school-directory-empty{display:table-row}
+.university-web .school-directory-empty td,.university-web .directory-workspace td[role=status]{text-align:center;padding:24px 12px;color:var(--u-muted)}
+.university-web .school-directory-empty svg{display:block;margin:0 auto 8px;color:var(--u-accent)}
+.university-web .directory-legacy-empty{display:none}
+.university-web .directory-pagination{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.university-web .directory-page-info{display:inline;margin-inline-end:auto;color:var(--u-muted);font-size:13px}
+.university-web .directory-pagination button{min-height:40px;padding:8px 12px;background:var(--u-surface);color:var(--u-text);border:1px solid var(--u-border);border-radius:8px}
+.university-web .directory-workspace .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.university-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}
+.university-web .directory-workspace .record-form label{display:grid;gap:6px;min-width:0}
+.university-web .directory-workspace .record-form :is(input,select,textarea){width:100%;max-width:100%;min-height:42px;box-sizing:border-box}
+.university-web .directory-workspace .record-form>button{justify-self:start;min-height:44px}
+@media(max-width:600px){.university-web .directory-workspace{padding:12px;gap:12px}.university-web .directory-search label{max-width:none;flex-basis:100%}.university-web .directory-search button{width:100%}.university-web .directory-page-info{flex-basis:100%}.university-web .directory-pagination button{flex:1;min-height:44px}.university-web .directory-workspace .record-form{grid-template-columns:1fr}.university-web .directory-workspace .record-form>button{width:100%}}
 `}</style>
       <h1>{t(title)}</h1>
       {error && <p role="alert">{t(error)}</p>}
