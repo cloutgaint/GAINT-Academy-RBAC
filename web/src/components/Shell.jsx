@@ -480,7 +480,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   } else if (active === "Dashboard") {
     content = (
       <Dashboard
-        user={collegeWeb ? {...user, institution_type:"COLLEGE", institution:{...user.institution,institution_type:"COLLEGE"}} : user}
+        collegeWeb={collegeWeb}
+        user={user}
         onNavigate={(page) => {
           if (menu.includes(page)) setActive(page);
         }}
@@ -645,7 +646,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = <RoleWorkflows collegeWeb={collegeWeb} key={active} title={active} user={user} />;
   } else {
-    content = <RoleModule key={active} title={active} user={collegeWeb ? {...user,institution_type:"COLLEGE",institution:{...user.institution,institution_type:"COLLEGE"}} : user} />;
+    content = <RoleModule key={active} title={active} user={user} collegeWeb={collegeWeb} />;
   }
 
   const initials = user.name
