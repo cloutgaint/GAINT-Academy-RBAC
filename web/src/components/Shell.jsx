@@ -812,6 +812,17 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 @media(max-width:767px){.college-web .topbar{gap:8px}.college-web .topuser{gap:6px}.college-web .workspace-profile{flex:1 1 90px}.college-web .topuser .language-choice{max-width:100%}.college-web .mobile-tabbar{padding-bottom:env(safe-area-inset-bottom,0px)}.college-web .content{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.college-web *,.college-web *::before,.college-web *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .college-web :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px}
+.college-web .content,.college-web .college-module-content,.college-web .topuser,.college-web .workspace-heading{min-width:0}
+.college-web .workspace-heading :is(h1,h2,p),.college-web .page-title :is(h1,p),.college-web .menu button{overflow-wrap:anywhere;word-break:normal;line-height:1.45}
+.college-web .menu button svg,.college-web .topuser button svg{flex-shrink:0}
+.college-web .panel :is(img,video,iframe){max-width:100%}
+.college-web .panel :is(input,textarea)::placeholder{color:var(--c-muted);opacity:1}
+.college-web .panel :is(button,select){text-transform:none}
+.college-web .table-scroll:focus-visible{outline-offset:-3px}
+.college-web.college-dark .panel :is(.text-slate-500,.text-gray-500,.text-slate-600,.text-gray-600){color:var(--c-muted)}
+@media(min-width:768px) and (max-width:1100px){.college-web .topbar{flex-wrap:wrap}.college-web .workspace-heading{flex:1 1 180px}.college-web .topuser{flex:1 1 320px;min-width:0}}
+@media(max-width:767px){.college-web .page-title{flex-wrap:wrap;gap:10px}.college-web .page-title>div{min-width:0;max-width:100%}.college-web .panel :is(.actions,.form-actions,.page-actions){flex-wrap:wrap;max-width:100%}.college-web .topuser button{white-space:normal;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.college-web .menu button,.college-web .panel button,.college-web .topuser button{transition:none;animation:none}}
 `}</style>}
       <aside
         id="academy-navigation"
