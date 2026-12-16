@@ -87,3 +87,51 @@ test.describe('College generic record workflows',()=>{
     await expect(row.locator('td').first()).toHaveText(name);
   });
 });
+
+test.describe('College navigation and accessibility',()=>{
+  test.skip(!collegeEmail||!password,'Configure dedicated College test account credentials');
+  test.beforeEach(async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/');
+    await page.getByLabel('Email address').fill(collegeEmail);
+    await page.locator('#login-password').fill(password);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await expect(page.locator('.shell')).toHaveClass(/college-web/);
+  });
+  test('mobile navigation supports keyboard search and Escape',async({page})=>{
+    const opener=page.getByRole('button',{name:'Open navigation',exact:true});
+    await opener.click();
+    const nav=page.getByRole('navigation',{name:'Role navigation'});
+    await expect(nav).toBeVisible();
+    const filter=page.getByRole('textbox',{name:'Filter modules'});
+    await filter.fill('Dashboard');
+    await expect(nav.getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
+    await filter.press('Enter');
+    await expect(page.locator('#main-content')).toHaveAttribute('aria-label','Dashboard');
+    await opener.click();
+    await filter.fill('no-match-'+Date.now());
+    await expect(nav.getByRole('button')).toHaveCount(0);
+    await filter.press('Escape');
+    await expect(filter).toHaveValue('');
+  });
+  test('navigation respects configured role menu expectations',async({page})=>{
+    const allowed=process.env.ACADEMY_COLLEGE_ALLOWED_MODULE;
+    const denied=process.env.ACADEMY_COLLEGE_DENIED_MODULE;
+    test.skip(!allowed||!denied,'Configure expected allowed and denied modules for test role');
+    await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+    const nav=page.getByRole('navigation',{name:'Role navigation'});
+    await expect(nav.getByRole('button',{name:denied,exact:true})).toHaveCount(0);
+    await nav.getByRole('button',{name:allowed,exact:true}).click();
+    await expect(page.locator('#main-content')).toHaveAttribute('aria-label',allowed);
+  });
+  test('dashboard accessibility in light and dark themes',async({page})=>{
+    const {default:AxeBuilder}=require('@axe-core/playwright');
+    const toggle=page.locator('.college-theme-toggle');
+    for(const dark of [false,true]){
+      if((await toggle.getAttribute('aria-pressed'))!==String(dark)) await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+      const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+      expect(results.violations).toEqual([]);
+    }
+  });
+});
