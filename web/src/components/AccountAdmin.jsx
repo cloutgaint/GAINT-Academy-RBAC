@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n.js";
 const roles = [
@@ -10,7 +10,7 @@ const roles = [
   "Campus Admin",
   "Auditor",
 ];
-export default function AccountAdmin({ user }) {
+export default function AccountAdmin({ user, collegeWeb = false }) {
   const [links, setLinks] = useState([]),
     [resetId, setResetId] = useState(""),
     [password, setPassword] = useState("");
@@ -26,6 +26,14 @@ export default function AccountAdmin({ user }) {
     [student, setStudent] = useState(""),
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
+  const dialog = useRef(null);
+  const [confirmation,setConfirmation] = useState(null);
+  useEffect(()=>{if(confirmation && dialog.current && !dialog.current.open) dialog.current.showModal();},[confirmation]);
+  function confirmAction(message, action, label, destructive = false) {
+    if (busy) return;
+    if (collegeWeb && typeof dialog.current?.showModal === "function") setConfirmation({message,action,label,destructive});
+    else if(window.confirm(message)) run(action);
+  }
   async function load() {
     setRows((await api.get("/api/v1/users")).data);
     setLinks((await api.get("/api/v1/admin/guardian-links")).data);
@@ -51,7 +59,7 @@ export default function AccountAdmin({ user }) {
     }
   }
   return (
-    <section className="panel college-accountadmin"><style>{`.college-web .college-accountadmin{display:grid;gap:12px;min-width:0}.college-web .college-accountadmin>p[role=status]:empty{display:none}.college-web .college-accountadmin .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-accountadmin .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-accountadmin .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-accountadmin .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-accountadmin fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-accountadmin td button{margin:3px}.college-web .college-accountadmin :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-accountadmin .record-form{grid-template-columns:1fr}}`}</style>
+    <section className="panel college-accountadmin">{collegeWeb && <dialog ref={dialog} className="college-confirm-dialog" aria-labelledby="college-account-confirm-title" onClose={()=>setConfirmation(null)}><h2 id="college-account-confirm-title">{confirmation?.message}</h2><div className="college-confirm-actions"><button type="button" autoFocus onClick={()=>dialog.current.close()}>{t("Cancel")}</button><button type="button" disabled={busy} className={confirmation?.destructive?"danger":""} onClick={()=>{const action=confirmation?.action;dialog.current.close();setConfirmation(null);if(action&&!busy)run(action);}}>{confirmation?.label}</button></div></dialog>}<style>{`.college-web .college-accountadmin{display:grid;gap:12px;min-width:0}.college-web .college-accountadmin>p[role=status]:empty{display:none}.college-web .college-accountadmin .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-accountadmin .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-accountadmin .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-accountadmin .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-accountadmin fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-accountadmin td button{margin:3px}.college-web .college-accountadmin :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-accountadmin .record-form{grid-template-columns:1fr}}`}</style>
       <h1>{t("Users & roles")}</h1>
       <p role="status">{msg}</p>
       <form
@@ -188,12 +196,7 @@ export default function AccountAdmin({ user }) {
           <button
             disabled={busy}
             onClick={() => {
-              if (window.confirm(t("Remove guardian access?")))
-                run(() =>
-                  api.delete(
-                    `/api/v1/admin/guardian-links/${l.parent_id}/${l.student_id}`,
-                  ),
-                );
+              confirmAction(t("Remove guardian access?"),()=>api.delete(`/api/v1/admin/guardian-links/${l.parent_id}/${l.student_id}`),t("Unlink"),true);
             }}
           >
             {t("Unlink")}
@@ -228,19 +231,7 @@ export default function AccountAdmin({ user }) {
                     <button
                       disabled={busy}
                       onClick={() => {
-                        if (
-                          window.confirm(
-                            t("{{action}} {{name}}?", {
-                              action: t(r.is_active ? "Deactivate" : "Activate"),
-                              name: r.name,
-                            }),
-                          )
-                        )
-                          run(() =>
-                            api.patch(`/api/v1/admin/accounts/${r.id}/status`, {
-                              is_active: !r.is_active,
-                            }),
-                          );
+                        confirmAction(t("{{action}} {{name}}?",{action:t(r.is_active?"Deactivate":"Activate"),name:r.name}),()=>api.patch(`/api/v1/admin/accounts/${r.id}/status`,{is_active:!r.is_active}),t(r.is_active?"Deactivate":"Activate"),r.is_active);
                       }}
                     >
                       {r.is_active ? t("Deactivate") : t("Activate")}
