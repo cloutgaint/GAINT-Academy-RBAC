@@ -965,6 +965,21 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .panel :is(input,textarea)::placeholder{color:var(--c-muted);opacity:1}
 .college-web .panel :is(button,select){text-transform:none}
 .college-web .table-scroll:focus-visible{outline-offset:-3px}
+.college-web .college-module-content :is(.form-grid,.row-form,.record-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{border-color:var(--c-accent);outline:2px solid var(--c-accent);outline-offset:1px}
+.college-web .college-module-content :is(input,textarea)::placeholder{color:var(--c-muted);opacity:1}
+.college-web .college-module-content :is(input,select,textarea)[aria-invalid=true]{border-color:#dc2626}
+.college-web .college-module-content :is(.form-grid,.row-form,.record-form) input[type=file]{max-width:100%;padding:8px;overflow:hidden}
+.college-web .college-module-content .table-scroll th{background:var(--c-soft);color:var(--c-text);border-bottom:1px solid var(--c-border)}
+.college-web .college-module-content .table-scroll td{border-bottom:1px solid var(--c-border)}
+.college-web .college-module-content .table-scroll tbody tr:last-child td{border-bottom:0}
+.college-web .college-module-content :is(.record-pagination,.college-table-pagination,.directory-pagination) button:disabled{opacity:.55;cursor:not-allowed}
+.college-web .college-module-content :is(.record-pagination,.college-table-pagination,.directory-pagination) button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.college-web .college-module-content :is(.record-toolbar,.page-actions,.form-actions){min-width:0;flex-wrap:wrap;gap:8px}
+.college-web .college-module-content .record-search{min-width:0;max-width:100%}
+.college-web .college-module-content .record-search input{min-width:0;width:100%;background:transparent;color:var(--c-text)}
+.college-web .college-module-content :is(.error,.success-message,[role=alert]){overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+@media(max-width:600px){.college-web .college-module-content :is(.form-grid,.record-form){grid-template-columns:minmax(0,1fr)}.college-web .college-module-content .record-search{flex:1 1 100%}.college-web .college-module-content :is(.record-pagination,.college-table-pagination,.directory-pagination){justify-content:flex-start}.college-web .college-module-content .table-scroll td button{min-height:44px}}
+
 .college-web.college-dark .panel :is(.text-slate-500,.text-gray-500,.text-slate-600,.text-gray-600){color:var(--c-muted)}
 @media(min-width:768px) and (max-width:1100px){.college-web .topbar{flex-wrap:wrap}.college-web .workspace-heading{flex:1 1 180px}.college-web .topuser{flex:1 1 320px;min-width:0}}
 @media(max-width:767px){.college-web .page-title{flex-wrap:wrap;gap:10px}.college-web .page-title>div{min-width:0;max-width:100%}.college-web .panel :is(.actions,.form-actions,.page-actions){flex-wrap:wrap;max-width:100%}.college-web .topuser button{white-space:normal;overflow-wrap:anywhere}}
