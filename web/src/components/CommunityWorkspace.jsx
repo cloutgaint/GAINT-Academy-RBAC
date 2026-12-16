@@ -275,7 +275,7 @@ function CommunityContent({ user, title }) {
     </label>
   );
   return (
-    <section className="panel">
+    <section className="panel college-communityworkspace"><style>{`.college-web .college-communityworkspace{display:grid;gap:14px;min-width:0}.college-web .college-communityworkspace>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-communityworkspace>p[role=status]:empty{display:none}.college-web .college-communityworkspace .record-form{min-width:0;align-items:end}.college-web .college-communityworkspace .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-communityworkspace :is(article,p,td){overflow-wrap:anywhere}.college-web .college-communityworkspace .table-scroll{min-width:0;max-width:100%}.college-web .college-communityworkspace .record-form button{min-height:44px}.college-web .college-communityworkspace article.panel{padding:14px;margin:0}.college-web .college-communityworkspace .whitespace-pre-wrap{line-height:1.55}`}</style>
       <h1>{t(title)}</h1>
       {error && <p role="alert">{error}</p>}
       <p role="status">{message}</p>
