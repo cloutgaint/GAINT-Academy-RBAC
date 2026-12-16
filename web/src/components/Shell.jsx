@@ -1700,6 +1700,26 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 @media(forced-colors:active){
   .college-web :focus-visible{outline:2px solid Highlight;outline-offset:2px}
 }
+
+/* College web: theme-safe mobile table cards and tracking details. */
+.college-web .tracking-grid .child-card{background:var(--c-surface);color:var(--c-text)}
+.college-web .tracking-grid .child-card:is(:hover,.child-card-active){background:var(--c-soft);border-color:var(--c-accent)}
+.college-web .tracking-grid .child-card b,.college-web .tracking-status-grid strong{color:var(--c-text)}
+.college-web .tracking-grid .child-card small,.college-web .tracking-status-grid small{color:var(--c-muted)}
+.college-web .tracking-status-grid>div{background:var(--c-surface);border-color:var(--c-border)}
+.college-web .content .empty-cell{color:var(--c-muted)}
+@media(max-width:560px){
+  .college-web .content table[data-cards] tr{background:var(--c-surface);border-color:var(--c-border)}
+  .college-web .content table[data-cards] :is(td,tbody th){color:var(--c-text);border-color:var(--c-border)}
+  .college-web .content table[data-cards] :is(td,tbody th)::before{color:var(--c-muted);overflow-wrap:anywhere}
+  .college-web .content table[data-cards] :is(td,tbody th)>*{min-width:0;max-width:100%}
+}
+@media(max-width:767px){
+  .college-web .mobile-tabbar button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  .college-web .mobile-tabbar button svg{flex-shrink:0}
+  .college-web .workspace-heading{overflow-wrap:anywhere}
+  .college-web .college-profile-popover{max-height:calc(100dvh - 100px);overflow-y:auto}
+}
 `}</style>}
       <aside
         id="academy-navigation"
