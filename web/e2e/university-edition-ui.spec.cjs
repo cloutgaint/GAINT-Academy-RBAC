@@ -107,3 +107,33 @@ test.describe('University module workflows',()=>{
     await expect(row).toHaveText(original);
   });
 });
+
+test.describe('University directory responsive regression',()=>{
+  test.skip(!email||!password,'Configure dedicated University test credentials');
+  test.beforeEach(async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await login(page,email,password);
+    await expect(page.locator('.shell')).toHaveClass(/university-web/);
+  });
+  for(const kind of ['STUDENT','STAFF']){
+    test(kind.toLowerCase()+' directory search pagination and mobile layout',async({page})=>{
+      const label=process.env['ACADEMY_UNIVERSITY_'+kind+'_DIRECTORY_MODULE'];
+      test.skip(!label,'Configure an authorized University directory navigation label');
+      const nav=page.getByRole('navigation',{name:'Role navigation'});
+      await nav.getByRole('button',{name:label,exact:true}).click();
+      const workspace=page.locator('.directory-workspace');
+      await expect(workspace).toBeVisible();
+      await expect(workspace.locator('.directory-search input')).toBeVisible();
+      await expect(workspace.locator('.directory-pagination')).toBeVisible();
+      await workspace.locator('.directory-search input').fill('no-match-'+Date.now());
+      await workspace.locator('.directory-search button').click();
+      await expect(workspace.locator('.school-directory-empty')).toBeVisible();
+      await expect(workspace.locator('.directory-pagination button').last()).toBeDisabled();
+      for(const width of [1440,768,390,360]){
+        await page.setViewportSize({width,height:900});
+        await expect(workspace).toBeVisible();
+        await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      }
+    });
+  }
+});
