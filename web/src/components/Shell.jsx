@@ -759,6 +759,18 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .panel :is(button,a):focus-visible{outline:2px solid var(--u-accent);outline-offset:2px}
 .university-web .panel :is(input,select,textarea)[aria-invalid=true]{border-color:#dc2626}
 .university-web .panel :is(pre,code){white-space:pre-wrap;overflow-wrap:anywhere}
+.university-web :is(.page-title,.page-actions,.workspace-heading,.workspace-profile){min-width:0;overflow-wrap:anywhere}
+.university-web .page-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.university-web .panel :is(input,textarea)::placeholder{color:var(--u-muted);opacity:1}
+.university-web.university-dark :is(.kpi,.record-form,.record-toolbar,.record-pagination,.mobile-tabbar){background:var(--u-surface);color:var(--u-text);border-color:var(--u-border)}
+.university-web.university-dark .panel :is(.text-black,.text-gray-900,.text-slate-900,.text-gray-800,.text-slate-800){color:var(--u-text)}
+.university-web.university-dark .panel :is(.bg-gray-50,.bg-gray-100,.bg-slate-50){background:var(--u-bg);color:var(--u-text)}
+.university-web .panel :is(button,select,input,textarea):disabled{opacity:.65;cursor:not-allowed}
+.university-web .panel :is(.row-form,.form-actions,.inline-form){max-width:100%;min-width:0;flex-wrap:wrap}
+.university-web .panel :is(input[type=file],textarea){max-width:100%;box-sizing:border-box}
+.university-web .panel :is(.table-scroll,.tree-wrap){overscroll-behavior-inline:contain}
+.university-web .panel :is(.record-empty,.readonly-note){color:var(--u-muted);overflow-wrap:anywhere}
+@media(max-width:767px){.university-web .topbar{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;height:auto;padding:8px 12px}.university-web .topuser{grid-column:1/-1;justify-content:flex-start}.university-web .workspace-profile{flex:1;min-width:0}.university-web .page-actions{width:100%}.university-web .college-search-clear{min-height:44px;flex-basis:44px}.university-web .panel .form-grid{grid-template-columns:minmax(0,1fr)}}
 .university-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
 .university-web.university-dark .panel :is(.bg-slate-100,.bg-white){background:var(--u-surface);color:var(--u-text)}
 @media(max-width:767px){.university-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.university-web .panel :is(button,input,select){min-height:44px}.university-web .panel input{font-size:16px}.university-web .page-title{flex-wrap:wrap}.university-web .content{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
@@ -1045,7 +1057,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           <div className="topuser">
             {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}<span>{t(collegeDark ? "Light mode" : "Dark mode")}</span></button>}
-            {(!collegeWeb || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
+            {(!(collegeWeb||universityWeb) || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
               type="button"
               className={`network-status ${network.online ? "online" : "offline"}`}
               onClick={() =>
