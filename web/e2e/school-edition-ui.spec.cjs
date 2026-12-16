@@ -38,6 +38,27 @@ test.describe('School Edition UI',()=>{
     await page.locator('.school-sidebar-footer button').click();
     await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   });
+  test('record workspace search and pagination',async({page})=>{
+    const module=process.env.ACADEMY_SCHOOL_RECORD_TEST_MODULE;
+    test.skip(!module,'Configure an authorized generic School record module');
+    await page.setViewportSize({width:1440,height:900});
+    await login(page,email,password);
+    await page.locator('.sidebar').getByRole('button',{name:module,exact:true}).click();
+    const workspace=page.locator('.college-records');
+    await expect(workspace).toBeVisible();
+    const search=workspace.getByRole('textbox',{name:'Search records'});
+    await expect(search).toBeVisible();
+    const name=workspace.getByRole('textbox',{name:'Record name'});
+    const editable=await name.count()>0;
+    if(editable) await name.fill('Unsaved browser test draft');
+    await search.fill('no-match-'+Date.now());
+    await expect(workspace.locator('.record-empty')).toBeVisible();
+    if(editable) await expect(name).toHaveValue('Unsaved browser test draft');
+    await expect(workspace.locator('.record-pagination').getByRole('button',{name:'Previous'})).toBeDisabled();
+    await expect(workspace.locator('.record-pagination').getByRole('button',{name:'Next'})).toBeDisabled();
+    await search.clear();
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  });
   test('accessibility in both themes',async({page})=>{
     await login(page,email,password);
     const {default:AxeBuilder}=require('@axe-core/playwright');
