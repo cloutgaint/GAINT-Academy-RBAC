@@ -674,6 +674,23 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     >
       {schoolWeb && <style>{`
 
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(h2,h3){font-size:18px;line-height:1.4;margin:0 0 8px;color:var(--s-text);overflow-wrap:anywhere}
+.school-web .college-communication article{padding:12px;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.school-web .college-communication article small{color:var(--s-muted)}
+.school-web .college-communication :is(.border,.rounded-xl){border-color:var(--s-border);min-width:0}
+.school-web :is(.college-communication,.college-communityworkspace) .whitespace-pre-wrap{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.school-web .college-communication .flex.gap-2{flex-wrap:wrap;align-items:center}
+.school-web .college-communityworkspace .panel{box-shadow:none;border:1px solid var(--s-border);margin-block:4px}
+.school-web .college-notices .record-form{min-width:0;max-width:100%;margin-bottom:8px}
+.school-web .college-notices :is(p,li){overflow-wrap:anywhere;line-height:1.5}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(.actions,.form-actions){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(.actions,.form-actions) button{min-height:44px;border-radius:9px;white-space:normal;overflow-wrap:anywhere}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(textarea,input,select){min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) textarea{resize:vertical}
+@media(max-width:600px){.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(h2,h3){font-size:16px}.school-web .college-communication article{padding:10px}.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .form-actions button{flex:1 1 120px}}
+
+
 .school-web :is(.college-studentsafety,.live-safety-map-workspace){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
 .school-web :is(.college-studentsafety,.live-safety-map-workspace)>h2{font-size:18px;line-height:1.4;margin:0 0 8px;color:var(--s-text);overflow-wrap:anywhere}
 .school-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;min-width:0;align-items:start}
