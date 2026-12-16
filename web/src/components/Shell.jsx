@@ -476,7 +476,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           "Student",
           "Parent / Guardian",
         ].includes(user.role) && (
-          <RoleWorkflows collegeWeb={collegeWeb || universityWeb}
+          <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb}
             key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
             title={active}
             user={user}
@@ -541,7 +541,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         <AcademicItems collegeWeb={collegeWeb || universityWeb || schoolWeb} key={active} user={user} title={active} />
         {["Exams", "Exams & Results"].includes(active) &&
           ["Teacher", "Institution Admin"].includes(user.role) && (
-            <RoleWorkflows collegeWeb={collegeWeb || universityWeb}
+            <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb}
               key={active + "-online"}
               title="Online Exams"
               user={user}
@@ -571,7 +571,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   } else if (user.role === "Institution Admin" && active === "Users & Roles") {
     content = (
       <>
-        <AccountAdmin user={user} collegeWeb={collegeWeb || universityWeb} />
+        <AccountAdmin user={user} collegeWeb={collegeWeb || universityWeb || schoolWeb} />
         <AccessControl />
       </>
     );
@@ -620,7 +620,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     ].includes(active)
   ) {
     content = (
-      <RoleWorkflows collegeWeb={collegeWeb || universityWeb}
+      <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb}
         key={active}
         title={
           ["Inventory", "Assets"].includes(active)
@@ -654,7 +654,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       user.role,
     )
   ) {
-    content = <RoleWorkflows collegeWeb={collegeWeb || universityWeb} key={active} title={active} user={user} />;
+    content = <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb} key={active} title={active} user={user} />;
   } else {
     content = <RoleModule universityWeb={universityWeb} key={active} title={active} user={user} collegeWeb={collegeWeb} />;
   }
@@ -673,6 +673,45 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       className={`shell${institutionType ? ` institution-${institutionType}` : ""}${schoolWeb ? ` school-web${schoolDark ? " school-dark" : ""}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}${universityWeb ? ` university-web${universityDark ? " university-dark" : ""}` : ""}`}
     >
       {schoolWeb && <style>{`
+
+.school-web :is(.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace,.college-complianceworkspace-detail,.college-workflow){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace,.college-complianceworkspace-detail,.college-workflow) :is(h2,h3){font-size:18px;line-height:1.4;margin:0 0 8px;overflow-wrap:anywhere;color:var(--s-text)}
+.school-web .college-hrworkspace .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.school-web .college-hrworkspace .bg-slate-100{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border);border-radius:10px;overflow-wrap:anywhere}
+.school-web .settings-section :is(.tree-wrap,.checklist,.plain-list){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.school-web .settings-section .tree-wrap{overflow:auto;overscroll-behavior-inline:contain}
+.school-web .settings-section .perm-table{min-width:640px}
+.school-web .settings-section .chip{display:inline-block;padding:4px 8px;border-radius:8px;background:var(--s-soft);color:var(--s-text)}
+.school-web .settings-section .chip-granted{background:#dcfce7;color:#166534}
+.school-web .settings-section .chip-denied{background:#fee2e2;color:#991b1b}
+.school-web :is(.record-form,.form-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;align-items:end;min-width:0}
+.school-web :is(.record-form,.form-grid)>label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.school-web :is(.record-form,.form-grid)>label:has(input:is([type=checkbox],[type=radio])){flex-direction:row;align-items:center}
+.school-web :is(.record-form,.form-grid)>:is(fieldset,section,p,[role=alert],.form-actions){grid-column:1/-1;min-width:0}
+.school-web :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:44px;max-width:100%;min-width:0;box-sizing:border-box;border-radius:9px}
+.school-web :is(.record-form,.form-grid) textarea{min-height:96px;resize:vertical}
+.school-web input[type=file]{max-width:100%;overflow:hidden}
+.school-web input:is([type=checkbox],[type=radio]){accent-color:var(--s-accent)}
+.school-web :is(.record-toolbar,.directory-search,.form-actions,.row-form){display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.school-web :is(.record-pagination,.directory-pagination,.college-table-pagination){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;color:var(--s-text)}
+.school-web :is(.record-pagination,.directory-pagination,.college-table-pagination) :is(button,select){min-height:40px;border-radius:8px}
+.school-web .content .table-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid var(--s-border);border-radius:10px}
+.school-web .content .table-scroll :is(th,td){padding:10px;line-height:1.4;border-color:var(--s-border)}
+.school-web .content .table-scroll th{text-transform:none}
+.school-web :is(.record-empty,.empty-cell,.readonly-note){color:var(--s-muted);overflow-wrap:anywhere}
+.school-web .empty-cell{text-align:center;padding:20px 12px}
+.school-web .college-confirm-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--s-border);border-radius:14px;padding:20px;background:var(--s-surface);color:var(--s-text)}
+.school-web .college-confirm-dialog::backdrop{background:#0f172a88}
+.school-web .college-confirm-dialog :is(h2,p){overflow-wrap:anywhere;color:var(--s-text)}
+.school-web .college-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.school-web .college-confirm-actions button{min-height:44px;border-radius:8px}
+.school-web .table-action.danger{color:#b91c1c}
+.school-web.school-dark .table-action.danger{color:#fca5a5}
+.school-web button:disabled{opacity:.55;cursor:not-allowed}
+.school-web .content [role=alert]{overflow-wrap:anywhere}
+@media(max-width:600px){.school-web :is(.record-form,.form-grid){grid-template-columns:minmax(0,1fr)}.school-web :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}.school-web :is(.record-pagination,.directory-pagination,.college-table-pagination){justify-content:flex-start}.school-web .content .table-scroll button{min-height:44px}.school-web .college-hrworkspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.school-web *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 
 .school-web :is(.college-communication,.college-communityworkspace,.college-notices){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
 .school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(h2,h3){font-size:18px;line-height:1.4;margin:0 0 8px;color:var(--s-text);overflow-wrap:anywhere}
