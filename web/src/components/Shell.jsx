@@ -564,7 +564,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   } else if (user.role === "Institution Admin" && active === "Users & Roles") {
     content = (
       <>
-        <AccountAdmin user={user} />
+        <AccountAdmin user={user} collegeWeb={collegeWeb} />
         <AccessControl />
       </>
     );
@@ -772,6 +772,24 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .panel :is(pre,code){overflow-wrap:anywhere}
 .college-web .panel pre{white-space:pre-wrap}
 .college-web .panel .table-scroll{overflow-x:auto}
+.college-web .college-confirm-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}
+.college-web .college-confirm-dialog::backdrop{background:#0f172a88}
+.college-web .college-confirm-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}
+.college-web .college-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.college-web .college-confirm-actions button{min-height:44px;padding:8px 16px;border-radius:9px}
+.college-web .college-confirm-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}
+.college-web .college-module-loading{display:flex;align-items:center;justify-content:center;gap:12px;min-height:140px;color:var(--c-muted)}
+.college-web .college-spinner{display:inline-block;width:22px;height:22px;border:3px solid var(--c-border);border-top-color:var(--c-accent);border-radius:50%;animation:college-spin .8s linear infinite}
+@keyframes college-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.college-web .college-spinner{animation:none}}
+.college-web .college-module-content .empty-cell{text-align:center;color:var(--c-muted);padding:24px 12px}
+.college-web .college-module-content .error{border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:9px;padding:10px 12px;overflow-wrap:anywhere}
+.college-web.college-dark .college-module-content .error{background:#451a24;border-color:#9f3545;color:#fecaca}
+.college-web .college-module-content .readonly-note{border-radius:9px;padding:12px;color:var(--c-muted);overflow-wrap:anywhere}
+.college-web .college-module-content .panel>p[role=status]:empty{display:none}
+.college-web .college-module-content .panel :is(h1,h2,h3){letter-spacing:-.015em;line-height:1.3}
+.college-web .college-module-content .panel :is(button,select,input,textarea){max-width:100%;box-sizing:border-box}
+.college-web .college-module-content .panel button:disabled{cursor:not-allowed;opacity:.65}
 .college-web .college-action-grid button{min-width:0;overflow-wrap:anywhere}
 .college-web .panel input[type=file]{max-width:100%}
 @media(max-width:600px){.college-web .panel .row-form{flex-wrap:wrap}.college-web .panel .form-actions{flex-wrap:wrap}.college-web .panel .form-actions button{max-width:100%;white-space:normal}}
@@ -982,8 +1000,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           )}
           <Suspense
             fallback={
-              <div className="center" role="status">
-                {t("Loading module...")}
+              <div className={`center${collegeWeb ? " college-module-loading" : ""}`} role="status" aria-busy="true">
+                {collegeWeb && <span className="college-spinner" aria-hidden="true"/>}{t("Loading module...")}
               </div>
             }
           >
