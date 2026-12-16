@@ -725,6 +725,15 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .college-module-content .table-scroll{max-width:100%;overflow:auto;border:1px solid var(--c-border);border-radius:12px}
 .college-web .college-module-content .table-scroll th,.college-web .college-module-content .table-scroll td{padding:10px 12px;vertical-align:top;overflow-wrap:anywhere}
 .college-web .college-module-content .table-scroll td button{margin:3px;white-space:normal}
+.college-web .college-module-content .table-scroll table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.college-web .college-module-content .table-scroll th{text-align:start;font-weight:650;font-size:13px;line-height:1.4}
+.college-web .college-module-content .table-scroll td{vertical-align:middle;line-height:1.45}
+.college-web .college-module-content .table-scroll tbody tr:hover td{background:var(--c-soft)}
+.college-web .college-module-content .table-scroll td button{min-height:36px;border-radius:8px;line-height:1.35}
+.college-web .college-module-content :is(.college-table-pagination,.record-pagination,.directory-pagination){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 0;color:var(--c-text);font-size:13px}
+.college-web .college-module-content :is(.college-table-pagination,.record-pagination,.directory-pagination) :is(button,select){min-height:40px;border-radius:8px}
+.college-web .college-module-content :is(.record-toolbar,.directory-search){gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.college-web .college-module-content .table-scroll td button,.college-web .college-module-content :is(.college-table-pagination,.record-pagination,.directory-pagination) :is(button,select){min-height:44px}.college-web .college-module-content :is(.college-table-pagination,.record-pagination,.directory-pagination){justify-content:flex-start;gap:8px}}
 .college-web .college-module-content .table-scroll>p{padding:12px;margin:0;color:var(--c-muted)}
 .college-web .college-module-content .panel [role=alert]{overflow-wrap:anywhere}
 .college-web .college-module-content :is(.record-form,.form-grid,.row-form) label{font-size:14px;line-height:1.4;min-width:0}
