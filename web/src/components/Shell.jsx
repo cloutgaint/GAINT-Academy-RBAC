@@ -674,6 +674,21 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     >
       {schoolWeb && <style>{`
 
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-studentsafety,.live-safety-map-workspace,.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace){gap:14px;min-width:0}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace) .record-form{padding:14px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.settings-section) .record-form>button:not([type=button]){background:#2563eb;color:#fff;border:1px solid #2563eb;border-radius:9px;min-height:44px}
+.school-web :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100{padding:14px;background:var(--s-soft);color:var(--s-text);border-radius:10px}
+.school-web .tracking-grid .child-card{background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);padding:12px}
+.school-web .tracking-grid .child-card:is(.active,[aria-pressed=true]){border-color:var(--s-accent);background:var(--s-soft)}
+.school-web .tracking-grid .child-card:hover{border-color:var(--s-accent)}
+.school-web .settings-section .row-form{padding:10px 0;border-bottom:1px solid var(--s-border)}
+.school-web .settings-section .perm-table th{background:var(--s-soft);color:var(--s-text)}
+.school-web .settings-section .brand-preview{max-width:100%;overflow-wrap:anywhere}
+.school-web :is(.audit-workspace,.college-reportcards-detail) :is(pre,code){white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-studentsafety,.settings-section,.audit-workspace) .table-scroll>p{padding:16px;text-align:center;color:var(--s-muted)}
+@media(max-width:600px){.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.settings-section,.audit-workspace) .record-form{padding:10px}.school-web .settings-section .row-form>*{max-width:100%}.school-web .tracking-grid .child-card{padding:10px}}
+
+
 .school-web :is(.college-communication,.college-communityworkspace,.college-notices){padding:20px;gap:14px}
 .school-web :is(.college-communication,.college-communityworkspace,.college-notices)>h1{margin:0;font-size:22px;font-weight:650}
 .school-web :is(.college-communication,.college-communityworkspace)>p[role=status]:empty{display:none}
