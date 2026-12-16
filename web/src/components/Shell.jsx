@@ -483,7 +483,10 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         collegeWeb={collegeWeb}
         user={user}
         onNavigate={(page) => {
-          if (menu.includes(page)) setActive(page);
+          if (menu.includes(page)) {
+            setActive(page);
+            if (collegeWeb) { setQuery(""); setMobileMenu(false); }
+          }
         }}
       />
     );
