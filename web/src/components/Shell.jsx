@@ -933,6 +933,25 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){justify-content:flex-start}
 .school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) button{min-height:44px}
 }
+
+.school-web .topbar,.school-web .topuser,.school-web .workspace-profile{min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .topuser>select{max-width:100%;min-width:0}
+.school-web .topuser>button{flex-shrink:0}
+.school-web .sidebar .menu button{min-width:0;white-space:normal;overflow-wrap:break-word;word-break:normal;text-align:start}
+.school-web .sidebar .menu button svg{flex-shrink:0}
+.school-web .content :is(.tracking-grid,.tracking-status-grid,.google-map-wrapper,.weekly-calendar-scroll,.tree-wrap){min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .content :is(.weekly-calendar-scroll,.tree-wrap){overflow-x:auto}
+.school-web .content :is(.record-form,.form-grid) input[type=file]{width:100%;max-width:100%;min-width:0}
+.school-web .content :is(.record-form,.form-grid) fieldset{max-width:100%;box-sizing:border-box}
+.school-web .content :is(.record-form,.form-grid) legend{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+.school-web .topuser{gap:6px}
+.school-web .topuser>select{max-width:112px}
+.school-web .content :is(.tracking-grid,.tracking-status-grid){grid-template-columns:minmax(0,1fr)}
+.school-web .content .record-toolbar>*{min-width:0;max-width:100%}
+.school-web .content .record-toolbar .record-search{flex:1 1 100%}
+.school-web .content .table-scroll{max-width:100%}
+}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
