@@ -130,6 +130,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     user.institution?.institution_type || institution?.kind || "",
   ).toLowerCase();
 
+  const universityWeb = institutionType === "university" && !globalThis.Capacitor?.isNativePlatform?.();
   const collegeWeb = institutionType === "college" && !globalThis.Capacitor?.isNativePlatform?.();
   const [collegeDark, setCollegeDark] = useState(() => {
     try { return globalThis.localStorage?.getItem("gaint.college.web.theme") === "dark"; }
@@ -663,8 +664,23 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 
   return (
     <div
-      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}`}
+      className={`shell${institutionType ? ` institution-${institutionType}` : ""}${collegeWeb ? ` college-web${collegeDark ? " college-dark" : ""}` : ""}${universityWeb ? " university-web" : ""}`}
     >
+      {universityWeb && <style>{`
+.university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
+.university-web .sidebar{background:#142b46;color:#f1f5f9;border-color:#233e59;min-width:0}
+.university-web .sidebar :is(.side-brand,.institution){color:#f1f5f9;overflow-wrap:anywhere}
+.university-web .menu button{color:#e2e8f0;border-radius:8px;min-height:44px;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.university-web .menu button:hover{background:#233e59;color:white}
+.university-web .menu button[aria-current=page]{background:#087f83;color:white}
+.university-web .topbar{background:white;color:var(--u-text);border-bottom:1px solid var(--u-border);gap:12px}
+.university-web .content,.university-web .workspace-heading,.university-web .topuser{min-width:0}
+.university-web .panel{background:white;border:1px solid var(--u-border);border-radius:12px;min-width:0}
+.university-web .panel :is(h1,h2,h3){color:var(--u-text);line-height:1.35;overflow-wrap:anywhere}
+.university-web :focus-visible{outline:2px solid #0d9488;outline-offset:2px}
+.university-web .table-scroll{max-width:100%;overflow-x:auto}
+@media(max-width:767px){.university-web .topbar,.university-web .topuser{flex-wrap:wrap}.university-web .panel{max-width:100%}.university-web .mobile-tabbar button[aria-current=page]{color:#087f83}}
+      `}</style>}
       {collegeWeb && <style>{`
 .college-web{--c-bg:#f7f7fc;--c-surface:#fff;--c-text:#0f172a;--c-muted:#64748b;--c-border:#e2e8f0;--c-accent:#6c5ce7;--c-soft:#efedff;background:var(--c-bg);color:var(--c-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
 .college-web.college-dark{color-scheme:dark;--c-bg:#0f0f1a;--c-surface:#1c1c2e;--c-text:#f5f5ff;--c-muted:#a5a5bd;--c-border:#303047;--c-accent:#8b7cf6;--c-soft:#30284f}
