@@ -127,7 +127,7 @@ export default function TeacherResults({ ui }) {
   const current = exams.find((x) => String(x.id) === exam);
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!mb-4">
         <div>
           <span className="eyebrow">
             {ui.label} • {labels.actor}
@@ -136,8 +136,8 @@ export default function TeacherResults({ ui }) {
           <p>{labels.description}</p>
         </div>
       </section>
-      <section className="panel">
-        <div className="setup-form">
+      <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+        <div className="setup-form university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto university:[&>button]:!px-5 university:[&>button]:!min-h-11">
           <label>
             {labels.assessment}
             <select value={exam} onChange={(e) => setExam(e.target.value)}>
@@ -153,8 +153,8 @@ export default function TeacherResults({ ui }) {
         {err && <div className="error">{err}</div>}
         {msg && <div className="success-message">{msg}</div>}
       </section>
-      <section className="panel structure-table">
-        <div className="panel-title flex items-center justify-between gap-2.5">
+      <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+        <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
           <div>
             <b>
               {current?.title || labels.assessment} — {labels.register}
@@ -168,14 +168,14 @@ export default function TeacherResults({ ui }) {
             </small>
           </div>
           <button
-            className="primary"
+            className="primary university:!w-auto university:!min-h-11 university:!px-5 university:!rounded-lg"
             disabled={!exam || !students.length || !complete || published}
             onClick={publish}
           >
             {published ? "Published" : labels.publish}
           </button>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_th]:!px-3 university:[&_td]:!px-3 university:[&_td]:!py-3">
           <table>
             <thead>
               <tr>
