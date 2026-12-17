@@ -44,13 +44,13 @@ export default function AdaptiveRoleModule({title,user,ui}){
   const cfg=CONFIG[user.role]?.[ui.label];
   if(!cfg) return <RoleModule title={title} user={user}/>;
   return <div className={"adaptive-role-module arm-"+ui.label.toLowerCase()}>
-    <section className="module-context">
+    <section className="module-context min-w-0">
       <div>
         <span className="eyebrow">{ui.label} • {user.role}</span>
         <h1>{displayMenuLabel(title,ui)}</h1>
         <p>{cfg.note}</p>
       </div>
-      <div className="context-chips">{cfg.chips.map(x=><span key={x}>{x}</span>)}</div>
+      <div className="context-chips flex flex-wrap gap-2">{cfg.chips.map(x=><span key={x}>{x}</span>)}</div>
     </section>
     <RoleModule title={title} user={user}/>
   </div>
