@@ -95,12 +95,12 @@ export default function UsersRoles({ currentUser }) {
       </div>
       {error && <div className="error-banner">{error}</div>}
       {message && <div className="success-banner">{message}</div>}
-      <section className="panel">
-        <div className="panel-title flex items-center justify-between gap-2.5">
+      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
           <b>Add User</b>
           <span>Institution-scoped account</span>
         </div>
-        <form className="setup-form" onSubmit={createUser}>
+        <form className="setup-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 [&>label]:!grid [&>label]:!gap-2" onSubmit={createUser}>
           <label>
             Name
             <input
@@ -155,13 +155,13 @@ export default function UsersRoles({ currentUser }) {
               }
             />
           </label>
-          <button className="primary" disabled={saving === "new"}>
+          <button className="primary !w-auto !min-h-11 !px-5" disabled={saving === "new"}>
             {saving === "new" ? "Creating..." : "Add User"}
           </button>
         </form>
       </section>
-      <section className="panel">
-        <div className="panel-title flex items-center justify-between gap-2.5">
+      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
           <b>Institution Users</b>
           <span>{rows.length} users</span>
         </div>
@@ -171,7 +171,7 @@ export default function UsersRoles({ currentUser }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="table-scroll min-w-0 overflow-x-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
           <table>
             <thead>
               <tr>
