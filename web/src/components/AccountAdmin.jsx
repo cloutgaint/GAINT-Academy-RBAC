@@ -59,11 +59,11 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
     }
   }
   return (
-    <section className="panel college-accountadmin">{collegeWeb && <dialog ref={dialog} className="college-confirm-dialog" aria-labelledby="college-account-confirm-title" onClose={()=>setConfirmation(null)}><h2 id="college-account-confirm-title">{confirmation?.message}</h2><div className="college-confirm-actions"><button type="button" onClick={()=>dialog.current.close()}>{t("Cancel")}</button><button type="button" disabled={busy} className={confirmation?.destructive?"danger":""} onClick={()=>{const action=confirmation?.action;dialog.current.close();setConfirmation(null);if(action&&!busy)run(action);}}>{confirmation?.label}</button></div></dialog>}<style>{`.college-web .college-accountadmin{display:grid;gap:12px;min-width:0}.college-web .college-accountadmin>p[role=status]:empty{display:none}.college-web .college-accountadmin .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-accountadmin .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-accountadmin .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-accountadmin .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-accountadmin fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-accountadmin td button{margin:3px}.college-web .college-accountadmin :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-accountadmin .record-form{grid-template-columns:1fr}}`}</style>
+    <section className="panel college-accountadmin !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">{collegeWeb && <dialog ref={dialog} className="college-confirm-dialog" aria-labelledby="college-account-confirm-title" onClose={()=>setConfirmation(null)}><h2 id="college-account-confirm-title">{confirmation?.message}</h2><div className="college-confirm-actions"><button type="button" onClick={()=>dialog.current.close()}>{t("Cancel")}</button><button type="button" disabled={busy} className={confirmation?.destructive?"danger":""} onClick={()=>{const action=confirmation?.action;dialog.current.close();setConfirmation(null);if(action&&!busy)run(action);}}>{confirmation?.label}</button></div></dialog>}<style>{`.college-web .college-accountadmin{display:grid;gap:12px;min-width:0}.college-web .college-accountadmin>p[role=status]:empty{display:none}.college-web .college-accountadmin .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-accountadmin .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-accountadmin .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-accountadmin .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-accountadmin fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-accountadmin td button{margin:3px}.college-web .college-accountadmin :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-accountadmin .record-form{grid-template-columns:1fr}}`}</style>
       <h1>{t("Users & roles")}</h1>
       <p role="status">{msg}</p>
       <form
-        className="record-form min-w-0"
+        className="record-form min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -106,13 +106,13 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
             ))}
           </select>
         </label>
-        <button className="primary" disabled={busy}>
+        <button className="primary !w-auto !min-h-11 !px-5" disabled={busy}>
           {t("Create account")}
         </button>
       </form>
       <h3>{t("Link guardian and student")}</h3>
       <form
-        className="record-form min-w-0"
+        className="record-form min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
         onSubmit={(e) => {
           e.preventDefault();
           run(() =>
@@ -146,7 +146,7 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
       <h3>{t("Reset account password")}</h3>
       <p>{t("Deactivated accounts require a new password before reuse.")}</p>
       <form
-        className="record-form min-w-0"
+        className="record-form min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -203,7 +203,7 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
           </button>
         </p>
       ))}
-      <div className="table-scroll min-w-0 overflow-x-auto">
+      <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
         <table>
           <thead>
             <tr>
