@@ -64,8 +64,8 @@ export default function ParentChildrenFinance({ title, ui }) {
           <div className="hero-badge">{children.length} Linked</div>
         </section>
         {err && <div className="error">{err}</div>}
-        <section className="panel structure-table">
-          <div className="table-scroll min-w-0 overflow-x-auto">
+        <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
@@ -143,7 +143,7 @@ export default function ParentChildrenFinance({ title, ui }) {
         </label>
       </section>
       {err && <div className="error">{err}</div>}
-      <div className="finance-kpis">
+      <div className="finance-kpis university:!grid university:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] university:!gap-4">
         <article>
           <small>Total Fees</small>
           <strong>{money(due)}</strong>
@@ -157,8 +157,8 @@ export default function ParentChildrenFinance({ title, ui }) {
           <strong>{money(balance)}</strong>
         </article>
       </div>
-      <section className="panel structure-table">
-        <div className="table-scroll min-w-0 overflow-x-auto">
+      <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
           <table>
             <thead>
               <tr>
@@ -205,8 +205,8 @@ export default function ParentChildrenFinance({ title, ui }) {
         </div>
       </section>
       {receipts.length > 0 && (
-        <section className="panel structure-table">
-          <div className="table-scroll min-w-0 overflow-x-auto">
+        <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
