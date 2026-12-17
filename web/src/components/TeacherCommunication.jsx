@@ -45,7 +45,7 @@ export default function TeacherCommunication({ ui }) {
   }
   return (
     <div className="grid min-w-0 gap-4">
-      <section className="module-context rounded-xl border p-4 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!mb-4">
+      <section className="module-context rounded-xl border p-4 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!mb-4 school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!mb-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
           <h1 className="flex min-w-0 items-center gap-3"><MessageCircle size={24} className="shrink-0" aria-hidden="true"/><span>Communication</span></h1>
@@ -57,13 +57,13 @@ export default function TeacherCommunication({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
-      <div className="setup-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4">
-        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
+      <div className="setup-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4 school:!grid school:!grid-cols-1 school:xl:!grid-cols-2 school:!items-start school:!gap-4">
+        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2 school:!flex-wrap school:!gap-3 school:!pb-2">
             <b>New Message</b>
             <span>Teacher scoped</span>
           </div>
-          <div className="setup-form min-w-0 gap-3 university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto university:[&>button]:!px-5 university:[&>button]:!min-h-11">
+          <div className="setup-form min-w-0 gap-3 university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto university:[&>button]:!px-5 university:[&>button]:!min-h-11 school:!grid school:!grid-cols-1 school:md:!grid-cols-2 school:!gap-4 school:!items-end school:[&>label]:!grid school:[&>label]:!gap-2 school:[&>label]:!min-w-0 school:[&>label:has(textarea)]:!col-span-full school:[&>button]:!col-span-full school:[&>button]:!justify-self-end school:[&>button]:!w-auto school:[&>button]:!px-5 school:[&>button]:!min-h-11">
             <label>
               Recipient
               <select
@@ -98,19 +98,19 @@ export default function TeacherCommunication({ ui }) {
             </label>
           </div>
           <button
-            className="primary !w-auto justify-self-start university:!w-auto university:!min-h-11 university:!px-5 university:!rounded-lg"
+            className="primary !w-auto justify-self-start university:!w-auto university:!min-h-11 university:!px-5 university:!rounded-lg school:!w-auto school:!min-h-11 school:!px-5 school:!rounded-lg"
             disabled={!selected || !subject.trim() || !body.trim()}
             onClick={send}
           >
             Send Message
           </button>
         </section>
-        <section className="panel structure-table min-w-0 space-y-3 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
+        <section className="panel structure-table min-w-0 space-y-3 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2 school:!flex-wrap school:!gap-3 school:!pb-2">
             <b>Sent Messages</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_th]:!px-3 university:[&_td]:!px-3 university:[&_td]:!py-3">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_th]:!px-3 university:[&_td]:!px-3 university:[&_td]:!py-3 school:!rounded-lg school:!border school:!border-current/10 school:!max-w-full school:[&_th]:!px-3 school:[&_td]:!px-3 school:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
