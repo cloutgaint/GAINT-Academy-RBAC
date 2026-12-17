@@ -61,7 +61,7 @@ const MODULES = {
 function EmptyTable({ columns, message }) {
   return (
     <section className="panel structure-table">
-      <div className="table-scroll">
+      <div className="table-scroll min-w-0 overflow-x-auto">
         <table>
           <thead>
             <tr>
@@ -72,7 +72,7 @@ function EmptyTable({ columns, message }) {
           </thead>
           <tbody>
             <tr>
-              <td colSpan={columns.length} className="empty-cell">
+              <td colSpan={columns.length} className="empty-cell text-center">
                 {message}
               </td>
             </tr>
@@ -121,11 +121,11 @@ function StudentProfile({ user, ui }) {
   return (
     <>
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Student Identity</b>
           <span>Live</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -147,11 +147,11 @@ function StudentProfile({ user, ui }) {
         </div>
       </section>
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Academic Assignments</b>
           <span>{profile.academics?.length || 0}</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -175,7 +175,7 @@ function StudentProfile({ user, ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" className="empty-cell">
+                  <td colSpan="4" className="empty-cell text-center">
                     No active academic assignments are available.
                   </td>
                 </tr>
@@ -185,11 +185,11 @@ function StudentProfile({ user, ui }) {
         </div>
       </section>
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Guardians</b>
           <span>{profile.guardians?.length || 0}</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -209,7 +209,7 @@ function StudentProfile({ user, ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="2" className="empty-cell">
+                  <td colSpan="2" className="empty-cell text-center">
                     No guardian is linked to this student account.
                   </td>
                 </tr>
@@ -258,11 +258,11 @@ function StudentTransport() {
     : "—";
   return (
     <section className="panel structure-table">
-      <div className="panel-title">
+      <div className="panel-title flex items-center justify-between gap-2.5">
         <b>Transport Allocation</b>
         <span>Live</span>
       </div>
-      <div className="table-scroll">
+      <div className="table-scroll min-w-0 overflow-x-auto">
         <table>
           <thead>
             <tr>
@@ -321,11 +321,11 @@ function StudentLibrary() {
     value ? new Date(value).toLocaleDateString() : "—";
   return (
     <section className="panel structure-table">
-      <div className="panel-title">
+      <div className="panel-title flex items-center justify-between gap-2.5">
         <b>My Library Loans</b>
         <span>{loans.length}</span>
       </div>
-      <div className="table-scroll">
+      <div className="table-scroll min-w-0 overflow-x-auto">
         <table>
           <thead>
             <tr>
@@ -407,11 +407,11 @@ function StudentEvents() {
       {actionError && <div className="error">{actionError}</div>}
       {message && <div className="success">{message}</div>}
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Student Events</b>
           <span>{events.length}</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -547,7 +547,7 @@ export default function StudentAcademicModule({ title, ui, user }) {
         <>
           {title === "Grievance" && (
             <section className="panel">
-              <div className="panel-title">
+              <div className="panel-title flex items-center justify-between gap-2.5">
                 <b>Raise Grievance</b>
                 <span>Student Support</span>
               </div>
@@ -594,11 +594,11 @@ export default function StudentAcademicModule({ title, ui, user }) {
           {title === "Grievance" ? (
             grievances.length ? (
               <section className="panel structure-table">
-                <div className="panel-title">
+                <div className="panel-title flex items-center justify-between gap-2.5">
                   <b>My Grievances</b>
                   <span>{grievances.length}</span>
                 </div>
-                <div className="table-scroll">
+                <div className="table-scroll min-w-0 overflow-x-auto">
                   <table>
                     <thead>
                       <tr>
