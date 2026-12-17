@@ -1,3 +1,4 @@
+import { MapPin } from "lucide-react";
 import React, {
   useEffect,
   useState,
@@ -193,9 +194,9 @@ export default function ParentTracking({ collegeWeb = false }) {
 
       <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1>
+          <h1 className="flex min-w-0 items-center gap-3"><MapPin size={24} className="shrink-0" aria-hidden="true"/><span>
             Child Live Tracking
-          </h1>
+          </span></h1>
 
           <p>
             Monitor only children
@@ -231,7 +232,7 @@ export default function ParentTracking({ collegeWeb = false }) {
       )}
 
 
-      <div className="tracking-grid"><style>{`.college-web .tracking-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:14px;align-items:start}.college-web .tracking-grid>.panel{min-width:0;padding:16px}.college-web .tracking-grid .child-card{width:100%;text-align:start;overflow-wrap:anywhere;border-radius:10px}.college-web .tracking-grid .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.college-web .tracking-grid .google-map-wrapper{min-width:0;overflow:hidden;border-radius:12px}.college-web .tracking-grid .panel-title{flex-wrap:wrap;gap:8px}@media(max-width:800px){.college-web .tracking-grid{grid-template-columns:minmax(0,1fr)}}`}</style>
+      <div className="tracking-grid min-w-0 gap-4"><style>{`.college-web .tracking-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:14px;align-items:start}.college-web .tracking-grid>.panel{min-width:0;padding:16px}.college-web .tracking-grid .child-card{width:100%;text-align:start;overflow-wrap:anywhere;border-radius:10px}.college-web .tracking-grid .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.college-web .tracking-grid .google-map-wrapper{min-width:0;overflow:hidden;border-radius:12px}.college-web .tracking-grid .panel-title{flex-wrap:wrap;gap:8px}@media(max-width:800px){.college-web .tracking-grid{grid-template-columns:minmax(0,1fr)}}`}</style>
 
         {/* CHILD LIST */}
 
@@ -343,7 +344,7 @@ export default function ParentTracking({ collegeWeb = false }) {
 
               {/* STATUS CARDS */}
 
-              <div className="tracking-status-grid">
+              <div className="tracking-status-grid min-w-0 gap-3">
 
                 <div>
                   <small>
