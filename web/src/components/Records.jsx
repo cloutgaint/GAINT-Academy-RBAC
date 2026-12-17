@@ -44,8 +44,8 @@ export default function Records({ title }) {
           <p>Module workspace</p>
         </div>
       </div>
-      <section className="panel">
-        <div className="inline-form">
+      <section className="panel min-w-0 overflow-x-auto">
+        <div className="inline-form flex flex-wrap gap-2">
           <input
             placeholder={`Add ${title} record`}
             value={name}
