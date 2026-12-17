@@ -147,7 +147,7 @@ export default function StaffAcademicManagement({ ui }) {
         </div>
       </section>
       <section className="panel">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Create {labels.person} Assignment</b>
           <span>Institution Admin</span>
         </div>
@@ -202,13 +202,13 @@ export default function StaffAcademicManagement({ ui }) {
         </form>
       </section>
       <section className="panel">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>{labels.person} Workload</b>
           <span>
             {workload.length} {labels.plural.toLowerCase()}
           </span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
