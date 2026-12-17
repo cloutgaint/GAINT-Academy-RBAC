@@ -52,7 +52,7 @@ export default function TeacherLeave({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid">
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Request Leave</b>
             <span>Self service</span>
           </div>
@@ -98,11 +98,11 @@ export default function TeacherLeave({ ui }) {
           </button>
         </section>
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Leave Requests</b>
             <span>{rows?.length || 0}</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -117,7 +117,7 @@ export default function TeacherLeave({ ui }) {
               <tbody>
                 {rows === null ? (
                   <tr>
-                    <td colSpan="6" className="empty-cell">
+                    <td colSpan="6" className="empty-cell text-center">
                       Loading leave requests...
                     </td>
                   </tr>
@@ -136,7 +136,7 @@ export default function TeacherLeave({ ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="6" className="empty-cell">
+                    <td colSpan="6" className="empty-cell text-center">
                       No leave requests submitted yet.
                     </td>
                   </tr>
