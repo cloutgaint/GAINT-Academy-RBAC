@@ -14,7 +14,7 @@ export default function StudentResults({ ui }) {
   }, []);
   return (
     <div>
-      <div className="page-title flex flex-wrap items-center justify-between gap-3 university:!mb-4 university:!gap-3">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3 university:!mb-4 university:!gap-3 school:!mb-4 school:!gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
           <h1 className="flex min-w-0 items-center gap-3"><GraduationCap size={24} className="shrink-0" aria-hidden="true"/><span>Results & Academic Record</span></h1>
@@ -22,7 +22,7 @@ export default function StudentResults({ ui }) {
         </div>
       </div>
       {err && <div className="error">{err}</div>}
-      <div className="module-kpis min-w-0 university:!grid university:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] university:!gap-4">
+      <div className="module-kpis min-w-0 university:!grid university:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] university:!gap-4 school:!grid school:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] school:!gap-4">
         <article>
           <small>Published Results</small>
           <strong>{data.results.length}</strong>
@@ -32,8 +32,8 @@ export default function StudentResults({ ui }) {
           <strong>{data.gpa ?? "—"}</strong>
         </article>
       </div>
-      <section className="panel structure-table min-w-0 space-y-3 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
-        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_th]:!px-3 university:[&_td]:!px-3 university:[&_td]:!py-3">
+      <section className="panel structure-table min-w-0 space-y-3 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_th]:!px-3 university:[&_td]:!px-3 university:[&_td]:!py-3 school:!rounded-lg school:!border school:!border-current/10 school:!max-w-full school:[&_th]:!px-3 school:[&_td]:!px-3 school:[&_td]:!py-3">
           <table>
             <thead>
               <tr>
