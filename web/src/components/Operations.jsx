@@ -77,12 +77,12 @@ function OperationsContent({ user, title }) {
     ? ["accession", "title"]
     : ["start_day", "end_day", "reason"];
   return (
-    <section className="panel college-operations"><style>{`.college-web .college-operations{display:grid;gap:12px;min-width:0}.college-web .college-operations>p[role=status]:empty{display:none}.college-web .college-operations .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-operations .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-operations .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-operations .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-operations fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-operations td button{margin:3px}.college-web .college-operations :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-operations .record-form{grid-template-columns:1fr}}`}</style>
+    <section className="panel college-operations !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4"><style>{`.college-web .college-operations{display:grid;gap:12px;min-width:0}.college-web .college-operations>p[role=status]:empty{display:none}.college-web .college-operations .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-operations .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-operations .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-operations .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-operations fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-operations td button{margin:3px}.college-web .college-operations :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-operations .record-form{grid-template-columns:1fr}}`}</style>
       <h1 className="flex items-center gap-3">{library?<Library size={24} aria-hidden="true"/>:<ClipboardList size={24} aria-hidden="true"/>}{t(title)}</h1>
       {msg&&<p role="status">{t(msg)}</p>}
       {(library ? admin : !admin) && (
         <form
-          className="record-form min-w-0"
+          className="record-form min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
           onSubmit={(e) => {
             e.preventDefault();
             if (!library && form.start_day > form.end_day) {
