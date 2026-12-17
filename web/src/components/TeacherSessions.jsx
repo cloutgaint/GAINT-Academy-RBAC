@@ -104,7 +104,7 @@ export default function TeacherSessions({ ui, mode }) {
   }
   return (
     <div className="grid min-w-0 gap-4">
-      <section className="module-context rounded-xl border p-4">
+      <section className="module-context rounded-xl border p-4 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!mb-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
           <h1>{mode}</h1>
@@ -115,14 +115,14 @@ export default function TeacherSessions({ ui, mode }) {
         </div>
       </section>
       {err && <div className="error">{err}</div>}
-      <div className="setup-grid min-w-0 gap-4">
+      <div className="setup-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4">
         {mode === "Timetable" && (
-          <section className="panel">
-            <div className="panel-title flex items-center justify-between gap-2.5">
+          <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+            <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
               <b>Schedule Class</b>
               <span>Timetable</span>
             </div>
-            <div className="setup-form">
+            <div className="setup-form university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto university:[&>button]:!px-5 university:[&>button]:!min-h-11">
               <label>
                 Course / Section
                 <select value={unit} onChange={(e) => setUnit(e.target.value)}>
@@ -162,7 +162,7 @@ export default function TeacherSessions({ ui, mode }) {
               </label>
             </div>
             <button
-              className="primary"
+              className="primary university:!w-auto university:!min-h-11 university:!px-5 university:!rounded-lg"
               disabled={!unit || !title || !start || !end}
               onClick={create}
             >
@@ -170,8 +170,8 @@ export default function TeacherSessions({ ui, mode }) {
             </button>
           </section>
         )}
-        <section className="panel">
-          <div className="panel-title flex items-center justify-between gap-2.5">
+        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
             <b>Sessions</b>
             <span>{sessions.length}</span>
           </div>
@@ -204,12 +204,12 @@ export default function TeacherSessions({ ui, mode }) {
         </section>
       </div>
       {selected && (
-        <section className="panel structure-table">
-          <div className="panel-title flex items-center justify-between gap-2.5">
+        <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
             <b>Attendance Register</b>
             <span>{students.length} students</span>
           </div>
-          <div className="table-scroll min-w-0 overflow-x-auto">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_th]:!px-3 university:[&_td]:!px-3 university:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
