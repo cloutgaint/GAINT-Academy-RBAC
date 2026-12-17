@@ -360,7 +360,19 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       .get("/api/v1/navigation", { signal: controller.signal })
       .then((response) => {
         if (cancelled) return;
-        const items = response.data.items || ["Dashboard"];
+        const authorizedItems = response.data.items || ["Dashboard"];
+        // University admin web sidebar: exclude standalone entries absent from
+        // the approved live sidebar. Keep API permissions and shared modules intact.
+        const excludedUniversityAdminItems = new Set([
+          "Payroll", "Timetable", "Notifications", "Identity & Documents",
+          "K-Links", "Webinars", "Campus Tube", "Photo Gallery",
+          "Feedback Surveys", "Extra Curricular", "Discussion Forum",
+          "Question Banks", "Campus News", "E-Circulars", "Mailing Groups",
+          "Birthday Greetings",
+        ]);
+        const items = universityWeb && user.role === "Institution Admin"
+          ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item))
+          : authorizedItems;
         setMenu(items);
         setActive((current) =>
           items.includes(current) ? current : "Dashboard",
@@ -378,7 +390,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       controller.abort();
       cancelled = true;
     };
-  }, [user.id, user.tenant_id, user.campus_id, user.role, revision]);
+  }, [user.id, user.tenant_id, user.campus_id, user.role, revision, universityWeb]);
 
   let content;
 
