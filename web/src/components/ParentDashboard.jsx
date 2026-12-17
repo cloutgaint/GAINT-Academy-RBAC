@@ -1,3 +1,4 @@
+import { Users, Wallet, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 export default function ParentDashboard({ ui }) {
@@ -22,7 +23,7 @@ export default function ParentDashboard({ ui }) {
     });
   const children = data?.children || [];
   return (
-    <div>
+    <div className="grid min-w-0 gap-4">
       <section className="role-hero">
         <div>
           <span className="eyebrow">{ui.label} • Parent / Guardian</span>
@@ -33,16 +34,14 @@ export default function ParentDashboard({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       <div className="module-kpis min-w-0">
-        <article>
-          <small>Linked Children</small>
+        <article className="min-w-0 rounded-xl border border-current/10 p-4"><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5"><Users size={19} aria-hidden="true"/></span><small>Linked Children</small>
           <strong>{data?.linked_children ?? 0}</strong>
         </article>
-        <article>
-          <small>Total Fee Balance</small>
+        <article className="min-w-0 rounded-xl border border-current/10 p-4"><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5"><Wallet size={19} aria-hidden="true"/></span><small>Total Fee Balance</small>
           <strong>{money(data?.total_fee_balance)}</strong>
         </article>
       </div>
-      <section className="panel structure-table">
+      <section className="panel structure-table min-w-0 space-y-3">
         <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Children Overview</b>
           <span>{children.length}</span>
@@ -77,9 +76,9 @@ export default function ParentDashboard({ ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" className="empty-cell">
+                  <td colSpan="4" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} aria-hidden="true"/><span>
                     No students are linked to this parent account.
-                  </td>
+                  </span></div></td>
                 </tr>
               )}
             </tbody>
