@@ -145,9 +145,9 @@ export default function Login({ onLogin }) {
   const linkBtnCls = `mt-3 border-0 bg-transparent text-gray-600 max-phone:min-h-11 max-phone:text-[15px]! ${pick("", "max-md:mt-1")}`;
   return (
     <main className={`flex min-h-screen items-center justify-center bg-slate-50 p-4 text-black max-phone:min-h-dvh max-phone:bg-[#fff8f3] ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
-      <div className={`grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 max-md:min-w-0 max-phone:max-w-[440px] max-phone:rounded-[24px] max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-[440px]")}`}>
+      <div className={`grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 max-md:min-w-0 max-phone:max-w-110 max-phone:rounded-3xl max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-110")}`}>
         {/* Branding section */}
-        <section className={`relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8 max-phone:bg-transparent max-phone:bg-[linear-gradient(140deg,#fff0e6,#fff8f3_65%,#fff1bb)] max-phone:text-[#2d2d2d] max-phone:os-dark:bg-[linear-gradient(145deg,#32251e,#251f1b)] ${pick("max-phone:px-[22px] max-phone:pt-[26px] max-phone:pb-5 max-xs:px-4 max-xs:pt-5 max-xs:pb-4", "max-md:flex-row max-md:items-center max-md:justify-center max-md:gap-2.5 max-md:p-3 max-md:[@media(max-height:600px)]:p-2")}`}>
+        <section className={`relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8 max-phone:bg-transparent max-phone:bg-[linear-gradient(140deg,#fff0e6,#fff8f3_65%,#fff1bb)] max-phone:text-[#2d2d2d] max-phone:os-dark:bg-[linear-gradient(145deg,#32251e,#251f1b)] ${pick("max-phone:px-5.5 max-phone:pt-6.5 max-phone:pb-5 max-xs:px-4 max-xs:pt-5 max-xs:pb-4", "max-md:flex-row max-md:items-center max-md:justify-center max-md:gap-2.5 max-md:p-3 max-md:[@media(max-height:600px)]:p-2")}`}>
           {/* Diagonal background design */}
           <div className="pointer-events-none absolute -right-24 -top-20 -z-10 h-105 w-52 rotate-45 bg-violet-200/50" />
           <div className="pointer-events-none absolute -right-36 -top-10 -z-10 h-112.5 w-52 rotate-45 bg-emerald-100/70" />
@@ -189,12 +189,12 @@ export default function Login({ onLogin }) {
         {/* Login section */}
         <form
           onSubmit={formHandler}
-          className={`flex min-w-0 flex-col justify-center bg-white p-6 md:p-8 ${phoneText} max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:px-[22px] max-phone:pt-6 max-phone:pb-7 max-xs:px-4 max-xs:pt-5 max-xs:pb-6", "max-md:p-4 max-md:[@media(max-height:600px)]:px-3.5 max-md:[@media(max-height:600px)]:py-2.5")}`}
+          className={`flex min-w-0 flex-col justify-center bg-white p-6 md:p-8 ${phoneText} max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:px-5.5 max-phone:pt-6 max-phone:pb-7 max-xs:px-4 max-xs:pt-5 max-xs:pb-6", "max-md:p-4 max-md:[@media(max-height:600px)]:px-3.5 max-md:[@media(max-height:600px)]:py-2.5")}`}
         >
           <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 ${pick("", "max-md:hidden")}`}>
             <LockKeyhole size={22} className="text-orange-500" />
           </div>
-          <select className={`max-phone:rounded-[14px] max-phone:border max-phone:border-[#e9d9ce] max-phone:bg-white max-phone:text-base ${phoneText} max-phone:focus-visible:outline-offset-3! max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:mb-[18px] max-phone:min-h-12 max-phone:w-full max-phone:px-3 max-phone:py-2.5", "max-md:mb-2.5 max-md:min-h-11 max-md:w-full max-md:px-2.5 max-md:py-1.5")}`} aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+          <select className={`max-phone:rounded-[14px] max-phone:border max-phone:border-[#e9d9ce] max-phone:bg-white max-phone:text-base ${phoneText} max-phone:focus-visible:outline-offset-3! max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:mb-4.5 max-phone:min-h-12 max-phone:w-full max-phone:px-3 max-phone:py-2.5", "max-md:mb-2.5 max-md:min-h-11 max-md:w-full max-md:px-2.5 max-md:py-1.5")}`} aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
           <h2 className={`m-0 text-2xl font-bold tracking-tight text-black max-phone:text-[26px] ${phoneText}`}>
             {recoveryMode ? t("Recover access") : t("Welcome back")}
           </h2>
@@ -336,7 +336,7 @@ export default function Login({ onLogin }) {
           <button
             type="submit"
             disabled={busy}
-            className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60 max-phone:bg-[#ff7a45] max-phone:text-[#2d2d2d] max-phone:shadow-[0_4px_12px_#ff7a4538] max-phone:enabled:hover:bg-[#ff925f] ${pick("max-phone:min-h-[52px]", "max-md:mt-1 max-md:min-h-11 max-md:py-2")}`}
+            className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60 max-phone:bg-[#ff7a45] max-phone:text-[#2d2d2d] max-phone:shadow-[0_4px_12px_#ff7a4538] max-phone:enabled:hover:bg-[#ff925f] ${pick("max-phone:min-h-13", "max-md:mt-1 max-md:min-h-11 max-md:py-2")}`}
           >
             {busy
               ? t("Please wait...")
