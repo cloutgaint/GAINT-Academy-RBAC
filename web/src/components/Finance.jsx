@@ -238,13 +238,13 @@ export default function Finance({ user, title }) {
   }
   const visibleRows = rows.filter(i => title !== "Receipts" || i.receipt_id || i.paid_paise > 0);
   return (
-    <section className="panel finance-workspace grid min-w-0 gap-4 university:!rounded-xl university:!min-w-0 university:!h-auto">
+    <section className="panel finance-workspace grid min-w-0 gap-4 university:!rounded-xl university:!min-w-0 university:!h-auto school:!rounded-xl school:!min-w-0 school:!h-auto">
       <style>{`.college-web .finance-workspace{display:grid;gap:14px;min-width:0}.college-web .finance-workspace>p[role=status]:empty{display:none}.college-web .finance-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .finance-workspace form label{display:grid;gap:6px;min-width:0}.college-web .finance-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .finance-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .finance-workspace td{overflow-wrap:anywhere}.college-web .finance-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .finance-workspace form{grid-template-columns:1fr}}`}</style>
       <h1 className="flex items-center gap-3"><Wallet size={24} aria-hidden="true"/>{t(title)}</h1>
       {msg && <p role="status">{t(msg)}</p>}
       {staff && ["Fees", "Fees & Payments"].includes(title) && (
         <form
-          className="record-form !grid !grid-cols-1 sm:!grid-cols-2 xl:!grid-cols-4 !gap-4 !items-end university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!w-auto university:[&>button]:!col-span-full university:[&>button]:!justify-self-end"
+          className="record-form !grid !grid-cols-1 sm:!grid-cols-2 xl:!grid-cols-4 !gap-4 !items-end university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!w-auto university:[&>button]:!col-span-full university:[&>button]:!justify-self-end school:!grid school:!grid-cols-1 school:md:!grid-cols-2 school:!gap-4 school:[&>label]:!min-w-0 school:[&>label:has(textarea)]:!col-span-full school:[&>button]:!w-auto school:[&>button]:!col-span-full school:[&>button]:!justify-self-end"
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
@@ -296,7 +296,7 @@ export default function Finance({ user, title }) {
           <button className="!w-auto justify-self-end sm:col-span-2 xl:col-span-4" disabled={busy}>{t("Create invoice")}</button>
         </form>
       )}
-      {visibleRows.length ? <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
+      {visibleRows.length ? <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3 school:!rounded-lg school:!border school:!border-current/10 school:!max-w-full school:[&_td]:!py-3">
         <table>
           <thead>
             <tr>
