@@ -396,3 +396,24 @@ th{color:#4a5d72}
 .hr-aligned .hr-review>.hr-row-actions{flex:1 1 100%;}
 .hr-aligned .hr-review .hr-row-actions>button{flex:1 1 88px;}
 @media(max-width:640px){.hr-aligned .hr-form>.hr-form-actions>button.hr-submit{width:100%!important;}}
+
+/* School campus operations */
+.school-web :is(.transport-workspace,.live-safety-map-workspace,.school-campus-operations){display:grid;gap:18px;min-width:0}
+.school-web :is(.school-transport-summary,.school-safety-summary){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:center}
+.school-web :is(.school-transport-summary,.school-safety-summary)>div{display:grid;gap:8px;padding:18px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.school-web :is(.school-transport-summary,.school-safety-summary) strong{font-size:28px;font-variant-numeric:tabular-nums}
+.school-web :is(.transport-workspace form,.school-campus-operations .record-form){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:16px!important;align-items:end!important;padding:18px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px}
+.school-web :is(.transport-workspace,.school-campus-operations) form label{display:grid;gap:8px;min-width:0}
+.school-web :is(.transport-workspace,.school-campus-operations) form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+.school-web .school-operation-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.school-web :is(.school-operation-actions,.school-safety-summary)>button,.school-web .school-campus-operations form>button{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;width:auto!important;min-width:min(128px,100%);min-height:44px;padding:10px 18px!important;white-space:normal}
+.school-web .school-campus-operations form>button{grid-column:1/-1;justify-self:end}
+.school-web :is(.transport-workspace,.live-safety-map-workspace,.school-campus-operations) .table-scroll{overflow-x:auto;min-width:0;max-width:100%}
+.school-web :is(.live-safety-map-workspace,.school-campus-operations) :is(th,td){padding:12px;vertical-align:middle}
+.school-web .school-campus-operations td button{width:auto!important;min-height:38px;padding:8px 12px;margin:3px}
+.school-web .school-operation-empty{padding:24px;text-align:center;border:1px dashed currentColor;border-radius:12px}
+.school-web .transport-workspace :is(.bus-tracking,article){padding:16px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px}
+.school-web .transport-workspace .bus-tracking label{display:flex;align-items:center;gap:8px}
+.school-web .transport-workspace .bus-tracking input[type=checkbox]{width:16px;height:16px;flex:none}
+.school-web .live-safety-map-workspace .map-placeholder{min-height:240px;display:grid;place-items:center;border:1px dashed currentColor;border-radius:12px;text-align:center;padding:20px}
+@media(max-width:640px){.school-web .school-operation-actions>button{width:100%!important}.school-web :is(.transport-workspace,.school-campus-operations) form{grid-template-columns:minmax(0,1fr)!important}}
