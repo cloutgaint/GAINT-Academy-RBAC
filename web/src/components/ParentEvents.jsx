@@ -28,11 +28,11 @@ export default function ParentEvents({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Upcoming Events</b>
           <span>{rows?.length || 0}</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -49,7 +49,7 @@ export default function ParentEvents({ ui }) {
             <tbody>
               {rows === null ? (
                 <tr>
-                  <td colSpan="8" className="empty-cell">
+                  <td colSpan="8" className="empty-cell text-center">
                     Loading events...
                   </td>
                 </tr>
@@ -80,7 +80,7 @@ export default function ParentEvents({ ui }) {
                 })
               ) : (
                 <tr>
-                  <td colSpan="8" className="empty-cell">
+                  <td colSpan="8" className="empty-cell text-center">
                     No published parent events are available.
                   </td>
                 </tr>
