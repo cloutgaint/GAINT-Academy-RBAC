@@ -77,8 +77,8 @@ export default function TeacherNotes({ ui }) {
     }
   }
   return (
-    <div>
-      <section className="module-context">
+    <div className="grid min-w-0 gap-4">
+      <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
           <h1>Teacher Notes</h1>
@@ -90,7 +90,7 @@ export default function TeacherNotes({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
-      <div className="setup-grid">
+      <div className="setup-grid min-w-0 gap-4">
         <section className="panel">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>New Student Note</b>
