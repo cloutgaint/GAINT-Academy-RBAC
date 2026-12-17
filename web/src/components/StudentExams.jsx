@@ -17,7 +17,7 @@ export default function StudentExams({ ui }) {
   }, []);
   return (
     <div>
-      <div className="page-title flex flex-wrap items-center justify-between gap-3 university:!mb-4 university:!gap-3">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3 university:!mb-4 university:!gap-3 school:!mb-4 school:!gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
           <h1 className="flex min-w-0 items-center gap-3"><ClipboardList size={24} className="shrink-0" aria-hidden="true"/><span>Exams</span></h1>
@@ -28,11 +28,11 @@ export default function StudentExams({ ui }) {
         </div>
       </div>
       {err && <div className="error">{err}</div>}
-      <div className="work-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4">
+      <div className="work-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4 school:!grid school:!grid-cols-1 school:xl:!grid-cols-2 school:!items-start school:!gap-4">
         {rows.length ? (
           rows.map((x) => (
-            <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto" key={x.id}>
-              <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
+            <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto" key={x.id}>
+              <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2 school:!flex-wrap school:!gap-3 school:!pb-2">
                 <b>{x.title}</b>
                 <span>{x.status}</span>
               </div>
@@ -47,7 +47,7 @@ export default function StudentExams({ ui }) {
             </section>
           ))
         ) : (
-          <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">No published exams.</section>
+          <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">No published exams.</section>
         )}
       </div>
     </div>
