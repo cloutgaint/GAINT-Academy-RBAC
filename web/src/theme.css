@@ -358,3 +358,9 @@ th{color:#4a5d72}
   :is(.school-web,.college-web,.university-web) .content :is(.page-actions,.form-actions)>button{flex:1 1 auto}
 }
 @media(max-width:380px){:is(.school-web,.college-web,.university-web) .content .cards{grid-template-columns:minmax(0,1fr)}}
+
+/* Shared form control sizing across institution editions. */
+:is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>button:not([type="reset"]):not([type="button"]){min-inline-size:min(112px,100%);min-block-size:44px;padding:10px 16px;line-height:1.35;box-sizing:border-box;}
+:is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>label> :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]),select){box-sizing:border-box;min-inline-size:0;max-inline-size:100%;min-block-size:42px;}
+:is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>label{overflow-wrap:anywhere;}
+:is(.school-web,.college-web,.university-web) .content .record-pagination{flex-wrap:wrap;gap:8px;}
