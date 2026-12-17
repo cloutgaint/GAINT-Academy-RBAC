@@ -40,12 +40,12 @@ export default function TeacherEvents({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
-      <section className="panel structure-table">
+      <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
         <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Teacher Events</b>
           <span>{rows?.length || 0}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
           <table>
             <thead>
               <tr>
