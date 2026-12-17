@@ -226,3 +226,35 @@ th{color:#4a5d72}
   :is(.school-web,.college-web,.university-web) .content .directory-search label {flex-basis:100%;max-width:none}
   :is(.school-web,.college-web,.university-web) .content .directory-search button {@apply w-full;}
 }
+
+/* Academic workspaces: shared layout, edition-specific accent. */
+.school-web{--academic-accent:#2563eb}.college-web{--academic-accent:#6c5ce7}.university-web{--academic-accent:#4338ca}
+:is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace,.college-workflow){
+  @apply grid min-w-0 gap-4 rounded-xl p-5;
+  border-inline-start:3px solid var(--academic-accent);
+}
+:is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace,.college-workflow)>h1{
+  @apply m-0 pb-3 text-xl font-semibold;
+  border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);
+}
+:is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace)>label{
+  @apply grid w-full max-w-md gap-2;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.academic-group-hint,.academic-items-hint){
+  display:block; @apply m-0 rounded-xl border border-dashed p-4 text-sm;
+  border-color:color-mix(in srgb,var(--academic-accent) 35%,transparent);
+  background:color-mix(in srgb,var(--academic-accent) 5%,transparent);
+}
+:is(.school-web,.college-web,.university-web) .content .exam-question-editor{grid-column:1/-1; @apply grid min-w-0 gap-3;}
+:is(.school-web,.college-web,.university-web) .content .exam-question-card{
+  @apply grid min-w-0 gap-3 rounded-xl border p-4;
+  border-color:color-mix(in srgb,currentColor 18%,transparent);
+  background:color-mix(in srgb,var(--academic-accent) 3%,transparent);
+}
+:is(.school-web,.college-web,.university-web) .content .exam-question-card legend{@apply px-2 text-sm font-semibold;}
+:is(.school-web,.college-web,.university-web) .content .exam-option-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;}
+:is(.school-web,.college-web,.university-web) .content .exam-option-row .exam-correct-answer{display:flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap;}
+:is(.school-web,.college-web,.university-web) .content .exam-correct-answer input[type=radio]{width:16px!important;height:16px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;flex:none;accent-color:var(--academic-accent);}
+:is(.school-web,.college-web,.university-web) .content :is(.exam-question-card,.exam-question-editor)>button{width:auto!important;justify-self:start;}
+:is(.school-web,.college-web,.university-web) .content .college-workflow .record-form{align-items:end;gap:12px;}
+@media(max-width:600px){:is(.school-web,.college-web,.university-web) .content .exam-option-row{grid-template-columns:minmax(0,1fr);gap:4px}:is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace,.college-workflow){padding:12px;}}
