@@ -204,7 +204,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </thead>
           <tbody>
             {enhanced && loading && <tr><td colSpan={4} role="status">{t("Loading records...")}</td></tr>}
-            {!rows.length && (!enhanced || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><Users size={28} aria-hidden="true"/>{t("No accounts in the current scope.")}</td></tr>}
+            {!rows.length && (!enhanced || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><div className="flex w-full flex-col items-center justify-center gap-2 py-3 text-center"><Users size={28} className="shrink-0 !m-0" aria-hidden="true"/><span className="block text-center">{t("No accounts in the current scope.")}</span></div></td></tr>}
             {(!enhanced || !loading) && rows.map((row) => (
               <tr key={row.id + ":" + (row.membership_id || "home")}>
                 <td>{row.name}</td>
