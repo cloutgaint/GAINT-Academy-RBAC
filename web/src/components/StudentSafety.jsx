@@ -15,7 +15,7 @@ export default function StudentSafety() {
   }, []);
   return (
     <>
-      <div className="page-title">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1>My Safety</h1>
           <p>Your own approved safety/location status.</p>
