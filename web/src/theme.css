@@ -275,3 +275,14 @@ th{color:#4a5d72}
 :is(.school-web,.college-web,.university-web) .content .college-workflow .record-form>button{grid-column:1/-1;justify-self:start;width:auto!important;background:var(--academic-accent,#2563eb);color:white;border-color:transparent;}
 :is(.school-web,.college-web,.university-web) .content .college-workflow .table-scroll>p{@apply m-0 p-5 text-center text-sm;}
 @media(max-width:600px){:is(.school-web,.college-web,.university-web) .content :is(.college-results,.college-communication){padding:12px;}}
+
+/* Community and document workspaces, shared across editions. */
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail){@apply grid min-w-0 gap-4 rounded-xl p-4; border-inline-start:3px solid var(--academic-accent,#2563eb);}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail)>:is(h1,h2){@apply m-0 pb-3 text-xl font-semibold; border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) .record-form{@apply grid min-w-0 gap-3 rounded-xl border p-4; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;border-color:color-mix(in srgb,currentColor 15%,transparent);}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) .record-form> :is(h2,h3){grid-column:1/-1; @apply m-0 text-base font-semibold;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) .record-form>button{width:auto!important;justify-self:start;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:8px;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) input:is([type=checkbox],[type=radio]){width:16px!important;height:16px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;flex:none;}
+:is(.school-web,.college-web,.university-web) .content .college-communityworkspace article.panel{@apply grid min-w-0 gap-3 rounded-xl p-4;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) p[role=status]:empty{display:none;}
