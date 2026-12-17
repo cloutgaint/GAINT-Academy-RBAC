@@ -33,15 +33,11 @@ input {
 }
 
 button {
-  cursor: pointer;
+  @apply cursor-pointer;
 }
 
 .center {
-  min-height: 100vh;
-
-  display: grid;
-
-  place-items: center;
+  @apply min-h-screen grid place-items-center;
 }
 
 /* Brand mark + primary button (shared; login styles now live inline in Login.jsx) */
@@ -54,11 +50,11 @@ button {
 
   background: linear-gradient(135deg, #3e63dd, #37b7d8);
 
-  display: grid;
+  @apply grid;
 
-  place-items: center;
+  @apply place-items-center;
 
-  font-weight: 900;
+  @apply font-black;
 }
 
 .primary {
@@ -66,13 +62,13 @@ button {
 
   color: #ffffff;
 
-  border: 0;
+  @apply border-0;
 
   border-radius: 10px;
 
   padding: 12px 18px;
 
-  font-weight: 800;
+  @apply font-extrabold;
 }
 
 /* =========================================================
@@ -98,7 +94,7 @@ button {
 .shell {
   min-height: 100vh;
 
-  display: grid;
+  @apply grid;
 
   grid-template-columns: 235px 1fr;
 }
@@ -110,21 +106,21 @@ button {
 
   padding: 18px 12px;
 
-  position: sticky;
+  @apply sticky;
 
-  top: 0;
+  @apply top-0;
 
   height: 100vh;
 
-  overflow: auto;
+  @apply overflow-auto;
 }
 
 .side-brand {
-  display: flex;
+  @apply flex;
 
   gap: 10px;
 
-  align-items: center;
+  @apply items-center;
 
   padding: 0 6px 14px;
 }
@@ -133,7 +129,7 @@ button {
 .institution small,
 .topuser small,
 .child-card small {
-  display: block;
+  @apply block;
 }
 
 .mini-mark {
@@ -165,13 +161,13 @@ button {
    ========================================================= */
 
 .menu button {
-  display: block;
+  @apply block;
 
-  width: 100%;
+  @apply w-full;
 
-  text-align: left;
+  @apply text-left;
 
-  border: 0;
+  @apply border-0;
 
   background: transparent;
 
@@ -183,7 +179,7 @@ button {
 
   font-weight: 650;
 
-  cursor: pointer;
+  @apply cursor-pointer;
 
   margin: 2px 0;
 }
@@ -203,7 +199,7 @@ button {
    ========================================================= */
 
 .main {
-  min-width: 0;
+  @apply min-w-0;
 }
 
 .topbar {
@@ -213,17 +209,17 @@ button {
 
   border-bottom: 1px solid #e1e8f0;
 
-  display: flex;
+  @apply flex;
 
-  justify-content: space-between;
+  @apply justify-between;
 
-  align-items: center;
+  @apply items-center;
 
   padding: 0 26px;
 
-  position: sticky;
+  @apply sticky;
 
-  top: 0;
+  @apply top-0;
 
   z-index: 3;
 }
@@ -241,11 +237,7 @@ button {
 }
 
 .topuser {
-  display: flex;
-
-  align-items: center;
-
-  gap: 10px;
+  @apply flex items-center gap-2.5;
 }
 
 .avatar {
@@ -259,21 +251,21 @@ button {
 
   color: #ffffff;
 
-  display: grid;
+  @apply grid;
 
-  place-items: center;
+  @apply place-items-center;
 
-  font-weight: 900;
+  @apply font-black;
 }
 
 .text-btn {
-  border: 0;
+  @apply border-0;
 
   background: transparent;
 
   color: #3e63dd;
 
-  font-weight: 700;
+  @apply font-bold;
 }
 
 .content {
@@ -285,11 +277,11 @@ button {
    ========================================================= */
 
 .page-title {
-  display: flex;
+  @apply flex;
 
-  justify-content: space-between;
+  @apply justify-between;
 
-  align-items: center;
+  @apply items-center;
 
   gap: 15px;
 
@@ -309,11 +301,7 @@ button {
 }
 
 .page-actions {
-  display: flex;
-
-  gap: 8px;
-
-  flex-wrap: wrap;
+  @apply flex gap-2 flex-wrap;
 }
 
 /* =========================================================
@@ -325,13 +313,13 @@ button {
 
   color: #ffffff;
 
-  border: 0;
+  @apply border-0;
 
   border-radius: 10px;
 
   padding: 11px 16px;
 
-  font-weight: 800;
+  @apply font-extrabold;
 }
 
 .primary:hover {
@@ -349,7 +337,7 @@ button {
 
   padding: 11px 16px;
 
-  font-weight: 800;
+  @apply font-extrabold;
 }
 
 .secondary:hover {
@@ -361,7 +349,7 @@ button {
    ========================================================= */
 
 .cards {
-  display: grid;
+  @apply grid;
 
   grid-template-columns: repeat(4, 1fr);
 
@@ -386,7 +374,7 @@ button {
 }
 
 .kpi strong {
-  display: block;
+  @apply block;
 
   font-size: 27px;
 
@@ -404,7 +392,7 @@ button {
    ========================================================= */
 
 .dashboard-grid {
-  display: grid;
+  @apply grid;
 
   grid-template-columns: 2fr 1fr;
 
@@ -418,19 +406,13 @@ button {
 }
 
 .panel-title {
-  display: flex;
-
-  align-items: center;
-
-  justify-content: space-between;
-
-  gap: 10px;
+  @apply flex items-center justify-between gap-2.5;
 }
 
 .bars {
   height: 190px;
 
-  display: flex;
+  @apply flex;
 
   gap: 8px;
 
@@ -450,7 +432,7 @@ button {
 }
 
 .actions {
-  display: grid;
+  @apply grid;
 
   gap: 9px;
 
@@ -458,7 +440,7 @@ button {
 }
 
 .actions button {
-  border: 0;
+  @apply border-0;
 
   background: #f6f9fd;
 
@@ -466,19 +448,19 @@ button {
 
   border-radius: 9px;
 
-  text-align: left;
+  @apply text-left;
 
-  font-weight: 700;
+  @apply font-bold;
 
   color: #223b53;
 
-  display: flex;
+  @apply flex;
 
-  justify-content: space-between;
+  @apply justify-between;
 }
 
 .activity > div {
-  display: flex;
+  @apply flex;
 
   gap: 10px;
 
@@ -498,15 +480,15 @@ button {
 
   color: #ffffff;
 
-  display: grid;
+  @apply grid;
 
-  place-items: center;
+  @apply place-items-center;
 
-  font-weight: 800;
+  @apply font-extrabold;
 }
 
 .activity small {
-  display: block;
+  @apply block;
 
   color: #71869b;
 }
@@ -520,13 +502,13 @@ button {
 
   color: #ffffff;
 
-  border: 0;
+  @apply border-0;
 
   border-radius: 9px;
 
   padding: 9px 13px;
 
-  font-weight: 800;
+  @apply font-extrabold;
 }
 
 /* =========================================================
@@ -534,7 +516,7 @@ button {
    ========================================================= */
 
 .inline-form {
-  display: flex;
+  @apply flex;
 
   gap: 10px;
 
@@ -556,14 +538,14 @@ button {
    ========================================================= */
 
 table {
-  width: 100%;
+  @apply w-full;
 
   border-collapse: collapse;
 }
 
 th,
 td {
-  text-align: left;
+  @apply text-left;
 
   padding: 11px;
 
@@ -607,7 +589,7 @@ th {
    ========================================================= */
 
 .tracking-grid {
-  display: grid;
+  @apply grid;
 
   grid-template-columns:
     minmax(240px, 0.8fr)
@@ -619,11 +601,11 @@ th {
 }
 
 .tracking-grid .panel {
-  min-width: 0;
+  @apply min-w-0;
 }
 
 .child-card {
-  width: 100%;
+  @apply w-full;
 
   border: 1px solid #e0e8f1;
 
@@ -635,15 +617,15 @@ th {
 
   margin-top: 10px;
 
-  display: flex;
+  @apply flex;
 
-  align-items: center;
+  @apply items-center;
 
   gap: 10px;
 
-  text-align: left;
+  @apply text-left;
 
-  cursor: pointer;
+  @apply cursor-pointer;
 
   transition:
     background 0.2s ease,
@@ -670,11 +652,11 @@ th {
 }
 
 .child-card > div:last-child {
-  min-width: 0;
+  @apply min-w-0;
 }
 
 .child-card b {
-  display: block;
+  @apply block;
 
   color: #102a43;
 
@@ -692,7 +674,7 @@ th {
    ========================================================= */
 
 .tracking-status-grid {
-  display: grid;
+  @apply grid;
 
   grid-template-columns: repeat(3, minmax(0, 1fr));
 
@@ -712,7 +694,7 @@ th {
 }
 
 .tracking-status-grid small {
-  display: block;
+  @apply block;
 
   color: #6b7c93;
 
@@ -722,7 +704,7 @@ th {
 }
 
 .tracking-status-grid strong {
-  display: block;
+  @apply block;
 
   color: #102a43;
 
@@ -738,7 +720,7 @@ th {
 .location-online {
   display: inline-flex;
 
-  align-items: center;
+  @apply items-center;
 
   gap: 6px;
 
@@ -752,7 +734,7 @@ th {
 
   font-size: 12px;
 
-  font-weight: 800;
+  @apply font-extrabold;
 }
 
 .location-online::before {
@@ -772,7 +754,7 @@ th {
    ========================================================= */
 
 .google-map-wrapper {
-  width: 100%;
+  @apply w-full;
 
   margin-top: 15px;
 
@@ -786,7 +768,7 @@ th {
 }
 
 .map-placeholder {
-  width: 100%;
+  @apply w-full;
 
   height: 420px;
 
@@ -796,11 +778,11 @@ th {
 
   border-radius: 14px;
 
-  display: flex;
+  @apply flex;
 
   flex-direction: column;
 
-  align-items: center;
+  @apply items-center;
 
   justify-content: center;
 
@@ -808,7 +790,7 @@ th {
 
   color: #496b89;
 
-  font-weight: 800;
+  @apply font-extrabold;
 
   gap: 7px;
 }
@@ -864,7 +846,7 @@ th {
   }
 
   .shell {
-    display: block;
+    @apply block;
   }
 
   .sidebar {
@@ -874,9 +856,9 @@ th {
   }
 
   .menu {
-    display: flex;
+    @apply flex;
 
-    overflow: auto;
+    @apply overflow-auto;
   }
 
   .menu button {
@@ -956,8 +938,8 @@ th {
   padding: 6px 10px;
   border-radius: 7px;
   margin-right: 6px;
-  font-weight: 700;
-  cursor: pointer;
+  @apply font-bold;
+  @apply cursor-pointer;
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -985,12 +967,12 @@ th {
 
 .module-status {
   display: inline-flex;
-  align-items: center;
+  @apply items-center;
   gap: 6px;
   padding: 5px 9px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 800;
+  @apply font-extrabold;
 }
 
 .module-status.active,
@@ -1015,7 +997,7 @@ th {
    ========================================================= */
 
 .table-scroll {
-  width: 100%;
+  @apply w-full;
   overflow-x: auto;
 }
 
@@ -1025,12 +1007,12 @@ th {
 
 @media (max-width: 720px) {
   .page-actions {
-    width: 100%;
+    @apply w-full;
   }
 
   .page-actions .primary,
   .page-actions .secondary {
-    width: 100%;
+    @apply w-full;
   }
 
   .inline-form {
@@ -1038,7 +1020,7 @@ th {
   }
 
   .inline-form .primary {
-    width: 100%;
+    @apply w-full;
   }
 }
 
@@ -1051,7 +1033,7 @@ th {
 }
 
 .record-form .inline-form {
-  display: grid;
+  @apply grid;
   grid-template-columns:
     minmax(180px, 2fr)
     minmax(120px, 1fr)
@@ -1065,7 +1047,7 @@ th {
 .record-form input,
 .record-form select,
 .record-form textarea {
-  width: 100%;
+  @apply w-full;
   border: 1px solid #d6e0ea;
   border-radius: 8px;
   padding: 11px;
@@ -1113,9 +1095,9 @@ th {
    ========================================================= */
 
 .student-hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  @apply flex;
+  @apply justify-between;
+  @apply items-center;
   gap: 20px;
   padding: 24px;
   border-radius: 20px;
@@ -1133,7 +1115,7 @@ th {
 }
 .eyebrow {
   font-size: 12px;
-  font-weight: 800;
+  @apply font-extrabold;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #3e63dd;
@@ -1145,12 +1127,12 @@ th {
   border-radius: 999px;
   background: #eef3ff;
   color: #3154c8;
-  font-weight: 900;
+  @apply font-black;
 }
 
 .student-kpis,
 .finance-kpis {
-  display: grid;
+  @apply grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 16px;
@@ -1165,11 +1147,11 @@ th {
 .student-kpi small,
 .finance-kpis small {
   color: #64748b;
-  display: block;
+  @apply block;
 }
 .student-kpi strong,
 .finance-kpis strong {
-  display: block;
+  @apply block;
   font-size: 24px;
   margin: 5px 0;
 }
@@ -1179,7 +1161,7 @@ th {
 }
 
 .student-grid {
-  display: grid;
+  @apply grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
   gap: 16px;
 }
@@ -1187,23 +1169,23 @@ th {
   margin-top: 12px;
 }
 .timeline-row {
-  display: grid;
+  @apply grid;
   grid-template-columns: 90px 1fr 130px;
-  align-items: center;
+  @apply items-center;
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid #edf2f7;
 }
 .timeline-row > span {
   color: #3e63dd;
-  font-weight: 800;
+  @apply font-extrabold;
 }
 .timeline-row small {
   color: #71869b;
   text-align: right;
 }
 .quick-tile-grid {
-  display: grid;
+  @apply grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-top: 14px;
@@ -1214,9 +1196,9 @@ th {
   color: #223b53;
   border-radius: 12px;
   padding: 14px;
-  font-weight: 800;
-  display: flex;
-  justify-content: space-between;
+  @apply font-extrabold;
+  @apply flex;
+  @apply justify-between;
 }
 
 .institution-school .student-hero {
@@ -1262,7 +1244,7 @@ th {
   padding: 4px 9px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 800;
+  @apply font-extrabold;
 }
 .fee-status.paid {
   background: #e8f7ef;
@@ -1294,7 +1276,7 @@ th {
   }
   .timeline-row small {
     grid-column: 2;
-    text-align: left;
+    @apply text-left;
   }
   .quick-tile-grid {
     grid-template-columns: 1fr;
@@ -1303,7 +1285,7 @@ th {
 
 /* Adaptive student module cards */
 .module-kpis {
-  display: grid;
+  @apply grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 16px;
@@ -1316,7 +1298,7 @@ th {
   min-height: 92px;
 }
 .module-kpis small {
-  display: block;
+  @apply block;
   color: #64748b;
   margin-bottom: 7px;
 }
@@ -1363,9 +1345,9 @@ th {
 }
 
 .role-hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  @apply flex;
+  @apply justify-between;
+  @apply items-center;
   gap: 20px;
   padding: 24px;
   border: 1px solid #dfe8f2;
@@ -1398,8 +1380,8 @@ th {
 }
 
 .module-context {
-  display: flex;
-  justify-content: space-between;
+  @apply flex;
+  @apply justify-between;
   align-items: flex-start;
   gap: 18px;
   padding: 20px 22px;
@@ -1418,9 +1400,9 @@ th {
   max-width: 720px;
 }
 .context-chips {
-  display: flex;
+  @apply flex;
   gap: 7px;
-  flex-wrap: wrap;
+  @apply flex-wrap;
   justify-content: flex-end;
 }
 .context-chips span {
@@ -1429,7 +1411,7 @@ th {
   background: #eef3ff;
   color: #3154c8;
   font-size: 12px;
-  font-weight: 800;
+  @apply font-extrabold;
 }
 .arm-school .module-context {
   background: linear-gradient(135deg, #fff8eb, #f0fbff);
@@ -1453,25 +1435,25 @@ th {
 }
 
 .setup-grid {
-  display: grid;
+  @apply grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
   gap: 16px;
 }
 .setup-form {
-  display: grid;
+  @apply grid;
   gap: 14px;
   margin: 18px 0;
 }
 .setup-form label {
-  display: grid;
+  @apply grid;
   gap: 7px;
   color: #425b72;
   font-size: 13px;
-  font-weight: 800;
+  @apply font-extrabold;
 }
 .setup-form input,
 .setup-form select {
-  width: 100%;
+  @apply w-full;
   padding: 12px;
   border: 1px solid #d6e0ea;
   border-radius: 10px;
@@ -1480,7 +1462,7 @@ th {
   font: inherit;
 }
 .setup-summary {
-  display: grid;
+  @apply grid;
   gap: 10px;
   margin: 16px 0;
 }
@@ -1491,7 +1473,7 @@ th {
   background: #f8fbff;
 }
 .setup-summary small {
-  display: block;
+  @apply block;
   color: #71869b;
   margin-bottom: 5px;
 }
@@ -1505,20 +1487,20 @@ th {
 }
 
 .structure-flow {
-  display: flex;
+  @apply flex;
   flex-direction: column;
-  align-items: center;
+  @apply items-center;
   gap: 7px;
   margin: 18px 0;
 }
 .structure-flow span {
-  width: 100%;
+  @apply w-full;
   padding: 10px 12px;
   border: 1px solid #dfe8f2;
   border-radius: 10px;
   background: #f8fbff;
   text-align: center;
-  font-weight: 800;
+  @apply font-extrabold;
   color: #27445f;
 }
 .structure-flow b {
@@ -1529,12 +1511,12 @@ th {
 }
 
 .work-grid {
-  display: grid;
+  @apply grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 14px;
 }
 .work-grid textarea {
-  width: 100%;
+  @apply w-full;
   min-height: 100px;
   margin: 12px 0;
   padding: 11px;
@@ -1543,14 +1525,14 @@ th {
   resize: vertical;
 }
 .work-meta {
-  display: flex;
+  @apply flex;
   gap: 14px;
-  flex-wrap: wrap;
+  @apply flex-wrap;
   color: #64748b;
   font-size: 13px;
 }
 .grade-box {
-  display: grid;
+  @apply grid;
   gap: 4px;
   margin-top: 12px;
   padding: 12px;
@@ -1565,20 +1547,20 @@ th {
 }
 
 .session-list {
-  display: grid;
+  @apply grid;
   gap: 8px;
   margin-top: 12px;
 }
 .session-row {
-  display: grid;
+  @apply grid;
   gap: 3px;
-  width: 100%;
+  @apply w-full;
   padding: 11px 12px;
   border: 1px solid #dfe8f2;
   border-radius: 10px;
   background: #fff;
-  text-align: left;
-  cursor: pointer;
+  @apply text-left;
+  @apply cursor-pointer;
 }
 .session-row span {
   font-size: 12px;
@@ -1588,9 +1570,9 @@ th {
   outline: 2px solid #8da9ff;
 }
 .attendance-actions {
-  display: flex;
+  @apply flex;
   gap: 5px;
-  flex-wrap: wrap;
+  @apply flex-wrap;
 }
 .attendance-actions button {
   border: 1px solid #d6e0ea;
@@ -1598,17 +1580,17 @@ th {
   border-radius: 8px;
   padding: 6px 8px;
   font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
+  @apply font-extrabold;
+  @apply cursor-pointer;
 }
 
 .marks-input {
   width: 90px;
 }
 .transcript-head {
-  display: flex;
+  @apply flex;
   align-items: flex-start;
-  justify-content: space-between;
+  @apply justify-between;
   gap: 20px;
   margin-bottom: 18px;
 }

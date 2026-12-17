@@ -56,7 +56,7 @@ export default function ParentMessages({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid">
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>New Message</b>
             <span>Linked teachers only</span>
           </div>
@@ -99,11 +99,11 @@ export default function ParentMessages({ ui }) {
           </button>
         </section>
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Message History</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>

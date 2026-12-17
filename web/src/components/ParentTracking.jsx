@@ -191,7 +191,7 @@ export default function ParentTracking({ collegeWeb = false }) {
     <>
       {/* PAGE HEADER */}
 
-      <div className="page-title">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1>
             Child Live Tracking
@@ -237,7 +237,7 @@ export default function ParentTracking({ collegeWeb = false }) {
 
         <section className="panel">
 
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>
               My Children
             </b>
@@ -310,7 +310,7 @@ export default function ParentTracking({ collegeWeb = false }) {
 
         <section className="panel">
 
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>
               Current Safety
               Status

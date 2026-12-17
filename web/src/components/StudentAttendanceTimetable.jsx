@@ -25,7 +25,7 @@ export default function StudentAttendanceTimetable({ title, ui }) {
   const rows = title === "Attendance" ? summary?.sessions || [] : sessions;
   return (
     <div>
-      <div className="page-title">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
           <h1>{title}</h1>
@@ -34,7 +34,7 @@ export default function StudentAttendanceTimetable({ title, ui }) {
       </div>
       {err && <div className="error">{err}</div>}
       {title === "Attendance" && (
-        <div className="module-kpis">
+        <div className="module-kpis min-w-0">
           <article>
             <small>Attendance</small>
             <strong>
@@ -64,11 +64,11 @@ export default function StudentAttendanceTimetable({ title, ui }) {
         </div>
       )}
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>{title}</b>
           <span>{rows.length} sessions</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>

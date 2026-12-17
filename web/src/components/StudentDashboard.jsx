@@ -103,14 +103,14 @@ export default function StudentDashboard({ user, ui }) {
       </div>
       <div className="student-grid">
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Upcoming Academic Activity</b>
             <span>{timeline.length}</span>
           </div>
           <div className="timeline-list">
             {timeline.length ? (
               timeline.map((x) => (
-                <div className="timeline-row" key={x.key}>
+                <div className="timeline-row flex flex-wrap items-center justify-between gap-2" key={x.key}>
                   <span>{x.time}</span>
                   <b>{x.title}</b>
                   <small>{x.meta}</small>
@@ -124,24 +124,24 @@ export default function StudentDashboard({ user, ui }) {
           </div>
         </section>
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Academic Snapshot</b>
             <span>Live</span>
           </div>
           <div className="timeline-list">
-            <div className="timeline-row">
+            <div className="timeline-row flex flex-wrap items-center justify-between gap-2">
               <span>Attendance</span>
               <b>{attendance?.attended || 0} attended</b>
               <small>
                 {attendance?.absent || 0} absent · {attendance?.late || 0} late
               </small>
             </div>
-            <div className="timeline-row">
+            <div className="timeline-row flex flex-wrap items-center justify-between gap-2">
               <span>Work</span>
               <b>{work.length} published</b>
               <small>{pendingWork} actionable homework / assignments</small>
             </div>
-            <div className="timeline-row">
+            <div className="timeline-row flex flex-wrap items-center justify-between gap-2">
               <span>Fees</span>
               <b>{money(balance)}</b>
               <small>Outstanding balance</small>

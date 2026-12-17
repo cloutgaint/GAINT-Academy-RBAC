@@ -60,7 +60,7 @@ export default function ParentAcademics({ title, ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {title === "Attendance" && (
-        <div className="module-kpis">
+        <div className="module-kpis min-w-0">
           <article>
             <small>Attendance</small>
             <strong>
@@ -80,11 +80,11 @@ export default function ParentAcademics({ title, ui }) {
         </div>
       )}
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>{title}</b>
           <span>{rows.length} records</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>

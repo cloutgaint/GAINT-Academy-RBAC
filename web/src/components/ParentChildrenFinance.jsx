@@ -65,7 +65,7 @@ export default function ParentChildrenFinance({ title, ui }) {
         </section>
         {err && <div className="error">{err}</div>}
         <section className="panel structure-table">
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -158,7 +158,7 @@ export default function ParentChildrenFinance({ title, ui }) {
         </article>
       </div>
       <section className="panel structure-table">
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -206,7 +206,7 @@ export default function ParentChildrenFinance({ title, ui }) {
       </section>
       {receipts.length > 0 && (
         <section className="panel structure-table">
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>

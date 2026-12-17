@@ -13,7 +13,7 @@ export default function StudentResults({ ui }) {
   }, []);
   return (
     <div>
-      <div className="page-title">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
           <h1>Results & Academic Record</h1>
@@ -21,7 +21,7 @@ export default function StudentResults({ ui }) {
         </div>
       </div>
       {err && <div className="error">{err}</div>}
-      <div className="module-kpis">
+      <div className="module-kpis min-w-0">
         <article>
           <small>Published Results</small>
           <strong>{data.results.length}</strong>
@@ -32,7 +32,7 @@ export default function StudentResults({ ui }) {
         </article>
       </div>
       <section className="panel structure-table">
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>

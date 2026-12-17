@@ -154,7 +154,7 @@ export default function TeacherResults({ ui }) {
         {msg && <div className="success-message">{msg}</div>}
       </section>
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <div>
             <b>
               {current?.title || labels.assessment} — {labels.register}
@@ -175,7 +175,7 @@ export default function TeacherResults({ ui }) {
             {published ? "Published" : labels.publish}
           </button>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>

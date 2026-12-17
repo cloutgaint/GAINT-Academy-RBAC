@@ -32,7 +32,7 @@ export default function ParentDashboard({ ui }) {
         <div className="hero-badge">{ui.label}</div>
       </section>
       {err && <div className="error">{err}</div>}
-      <div className="module-kpis">
+      <div className="module-kpis min-w-0">
         <article>
           <small>Linked Children</small>
           <strong>{data?.linked_children ?? 0}</strong>
@@ -43,11 +43,11 @@ export default function ParentDashboard({ ui }) {
         </article>
       </div>
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Children Overview</b>
           <span>{children.length}</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>

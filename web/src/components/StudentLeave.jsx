@@ -43,7 +43,7 @@ export default function StudentLeave({ ui }) {
   }
   return (
     <div>
-      <div className="page-title">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
           <h1>Leave Request</h1>
@@ -90,7 +90,7 @@ export default function StudentLeave({ ui }) {
         </form>
       </section>
       <section className="panel structure-table">
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
