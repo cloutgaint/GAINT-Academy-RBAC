@@ -143,7 +143,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
       <p role="status">{t(msg)}</p>
       {admin && title === "Academics" && (
         <form
-          className="record-form"
+          className="record-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
@@ -230,7 +230,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
       )}
       {gid && write && title === "Attendance" && (
         <form
-          className="record-form"
+          className="record-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
           onSubmit={(e) => {
             e.preventDefault();
             if(!canMark)return;
@@ -284,7 +284,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
       )}
       {gid && pending.length > 0 && <section aria-label={t("Pending attendance")}><h3>{t("Attendance awaiting synchronization")}</h3><p>{t("These marks are stored on this device and are not yet confirmed by the server. Conflicts require reviewing the latest server record. Removing a local copy does not undo a mark that may already have reached the server.")}</p><ul>{pending.map(item => <li key={item.id}>{students.find(s => s.id === item.student_id)?.name || `${t("Student")} ${item.student_id}`} · {item.day} · {t(item.status)} — {t(item.sync_status)}{item.sync_status==="Conflict"&&<button disabled={busy} onClick={()=>reviewConflict(item)}>{t("Review server record")}</button>}<button disabled={busy} onClick={async()=>{if(!window.confirm(t("Remove local copy")+"?"))return;try{await discardOfflineEntry(item.id);setReview(null);setPending(await pendingAttendance(gid));}catch(e){setMsg(e.message);}}}>{t("Remove local copy")}</button></li>)}</ul>{review&&<div role="group"><p>{t("Server status")}: {t(review.expected??"Not recorded")} · {t(review.item.status)}</p><button disabled={busy} onClick={submitReview}>{t("Submit reviewed change")}</button><button disabled={busy} onClick={async()=>{try{await discardOfflineEntry(review.item.id);setReview(null);await detail(gid);}catch(e){setMsg(e.message);}}}>{t("Keep server record")}</button></div>}</section>}
       {gid && showAttendance && (
-        <div className="table-scroll min-w-0 overflow-x-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
           <table>
             <caption className="sr-only">{t("Attendance records")}</caption>
             <thead>
@@ -346,7 +346,7 @@ function GroupPlacement({ gid }) {
   };
   return (
     <form
-      className="record-form form-grid"
+      className="record-form form-grid !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
       onSubmit={(e) => {
         e.preventDefault();
         setBusy(true);
@@ -379,7 +379,7 @@ function GroupPlacement({ gid }) {
             ))}
         </select>
       </label>
-      <div className="form-actions">
+      <div className="form-actions !col-span-full !flex !flex-wrap !justify-end !gap-2">
         <button disabled={busy}>{t("Save placement")}</button>
       </div>
       {msg && <p role="status">{t(msg)}</p>}
