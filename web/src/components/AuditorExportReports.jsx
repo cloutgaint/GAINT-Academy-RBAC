@@ -19,11 +19,11 @@ export default function AuditorExportReports({ui}){
     <section className="module-context"><div><span className="eyebrow">{ui.label} • Auditor • Export Only</span><h1>Export Reports</h1><p>Prepare read-only audit, compliance, exception, evidence and access summaries from the current institution scope.</p></div></section>
     {error&&<div className="error">{error}</div>}
     {data&&<>
-      <div className="module-kpis min-w-0"><article><small>Reports</small><strong>{data.summary.reports}</strong></article><article><small>Ready</small><strong>{data.summary.ready}</strong></article><article><small>Audit Events</small><strong>{data.summary.audit_events}</strong></article><article><small>Exceptions</small><strong>{data.summary.exceptions}</strong></article></div>
-      <section className="panel structure-table">
-        <div className="panel-title flex items-center justify-between gap-2.5"><b>Report Centre</b><span>CSV export • tenant scoped</span></div>
+      <div className="module-kpis min-w-0 university:!grid university:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] university:!gap-4"><article><small>Reports</small><strong>{data.summary.reports}</strong></article><article><small>Ready</small><strong>{data.summary.ready}</strong></article><article><small>Audit Events</small><strong>{data.summary.audit_events}</strong></article><article><small>Exceptions</small><strong>{data.summary.exceptions}</strong></article></div>
+      <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+        <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3"><b>Report Centre</b><span>CSV export • tenant scoped</span></div>
         <div className="form-grid"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search report..." /><button type="button" onClick={()=>downloadCsv("gaint-academy-auditor-report-index.csv",rows)} disabled={!rows.length}>Export visible reports</button></div>
-        <div className="table-scroll min-w-0 overflow-x-auto"><table><thead><tr><th>Report</th><th>Category</th><th>Description</th><th>Records</th><th>Status</th><th>Generated</th><th>Action</th></tr></thead><tbody>
+        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3"><table><thead><tr><th>Report</th><th>Category</th><th>Description</th><th>Records</th><th>Status</th><th>Generated</th><th>Action</th></tr></thead><tbody>
           {rows.length?rows.map(x=><tr key={x.key}><td><b>{x.name}</b></td><td>{x.category}</td><td>{x.description}</td><td>{x.records}</td><td><b>{x.status}</b></td><td>{new Date(x.generated_at).toLocaleString()}</td><td><button type="button" onClick={()=>exportOne(x)}>Export CSV</button></td></tr>):<tr><td colSpan="7" className="empty-cell text-center">No reports match this search.</td></tr>}
         </tbody></table></div>
       </section>
