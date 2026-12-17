@@ -364,3 +364,26 @@ th{color:#4a5d72}
 :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>label> :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]),select){box-sizing:border-box;min-inline-size:0;max-inline-size:100%;min-block-size:42px;}
 :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>label{overflow-wrap:anywhere;}
 :is(.school-web,.college-web,.university-web) .content .record-pagination{flex-wrap:wrap;gap:8px;}
+
+/* HR workspaces: shared responsive layout, independent of edition palette. */
+.hr-aligned{min-width:0;display:grid;gap:16px;}
+.hr-aligned .hr-kpis,.hr-aligned .hr-report-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))!important;gap:16px!important;}
+.hr-aligned :is(.hr-kpis>article,.hr-report-grid>div){min-width:0;border:1px solid var(--edition-border,currentColor);border-radius:12px;padding:18px;display:grid;gap:8px;background:var(--edition-surface,transparent);color:var(--edition-text,inherit);}
+.hr-aligned :is(.hr-kpis,.hr-report-grid) strong{font-size:clamp(20px,2vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.hr-aligned .hr-toolbar{display:flex!important;flex-wrap:wrap;align-items:center;gap:12px;padding-block:12px;}
+.hr-aligned .hr-toolbar>input{flex:1 1 240px;max-width:360px;min-width:0;}
+.hr-aligned .hr-toolbar>select{flex:0 1 220px;min-width:0;}
+:is(.school-web,.college-web,.university-web) .content .hr-aligned form.hr-form{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;align-items:end!important;gap:16px!important;padding:16px;border:1px solid var(--edition-border,currentColor);border-radius:12px;}
+.hr-aligned .hr-form>label{display:grid!important;gap:8px;min-width:0;margin:0;}
+.hr-aligned .hr-form> :is(h2,h3,p),.hr-aligned .hr-form>label:has(textarea){grid-column:1/-1;}
+.hr-aligned .hr-form>label>:is(input,select,textarea){width:100%!important;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;}
+.hr-aligned .hr-form textarea{min-height:84px;resize:vertical;}
+:is(.school-web,.college-web,.university-web) .content .hr-aligned .hr-form>button{grid-column:1/-1;justify-self:end!important;width:auto!important;min-width:min(128px,100%)!important;min-height:44px;padding:10px 18px!important;white-space:normal;}
+.hr-aligned .hr-review{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:180px;}
+.hr-aligned .hr-review>input{flex:1 1 100%;width:100%;min-width:0;}
+.hr-aligned .hr-review>button{flex:1 1 auto;min-height:36px;width:auto!important;padding:8px 12px;}
+.hr-aligned .table-scroll{max-width:100%;min-width:0;overflow-x:auto;}
+.hr-aligned .table-scroll :is(th,td){padding:12px;vertical-align:middle;}
+.hr-aligned .table-scroll td button{width:auto!important;min-height:36px;padding:8px 12px;margin:3px;}
+.hr-aligned .hr-empty{display:grid;place-items:center;min-height:100px;border:1px dashed var(--edition-border,currentColor);border-radius:12px;padding:20px;text-align:center;}
+@media(max-width:640px){.hr-aligned .hr-toolbar> :is(input,select){flex:1 1 100%;max-width:none;} .hr-aligned .hr-form>button{justify-self:stretch!important;}}
