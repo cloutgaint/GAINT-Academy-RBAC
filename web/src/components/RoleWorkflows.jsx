@@ -292,98 +292,41 @@ function Reports({ user }) {
       setError(t(error.message || "Unable to export report"));
     }
   }
+  const button = "!inline-flex !w-auto !min-w-0 !items-center !justify-center !gap-2 !rounded-lg !px-4 !py-2.5 !text-sm !font-medium !leading-5 !min-h-10 disabled:opacity-50";
+  const field = "!w-full !min-w-0 !rounded-lg !border !border-current/15 !bg-transparent !px-3 !py-2 !min-h-10";
   return (
-    <section className="panel college-roleworkflows-detail school-campus-reports"><style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>div{min-width:0;max-width:100%}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end;min-width:0}.college-web .college-roleworkflows-detail .record-form>*{min-width:0;max-width:100%}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{width:100%;min-width:0;overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
-      <h1 className="flex items-center gap-3"><ChartNoAxesCombined size={24} aria-hidden="true"/>
-        {t(
-          user.role === "Campus Admin"
-            ? "Campus reports"
-            : "Advanced institutional reports",
-        )}
-      </h1>
-      <form
-        className="record-form min-w-0"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (start && end && start > end) {
-            setError(t("Start date must not follow end date"));
-            return;
-          }
-          setFilter({ ...(start && { start }), ...(end && { end }) });
-        }}
-      >
-        <label>
-          {t("From (UTC)")}
-          <input
-            type="date"
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-          />
-        </label>
-        <label>
-          {t("To (UTC)")}
-          <input
-            type="date"
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-          />
-        </label>
-        <div className="school-report-actions"><button type="submit" disabled={loading || exporting}>{t("Apply filters")}</button>
-        <button
-          type="button"
-          disabled={exporting}
-          onClick={() => {
-            setStart("");
-            setEnd("");
-            setFilter({});
-          }}
-        >
-          {t("Reset filters")}
-        </button></div>
-      </form>
-      <p>
-        {t(
-          "Dates filter workflow creation; user counts reflect current accounts.",
-        )}
-      </p>
-      {loading && <p role="status">{t("Loading report…")}</p>}
-      {error && <p role="alert">{error}</p>}
-      {data && (
-        <div className="school-report-actions flex flex-wrap gap-2">
-          <button disabled={exporting} onClick={download}>
-            {t("Export CSV")}
-          </button>
-          <button disabled={exporting} onClick={() => exportReport("pdf")}>
-            {t("Export PDF")}
-          </button>
-          <button disabled={exporting} onClick={() => exportReport("xlsx")}>
-            {t("Export Excel")}
-          </button>
+    <section className="grid min-w-0 content-start gap-5 !pt-6 !pb-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600"><ChartNoAxesCombined size={24} aria-hidden="true"/></span>
+          <h1 className="!m-0 !p-0 !text-2xl !font-semibold">{t(user.role === "Campus Admin" ? "Campus reports" : "Advanced institutional reports")}</h1>
         </div>
-      )}
-      {data && <div className="school-report-grid">{Object.entries(data).map(([name, values]) => (
-          <div key={name} className="school-report-card">
-            <h3>{t(name.replaceAll("_", " "))}</h3>
-            <div className="table-scroll min-w-0 overflow-x-auto">
-              <table>
-                <thead>
-                  <tr>
-                    <th>{t("Category")}</th>
-                    <th>{t("Count")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(values).map(([k, v]) => (
-                    <tr key={k}>
-                      <td>{t(k)}</td>
-                      <td>{v}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ))}</div>}
+        {data && <div className="flex flex-wrap gap-2">
+          <button className={button} disabled={exporting} onClick={download}>{t("Export CSV")}</button>
+          <button className={button} disabled={exporting} onClick={() => exportReport("pdf")}>{t("Export PDF")}</button>
+          <button className={button} disabled={exporting} onClick={() => exportReport("xlsx")}>{t("Export Excel")}</button>
+        </div>}
+      </header>
+      <div className="grid gap-3 rounded-xl border border-current/10 bg-current/[0.02] p-4">
+        <form className="!flex !flex-wrap !items-end !gap-3 !m-0 !p-0" onSubmit={(e) => {
+          e.preventDefault();
+          if (start && end && start > end) {setError(t("Start date must not follow end date"));return;}
+          setFilter({ ...(start && { start }), ...(end && { end }) });
+        }}>
+          <label className="!grid !gap-1.5 !w-full sm:!w-44 !min-w-0 !text-sm">{t("From (UTC)")}<input className={field} type="date" value={start} onChange={(e)=>setStart(e.target.value)}/></label>
+          <label className="!grid !gap-1.5 !w-full sm:!w-44 !min-w-0 !text-sm">{t("To (UTC)")}<input className={field} type="date" value={end} onChange={(e)=>setEnd(e.target.value)}/></label>
+          <div className="flex flex-wrap gap-2"><button className={button+" !bg-blue-600 !text-white hover:!bg-blue-700"} type="submit" disabled={loading||exporting}>{t("Apply filters")}</button><button className={button} type="button" disabled={exporting} onClick={()=>{setStart("");setEnd("");setFilter({});}}>{t("Reset filters")}</button></div>
+        </form>
+        <p className="!m-0 text-xs opacity-70">{t("Dates filter workflow creation; user counts reflect current accounts.")}</p>
+      </div>
+      {loading && <p role="status" className="rounded-xl border border-current/10 p-5">{t("Loading report…")}</p>}
+      {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-red-600">{error}</p>}
+      {data && <div className="grid min-w-0 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{Object.entries(data).map(([name,values])=>(
+        <article key={name} className="grid min-w-0 gap-4 rounded-xl border border-current/10 bg-current/[0.015] p-4">
+          <header className="flex items-center justify-between gap-2"><h3 className="!m-0 !text-base !font-semibold capitalize">{t(name.replaceAll("_"," "))}</h3><span className="rounded-lg bg-blue-500/10 px-3 py-1 text-lg font-semibold tabular-nums text-blue-600">{Object.values(values).reduce((sum,count)=>sum+Number(count),0)}</span></header>
+          {Object.keys(values).length ? <dl className="!m-0 grid min-w-0 divide-y divide-current/10">{Object.entries(values).map(([k,v])=><div key={k} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3"><dt className="min-w-0 break-words text-sm">{t(k)}</dt><dd className="!m-0 text-right text-sm font-semibold tabular-nums">{v}</dd></div>)}</dl> : <div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-current/15 px-4 py-8 text-center text-sm opacity-70"><Inbox size={24} aria-hidden="true"/>{t("No records available.")}</div>}
+        </article>
+      ))}</div>}
     </section>
   );
 }
