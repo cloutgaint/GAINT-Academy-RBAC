@@ -445,3 +445,30 @@ th{color:#4a5d72}
 .school-web .school-report-card :is(th,td){padding:10px;text-align:left}
 .school-web .school-report-card :is(th,td):last-child{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.school-web .school-campus-operations .exam-option-row{grid-template-columns:minmax(0,1fr)}.school-web .school-report-actions button{flex:1 1 120px}}
+
+/* School community and document workspaces */
+.school-web :is(.school-community-layout,.college-notices,.documents-layout){display:grid;gap:18px;min-width:0}
+.school-web .school-community-layout .community-editor{display:grid!important;gap:16px!important;padding:18px;border:1px solid var(--c-border,currentColor);border-radius:12px}
+.school-web .community-form-heading,.school-web .community-editor>label:has(textarea),.school-web .community-form-actions{grid-column:1/-1}
+.school-web .school-community-layout label{display:grid;gap:8px;min-width:0}
+.school-web .school-community-layout label:has(input:is([type=radio],[type=checkbox])){display:flex;align-items:center;gap:8px}
+.school-web .school-community-layout input:is([type=radio],[type=checkbox]){width:16px!important;height:16px!important;min-height:0!important;flex:none}
+.school-web .school-community-layout :is(input:not([type=radio]):not([type=checkbox]),select,textarea){width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+.school-web .school-community-layout textarea{min-height:100px;resize:vertical}
+.school-web .community-form-actions,.school-web .community-record-heading,.school-web .community-attachment{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.school-web .community-form-actions{justify-content:flex-end}
+.school-web .community-record-heading{justify-content:space-between}
+.school-web .community-record-heading h2{margin:0;overflow-wrap:anywhere}
+.school-web .community-record-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px;margin:0;border-radius:12px;min-width:0}
+.school-web .community-record-card>:not(button){flex-basis:100%;min-width:0}
+.school-web .community-record-status{border-radius:999px;padding:5px 12px;background:color-mix(in srgb,currentColor 8%,transparent);font-size:13px;font-weight:600}
+.school-web .community-record-status[data-status=Published]{background:#dcfce7;color:#166534}
+.school-web .community-record-status[data-status=Draft]{background:#fef3c7;color:#92400e}
+.school-web .community-attachment{padding:12px;border:1px solid var(--c-border,currentColor);border-radius:10px}
+.school-web .community-attachment-name{flex:1 1 180px;overflow-wrap:anywhere}
+.school-web .school-community-layout button,.school-web .documents-layout button,.school-web .college-notices button{width:auto!important;min-height:40px;padding:9px 14px!important;white-space:normal;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.school-web .school-community-layout>p[role=status]:empty{display:none}
+.school-web .school-community-layout input[type=file],.school-web .documents-layout input[type=file]{padding:10px;border:1px dashed var(--c-border,currentColor);border-radius:9px;max-width:100%}
+.school-web .documents-layout .document-upload{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;gap:14px}
+.school-web .documents-layout .document-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:640px){.school-web .community-form-actions button{flex:1 1 130px}.school-web .community-attachment-name{flex-basis:100%}}
