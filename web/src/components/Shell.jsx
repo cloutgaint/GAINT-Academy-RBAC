@@ -1925,11 +1925,10 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           >
             {mobileMenu ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <div className="workspace-heading">
-            <b>GAINT Academy</b>
-            <small>{t(active)}</small>
+          <div className="workspace-heading min-w-0">
+            <div className="flex min-w-0 items-center gap-2"><span className="hidden shrink-0 rounded-lg bg-current/5 p-2 sm:inline-flex">{React.createElement(navigationIcon(active), {size:18,"aria-hidden":true})}</span><div className="min-w-0"><b className="block truncate">GAINT Academy</b><small className="block truncate">{t(active)}</small></div></div>
           </div>
-          <div className="topuser flex items-center gap-2.5">
+          <div className="topuser flex min-w-0 items-center gap-2 sm:gap-2.5">
             {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {schoolWeb && <button type="button" className="school-theme-toggle" aria-pressed={schoolDark} aria-label={t(schoolDark?"Light mode":"Dark mode")} title={t(schoolDark?"Light mode":"Dark mode")} onClick={()=>setSchoolDark(v=>!v)}>{schoolDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}</button>}
@@ -1962,7 +1961,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 Synced {new Date(network.lastSuccessfulSync).toLocaleString()}
               </small>
             )}
-            <label className="language-choice">
+            <label className="language-choice shrink-0">
               <span className="sr-only">{t("language")}</span>
               <select
                 value={language}
@@ -1977,9 +1976,9 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 <option value="hi">हिन्दी</option>
               </select>
             </label>
-            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary><span className="avatar">{initials}</span><span className="school-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : collegeWeb ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
-              <summary><span className="avatar">{initials}</span><span className="college-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary>
-              <div className="college-profile-popover"><div className="college-profile-identity"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
+            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary className="flex min-w-0 items-center gap-2"><span className="avatar shrink-0">{initials}</span><span className="school-profile-label min-w-0"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : (collegeWeb || universityWeb) ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
+              <summary className="flex min-w-0 items-center gap-2"><span className="avatar shrink-0">{initials}</span><span className="college-profile-label min-w-0"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary>
+              <div className="college-profile-popover min-w-0"><div className="college-profile-identity"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
             </details> : <><div className="avatar">{initials}</div>
             <div className="workspace-profile">
               <b>{user.name}</b>
