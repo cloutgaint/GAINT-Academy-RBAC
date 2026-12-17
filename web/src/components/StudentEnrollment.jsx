@@ -322,7 +322,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {admissionView === "DASHBOARD" && (
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Admissions Overview</b>
             <span>
               Use the sections above to manage the admission lifecycle
@@ -485,7 +485,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {(admissionView === "STUDENTS" || admissionView === "EXCEPTIONS") && (
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Enrolled Students</b>
             <span>
               {filtered.length} shown · {students.length} total
@@ -508,7 +508,7 @@ export default function StudentEnrollment({ ui }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -624,7 +624,7 @@ export default function StudentEnrollment({ ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="empty-cell">
+                    <td colSpan="7" className="empty-cell text-center">
                       No students found.
                     </td>
                   </tr>
@@ -636,7 +636,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {profile && (
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Student Profile — {profile.name}</b>
             <button className="table-action" onClick={() => setProfile(null)}>
               Close
@@ -698,7 +698,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {(admissionView === "HISTORY" || historyStudent) && historyStudent && (
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Enrollment History — {historyStudent.name}</b>
             <button
               className="table-action"
@@ -713,7 +713,7 @@ export default function StudentEnrollment({ ui }) {
           {historyLoading ? (
             <p>Loading history...</p>
           ) : history.length ? (
-            <div className="table-scroll">
+            <div className="table-scroll min-w-0 overflow-x-auto">
               <table>
                 <thead>
                   <tr>
@@ -740,7 +740,7 @@ export default function StudentEnrollment({ ui }) {
               </table>
             </div>
           ) : (
-            <div className="empty-cell">
+            <div className="empty-cell text-center">
               No enrollment history recorded yet.
             </div>
           )}
