@@ -34,11 +34,11 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
       {error && <div className="error">{error}</div>}
       {title === "My Classes" ? (
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Assigned Classes</b>
             <span>{data.classes.length} active assignments</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -75,11 +75,11 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
         </section>
       ) : (
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Students</b>
             <span>{data.students.length} unique enrolled students</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
