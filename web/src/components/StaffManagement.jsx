@@ -162,7 +162,7 @@ export default function StaffManagement({ ui }) {
           </section>
           {creating && (
             <section className="panel">
-              <div className="panel-title">
+              <div className="panel-title flex items-center justify-between gap-2.5">
                 <b>Add Staff</b>
                 <button
                   className="table-action"
@@ -236,7 +236,7 @@ export default function StaffManagement({ ui }) {
           )}
           {editing && (
             <section className="panel">
-              <div className="panel-title">
+              <div className="panel-title flex items-center justify-between gap-2.5">
                 <b>Edit Staff</b>
                 <button
                   className="table-action"
@@ -286,7 +286,7 @@ export default function StaffManagement({ ui }) {
             </section>
           )}
           <section className="panel">
-            <div className="panel-title">
+            <div className="panel-title flex items-center justify-between gap-2.5">
               <b>Staff Directory</b>
               <span>{filtered.length} shown</span>
             </div>
@@ -304,7 +304,7 @@ export default function StaffManagement({ ui }) {
                 ))}
               </select>
             </div>
-            <div className="table-scroll">
+            <div className="table-scroll min-w-0 overflow-x-auto">
               <table>
                 <thead>
                   <tr>
@@ -345,7 +345,7 @@ export default function StaffManagement({ ui }) {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="5" className="empty-cell">
+                      <td colSpan="5" className="empty-cell text-center">
                         No staff found.
                       </td>
                     </tr>
