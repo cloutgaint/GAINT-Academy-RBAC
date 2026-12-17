@@ -91,7 +91,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
     }
   }
   return (
-    <section className="panel directory-workspace">
+    <section className="panel directory-workspace !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
 <style>{`
 
 .school-web .directory-workspace{display:grid;gap:16px;padding:20px;min-width:0}
@@ -192,7 +192,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </button>
         </form>
       }
-      <div className="table-scroll min-w-0 overflow-x-auto" aria-busy={enhanced ? loading : undefined}>
+      <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3" aria-busy={enhanced ? loading : undefined}>
         <table>
           <thead>
             <tr>
@@ -249,7 +249,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
         </div>
       }
       {selected && (
-        <form className="record-form" onSubmit={save}>
+        <form className="record-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end" onSubmit={save}>
           <h2>{selected.name}</h2>
           {[
             ["phone", "Phone", "tel"],
