@@ -79,7 +79,7 @@ export default function TeacherNotes({ ui }) {
   }
   return (
     <div className="grid min-w-0 gap-4">
-      <section className="module-context rounded-xl border p-4">
+      <section className="module-context rounded-xl border p-4 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!mb-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
           <h1 className="flex min-w-0 items-center gap-3"><FileText size={24} className="shrink-0" aria-hidden="true"/><span>Teacher Notes</span></h1>
@@ -91,13 +91,13 @@ export default function TeacherNotes({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
-      <div className="setup-grid min-w-0 gap-4">
-        <section className="panel">
-          <div className="panel-title flex items-center justify-between gap-2.5">
+      <div className="setup-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4">
+        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
             <b>New Student Note</b>
             <span>Teacher scoped</span>
           </div>
-          <div className="setup-form min-w-0 gap-3">
+          <div className="setup-form min-w-0 gap-3 university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto university:[&>button]:!px-5 university:[&>button]:!min-h-11">
             <label>
               Student
               <select
@@ -154,19 +154,19 @@ export default function TeacherNotes({ ui }) {
             </label>
           </div>
           <button
-            className="primary !w-auto justify-self-start"
+            className="primary !w-auto justify-self-start university:!w-auto university:!min-h-11 university:!px-5 university:!rounded-lg"
             disabled={!student || !unit || !subject.trim() || !note.trim()}
             onClick={save}
           >
             Save Note
           </button>
         </section>
-        <section className="panel structure-table min-w-0 space-y-3">
-          <div className="panel-title flex items-center justify-between gap-2.5">
+        <section className="panel structure-table min-w-0 space-y-3 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2">
             <b>My Notes</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll min-w-0 overflow-x-auto">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_th]:!px-3 university:[&_td]:!px-3 university:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
