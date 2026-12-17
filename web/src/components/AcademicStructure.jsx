@@ -20,7 +20,7 @@ export default function AcademicStructure({ui}){
  return <div>
   <section className="role-hero"><div><span className="eyebrow">{ui.label} Configuration</span><h1>Academic Structure</h1><p>Build the hierarchy used for academics, enrollment and reporting.</p></div><div className="hero-badge">{rows.length} Units</div></section>
   <div className="setup-grid">
-   <section className="panel"><div className="panel-title"><b>Add Academic Unit</b><span>Institution Admin</span></div>
+   <section className="panel"><div className="panel-title flex items-center justify-between gap-2.5"><b>Add Academic Unit</b><span>Institution Admin</span></div>
     <div className="setup-form">
      <label>Unit Type<select value={type} onChange={e=>{setType(e.target.value);setParent("")}}>{labels.map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label>
      <label>Name<input value={name} onChange={e=>setName(e.target.value)} placeholder={"Enter "+labelFor(type)+" name"}/></label>
@@ -30,13 +30,13 @@ export default function AcademicStructure({ui}){
     {err&&<div className="error">{err}</div>}{msg&&<div className="success-message">{msg}</div>}
     <button className="primary" disabled={!name.trim()||!code.trim()||(!!parentType&&!parent)} onClick={add}>Add Unit</button>
    </section>
-   <section className="panel"><div className="panel-title"><b>Recommended Hierarchy</b><span>{ui.label}</span></div>
+   <section className="panel"><div className="panel-title flex items-center justify-between gap-2.5"><b>Recommended Hierarchy</b><span>{ui.label}</span></div>
     <div className="structure-flow">{labels.map(([,l],i)=><React.Fragment key={l}><span>{l}</span>{i<labels.length-1&&<b>↓</b>}</React.Fragment>)}</div>
    </section>
   </div>
-  <section className="panel structure-table"><div className="panel-title"><b>Configured Structure</b><span>{rows.length} records</span></div>
-   <div className="table-scroll"><table><thead><tr><th>Type</th><th>Name</th><th>Code</th><th>Parent</th><th>Status</th></tr></thead><tbody>
-   {rows.length===0?<tr><td colSpan="5" className="empty-cell">No academic structure configured yet.</td></tr>:rows.map(r=><tr key={r.id}><td>{labelFor(r.unit_type)}</td><td><b>{r.name}</b></td><td>{r.code}</td><td>{rows.find(x=>x.id===r.parent_id)?.name||"—"}</td><td>{r.status}</td></tr>)}
+  <section className="panel structure-table"><div className="panel-title flex items-center justify-between gap-2.5"><b>Configured Structure</b><span>{rows.length} records</span></div>
+   <div className="table-scroll min-w-0 overflow-x-auto"><table><thead><tr><th>Type</th><th>Name</th><th>Code</th><th>Parent</th><th>Status</th></tr></thead><tbody>
+   {rows.length===0?<tr><td colSpan="5" className="empty-cell text-center">No academic structure configured yet.</td></tr>:rows.map(r=><tr key={r.id}><td>{labelFor(r.unit_type)}</td><td><b>{r.name}</b></td><td>{r.code}</td><td>{rows.find(x=>x.id===r.parent_id)?.name||"—"}</td><td>{r.status}</td></tr>)}
    </tbody></table></div>
   </section>
  </div>
