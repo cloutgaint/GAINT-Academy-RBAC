@@ -121,7 +121,7 @@ function ReportCardContent({ gid, termId }) {
                 <p>
                   {c.group} | {c.academic_year} | {c.term}
                 </p>
-                <div className="table-scroll">
+                <div className="table-scroll min-w-0 overflow-x-auto">
                   <table>
                     <thead>
                       <tr>
