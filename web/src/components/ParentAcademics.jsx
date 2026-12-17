@@ -37,8 +37,8 @@ export default function ParentAcademics({ title, ui }) {
         ? data?.results || []
         : data?.homework || [];
   return (
-    <div>
-      <section className="module-context">
+    <div className="grid min-w-0 gap-4">
+      <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Parent / Guardian</span>
           <h1>{title}</h1>
@@ -79,7 +79,7 @@ export default function ParentAcademics({ title, ui }) {
           </article>
         </div>
       )}
-      <section className="panel structure-table">
+      <section className="panel structure-table min-w-0 space-y-3">
         <div className="panel-title flex items-center justify-between gap-2.5">
           <b>{title}</b>
           <span>{rows.length} records</span>
@@ -154,7 +154,7 @@ export default function ParentAcademics({ title, ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="5" className="empty-cell">
+                  <td colSpan="5" className="empty-cell !py-6 !text-center">
                     No records available for this child.
                   </td>
                 </tr>
