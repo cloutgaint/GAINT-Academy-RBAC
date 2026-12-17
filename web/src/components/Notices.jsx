@@ -52,7 +52,7 @@ export default function Notices({ user }) {
       {error && <p role="alert">{error}</p>}
       {user.role === "Institution Admin" && (
         <form
-          className="record-form"
+          className="record-form min-w-0"
           onSubmit={(e) => {
             e.preventDefault();
             run(async () => {
