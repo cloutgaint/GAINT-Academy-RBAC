@@ -65,14 +65,14 @@ export function Memberships({ campuses }) {
   const campusName = (c) =>
     campuses.find((x) => x.campus_code === c)?.name || t("Campus {{number}}", { number: c });
   return (
-    <section className="panel settings-section" aria-labelledby="acl-members">
+    <section className="panel settings-section !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4" aria-labelledby="acl-members">
       <h2 id="acl-members">{t("Members from other institutions")}</h2>
       {messages}
       <p>
         {t("Give an existing account from another institution a role here. They switch institutions from the sidebar.")}
       </p>
       <form
-        className="record-form form-grid"
+        className="record-form form-grid !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -122,14 +122,14 @@ export function Memberships({ campuses }) {
             ))}
           </select>
         </label>
-        <div className="form-actions">
-          <button className="primary" disabled={busy}>
+        <div className="form-actions !col-span-full !flex !flex-wrap !justify-end !gap-2">
+          <button className="primary !w-auto !min-h-11 !px-5" disabled={busy}>
             {t("Add member")}
           </button>
         </div>
       </form>
       {rows.length > 0 && (
-        <div className="table-scroll min-w-0 overflow-x-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
           <table>
             <caption className="sr-only">{t("Institution members")}</caption>
             <thead>
@@ -229,13 +229,13 @@ export function CampusAssignments({ people, campuses, onChanged }) {
   const campusName = (c) =>
     campuses.find((x) => x.campus_code === c)?.name || t("Campus {{number}}", { number: c });
   return (
-    <section className="panel settings-section" aria-labelledby="acl-campus">
+    <section className="panel settings-section !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4" aria-labelledby="acl-campus">
       <h2 id="acl-campus">{t("Campus assignment")}</h2>
       {messages}
       <p>
         {t("The primary campus is where an account works by default; moving it signs the person out. Additional campuses let staff switch campus from the sidebar.")}
       </p>
-      <div className="record-form form-grid">
+      <div className="record-form form-grid !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end">
         <label>
           {t("Account")}
           <select value={uid} onChange={(e) => setUid(e.target.value)}>
@@ -258,9 +258,9 @@ export function CampusAssignments({ people, campuses, onChanged }) {
             ))}
           </select>
         </label>
-        <div className="form-actions">
+        <div className="form-actions !col-span-full !flex !flex-wrap !justify-end !gap-2">
           <button
-            className="primary"
+            className="primary !w-auto !min-h-11 !px-5"
             disabled={busy || !uid || !campus || person?.membership}
             onClick={() => {
               if (
@@ -301,7 +301,7 @@ export function CampusAssignments({ people, campuses, onChanged }) {
         </div>
       </div>
       {rows.length > 0 && (
-        <div className="table-scroll min-w-0 overflow-x-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
           <table>
             <caption className="sr-only">{t("Additional campus assignments")}</caption>
             <thead>
@@ -390,7 +390,7 @@ export function PermissionMatrix({ readOnly = false, people = [] }) {
       ),
   );
   return (
-    <section className="panel settings-section" aria-labelledby="acl-perms">
+    <section className="panel settings-section !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4" aria-labelledby="acl-perms">
       <h2 id="acl-perms">
         {readOnly ? t("Permission policy review") : t("Custom permissions")}
       </h2>
@@ -406,7 +406,7 @@ export function PermissionMatrix({ readOnly = false, people = [] }) {
           ))}
         </select>
       </label>
-      <div className="table-scroll min-w-0 overflow-x-auto">
+      <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
         <table className="perm-table">
           <caption className="sr-only">
             {t("Effective permissions for {{role}}", { role: t(role) })}
@@ -453,7 +453,7 @@ export function PermissionMatrix({ readOnly = false, people = [] }) {
       </div>
       {!readOnly && (
         <form
-          className="record-form form-grid"
+          className="record-form form-grid !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end"
           onSubmit={(e) => {
             e.preventDefault();
             run(
@@ -521,8 +521,8 @@ export function PermissionMatrix({ readOnly = false, people = [] }) {
                 ))}
             </select>
           </label>
-          <div className="form-actions">
-            <button className="primary" disabled={busy}>
+          <div className="form-actions !col-span-full !flex !flex-wrap !justify-end !gap-2">
+            <button className="primary !w-auto !min-h-11 !px-5" disabled={busy}>
               Apply
             </button>
           </div>
