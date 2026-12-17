@@ -120,7 +120,7 @@ export default function StaffManagement({ ui }) {
           <h1 className="flex items-center gap-3"><Users size={24} className="shrink-0" aria-hidden="true"/>{labels.title}</h1>
           <p>{labels.description}</p>
         </div>
-        <button className="primary" onClick={() => setCreating(true)}>
+        <button className="primary !w-auto !min-h-11 !px-5" onClick={() => setCreating(true)}>
           Add Staff
         </button>
       </div>
@@ -162,8 +162,8 @@ export default function StaffManagement({ ui }) {
             </div>
           </section>
           {creating && (
-            <section className="panel">
-              <div className="panel-title flex items-center justify-between gap-2.5">
+            <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+              <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
                 <b>Add Staff</b>
                 <button
                   className="table-action !w-auto !min-w-0"
@@ -172,7 +172,7 @@ export default function StaffManagement({ ui }) {
                   Cancel
                 </button>
               </div>
-              <form className="setup-form" onSubmit={create}>
+              <form className="setup-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 [&>label]:!grid [&>label]:!gap-2" onSubmit={create}>
                 <label>
                   Name
                   <input
@@ -231,13 +231,13 @@ export default function StaffManagement({ ui }) {
                     }
                   />
                 </label>
-                <button className="primary">Create Staff</button>
+                <button className="primary !w-auto !min-h-11 !px-5">Create Staff</button>
               </form>
             </section>
           )}
           {editing && (
-            <section className="panel">
-              <div className="panel-title flex items-center justify-between gap-2.5">
+            <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+              <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
                 <b>Edit Staff</b>
                 <button
                   className="table-action !w-auto !min-w-0"
@@ -246,7 +246,7 @@ export default function StaffManagement({ ui }) {
                   Cancel
                 </button>
               </div>
-              <form className="setup-form" onSubmit={save}>
+              <form className="setup-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 [&>label]:!grid [&>label]:!gap-2" onSubmit={save}>
                 <label>
                   Name
                   <input
@@ -282,16 +282,16 @@ export default function StaffManagement({ ui }) {
                     }
                   />
                 </label>
-                <button className="primary">Save Changes</button>
+                <button className="primary !w-auto !min-h-11 !px-5">Save Changes</button>
               </form>
             </section>
           )}
-          <section className="panel">
-            <div className="panel-title flex items-center justify-between gap-2.5">
+          <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+            <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
               <b>Staff Directory</b>
               <span>{filtered.length} shown</span>
             </div>
-            <div className="toolbar">
+            <div className="toolbar !flex !flex-wrap !items-center !gap-3">
               <input
                 className="search-input"
                 placeholder="Search staff"
@@ -305,7 +305,7 @@ export default function StaffManagement({ ui }) {
                 ))}
               </select>
             </div>
-            <div className="table-scroll min-w-0 overflow-x-auto">
+            <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
               <table>
                 <thead>
                   <tr>
