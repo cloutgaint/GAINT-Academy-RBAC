@@ -387,3 +387,12 @@ th{color:#4a5d72}
 .hr-aligned .table-scroll td button{width:auto!important;min-height:36px;padding:8px 12px;margin:3px;}
 .hr-aligned .hr-empty{display:grid;place-items:center;min-height:100px;border:1px dashed var(--edition-border,currentColor);border-radius:12px;padding:20px;text-align:center;}
 @media(max-width:640px){.hr-aligned .hr-toolbar> :is(input,select){flex:1 1 100%;max-width:none;} .hr-aligned .hr-form>button{justify-self:stretch!important;}}
+
+/* Dedicated HR action rows prevent legacy grid/button sizing conflicts. */
+.hr-aligned .hr-form>.hr-form-actions{grid-column:1/-1!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:12px!important;min-width:0;width:100%;}
+.hr-aligned .hr-form .hr-form-actions>button.hr-submit{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:min(144px,100%)!important;max-width:100%;min-height:44px!important;padding:10px 20px!important;margin:0!important;box-sizing:border-box;line-height:1.4;white-space:normal;text-align:center;}
+.hr-aligned .hr-row-actions{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;}
+.hr-aligned .hr-row-actions>button{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px!important;min-width:88px;width:auto!important;padding:8px 12px!important;margin:0!important;line-height:1.4;box-sizing:border-box;white-space:normal;}
+.hr-aligned .hr-review>.hr-row-actions{flex:1 1 100%;}
+.hr-aligned .hr-review .hr-row-actions>button{flex:1 1 88px;}
+@media(max-width:640px){.hr-aligned .hr-form>.hr-form-actions>button.hr-submit{width:100%!important;}}
