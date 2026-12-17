@@ -1,3 +1,4 @@
+import { LayoutGrid, Inbox } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { examDeadline, examRemaining, examAnswers } from "../exam-time.js";
 import { api } from "../api";
@@ -744,7 +745,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
   return (
     <section className="panel college-workflow">
       <style>{` .college-web .college-workflow{display:grid;gap:16px;padding:clamp(14px,2vw,24px);min-width:0} .college-web .college-workflow h1{font-size:26px;font-weight:700;margin:0} .college-web .college-workflow h2,.college-web .college-workflow h3{margin:0 0 10px;font-size:18px} .college-web .college-workflow>p{margin:0;color:var(--c-muted)} .college-web .college-workflow .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end;padding:16px;background:var(--c-bg);border:1px solid var(--c-border);border-radius:12px} .college-web .college-workflow .record-form>section,.college-web .college-workflow .record-form>fieldset,.college-web .college-workflow .record-form>h2,.college-web .college-workflow .record-form>p{grid-column:1/-1;min-width:0} .college-web .college-workflow label{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0} .college-web .college-workflow label:has(input[type=radio]),.college-web .college-workflow label:has(input[type=checkbox]){flex-direction:row;align-items:center} .college-web .college-workflow input:not([type=radio]):not([type=checkbox]),.college-web .college-workflow select,.college-web .college-workflow textarea{width:100%;min-width:0;min-height:44px;border-radius:9px} .college-web .college-workflow textarea{min-height:88px;resize:vertical} .college-web .college-workflow button{min-height:44px;border-radius:9px;max-width:100%;white-space:normal} .college-web .college-workflow>button{justify-self:start} .college-web .college-workflow fieldset,.college-web .college-workflow>section{min-width:0;padding:14px;border:1px solid var(--c-border);border-radius:12px} .college-web .college-workflow fieldset{margin:8px 0} .college-web .college-workflow fieldset button,.college-web .college-workflow td button,.college-web .college-workflow>section button{margin:4px} .college-web .college-workflow .table-scroll,.college-web .college-workflow>section{overflow:auto} .college-web .college-workflow .table-scroll{border:1px solid var(--c-border);border-radius:12px} .college-web .college-workflow th,.college-web .college-workflow td{padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere} .college-web .college-workflow .table-scroll>p{padding:16px;margin:0;color:var(--c-muted)} .college-web .college-workflow [role=status],.college-web .college-workflow [role=timer]{padding:12px;background:var(--c-soft);color:var(--c-text);border-radius:9px} .college-web .workflow-status{display:inline-block;padding:4px 10px;border-radius:16px;background:var(--c-soft);color:var(--c-text);font-weight:600} .college-web .workflow-status:is([data-status=Approved],[data-status=Published],[data-status=Completed],[data-status=Resolved]){background:#dcfce7;color:#166534} .college-web .workflow-status:is([data-status=Pending],[data-status=Proposed]){background:#fef3c7;color:#92400e} @media(max-width:600px){.college-web .college-workflow h1{font-size:22px}.college-web .college-workflow .record-form{grid-template-columns:minmax(0,1fr);padding:12px}} `}</style>
-      <h1>{t(title)}</h1>
+      <header className="flex items-center gap-3 rounded-xl border border-current/10 bg-current/[0.025] p-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600"><LayoutGrid size={22} aria-hidden="true"/></span><h1 className="!m-0 !p-0 text-xl font-semibold">{t(title)}</h1></header>
       <p>
         {t("Dedicated, tenant-scoped {{label}} workflow.", {
           label: t(cfg.label),
@@ -1539,7 +1540,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
           </div>
         )}
         {!rows.length && (
-          <p>{t("No {{label}} records yet.", { label: t(cfg.label) })}</p>
+          <div className="flex flex-col items-center gap-2 px-4 py-8 text-center"><Inbox size={28} aria-hidden="true"/><p>{t("No {{label}} records yet.", { label: t(cfg.label) })}</p></div>
         )}
       </div>
     </section>
