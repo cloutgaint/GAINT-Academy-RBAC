@@ -93,7 +93,7 @@ function IdentityContent({ user }) {
       {error && <p role="alert">{error}</p>}
       {admin && (
         <form
-          className="record-form"
+          className="record-form min-w-0"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -414,7 +414,7 @@ function IdentityContent({ user }) {
         </button>
       }
       <form
-        className="record-form"
+        className="record-form min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           const filters = Object.fromEntries(
