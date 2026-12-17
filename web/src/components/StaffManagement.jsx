@@ -1,3 +1,4 @@
+import { Users, Inbox } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import StaffAcademicManagement from "./StaffAcademicManagement";
@@ -112,11 +113,11 @@ export default function StaffManagement({ ui }) {
     }
   }
   return (
-    <div className="workspace-page">
+    <div className="workspace-page grid min-w-0 gap-4">
       <div className="page-heading">
         <div>
           <span className="eyebrow">Institution Administration</span>
-          <h1>{labels.title}</h1>
+          <h1 className="flex items-center gap-3"><Users size={24} className="shrink-0" aria-hidden="true"/>{labels.title}</h1>
           <p>{labels.description}</p>
         </div>
         <button className="primary" onClick={() => setCreating(true)}>
@@ -165,7 +166,7 @@ export default function StaffManagement({ ui }) {
               <div className="panel-title flex items-center justify-between gap-2.5">
                 <b>Add Staff</b>
                 <button
-                  className="table-action"
+                  className="table-action !w-auto !min-w-0"
                   onClick={() => setCreating(false)}
                 >
                   Cancel
@@ -239,7 +240,7 @@ export default function StaffManagement({ ui }) {
               <div className="panel-title flex items-center justify-between gap-2.5">
                 <b>Edit Staff</b>
                 <button
-                  className="table-action"
+                  className="table-action !w-auto !min-w-0"
                   onClick={() => setEditing(null)}
                 >
                   Cancel
@@ -329,13 +330,13 @@ export default function StaffManagement({ ui }) {
                         <td>{x.is_active ? "Active" : "Inactive"}</td>
                         <td>
                           <button
-                            className="table-action"
+                            className="table-action !w-auto !min-w-0"
                             onClick={() => setEditing({ ...x })}
                           >
                             Edit
                           </button>{" "}
                           <button
-                            className="table-action"
+                            className="table-action !w-auto !min-w-0"
                             onClick={() => toggle(x)}
                           >
                             {x.is_active ? "Deactivate" : "Activate"}
@@ -345,9 +346,9 @@ export default function StaffManagement({ ui }) {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="5" className="empty-cell text-center">
+                      <td colSpan="5" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>
                         No staff found.
-                      </td>
+                      </span></div></td>
                     </tr>
                   )}
                 </tbody>

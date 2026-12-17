@@ -1,3 +1,4 @@
+import { ShieldCheck } from "lucide-react";
 import { t } from "../i18n.js";
 import React, { useEffect, useState, useRef } from "react";
 import { api } from "../api";
@@ -17,7 +18,7 @@ export default function StudentSafety() {
     <>
       <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1>My Safety</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><ShieldCheck size={24} className="shrink-0" aria-hidden="true"/><span>My Safety</span></h1>
           <p>Your own approved safety/location status.</p>
         </div>
       </div>

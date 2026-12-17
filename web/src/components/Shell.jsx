@@ -13,6 +13,7 @@ import {
   Moon,
   ChevronDown,
   Sun,
+  BookOpen, Users, CalendarDays, ClipboardList, GraduationCap, Bell, FileText, MessageCircle, Link2, Video, Images, Newspaper, Mail, Gift, Bus, Wallet, ShieldCheck, Library, Building2, Settings, UserRound, Clock, HeartPulse,
 } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
@@ -72,6 +73,12 @@ const COMMUNITY_PAGES = [
 ];
 const ParentTracking = lazy(() => import("./ParentTracking"));
 
+function navigationIcon(item) {
+  const exact = {"Dashboard":Home,"K-Links":Link2,"Webinars":Video,"Campus Tube":Video,"Photo Gallery":Images,"Feedback Surveys":ClipboardList,"Extra Curricular":CalendarDays,"Discussion Forum":MessageCircle,"Question Banks":BookOpen,"Campus News":Newspaper,"E-Circulars":FileText,"Mailing Groups":Mail,"Birthday Greetings":Gift};
+  if (exact[item]) return exact[item];
+  const rules = [[/attendance|timetable|schedule|leave/i,Clock],[/exam|result|grade/i,GraduationCap],[/library/i,Library],[/transport|bus/i,Bus],[/finance|fee|payment|account/i,Wallet],[/safety|audit|compliance|permission/i,ShieldCheck],[/health/i,HeartPulse],[/notification|notice/i,Bell],[/communication|message/i,MessageCircle],[/student|parent|staff|teacher|user/i,Users],[/class|academic|homework|assignment|learning/i,BookOpen],[/event|meeting/i,CalendarDays],[/document|report|note/i,FileText],[/hostel|campus|institution/i,Building2],[/setting/i,Settings]];
+  return rules.find(([pattern]) => pattern.test(item))?.[1] || LayoutGrid;
+}
 const BRAND_VARS = {
   primary_color: "--brand-primary",
   on_primary: "--brand-on-primary",
@@ -1940,7 +1947,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           {(schoolWeb||collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
 
-        <nav className="menu" aria-label={t("Role navigation")}>
+        <nav className="menu min-w-0 [scrollbar-width:thin]" aria-label={t("Role navigation")}>
           {collegeWeb && !query.trim() && <p className="college-menu-label">{t("modules")}</p>}
           {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{(collegeFilteredMenu ?? menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())))).length} {t("matching modules")}</p>}
           {(schoolWeb||collegeWeb||universityWeb) && query.trim() && (collegeWeb ? collegeFilteredMenu.length === 0 : !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase())))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
@@ -1954,7 +1961,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               <button
                 key={item}
                 type="button"
-                className={active === item ? "active" : ""}
+                className={`${active === item ? "active " : ""}!flex !items-center !justify-start !gap-2.5 !text-left min-w-0`}
                 aria-current={active === item ? "page" : undefined}
                 onClick={() => {
                   setActive(item);
@@ -1962,8 +1969,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                   setMobileMenu(false);
                 }}
               >
-                {collegeWeb && item === "Dashboard" && <Home size={17} aria-hidden="true"/>}
-                {t(item)}
+                {React.createElement(navigationIcon(item), { size: 17, className: "shrink-0", "aria-hidden": true })}
+                <span className="min-w-0 break-words">{t(item)}</span>
               </button>
             ))}
         </nav>
@@ -1983,11 +1990,10 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           >
             {mobileMenu ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <div className="workspace-heading">
-            <b>GAINT Academy</b>
-            <small>{t(active)}</small>
+          <div className="workspace-heading min-w-0">
+            <div className="flex min-w-0 items-center gap-2"><span className="hidden shrink-0 rounded-lg bg-current/5 p-2 sm:inline-flex">{React.createElement(navigationIcon(active), {size:18,"aria-hidden":true})}</span><div className="min-w-0"><b className="block truncate">GAINT Academy</b><small className="block truncate">{t(active)}</small></div></div>
           </div>
-          <div className="topuser flex items-center gap-2.5">
+          <div className="topuser flex min-w-0 items-center gap-2 sm:gap-2.5">
             {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {schoolWeb && <button type="button" className="school-theme-toggle" aria-pressed={schoolDark} aria-label={t(schoolDark?"Light mode":"Dark mode")} title={t(schoolDark?"Light mode":"Dark mode")} onClick={()=>setSchoolDark(v=>!v)}>{schoolDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}</button>}
@@ -2020,7 +2026,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 Synced {new Date(network.lastSuccessfulSync).toLocaleString()}
               </small>
             )}
-            <label className="language-choice">
+            <label className="language-choice shrink-0">
               <span className="sr-only">{t("language")}</span>
               <select
                 value={language}
@@ -2035,9 +2041,9 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 <option value="hi">हिन्दी</option>
               </select>
             </label>
-            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary><span className="avatar">{initials}</span><span className="school-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : collegeWeb ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
-              <summary><span className="avatar">{initials}</span><span className="college-profile-label"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary>
-              <div className="college-profile-popover"><div className="college-profile-identity"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
+            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary className="flex min-w-0 items-center gap-2"><span className="avatar shrink-0">{initials}</span><span className="school-profile-label min-w-0"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : (collegeWeb || universityWeb) ? <details className="college-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
+              <summary className="flex min-w-0 items-center gap-2"><span className="avatar shrink-0">{initials}</span><span className="college-profile-label min-w-0"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary>
+              <div className="college-profile-popover min-w-0"><div className="college-profile-identity"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
             </details> : <><div className="avatar">{initials}</div>
             <div className="workspace-profile">
               <b>{user.name}</b>

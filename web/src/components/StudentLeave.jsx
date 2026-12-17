@@ -1,3 +1,4 @@
+import { CalendarOff, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 export default function StudentLeave({ ui }) {
@@ -46,7 +47,7 @@ export default function StudentLeave({ ui }) {
       <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
-          <h1>Leave Request</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><CalendarOff size={24} className="shrink-0" aria-hidden="true"/><span>Leave Request</span></h1>
           <p>Request leave and track approval status.</p>
         </div>
       </div>
@@ -84,12 +85,12 @@ export default function StudentLeave({ ui }) {
             value={form.reason}
             onChange={(e) => setForm({ ...form, reason: e.target.value })}
           />
-          <div className="actions">
-            <button className="primary">Submit Leave Request</button>
+          <div className="actions flex flex-wrap items-center gap-2">
+            <button className="primary !w-auto">Submit Leave Request</button>
           </div>
         </form>
       </section>
-      <section className="panel structure-table">
+      <section className="panel structure-table min-w-0 space-y-3">
         <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
@@ -116,9 +117,7 @@ export default function StudentLeave({ ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="empty-cell">
-                    No leave requests.
-                  </td>
+                  <td colSpan="6" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No leave requests.</span></div></td>
                 </tr>
               )}
             </tbody>

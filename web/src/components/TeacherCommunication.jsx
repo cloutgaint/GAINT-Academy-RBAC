@@ -1,3 +1,4 @@
+import { MessageCircle, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 export default function TeacherCommunication({ ui }) {
@@ -47,7 +48,7 @@ export default function TeacherCommunication({ ui }) {
       <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
-          <h1>Communication</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><MessageCircle size={24} className="shrink-0" aria-hidden="true"/><span>Communication</span></h1>
           <p>
             Send academic communication only to students in your assigned
             classes or their linked guardians.
@@ -62,7 +63,7 @@ export default function TeacherCommunication({ ui }) {
             <b>New Message</b>
             <span>Teacher scoped</span>
           </div>
-          <div className="setup-form">
+          <div className="setup-form min-w-0 gap-3">
             <label>
               Recipient
               <select
@@ -97,14 +98,14 @@ export default function TeacherCommunication({ ui }) {
             </label>
           </div>
           <button
-            className="primary"
+            className="primary !w-auto justify-self-start"
             disabled={!selected || !subject.trim() || !body.trim()}
             onClick={send}
           >
             Send Message
           </button>
         </section>
-        <section className="panel structure-table">
+        <section className="panel structure-table min-w-0 space-y-3">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Sent Messages</b>
             <span>{rows.length}</span>
@@ -136,9 +137,7 @@ export default function TeacherCommunication({ ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" className="empty-cell">
-                      No messages sent yet.
-                    </td>
+                    <td colSpan="5" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No messages sent yet.</span></div></td>
                   </tr>
                 )}
               </tbody>

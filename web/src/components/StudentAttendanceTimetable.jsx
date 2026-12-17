@@ -1,3 +1,4 @@
+import { CalendarDays, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 export default function StudentAttendanceTimetable({ title, ui }) {
@@ -28,7 +29,7 @@ export default function StudentAttendanceTimetable({ title, ui }) {
       <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
-          <h1>{title}</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><CalendarDays size={24} className="shrink-0" aria-hidden="true"/><span>{title}</span></h1>
           <p>Live academic records from your enrolled classes.</p>
         </div>
       </div>
@@ -63,7 +64,7 @@ export default function StudentAttendanceTimetable({ title, ui }) {
           </article>
         </div>
       )}
-      <section className="panel structure-table">
+      <section className="panel structure-table min-w-0 space-y-3">
         <div className="panel-title flex items-center justify-between gap-2.5">
           <b>{title}</b>
           <span>{rows.length} sessions</span>
@@ -105,9 +106,7 @@ export default function StudentAttendanceTimetable({ title, ui }) {
                   <td
                     colSpan={title === "Attendance" ? 6 : 5}
                     className="empty-cell"
-                  >
-                    No class sessions available.
-                  </td>
+                  ><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No class sessions available.</span></div></td>
                 </tr>
               )}
             </tbody>

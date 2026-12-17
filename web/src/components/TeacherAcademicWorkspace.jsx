@@ -1,3 +1,4 @@
+import { BookOpen, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 
@@ -21,7 +22,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
       <section className="module-context">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
-          <h1>{title}</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><BookOpen size={24} className="shrink-0" aria-hidden="true"/><span>{title}</span></h1>
           <p>
             Live faculty assignments and enrolled students from the academic
             structure.
@@ -33,7 +34,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
       </section>
       {error && <div className="error">{error}</div>}
       {title === "My Classes" ? (
-        <section className="panel structure-table">
+        <section className="panel structure-table min-w-0 space-y-3">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Assigned Classes</b>
             <span>{data.classes.length} active assignments</span>
@@ -64,9 +65,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" className="empty-cell">
-                      No course or section assignments yet.
-                    </td>
+                    <td colSpan="5" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No course or section assignments yet.</span></div></td>
                   </tr>
                 )}
               </tbody>
@@ -74,7 +73,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
           </div>
         </section>
       ) : (
-        <section className="panel structure-table">
+        <section className="panel structure-table min-w-0 space-y-3">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Students</b>
             <span>{data.students.length} unique enrolled students</span>
@@ -105,9 +104,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="3" className="empty-cell">
-                      No enrolled students found in your assigned classes.
-                    </td>
+                    <td colSpan="3" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No enrolled students found in your assigned classes.</span></div></td>
                   </tr>
                 )}
               </tbody>

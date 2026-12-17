@@ -1,3 +1,4 @@
+import { GraduationCap, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 export default function StudentResults({ ui }) {
@@ -16,7 +17,7 @@ export default function StudentResults({ ui }) {
       <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
-          <h1>Results & Academic Record</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><GraduationCap size={24} className="shrink-0" aria-hidden="true"/><span>Results & Academic Record</span></h1>
           <p>Only officially published examination results appear here.</p>
         </div>
       </div>
@@ -31,7 +32,7 @@ export default function StudentResults({ ui }) {
           <strong>{data.gpa ?? "—"}</strong>
         </article>
       </div>
-      <section className="panel structure-table">
+      <section className="panel structure-table min-w-0 space-y-3">
         <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
@@ -64,9 +65,7 @@ export default function StudentResults({ ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" className="empty-cell">
-                    No published results yet.
-                  </td>
+                  <td colSpan="7" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No published results yet.</span></div></td>
                 </tr>
               )}
             </tbody>
