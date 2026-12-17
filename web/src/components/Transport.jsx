@@ -1,3 +1,4 @@
+import { Bus, RefreshCw } from "lucide-react";
 import { t } from "../i18n.js";
 import React, { useEffect, useState, useRef } from "react";
 import { api } from "../api";
@@ -220,7 +221,7 @@ function TransportContent({ user }) {
   }
   return (
     <section className="panel transport-workspace min-w-0"><style>{`.college-web .transport-workspace{display:grid;gap:14px;min-width:0}.college-web .transport-workspace>p[role=status]:empty{display:none}.college-web .transport-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .transport-workspace form label{display:grid;gap:6px;min-width:0}.college-web .transport-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .transport-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .transport-workspace td{overflow-wrap:anywhere}.college-web .transport-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .transport-workspace form{grid-template-columns:1fr}}`}</style>
-      <h2>{t("Transport and safety")}</h2>
+      <h1 className="flex items-center gap-3"><Bus size={24} aria-hidden="true"/>{t("Transport and safety")}</h1>
       {error && <p role="alert">{String(error)}</p>}
       {admin && (
         <>
@@ -311,7 +312,7 @@ function TransportContent({ user }) {
         </>
       )}
       <h3>{t("Vehicles")}</h3>
-      <label>
+      {!vehicles.length&&!busy&&!error&&!admin?<div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center"><Bus size={32} className="opacity-60" aria-hidden="true"/><p className="m-0">{t("No records available.")}</p></div>:<div className="flex flex-wrap items-end gap-3"><label className="grid w-full max-w-md gap-2">
         {t("Vehicle")}
         <select
           disabled={busState.active || busy}
@@ -332,9 +333,9 @@ function TransportContent({ user }) {
           ))}
         </select>
       </label>
-      <button disabled={busy || !selected} onClick={() => run(() => refresh())}>
+      <button className="!w-auto inline-flex items-center gap-2" disabled={busy || !selected} onClick={() => run(() => refresh())}><RefreshCw size={16} aria-hidden="true"/>
         {t("Refresh location")}
-      </button>
+      </button></div>}
       {admin && (
         <div className="bus-tracking min-w-0">
           <h3>{t("Continuous school bus tracking")}</h3>
