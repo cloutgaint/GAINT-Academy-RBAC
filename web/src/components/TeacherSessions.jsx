@@ -118,7 +118,7 @@ export default function TeacherSessions({ ui, mode }) {
       <div className="setup-grid">
         {mode === "Timetable" && (
           <section className="panel">
-            <div className="panel-title">
+            <div className="panel-title flex items-center justify-between gap-2.5">
               <b>Schedule Class</b>
               <span>Timetable</span>
             </div>
@@ -171,7 +171,7 @@ export default function TeacherSessions({ ui, mode }) {
           </section>
         )}
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Sessions</b>
             <span>{sessions.length}</span>
           </div>
@@ -205,11 +205,11 @@ export default function TeacherSessions({ ui, mode }) {
       </div>
       {selected && (
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Attendance Register</b>
             <span>{students.length} students</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
