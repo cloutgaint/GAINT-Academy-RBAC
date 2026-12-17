@@ -1053,10 +1053,10 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
             />
           </label>
           {cfg.exam && (
-            <section>
+            <section className="exam-question-editor">
               <h3>{t("Exam questions")}</h3>
               {questions.map((q, i) => (
-                <fieldset key={i} disabled={busy}>
+                <fieldset className="exam-question-card" key={i} disabled={busy}>
                   <legend>{t("Question {{number}}", { number: i + 1 })}</legend>
                   <label>
                     {t("Question")}
@@ -1072,7 +1072,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
                     />
                   </label>
                   {q.choices.map((c, j) => (
-                    <div key={j}>
+                    <div className="exam-option-row" key={j}>
                       <label>
                         {t("Option {{number}}", { number: j + 1 })}
                         <input
@@ -1088,7 +1088,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
                           }
                         />
                       </label>
-                      <label>
+                      <label className="exam-correct-answer">
                         <input
                           type="radio"
                           name={`correct-${i}`}
