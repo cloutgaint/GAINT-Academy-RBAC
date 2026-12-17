@@ -13,6 +13,7 @@ import {
   Moon,
   ChevronDown,
   Sun,
+  BookOpen, Users, CalendarDays, ClipboardList, GraduationCap, Bell, FileText, MessageCircle, Link2, Video, Images, Newspaper, Mail, Gift, Bus, Wallet, ShieldCheck, Library, Building2, Settings, UserRound, Clock, HeartPulse,
 } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
@@ -72,6 +73,12 @@ const COMMUNITY_PAGES = [
 ];
 const ParentTracking = lazy(() => import("./ParentTracking"));
 
+function navigationIcon(item) {
+  const exact = {"Dashboard":Home,"K-Links":Link2,"Webinars":Video,"Campus Tube":Video,"Photo Gallery":Images,"Feedback Surveys":ClipboardList,"Extra Curricular":CalendarDays,"Discussion Forum":MessageCircle,"Question Banks":BookOpen,"Campus News":Newspaper,"E-Circulars":FileText,"Mailing Groups":Mail,"Birthday Greetings":Gift};
+  if (exact[item]) return exact[item];
+  const rules = [[/attendance|timetable|schedule|leave/i,Clock],[/exam|result|grade/i,GraduationCap],[/library/i,Library],[/transport|bus/i,Bus],[/finance|fee|payment|account/i,Wallet],[/safety|audit|compliance|permission/i,ShieldCheck],[/health/i,HeartPulse],[/notification|notice/i,Bell],[/communication|message/i,MessageCircle],[/student|parent|staff|teacher|user/i,Users],[/class|academic|homework|assignment|learning/i,BookOpen],[/event|meeting/i,CalendarDays],[/document|report|note/i,FileText],[/hostel|campus|institution/i,Building2],[/setting/i,Settings]];
+  return rules.find(([pattern]) => pattern.test(item))?.[1] || LayoutGrid;
+}
 const BRAND_VARS = {
   primary_color: "--brand-primary",
   on_primary: "--brand-on-primary",
@@ -1875,7 +1882,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           {(schoolWeb||collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
 
-        <nav className="menu" aria-label={t("Role navigation")}>
+        <nav className="menu min-w-0 [scrollbar-width:thin]" aria-label={t("Role navigation")}>
           {collegeWeb && !query.trim() && <p className="college-menu-label">{t("modules")}</p>}
           {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{(collegeFilteredMenu ?? menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())))).length} {t("matching modules")}</p>}
           {(schoolWeb||collegeWeb||universityWeb) && query.trim() && (collegeWeb ? collegeFilteredMenu.length === 0 : !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase())))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
@@ -1889,7 +1896,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               <button
                 key={item}
                 type="button"
-                className={active === item ? "active" : ""}
+                className={`${active === item ? "active " : ""}!flex !items-center !justify-start !gap-2.5 !text-left min-w-0`}
                 aria-current={active === item ? "page" : undefined}
                 onClick={() => {
                   setActive(item);
@@ -1897,8 +1904,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                   setMobileMenu(false);
                 }}
               >
-                {collegeWeb && item === "Dashboard" && <Home size={17} aria-hidden="true"/>}
-                {t(item)}
+                {React.createElement(navigationIcon(item), { size: 17, className: "shrink-0", "aria-hidden": true })}
+                <span className="min-w-0 break-words">{t(item)}</span>
               </button>
             ))}
         </nav>
