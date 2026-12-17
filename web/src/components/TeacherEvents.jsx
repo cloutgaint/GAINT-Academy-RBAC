@@ -27,8 +27,8 @@ export default function TeacherEvents({ ui }) {
     }
   }
   return (
-    <div>
-      <section className="module-context">
+    <div className="grid min-w-0 gap-4">
+      <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
           <h1>Events</h1>
