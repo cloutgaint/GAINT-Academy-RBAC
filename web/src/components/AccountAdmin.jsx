@@ -63,7 +63,7 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
       <h1>{t("Users & roles")}</h1>
       <p role="status">{msg}</p>
       <form
-        className="record-form"
+        className="record-form min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -112,7 +112,7 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
       </form>
       <h3>{t("Link guardian and student")}</h3>
       <form
-        className="record-form"
+        className="record-form min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           run(() =>
@@ -146,7 +146,7 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
       <h3>{t("Reset account password")}</h3>
       <p>{t("Deactivated accounts require a new password before reuse.")}</p>
       <form
-        className="record-form"
+        className="record-form min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -203,7 +203,7 @@ export default function AccountAdmin({ user, collegeWeb = false }) {
           </button>
         </p>
       ))}
-      <div className="table-scroll">
+      <div className="table-scroll min-w-0 overflow-x-auto">
         <table>
           <thead>
             <tr>
