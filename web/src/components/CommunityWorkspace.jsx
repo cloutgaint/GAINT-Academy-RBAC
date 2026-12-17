@@ -283,7 +283,7 @@ function CommunityContent({ user, title }) {
         {t("Refresh")}
       </button>
       {canCreate && (
-        <form className="record-form" onSubmit={save}>
+        <form className="record-form min-w-0" onSubmit={save}>
           <h2>{editing ? "Edit draft" : "Create draft"}</h2>
           {field("title", "Title")}
           <label>
@@ -823,7 +823,7 @@ function CommunityContent({ user, title }) {
         <section aria-label={t("Catalogue responses")}>
           <h2>Responses: {responses.row.title}</h2>
           <button onClick={() => setResponses(null)}>{t("Close responses")}</button>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -879,7 +879,7 @@ function Questionnaire({ row, busy, submit }) {
   );
   return (
     <form
-      className="record-form"
+      className="record-form min-w-0"
       onSubmit={(e) => {
         e.preventDefault();
         submit(answers);
@@ -1046,7 +1046,7 @@ function MailingMessage({ row, busy, run }) {
     [email, setEmail] = useState(false);
   return (
     <form
-      className="record-form"
+      className="record-form min-w-0"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
