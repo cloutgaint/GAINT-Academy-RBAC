@@ -286,3 +286,17 @@ th{color:#4a5d72}
 :is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) input:is([type=checkbox],[type=radio]){width:16px!important;height:16px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;flex:none;}
 :is(.school-web,.college-web,.university-web) .content .college-communityworkspace article.panel{@apply grid min-w-0 gap-3 rounded-xl p-4;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) p[role=status]:empty{display:none;}
+
+/* Consistent workflow and community form alignment across editions. */
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start;gap:16px;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label{display:grid;align-content:start;gap:6px;min-width:0;margin:0;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label:has(>textarea){grid-column:1/-1;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;max-width:none;min-width:0;box-sizing:border-box;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form textarea{min-height:80px;resize:vertical;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>:is(section,fieldset,h2,h3,p){grid-column:1/-1;min-width:0;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>button[type=submit]{grid-column:1/-1;justify-self:end;width:auto!important;max-width:100%;white-space:normal;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:8px;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form input:is([type=checkbox],[type=radio]){width:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .table-scroll{min-width:0;max-width:100%;overflow-x:auto;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .table-scroll td[colspan]{padding:24px 12px;text-align:center;}
+@media(max-width:640px){:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px;}}
