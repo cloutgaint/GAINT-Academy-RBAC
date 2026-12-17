@@ -192,7 +192,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </button>
         </form>
       }
-      <div className="table-scroll" aria-busy={enhanced ? loading : undefined}>
+      <div className="table-scroll min-w-0 overflow-x-auto" aria-busy={enhanced ? loading : undefined}>
         <table>
           <thead>
             <tr>
