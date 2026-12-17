@@ -1,3 +1,4 @@
+import { Wallet, Receipt } from "lucide-react";
 import { t } from "../i18n.js";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
@@ -235,14 +236,15 @@ export default function Finance({ user, title }) {
       setBusy(false);
     }
   }
+  const visibleRows = rows.filter(i => title !== "Receipts" || i.receipt_id || i.paid_paise > 0);
   return (
-    <section className="panel finance-workspace">
+    <section className="panel finance-workspace grid min-w-0 gap-4">
       <style>{`.college-web .finance-workspace{display:grid;gap:14px;min-width:0}.college-web .finance-workspace>p[role=status]:empty{display:none}.college-web .finance-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .finance-workspace form label{display:grid;gap:6px;min-width:0}.college-web .finance-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .finance-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .finance-workspace td{overflow-wrap:anywhere}.college-web .finance-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .finance-workspace form{grid-template-columns:1fr}}`}</style>
-      <h1>{t(title)}</h1>
-      <p role="status">{t(msg)}</p>
+      <h1 className="flex items-center gap-3"><Wallet size={24} aria-hidden="true"/>{t(title)}</h1>
+      {msg && <p role="status">{t(msg)}</p>}
       {staff && ["Fees", "Fees & Payments"].includes(title) && (
         <form
-          className="record-form"
+          className="record-form !grid !grid-cols-1 sm:!grid-cols-2 xl:!grid-cols-4 !gap-4 !items-end"
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
@@ -291,10 +293,10 @@ export default function Finance({ user, title }) {
               />
             </label>
           ))}
-          <button disabled={busy}>{t("Create invoice")}</button>
+          <button className="!w-auto justify-self-end sm:col-span-2 xl:col-span-4" disabled={busy}>{t("Create invoice")}</button>
         </form>
       )}
-      <div className="table-scroll min-w-0 overflow-x-auto">
+      {visibleRows.length ? <div className="table-scroll min-w-0 overflow-x-auto">
         <table>
           <thead>
             <tr>
@@ -486,16 +488,17 @@ export default function Finance({ user, title }) {
               ))}
           </tbody>
         </table>
-      </div>
-      <button disabled={busy || !page} onClick={() => setPage((p) => p - 1)}>
+      </div> : <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center"><Receipt size={28} aria-hidden="true"/>{t("No records available.")}</div>}
+      {(page>0 || rows.length>=50) && <div className="flex flex-wrap justify-end gap-2"><button className="!w-auto" disabled={busy || !page} onClick={() => setPage((p) => p - 1)}>
         {t("Previous")}
       </button>
       <button
-        disabled={busy || rows.length < 50}
+        className="!w-auto" disabled={busy || rows.length < 50}
         onClick={() => setPage((p) => p + 1)}
       >
         {t("Next")}
       </button>
+      </div>}
       {history && (
         <section>
           <h2>
