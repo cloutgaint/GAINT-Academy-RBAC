@@ -1,3 +1,4 @@
+import { BookOpen, CalendarDays, ClipboardList, Wallet, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 
@@ -93,15 +94,15 @@ export default function StudentDashboard({ user, ui }) {
       </section>
       {error && <div className="error">{error}</div>}
       <div className="student-kpis">
-        {cards.map(([label, value, hint]) => (
-          <article className="student-kpi" key={label}>
+        {cards.map(([label, value, hint], index) => (
+          <article className="student-kpi min-w-0 rounded-xl border border-current/10 p-4" key={label}><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5">{React.createElement([BookOpen,CalendarDays,ClipboardList,Wallet][index % 4], {size:19,"aria-hidden":true})}</span>
             <small>{label}</small>
             <strong>{value}</strong>
             <span>{hint}</span>
           </article>
         ))}
       </div>
-      <div className="student-grid">
+      <div className="student-grid min-w-0 gap-4">
         <section className="panel">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Upcoming Academic Activity</b>
@@ -110,16 +111,16 @@ export default function StudentDashboard({ user, ui }) {
           <div className="timeline-list">
             {timeline.length ? (
               timeline.map((x) => (
-                <div className="timeline-row flex flex-wrap items-center justify-between gap-2" key={x.key}>
+                <div className="timeline-row grid min-w-0 gap-2" key={x.key}>
                   <span>{x.time}</span>
                   <b>{x.title}</b>
                   <small>{x.meta}</small>
                 </div>
               ))
             ) : (
-              <div className="empty-cell">
+              <div className="empty-cell flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} aria-hidden="true"/><span>
                 No upcoming classes or deadlines.
-              </div>
+              </span></div>
             )}
           </div>
         </section>
@@ -129,19 +130,19 @@ export default function StudentDashboard({ user, ui }) {
             <span>Live</span>
           </div>
           <div className="timeline-list">
-            <div className="timeline-row flex flex-wrap items-center justify-between gap-2">
+            <div className="timeline-row grid min-w-0 gap-2">
               <span>Attendance</span>
               <b>{attendance?.attended || 0} attended</b>
               <small>
                 {attendance?.absent || 0} absent · {attendance?.late || 0} late
               </small>
             </div>
-            <div className="timeline-row flex flex-wrap items-center justify-between gap-2">
+            <div className="timeline-row grid min-w-0 gap-2">
               <span>Work</span>
               <b>{work.length} published</b>
               <small>{pendingWork} actionable homework / assignments</small>
             </div>
-            <div className="timeline-row flex flex-wrap items-center justify-between gap-2">
+            <div className="timeline-row grid min-w-0 gap-2">
               <span>Fees</span>
               <b>{money(balance)}</b>
               <small>Outstanding balance</small>
