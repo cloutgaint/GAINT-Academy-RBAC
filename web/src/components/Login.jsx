@@ -319,7 +319,7 @@ export default function Login({ onLogin }) {
           {error && (
             <div
               role="alert"
-              className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600 max-phone:text-sm max-phone:leading-normal max-phone:text-[#991b1b]"
+              className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600 max-phone:text-sm max-phone:leading-normal max-phone:text-[#991b1b] break-words"
             >
               {t(error)}
             </div>
@@ -327,7 +327,7 @@ export default function Login({ onLogin }) {
           {message && (
             <div
               role="status"
-              className="mb-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700 max-phone:text-sm max-phone:leading-normal max-phone:text-[#166534]"
+              className="mb-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700 max-phone:text-sm max-phone:leading-normal max-phone:text-[#166534] break-words"
             >
               {t(message)}
             </div>
