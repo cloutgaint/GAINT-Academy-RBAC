@@ -27,7 +27,7 @@ export default function InstitutionSetup({user,onUpdated}){
   <section className="role-hero"><div><span className="eyebrow">GAINT Academy Setup</span><h1>Institution Setup</h1><p>Configure the institution identity and operating model used across the platform.</p></div><div className="hero-badge">{form.institution_type.replaceAll("_"," ")}</div></section>
   <div className="setup-grid">
    <section className="panel">
-    <div className="panel-title"><b>Institution Identity</b><span>Tenant #{user.tenant_id}</span></div>
+    <div className="panel-title flex items-center justify-between gap-2.5"><b>Institution Identity</b><span>Tenant #{user.tenant_id}</span></div>
     <div className="setup-form">
      <label>Institution Name<input value={form.name} onChange={e=>set("name",e.target.value)} placeholder="Institution name"/></label>
      <label>Institution Code<input value={form.code} onChange={e=>set("code",e.target.value.toUpperCase())} placeholder="Example: GAINT-UNI"/></label>
@@ -37,7 +37,7 @@ export default function InstitutionSetup({user,onUpdated}){
     <button className="primary" type="button" disabled={saving||!form.name.trim()||!form.code.trim()} onClick={save}>{saving?"Saving...":"Save Institution Setup"}</button>
    </section>
    <section className="panel setup-preview">
-    <div className="panel-title"><b>Operating Model</b><span>Auto configured</span></div>
+    <div className="panel-title flex items-center justify-between gap-2.5"><b>Operating Model</b><span>Auto configured</span></div>
     <div className="setup-summary"><div><small>Academic Structure</small><strong>{meta.academic}</strong></div><div><small>Primary Units</small><strong>{meta.unit}</strong></div><div><small>Typical Leadership</small><strong>{meta.leader}</strong></div><div><small>UI Experience</small><strong>{form.institution_type.replaceAll("_"," ")} terminology</strong></div></div>
     <div className="readonly-note">Changing the institution type changes labels and experiences. Existing RBAC permissions remain enforced by the backend.</div>
    </section>
