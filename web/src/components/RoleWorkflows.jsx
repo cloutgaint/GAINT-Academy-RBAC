@@ -177,7 +177,7 @@ function Profile() {
       <p>
         {form.name} · {form.email}
       </p>
-      <form className="record-form" aria-busy={saving} onSubmit={save}>
+      <form className="record-form min-w-0" aria-busy={saving} onSubmit={save}>
         {keys.map(([k, l, type]) => (
           <label key={k}>
             {t(l)}
@@ -301,7 +301,7 @@ function Reports({ user }) {
         )}
       </h1>
       <form
-        className="record-form"
+        className="record-form min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           if (start && end && start > end) {
@@ -364,7 +364,7 @@ function Reports({ user }) {
         Object.entries(data).map(([name, values]) => (
           <div key={name}>
             <h3>{t(name.replaceAll("_", " "))}</h3>
-            <div className="table-scroll">
+            <div className="table-scroll min-w-0 overflow-x-auto">
               <table>
                 <thead>
                   <tr>
@@ -822,7 +822,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
                   : report.average_percentage + "%",
             })}
           </p>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -916,7 +916,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
         </section>
       )}
       {attempt && (
-        <form className="record-form" onSubmit={submitExam}>
+        <form className="record-form min-w-0" onSubmit={submitExam}>
           <h2>{attempt.title}</h2>
           {remaining !== null && (
             <p role="timer">
@@ -965,7 +965,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
         </form>
       )}
       {canCreate && (
-        <form className="record-form" onSubmit={submit}>
+        <form className="record-form min-w-0" onSubmit={submit}>
           <label>
             {t("Title")}
             <input
@@ -1225,7 +1225,7 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
           )}
         </form>
       )}
-      <div className="table-scroll">
+      <div className="table-scroll min-w-0 overflow-x-auto">
         <table>
           <thead>
             <tr>
