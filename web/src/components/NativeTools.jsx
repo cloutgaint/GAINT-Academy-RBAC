@@ -84,7 +84,7 @@ export default function NativeTools() {
     }
   }
   return (
-    <section className="panel">
+    <section className="panel min-w-0">
       <h3>{t("Device tools")}</h3>
       <p>
         {t(
