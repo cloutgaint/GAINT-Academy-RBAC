@@ -1077,6 +1077,70 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 @media(max-width:600px){.school-web .content :is(.finance-workspace,.transport-workspace) form>label{flex-basis:100%}.school-web .content :is(.finance-workspace,.transport-workspace) form>button{width:100%}.school-web .college-operations .actions button{flex:1 1 140px}}
 
 .school-web .institution>small{color:var(--s-muted)}
+
+/* School UI audit: field sizing, multi-column forms, content-width actions and dark-mode surfaces.
+   Last in the School cascade so it settles conflicts from shared cross-edition rules. */
+/* Muted helper text: AA contrast on the School page background (slate-500 measured 4.43:1). */
+.school-web .content :is(.text-slate-500,.text-gray-500){color:var(--s-muted)}
+/* Grid panels: no child may force a track wider than the panel (tablet overflow). */
+.school-web .content .panel>*{min-width:0}
+/* Actions placed straight inside a grid or block container keep their content width instead of filling the row. */
+.school-web .content :is(.panel,section,fieldset,.record-form,.form-grid,.actions)>button:not([class*=w-full]):not([class*=justify-self]){justify-self:start;align-self:start;width:auto;max-width:100%}
+.school-web .content :is(.record-form,.form-grid)>button:not([class*=w-full]):not([class*=justify-self]){align-self:end}
+/* Single-line fields: sized to their content, never a full 1100px row on wide screens. */
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select:not([multiple])){max-width:min(100%,640px)}
+.school-web .content :is(.record-search,.directory-search,.nav-search) input{max-width:min(100%,480px)}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination,.academic-roster-pagination,.academic-record-pagination) select{max-width:120px}
+.school-web .content textarea{max-width:min(100%,960px)}
+/* Consistent control metrics across workspaces. */
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select:not([multiple])){min-height:44px;border-radius:9px;padding-inline:12px;box-sizing:border-box}
+/* Compose and community editors: related short fields side by side; long text keeps the full row. */
+.school-web .content .college-communication .record-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.school-web .content :is(.college-communication,.college-communityworkspace) .record-form>label:has(textarea,select[multiple]){grid-column:1/-1}
+.school-web .content :is(.college-communication,.college-communityworkspace) .record-form>label:not(:has(textarea,select[multiple])){grid-column:auto}
+/* Unstyled buttons: themed surface in light and dark (theme.css made them hard white). Same specificity as that rule,
+   so module-specific button styles (e.g. directory search) still win. */
+:where(.school-web) .content button:not([class]){background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:9px;min-height:40px}
+:where(.school-web) .content button:not([class]):hover:not(:disabled){background:var(--s-soft);border-color:var(--s-accent)}
+/* Dark-mode legibility for shared status lists, captions and pills. */
+.school-web .workspace-heading small,.school-web .content .page-title p{color:var(--s-muted)}
+.school-web.school-dark .content .checklist li{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .checklist li.done{background:#052e16;color:#bbf7d0}
+.school-web.school-dark .content .chip{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .chip-granted{background:#052e16;color:#bbf7d0}
+.school-web.school-dark .content .chip-denied{background:#450a0a;color:#fecaca}
+.school-web.school-dark .content .module-status{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .module-status.active{background:#052e16;color:#bbf7d0}
+/* Dark mode: secondary actions, live-tracking cards and placeholders use School surfaces instead of light fills. */
+.school-web.school-dark .content button.secondary{background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
+.school-web.school-dark .content button.secondary:hover:not(:disabled){background:var(--s-soft)}
+.school-web.school-dark .content .child-card{background:var(--s-surface);color:var(--s-text)}
+.school-web.school-dark .content .child-card :is(b,strong){color:var(--s-text)}
+.school-web.school-dark .content .child-card small{color:var(--s-muted)}
+.school-web.school-dark .content .tracking-status-grid>div{background:var(--s-soft);color:var(--s-text);border-color:var(--s-border)}
+.school-web.school-dark .content .tracking-status-grid small{color:var(--s-muted)}
+.school-web.school-dark .content .map-placeholder{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .map-placeholder small{color:var(--s-muted)}
+/* Bare tables (no .table-scroll wrapper) scroll inside their panel instead of pushing past it on tablets. */
+@media(max-width:1024px){.school-web .content .panel>table{display:block;max-width:100%;overflow-x:auto}}
+.school-web .content input[type=file]{max-width:min(100%,480px)}
+@media(max-width:600px){
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select:not([multiple]),textarea){max-width:100%}
+.school-web .content :is(.panel,section,fieldset,.actions)>button:not([class*=w-full]){max-width:100%}
+}
+/* Phones: the sidebar is the Modules sheet, shown only while it is open (School's flex display had kept it always visible). */
+@media(max-width:720px){
+.school-web .sidebar:not(.mobile-menu-open){display:none}
+/* Language stays reachable on phones (shared mobile CSS hides it; School has no other language control). */
+.school-web .topuser .language-choice{display:flex;align-items:center;min-width:0;margin:0}
+.school-web .topuser .language-choice select{min-width:0;width:88px;min-height:40px;padding-inline:6px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) button{white-space:nowrap}
+}
+/* Narrow phones: the top bar names the current page; the product name stays for screen readers (brand shows in the sidebar). */
+@media(max-width:420px){
+.school-web .workspace-heading b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.school-web .workspace-heading small{font-size:15px;font-weight:700;line-height:1.3;color:var(--s-text)}
+}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
@@ -1870,7 +1934,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={e=>{if(!(schoolWeb||collegeWeb||universityWeb))return;if(e.key==="Escape"){setQuery("");return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
+            onKeyDown={e=>{if(!(schoolWeb||collegeWeb||universityWeb))return;if(e.key==="Escape"){if(query){e.stopPropagation();setQuery("")}return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
           />
           {(schoolWeb||collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
