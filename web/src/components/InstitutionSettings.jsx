@@ -61,11 +61,11 @@ function Profile({ institution, onChange }) {
       });
   }, [institution]);
   return (
-    <section className="panel settings-section" aria-labelledby="inst-profile">
+    <section className="panel settings-section min-w-0" aria-labelledby="inst-profile">
       <h2 id="inst-profile">{t("Institution profile")}</h2>
       {messages}
       <form
-        className="record-form form-grid"
+        className="record-form form-grid min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -113,7 +113,7 @@ function Profile({ institution, onChange }) {
             onChange={(e) => setForm({ ...form, address: e.target.value })}
           />
         </label>
-        <div className="form-actions">
+        <div className="form-actions flex flex-wrap items-center gap-2">
           <button className="primary" disabled={busy}>
             {t("Save institution")}
           </button>
@@ -137,7 +137,7 @@ function Onboarding({ revision, onChanged }) {
   const done = data.steps.filter((s) => s.done).length;
   return (
     <section
-      className="panel settings-section"
+      className="panel settings-section min-w-0"
       aria-labelledby="inst-onboarding"
     >
       <h2 id="inst-onboarding">
@@ -204,7 +204,7 @@ function Campuses({ revision, onChanged }) {
     load().catch(() => {});
   }, [revision]);
   return (
-    <section className="panel settings-section" aria-labelledby="inst-campuses">
+    <section className="panel settings-section min-w-0" aria-labelledby="inst-campuses">
       <h2 id="inst-campuses">{t("Campus master")}</h2>
       {messages}
       <ul className="plain-list">
@@ -241,7 +241,7 @@ function Campuses({ revision, onChanged }) {
       </ul>
       {!rows.length && <p>{t("No campuses configured yet.")}</p>}
       <form
-        className="record-form form-grid"
+        className="record-form form-grid min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -276,7 +276,7 @@ function Campuses({ revision, onChanged }) {
             onChange={(e) => setName(e.target.value)}
           />
         </label>
-        <div className="form-actions">
+        <div className="form-actions flex flex-wrap items-center gap-2">
           <button className="primary" disabled={busy}>
             {t("Add campus")}
           </button>
@@ -354,7 +354,7 @@ function Hierarchy({ revision, onChanged }) {
   }
   return (
     <section
-      className="panel settings-section"
+      className="panel settings-section min-w-0"
       aria-labelledby="inst-hierarchy"
     >
       <h2 id="inst-hierarchy">{t("Academic hierarchy")}</h2>
@@ -391,13 +391,13 @@ function Hierarchy({ revision, onChanged }) {
               ))}
             </select>
           </label>
-          <div className="tree-wrap">
+          <div className="tree-wrap min-w-0 overflow-x-auto">
             {tree("root") || (
               <p>{t("No {{level}} created on this campus yet.", { level: t(data.levels[0]) })}</p>
             )}
           </div>
           <form
-            className="record-form form-grid"
+            className="record-form form-grid min-w-0"
             onSubmit={(e) => {
               e.preventDefault();
               run(async () => {
@@ -452,7 +452,7 @@ function Hierarchy({ revision, onChanged }) {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </label>
-            <div className="form-actions">
+            <div className="form-actions flex flex-wrap items-center gap-2">
               <button className="primary" disabled={busy || !level}>
                 {t("Add {{level}}", { level: t(level || "node") })}
               </button>
@@ -500,7 +500,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
   const color = (k) => (
     <label key={k}>
       {t(k === "primary_color" ? "Primary colour" : "Accent colour")}
-      <span className="color-field">
+      <span className="color-field min-w-0">
         <input
           type="color"
           aria-label={t("{{colour}} colour picker", { colour: t(k === "primary_color" ? "Primary" : "Accent") })}
@@ -516,11 +516,11 @@ function Branding({ onBrandingChange, revision, onChanged }) {
     </label>
   );
   return (
-    <section className="panel settings-section" aria-labelledby="inst-branding">
+    <section className="panel settings-section min-w-0" aria-labelledby="inst-branding">
       <h2 id="inst-branding">{t("Branding")}</h2>
       {messages}
       <form
-        className="record-form form-grid"
+        className="record-form form-grid min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -564,7 +564,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
           />
         </label>
         <div
-          className="brand-preview"
+          className="brand-preview min-w-0"
           style={{
             "--preview-primary": form.primary_color,
             "--preview-accent": form.accent_color,
@@ -584,7 +584,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
           </div>
           <span className="preview-button">{t("Primary action")}</span>
         </div>
-        <div className="form-actions">
+        <div className="form-actions flex flex-wrap items-center gap-2">
           <button className="primary" disabled={busy}>
             {t("Save branding")}
           </button>
@@ -614,14 +614,14 @@ function NewInstitution({ onSwitch }) {
     }),
     [created, setCreated] = useState(null);
   return (
-    <section className="panel settings-section" aria-labelledby="inst-new">
+    <section className="panel settings-section min-w-0" aria-labelledby="inst-new">
       <h2 id="inst-new">{t("Onboard another institution")}</h2>
       {messages}
       <p>
         {t("Creates a separate institution with its own data. You become its administrator; it stays in onboarding until activated.")}
       </p>
       <form
-        className="record-form form-grid"
+        className="record-form form-grid min-w-0"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -680,7 +680,7 @@ function NewInstitution({ onSwitch }) {
             onChange={(e) => setForm({ ...form, address: e.target.value })}
           />
         </label>
-        <div className="form-actions">
+        <div className="form-actions flex flex-wrap items-center gap-2">
           <button className="primary" disabled={busy}>
             {t("Create institution")}
           </button>
@@ -710,7 +710,7 @@ export default function InstitutionSettings({
   const [revision, setRevision] = useState(0);
   const bump = () => setRevision((v) => v + 1);
   return (
-    <div className="settings-page">
+    <div className="settings-page min-w-0">
       <div className="page-title">
         <div>
           <h1>{t("Institution settings")}</h1>
