@@ -178,7 +178,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
           ))}
         </select>
       </label>
-      {!gid && ["My Classes","My Students"].includes(title) && <p className="academic-group-hint">{t("Select an academic group to view enrolled students.")}</p>}
+      {!gid && <p className="academic-group-hint">{t("Select an academic group to view records.")}</p>}
       {gid && admin && title === "Academics" && (
         <form
           className="academic-allocation-form"
