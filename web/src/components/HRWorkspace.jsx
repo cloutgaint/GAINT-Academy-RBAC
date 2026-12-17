@@ -10,7 +10,7 @@ function Form({title,fields,submit,busy}){
 }
 const opts=xs=>xs.map(x=>({id:x,name:x}));
 const money=n=>(n/100).toLocaleString("en-IN",{style:"currency",currency:"INR"});
-function Table({rows,actions}){const keys=Object.keys(rows[0]||{});return <div className="table-scroll"><table><thead><tr>{keys.map(k=><th key={k}>{t(k.replaceAll("_"," "))}</th>)}{actions&&<th>{t("Actions")}</th>}</tr></thead><tbody>{rows.map(r=><tr key={r.id}>{keys.map(k=><td key={k}>{k.endsWith("_paise")?money(r[k]):["status","method","kind"].includes(k)?t(String(r[k]??"")):String(r[k]??"")}</td>)}{actions&&<td>{actions(r)}</td>}</tr>)}</tbody></table>{!rows.length&&<p>{t("No records")}</p>}</div>}
+function Table({rows,actions}){const keys=Object.keys(rows[0]||{});return <div className="table-scroll min-w-0 overflow-x-auto"><table><thead><tr>{keys.map(k=><th key={k}>{t(k.replaceAll("_"," "))}</th>)}{actions&&<th>{t("Actions")}</th>}</tr></thead><tbody>{rows.map(r=><tr key={r.id}>{keys.map(k=><td key={k}>{k.endsWith("_paise")?money(r[k]):["status","method","kind"].includes(k)?t(String(r[k]??"")):String(r[k]??"")}</td>)}{actions&&<td>{actions(r)}</td>}</tr>)}</tbody></table>{!rows.length&&<p>{t("No records")}</p>}</div>}
 export default function HRWorkspace({user,title}){return <HRContent key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${title}`} user={user} title={title}/>}
 function HRContent({user,title}){
  const [data,setData]=useState({}),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
