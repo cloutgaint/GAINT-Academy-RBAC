@@ -223,6 +223,7 @@ function TransportContent({ user }) {
     <section className="panel transport-workspace min-w-0"><style>{`.college-web .transport-workspace{display:grid;gap:14px;min-width:0}.college-web .transport-workspace>p[role=status]:empty{display:none}.college-web .transport-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .transport-workspace form label{display:grid;gap:6px;min-width:0}.college-web .transport-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .transport-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .transport-workspace td{overflow-wrap:anywhere}.college-web .transport-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .transport-workspace form{grid-template-columns:1fr}}`}</style>
       <h1 className="flex items-center gap-3"><Bus size={24} aria-hidden="true"/>{t("Transport and safety")}</h1>
       {error && <p role="alert">{String(error)}</p>}
+      <div className="school-transport-summary"><div><span>{t("Vehicles")}</span><strong>{vehicles.length}</strong></div>{admin&&<><div><span>{t("Driver master")}</span><strong>{drivers.length}</strong></div><div><span>{t("SOS incidents")}</span><strong>{events.length}</strong></div></>}</div>
       {admin && (
         <>
           <h3>{t("Vehicle registration")}</h3>
@@ -237,13 +238,13 @@ function TransportContent({ user }) {
                 />
               </label>
             ))}
-            <button disabled={busy}>{t("Add vehicle")}</button>
+            <div className="school-operation-actions"><button type="submit" disabled={busy}>{t("Add vehicle")}</button></div>
           </form>
           <h3>{t("Driver master")}</h3>
           <form onSubmit={(e) => form(e, "/drivers")}>
             <input name="name" placeholder="Driver name" required />
             <input name="licence" placeholder="Licence number" required />
-            <button disabled={busy}>{t("Register driver")}</button>
+            <div className="school-operation-actions"><button type="submit" disabled={busy}>{t("Register driver")}</button></div>
           </form>
           <h3>{t("Student allocation")}</h3>
           <form onSubmit={(e) => form(e, "/allocation", "put")}>
@@ -261,7 +262,7 @@ function TransportContent({ user }) {
                 ))}
               </select>
             </label>
-            <button disabled={busy}>{t("Allocate")}</button>
+            <div className="school-operation-actions"><button type="submit" disabled={busy}>{t("Allocate")}</button></div>
           </form>
           <h3>{t("Geofence")}</h3>
           <form onSubmit={(e) => form(e, "/fences")}>
@@ -276,7 +277,7 @@ function TransportContent({ user }) {
                 />
               </label>
             ))}
-            <button disabled={busy}>{t("Create boundary")}</button>
+            <div className="school-operation-actions"><button type="submit" disabled={busy}>{t("Create boundary")}</button></div>
           </form>
         </>
       )}
@@ -443,7 +444,7 @@ function TransportContent({ user }) {
                 />
               </label>
             ))}
-            <button disabled={busy}>{t("Add stop")}</button>
+            <div className="school-operation-actions"><button type="submit" disabled={busy}>{t("Add stop")}</button></div>
           </form>
         </>
       )}
