@@ -44,14 +44,14 @@ export default function Records({ title }) {
           <p>Module workspace</p>
         </div>
       </div>
-      <section className="panel min-w-0 overflow-x-auto">
+      <section className="panel min-w-0 overflow-x-auto !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
         <div className="inline-form flex flex-wrap gap-2">
           <input
             placeholder={`Add ${title} record`}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <button className="primary" onClick={add}>
+          <button className="primary !w-auto !min-h-11 !px-5" onClick={add}>
             Add
           </button>
         </div>
