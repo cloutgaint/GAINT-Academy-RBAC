@@ -73,6 +73,91 @@ const COMMUNITY_PAGES = [
 ];
 const ParentTracking = lazy(() => import("./ParentTracking"));
 
+const UNIVERSITY_NAV_LABELS = {
+  "Institution Admin": {
+    "Staff": "Faculty & Staff",
+    "Admissions": "Admissions & Enrollment",
+    "Academics": "Schools, Programs & Curriculum",
+    "Exams & Results": "Assessment & Academic Records",
+    "Communication": "University Communication",
+    "Learning / LMS": "Digital Learning",
+    "Events": "Research & Events",
+    "Grievance": "Student Support",
+    "Fees & Payments": "Student Finance",
+    "Transport": "Campus Services",
+    "Hostel": "Residence / Hostel",
+    "Inventory & Assets": "University Assets",
+    "Health": "Health & Wellness",
+    "Reports": "Institutional Reports",
+    "Users & Roles": "Identity & Roles"
+  },
+  "Teacher": {
+    "My Classes": "My Courses",
+    "My Students": "Advisees",
+    "Timetable": "Courses",
+    "Homework": "Coursework",
+    "Assignments": "Assessments",
+    "Exams": "Examinations",
+    "Results": "Academic Records",
+    "Teacher Notes": "Faculty Notes",
+    "Communication": "University Communication",
+    "Events": "Research & Events"
+  },
+  "Student": {
+    "My Profile": "My Program",
+    "Homework": "Coursework",
+    "Assignments": "Assessments",
+    "Exams": "Examinations",
+    "Results": "Academic Records",
+    "Fees": "Student Finance",
+    "Transport": "Campus Services",
+    "Events": "Research & Events",
+    "Grievance": "Student Support",
+    "My Safety": "Campus Safety"
+  },
+  "Parent / Guardian": {
+    "My Children": "Student Overview",
+    "Homework": "Coursework",
+    "Results": "Academic Records",
+    "Fees": "Student Finance",
+    "Transport": "Campus Services",
+    "Live Location": "Campus Services / Location",
+    "Events": "Research & Events",
+    "Grievance": "Student Support"
+  },
+  "Accounts": {
+    "Fees": "Student Finance",
+    "Payments": "Student Payments",
+    "Receipts": "Receipts & Statements",
+    "Concessions": "Scholarships & Financial Aid",
+    "Reconciliation": "Finance Reconciliation",
+    "Finance Reports": "Financial Analytics"
+  },
+  "HR": {
+    "Staff": "Faculty & Staff Directory",
+    "Documents": "Faculty & Staff Records",
+    "Recruitment": "Talent Acquisition",
+    "Performance": "Faculty & Staff Performance",
+    "HR Reports": "Workforce Analytics"
+  },
+  "Campus Admin": {
+    "Staff": "Faculty & Staff",
+    "Campus Attendance": "Campus Presence",
+    "Transport": "Campus Services",
+    "Live Safety Map": "Campus Safety Operations",
+    "Assets": "Facilities & Assets",
+    "Events": "Research & Events",
+    "Grievance": "Student Support",
+    "Reports": "Institutional Reports"
+  },
+  "Auditor": {
+    "Compliance": "Governance & Compliance",
+    "Exception Reports": "Risk & Exceptions",
+    "Evidence": "Audit Evidence",
+    "Export Reports": "Audit Reports"
+  }
+};
+
 function navigationIcon(item) {
   const exact = {"Dashboard":Home,"K-Links":Link2,"Webinars":Video,"Campus Tube":Video,"Photo Gallery":Images,"Feedback Surveys":ClipboardList,"Extra Curricular":CalendarDays,"Discussion Forum":MessageCircle,"Question Banks":BookOpen,"Campus News":Newspaper,"E-Circulars":FileText,"Mailing Groups":Mail,"Birthday Greetings":Gift};
   if (exact[item]) return exact[item];
@@ -177,10 +262,11 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     nativeFailed: 0,
   });
   const [language, setLanguageState] = useState(getLanguage());
+  const menuLabel = item => t(universityWeb ? (UNIVERSITY_NAV_LABELS[user.role]?.[item] || item) : item);
   const collegeFilteredMenu = useMemo(() => {
     if (!collegeWeb) return null;
     const term = query.trim().toLowerCase();
-    return term ? menu.filter(item => [item,t(item)].some(label => label.toLowerCase().includes(term))) : menu;
+    return term ? menu.filter(item => [item,t(item),menuLabel(item)].some(label => label.toLowerCase().includes(term))) : menu;
   }, [collegeWeb, menu, query, language, revision]);
   useEffect(() => {
     let active = true;
@@ -1998,18 +2084,18 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={e=>{if(!(schoolWeb||collegeWeb||universityWeb))return;if(e.key==="Escape"){if(query){e.stopPropagation();setQuery("")}return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
+            onKeyDown={e=>{if(!(schoolWeb||collegeWeb||universityWeb))return;if(e.key==="Escape"){if(query){e.stopPropagation();setQuery("")}return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item),menuLabel(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
           />
           {(schoolWeb||collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
         </div>
 
         <nav className="menu min-w-0 [scrollbar-width:thin]" aria-label={t("Role navigation")}>
           {collegeWeb && !query.trim() && <p className="college-menu-label">{t("modules")}</p>}
-          {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{(collegeFilteredMenu ?? menu.filter(item=>[item,t(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())))).length} {t("matching modules")}</p>}
-          {(schoolWeb||collegeWeb||universityWeb) && query.trim() && (collegeWeb ? collegeFilteredMenu.length === 0 : !menu.some(item => [item,t(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase())))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
+          {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{(collegeFilteredMenu ?? menu.filter(item=>[item,t(item),menuLabel(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())))).length} {t("matching modules")}</p>}
+          {(schoolWeb||collegeWeb||universityWeb) && query.trim() && (collegeWeb ? collegeFilteredMenu.length === 0 : !menu.some(item => [item,t(item),menuLabel(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase())))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
           {(collegeFilteredMenu ?? menu
             .filter((item) =>
-              [item, t(item)].some((label) =>
+              [item, t(item), menuLabel(item)].some((label) =>
                 label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase()),
               ),
             ))
@@ -2026,7 +2112,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 }}
               >
                 {React.createElement(navigationIcon(item), { size: 17, className: "shrink-0", "aria-hidden": true })}
-                <span className="min-w-0 break-words">{t(item)}</span>
+                <span className="min-w-0 break-words">{menuLabel(item)}</span>
               </button>
             ))}
         </nav>
@@ -2047,7 +2133,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             {mobileMenu ? <X size={22} /> : <Menu size={22} />}
           </button>
           <div className="workspace-heading min-w-0">
-            <div className="flex min-w-0 items-center gap-2"><span className="hidden shrink-0 rounded-lg bg-current/5 p-2 sm:inline-flex">{React.createElement(navigationIcon(active), {size:18,"aria-hidden":true})}</span><div className="min-w-0"><b className="block truncate">GAINT Academy</b><small className="block truncate">{t(active)}</small></div></div>
+            <div className="flex min-w-0 items-center gap-2"><span className="hidden shrink-0 rounded-lg bg-current/5 p-2 sm:inline-flex">{React.createElement(navigationIcon(active), {size:18,"aria-hidden":true})}</span><div className="min-w-0"><b className="block truncate">GAINT Academy</b><small className="block truncate">{menuLabel(active)}</small></div></div>
           </div>
           <div className="topuser flex min-w-0 items-center gap-2 sm:gap-2.5">
             {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
@@ -2117,7 +2203,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           ref={contentRef}
           id="main-content"
           tabIndex={-1}
-          aria-label={t(active)}
+          aria-label={menuLabel(active)}
         >
           {active !== "Dashboard" && (
             <button
