@@ -1,3 +1,4 @@
+import { FileText, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 
@@ -81,7 +82,7 @@ export default function TeacherNotes({ ui }) {
       <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
-          <h1>Teacher Notes</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><FileText size={24} className="shrink-0" aria-hidden="true"/><span>Teacher Notes</span></h1>
           <p>
             Create student-specific notes only for students enrolled in your
             assigned classes.
@@ -96,7 +97,7 @@ export default function TeacherNotes({ ui }) {
             <b>New Student Note</b>
             <span>Teacher scoped</span>
           </div>
-          <div className="setup-form">
+          <div className="setup-form min-w-0 gap-3">
             <label>
               Student
               <select
@@ -153,14 +154,14 @@ export default function TeacherNotes({ ui }) {
             </label>
           </div>
           <button
-            className="primary"
+            className="primary !w-auto justify-self-start"
             disabled={!student || !unit || !subject.trim() || !note.trim()}
             onClick={save}
           >
             Save Note
           </button>
         </section>
-        <section className="panel structure-table">
+        <section className="panel structure-table min-w-0 space-y-3">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Notes</b>
             <span>{rows.length}</span>
@@ -199,9 +200,7 @@ export default function TeacherNotes({ ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="empty-cell text-center">
-                      No teacher notes created yet.
-                    </td>
+                    <td colSpan="7" className="empty-cell text-center"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No teacher notes created yet.</span></div></td>
                   </tr>
                 )}
               </tbody>
