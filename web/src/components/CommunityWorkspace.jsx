@@ -277,13 +277,13 @@ function CommunityContent({ user, title }) {
     </label>
   );
   return (
-    <section className="panel college-communityworkspace school-community-layout"><style>{`.college-web .college-communityworkspace{display:grid;gap:14px;min-width:0}.college-web .college-communityworkspace>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-communityworkspace>p[role=status]:empty{display:none}.college-web .college-communityworkspace .record-form{min-width:0;align-items:end}.college-web .college-communityworkspace .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-communityworkspace :is(article,p,td){overflow-wrap:anywhere}.college-web .college-communityworkspace .table-scroll{min-width:0;max-width:100%}.college-web .college-communityworkspace .record-form button{min-height:44px}.college-web .college-communityworkspace article.panel{padding:14px;margin:0}.college-web .college-communityworkspace .whitespace-pre-wrap{line-height:1.55} .college-communityworkspace .community-editor{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}.college-communityworkspace .community-editor>label:first-of-type{grid-column:1/-1}.college-communityworkspace .community-editor>button{grid-column:1/-1;justify-self:end!important;width:auto!important}.college-communityworkspace header>button{width:auto!important;min-width:0!important}@media(max-width:640px){.college-communityworkspace .community-editor{grid-template-columns:minmax(0,1fr)!important}}`}</style>
+    <section className="panel college-communityworkspace school-community-layout university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto"><style>{`.college-web .college-communityworkspace{display:grid;gap:14px;min-width:0}.college-web .college-communityworkspace>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-communityworkspace>p[role=status]:empty{display:none}.college-web .college-communityworkspace .record-form{min-width:0;align-items:end}.college-web .college-communityworkspace .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-communityworkspace :is(article,p,td){overflow-wrap:anywhere}.college-web .college-communityworkspace .table-scroll{min-width:0;max-width:100%}.college-web .college-communityworkspace .record-form button{min-height:44px}.college-web .college-communityworkspace article.panel{padding:14px;margin:0}.college-web .college-communityworkspace .whitespace-pre-wrap{line-height:1.55} .college-communityworkspace .community-editor{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}.college-communityworkspace .community-editor>label:first-of-type{grid-column:1/-1}.college-communityworkspace .community-editor>button{grid-column:1/-1;justify-self:end!important;width:auto!important}.college-communityworkspace header>button{width:auto!important;min-width:0!important}@media(max-width:640px){.college-communityworkspace .community-editor{grid-template-columns:minmax(0,1fr)!important}}`}</style>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-3"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-blue-500/10 text-blue-600">{React.createElement(communityIcons[kind] || LayoutGrid, { size: 20, "aria-hidden": true })}</span><h1 className="!m-0 !p-0 text-xl font-semibold">{t(title)}</h1></div><button type="button" className="!w-auto !min-w-0 inline-flex items-center gap-2" disabled={busy} onClick={() => run(() => load())}><RefreshCw size={16} aria-hidden="true"/>{t("Refresh")}</button></header>
       {error && <p role="alert">{error}</p>}
       <p role="status">{message}</p>
 
       {canCreate && (
-        <form className="record-form community-editor min-w-0" onSubmit={save}>
+        <form className="record-form community-editor min-w-0 university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!w-auto university:[&>button]:!justify-self-end university:[&>button]:!col-span-full" onSubmit={save}>
           <h2 className="community-form-heading">{editing ? t("Edit draft") : t("Create draft")}</h2>
           {field("title", "Title")}
           <label>
@@ -464,7 +464,7 @@ function CommunityContent({ user, title }) {
               </button>
             </fieldset>
           )}
-          <div className="community-form-actions"><button type="submit" disabled={busy}>
+          <div className="community-form-actions university:!flex university:!flex-wrap university:!justify-end university:!gap-3 university:!col-span-full"><button type="submit" disabled={busy}>
             {editing ? t("Save draft") : t("Create draft")}
           </button>
           {editing && (
@@ -531,8 +531,8 @@ function CommunityContent({ user, title }) {
       )}
       {kind !== "BIRTHDAY" &&
         rows.map((row) => (
-          <article key={row.id} className="panel community-record-card">
-            <div className="community-record-heading"><h2>{row.title}</h2><span className="community-record-status" data-status={row.status}>{t(row.status)}</span></div>
+          <article key={row.id} className="panel community-record-card university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto university:!flex university:!flex-wrap university:!gap-3 university:[&>:not(button)]:!basis-full university:[&>button]:!w-auto">
+            <div className="community-record-heading university:!flex university:!justify-between university:!items-center university:!gap-2"><h2>{row.title}</h2><span className="community-record-status" data-status={row.status}>{t(row.status)}</span></div>
             <p className="whitespace-pre-wrap">{row.details}</p>
             <p>
               {row.starts_at
@@ -695,7 +695,7 @@ function CommunityContent({ user, title }) {
                 </label>
               )}
             {row.assets.map((asset) => (
-              <div key={asset.id} className="community-attachment"><span className="community-attachment-name">
+              <div key={asset.id} className="community-attachment university:!flex university:!flex-wrap university:!items-center university:!gap-2 university:!rounded-lg university:!border university:!p-3"><span className="community-attachment-name">
                 {asset.filename} · {Math.ceil(asset.size / 1024)} KB</span>
                 <button disabled={busy} onClick={() => preview(row, asset)}>
                   {t("View attachment")}
@@ -822,7 +822,7 @@ function CommunityContent({ user, title }) {
         <section aria-label={t("Catalogue responses")}>
           <h2>Responses: {responses.row.title}</h2>
           <button onClick={() => setResponses(null)}>{t("Close responses")}</button>
-          <div className="table-scroll min-w-0 overflow-x-auto">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
@@ -878,7 +878,7 @@ function Questionnaire({ row, busy, submit }) {
   );
   return (
     <form
-      className="record-form min-w-0"
+      className="record-form min-w-0 university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!w-auto university:[&>button]:!justify-self-end university:[&>button]:!col-span-full"
       onSubmit={(e) => {
         e.preventDefault();
         submit(answers);
@@ -1045,7 +1045,7 @@ function MailingMessage({ row, busy, run }) {
     [email, setEmail] = useState(false);
   return (
     <form
-      className="record-form min-w-0"
+      className="record-form min-w-0 university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!w-auto university:[&>button]:!justify-self-end university:[&>button]:!col-span-full"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
