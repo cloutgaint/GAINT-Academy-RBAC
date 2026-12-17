@@ -1,4 +1,4 @@
-import { RefreshCw, Link2, Inbox, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
+import { RefreshCw, Link2, Inbox, LayoutGrid, Video, Images, ClipboardList, CalendarDays, MessageCircle, BookOpen, Newspaper, FileText, Mail, Gift, Plus } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n.js";
@@ -20,6 +20,7 @@ export const COMMUNITY_MODULES = {
   "Mailing Groups": "MAILING_GROUP",
   "Birthday Greetings": "BIRTHDAY",
 };
+const communityIcons = { LINK: Link2, WEBINAR: Video, VIDEO: Video, GALLERY: Images, SURVEY: ClipboardList, ACTIVITY: CalendarDays, FORUM: MessageCircle, QUESTION_BANK: BookOpen, NEWS: Newspaper, CIRCULAR: FileText, MAILING_GROUP: Mail, BIRTHDAY: Gift };
 const apiRoot = "/api/v1/community";
 const newForm = (kind) => ({
   title: "",
@@ -277,7 +278,7 @@ function CommunityContent({ user, title }) {
   );
   return (
     <section className="panel college-communityworkspace"><style>{`.college-web .college-communityworkspace{display:grid;gap:14px;min-width:0}.college-web .college-communityworkspace>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-communityworkspace>p[role=status]:empty{display:none}.college-web .college-communityworkspace .record-form{min-width:0;align-items:end}.college-web .college-communityworkspace .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-communityworkspace :is(article,p,td){overflow-wrap:anywhere}.college-web .college-communityworkspace .table-scroll{min-width:0;max-width:100%}.college-web .college-communityworkspace .record-form button{min-height:44px}.college-web .college-communityworkspace article.panel{padding:14px;margin:0}.college-web .college-communityworkspace .whitespace-pre-wrap{line-height:1.55} .college-communityworkspace .community-editor{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}.college-communityworkspace .community-editor>label:first-of-type{grid-column:1/-1}.college-communityworkspace .community-editor>button{grid-column:1/-1;justify-self:end!important;width:auto!important}.college-communityworkspace header>button{width:auto!important;min-width:0!important}@media(max-width:640px){.college-communityworkspace .community-editor{grid-template-columns:minmax(0,1fr)!important}}`}</style>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-3"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-blue-500/10 text-blue-600">{kind === "LINK" ? <Link2 size={20} aria-hidden="true"/> : <LayoutGrid size={20} aria-hidden="true"/>}</span><h1 className="!m-0 !p-0 text-xl font-semibold">{t(title)}</h1></div><button type="button" className="!w-auto !min-w-0 inline-flex items-center gap-2" disabled={busy} onClick={() => run(() => load())}><RefreshCw size={16} aria-hidden="true"/>{t("Refresh")}</button></header>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-3"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-blue-500/10 text-blue-600">{React.createElement(communityIcons[kind] || LayoutGrid, { size: 20, "aria-hidden": true })}</span><h1 className="!m-0 !p-0 text-xl font-semibold">{t(title)}</h1></div><button type="button" className="!w-auto !min-w-0 inline-flex items-center gap-2" disabled={busy} onClick={() => run(() => load())}><RefreshCw size={16} aria-hidden="true"/>{t("Refresh")}</button></header>
       {error && <p role="alert">{error}</p>}
       <p role="status">{message}</p>
 
@@ -359,10 +360,10 @@ function CommunityContent({ user, title }) {
             </>
           )}
           {["SURVEY", "QUESTION_BANK"].includes(kind) && (
-            <fieldset>
-              <legend>{t("Questions")}</legend>
+            <fieldset className="col-span-full grid min-w-0 gap-4 rounded-xl border border-current/15 p-4">
+              <legend className="px-2 font-semibold">{t("Questions")}</legend>
               {form.questions.map((q, i) => (
-                <div key={i}>
+                <div key={i} className="grid min-w-0 gap-3 rounded-xl border border-current/10 p-4">
                   <label>
                     Question {i + 1}
                     <input
@@ -459,7 +460,7 @@ function CommunityContent({ user, title }) {
                   ])
                 }
               >
-                {t("Add question")}
+                <span className="inline-flex items-center gap-2"><Plus size={16} aria-hidden="true"/>{t("Add question")}</span>
               </button>
             </fieldset>
           )}
