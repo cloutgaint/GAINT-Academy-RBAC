@@ -37,11 +37,7 @@ button {
 }
 
 .center {
-  min-height: 100vh;
-
-  display: grid;
-
-  place-items: center;
+  @apply min-h-screen grid place-items-center;
 }
 
 /* Brand mark + primary button (shared; login styles now live inline in Login.jsx) */
@@ -203,7 +199,7 @@ button {
    ========================================================= */
 
 .main {
-  min-width: 0;
+  @apply min-w-0;
 }
 
 .topbar {
@@ -241,11 +237,7 @@ button {
 }
 
 .topuser {
-  display: flex;
-
-  align-items: center;
-
-  gap: 10px;
+  @apply flex items-center gap-2.5;
 }
 
 .avatar {
@@ -309,11 +301,7 @@ button {
 }
 
 .page-actions {
-  display: flex;
-
-  gap: 8px;
-
-  flex-wrap: wrap;
+  @apply flex gap-2 flex-wrap;
 }
 
 /* =========================================================
@@ -418,13 +406,7 @@ button {
 }
 
 .panel-title {
-  display: flex;
-
-  align-items: center;
-
-  justify-content: space-between;
-
-  gap: 10px;
+  @apply flex items-center justify-between gap-2.5;
 }
 
 .bars {
