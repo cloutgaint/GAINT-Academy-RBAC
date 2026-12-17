@@ -1,3 +1,4 @@
+import { FolderOpen } from "lucide-react";
 import { t } from "../i18n.js";
 import { captureDocument, decodeQRFile, scanQR, pickDocument } from "../native-tools.js";
 import React, { useEffect, useState, useRef } from "react";
@@ -88,12 +89,12 @@ function IdentityContent({ user }) {
     return () => clearTimeout(timer);
   }, [token]);
   return (
-    <section className="panel college-identitydocuments"><style>{`.college-web .college-identitydocuments{display:grid;gap:14px;min-width:0}.college-web .college-identitydocuments>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-identitydocuments>p[role=status]:empty{display:none}.college-web .college-identitydocuments .record-form{min-width:0;align-items:end}.college-web .college-identitydocuments .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-identitydocuments :is(article,p,td){overflow-wrap:anywhere}.college-web .college-identitydocuments .table-scroll{min-width:0;max-width:100%}.college-web .college-identitydocuments .record-form button{min-height:44px}.college-web .college-identitydocuments iframe{max-width:100%;border:1px solid var(--c-border);border-radius:9px}.college-web .college-identitydocuments .flex.items-center{flex-wrap:wrap}`}</style>
+    <section className="panel college-identitydocuments documents-layout"><style>{`.documents-layout{display:grid;gap:16px;min-width:0}.documents-layout form.document-upload,.documents-layout form.document-search{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:14px!important;align-items:end!important;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px}.documents-layout form:is(.document-upload,.document-search)>h3,.documents-layout form.document-upload>p{grid-column:1/-1;margin:0}.documents-layout form:is(.document-upload,.document-search)>label{display:grid!important;gap:8px;min-width:0}.documents-layout form:is(.document-upload,.document-search) label :is(input,select){width:100%!important;min-width:0;min-height:44px}.documents-layout form.document-upload input[type=file]{padding:8px;border:1px dashed currentColor;border-radius:8px}.documents-layout .document-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.documents-layout :is(.document-actions,form.document-upload)>button,.documents-layout>button{width:auto!important;min-width:100px;padding:10px 16px!important;min-height:42px;justify-self:start}.documents-layout form.document-upload>button[type=submit]{grid-column:1/-1;justify-self:end}.documents-layout article{min-width:0;overflow-wrap:anywhere}`}</style><style>{`.college-web .college-identitydocuments{display:grid;gap:14px;min-width:0}.college-web .college-identitydocuments>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-identitydocuments>p[role=status]:empty{display:none}.college-web .college-identitydocuments .record-form{min-width:0;align-items:end}.college-web .college-identitydocuments .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-identitydocuments :is(article,p,td){overflow-wrap:anywhere}.college-web .college-identitydocuments .table-scroll{min-width:0;max-width:100%}.college-web .college-identitydocuments .record-form button{min-height:44px}.college-web .college-identitydocuments iframe{max-width:100%;border:1px solid var(--c-border);border-radius:9px}.college-web .college-identitydocuments .flex.items-center{flex-wrap:wrap}`}</style>
       <h2>{t("Identity & Documents")}</h2>
       {error && <p role="alert">{error}</p>}
       {admin && (
         <form
-          className="record-form min-w-0"
+          className="record-form min-w-0 document-search"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -302,7 +303,7 @@ function IdentityContent({ user }) {
         </>
       )}
       {user.role !== "Auditor" && (
-        <form
+        <form className="document-upload"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -377,7 +378,7 @@ function IdentityContent({ user }) {
               </button>
             </p>
           )}
-          <button disabled={busy}>{t("Upload document")}</button>
+          <button type="submit" disabled={busy}>{t("Upload document")}</button>
         </form>
       )}
       {preview && (
@@ -456,16 +457,16 @@ function IdentityContent({ user }) {
             )}
           </select>
         </label>
-        <button disabled={busy}>{t("Search")}</button>
+        <div className="document-actions"><button type="submit" disabled={busy}>{t("Search")}</button>
         <button
           type="reset"
           disabled={busy}
           onClick={() => run(() => load({}, 0))}
         >
           {t("Reset")}
-        </button>
+        </button></div>
       </form>
-      {!docs.length && !busy && <p>{t("No documents found")}</p>}
+      {!docs.length && !busy && <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center"><FolderOpen size={30} aria-hidden="true"/>{t("No documents found")}</div>}
       <button
         disabled={busy}
         onClick={() =>
@@ -723,7 +724,7 @@ function IdentityContent({ user }) {
             )}
         </article>
       ))}
-      <div className="flex items-center gap-3">
+      {(documentOffset>0||documentMore)&&<div className="flex flex-wrap items-center justify-end gap-3">
         <button
           disabled={busy || documentOffset === 0}
           onClick={() =>
@@ -739,7 +740,7 @@ function IdentityContent({ user }) {
         >
           {t("Next")}
         </button>
-      </div>
+      </div>}
     </section>
   );
 }
