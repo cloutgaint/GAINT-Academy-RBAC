@@ -33,7 +33,7 @@ export default function StudentAssignedAcademics({ title, ui }) {
         </div>
       </div>
       {error && <div className="error">{error}</div>}
-      <div className="module-kpis">
+      <div className="module-kpis min-w-0">
         <article>
           <small>Academic Links</small>
           <strong>{units.length}</strong>
@@ -58,7 +58,7 @@ export default function StudentAssignedAcademics({ title, ui }) {
         </article>
       </div>
       <section className="panel">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>My Assigned Academic Structure</b>
           <span>Current</span>
         </div>
@@ -75,11 +75,11 @@ export default function StudentAssignedAcademics({ title, ui }) {
         </div>
       </section>
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>{title}</b>
           <span>{rows.length} records</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -103,7 +103,7 @@ export default function StudentAssignedAcademics({ title, ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" className="empty-cell">
+                  <td colSpan="4" className="empty-cell text-center">
                     No courses are assigned to your enrollment.
                   </td>
                 </tr>
