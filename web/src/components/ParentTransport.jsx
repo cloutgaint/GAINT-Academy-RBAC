@@ -51,12 +51,12 @@ export default function ParentTransport({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>{data?.student?.name || "Child"} Transport</b>
           <span>{data?.allocated ? "Allocated" : "Not allocated"}</span>
         </div>
         {data?.allocated ? (
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -85,7 +85,7 @@ export default function ParentTransport({ ui }) {
             </table>
           </div>
         ) : (
-          <div className="empty-cell">
+          <div className="empty-cell text-center">
             No active transport allocation is available for this child.
           </div>
         )}
