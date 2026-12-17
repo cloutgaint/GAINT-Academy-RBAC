@@ -51,7 +51,7 @@ export default function ParentGrievance({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid">
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Raise Grievance</b>
             <span>Parent self service</span>
           </div>
@@ -98,11 +98,11 @@ export default function ParentGrievance({ ui }) {
           </button>
         </section>
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Grievances</b>
             <span>{rows?.length || 0}</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -118,7 +118,7 @@ export default function ParentGrievance({ ui }) {
               <tbody>
                 {rows === null ? (
                   <tr>
-                    <td colSpan="7" className="empty-cell">
+                    <td colSpan="7" className="empty-cell text-center">
                       Loading grievances...
                     </td>
                   </tr>
@@ -138,7 +138,7 @@ export default function ParentGrievance({ ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="empty-cell">
+                    <td colSpan="7" className="empty-cell text-center">
                       No grievances submitted yet.
                     </td>
                   </tr>
