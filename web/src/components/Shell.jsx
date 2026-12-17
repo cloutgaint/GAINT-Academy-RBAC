@@ -1906,7 +1906,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         {collegeWeb && <div className="college-sidebar-footer"><button type="button" className="college-sidebar-logout" onClick={onLogout}><LogOut size={18} aria-hidden="true"/><span>{t("logout")}</span></button></div>}
       </aside>
 
-      <div className="main">
+      <div className="main min-w-0">
         <header className="topbar">
           <button
             type="button"
@@ -1922,7 +1922,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             <b>GAINT Academy</b>
             <small>{t(active)}</small>
           </div>
-          <div className="topuser">
+          <div className="topuser flex items-center gap-2.5">
             {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {schoolWeb && <button type="button" className="school-theme-toggle" aria-pressed={schoolDark} aria-label={t(schoolDark?"Light mode":"Dark mode")} title={t(schoolDark?"Light mode":"Dark mode")} onClick={()=>setSchoolDark(v=>!v)}>{schoolDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
             {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}</button>}
