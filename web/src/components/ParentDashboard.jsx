@@ -33,7 +33,7 @@ export default function ParentDashboard({ ui }) {
         <div className="hero-badge">{ui.label}</div>
       </section>
       {err && <div className="error">{err}</div>}
-      <div className="module-kpis min-w-0">
+      <div className="module-kpis min-w-0 university:!grid university:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] university:!gap-4">
         <article className="min-w-0 rounded-xl border border-current/10 p-4"><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5"><Users size={19} aria-hidden="true"/></span><small>Linked Children</small>
           <strong>{data?.linked_children ?? 0}</strong>
         </article>
@@ -41,12 +41,12 @@ export default function ParentDashboard({ ui }) {
           <strong>{money(data?.total_fee_balance)}</strong>
         </article>
       </div>
-      <section className="panel structure-table min-w-0 space-y-3">
-        <div className="panel-title flex items-center justify-between gap-2.5">
+      <section className="panel structure-table min-w-0 space-y-3 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+        <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3">
           <b>Children Overview</b>
           <span>{children.length}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
           <table>
             <thead>
               <tr>
