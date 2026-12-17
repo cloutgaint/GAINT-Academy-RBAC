@@ -41,11 +41,11 @@ export default function TeacherEvents({ ui }) {
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Teacher Events</b>
           <span>{rows?.length || 0}</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -63,7 +63,7 @@ export default function TeacherEvents({ ui }) {
             <tbody>
               {rows === null ? (
                 <tr>
-                  <td colSpan="9" className="empty-cell">
+                  <td colSpan="9" className="empty-cell text-center">
                     Loading events...
                   </td>
                 </tr>
@@ -102,7 +102,7 @@ export default function TeacherEvents({ ui }) {
                 })
               ) : (
                 <tr>
-                  <td colSpan="8" className="empty-cell">
+                  <td colSpan="8" className="empty-cell text-center">
                     No published events are available for your teacher account.
                   </td>
                 </tr>
