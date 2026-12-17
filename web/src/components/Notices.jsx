@@ -1,3 +1,4 @@
+import { Bell, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 export default function Notices({ user }) {
@@ -44,7 +45,7 @@ export default function Notices({ user }) {
   }
   return (
     <section className="panel college-notices mt-4 min-w-0"><style>{`.college-web .college-notices{display:grid;gap:14px;min-width:0}.college-web .college-notices>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-notices>p[role=status]:empty{display:none}.college-web .college-notices .record-form{min-width:0;align-items:end}.college-web .college-notices .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-notices :is(article,p,td){overflow-wrap:anywhere}.college-web .college-notices .table-scroll{min-width:0;max-width:100%}.college-web .college-notices .record-form button{min-height:44px}`}</style>
-      <h3>Institution notices</h3>
+      <div className="flex items-center gap-3 border-b border-current/10 pb-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-current/5"><Bell size={20} aria-hidden="true"/></span><h3 className="!m-0">Institution notices</h3></div>
       <p>
         Visible to all authenticated users in this institution. Do not include
         private student information.
@@ -80,11 +81,11 @@ export default function Notices({ user }) {
               onChange={(e) => setBody(e.target.value)}
             />
           </label>
-          <button disabled={busy}>Publish notice</button>
+          <button className="!w-auto justify-self-start" disabled={busy}>Publish notice</button>
         </form>
       )}
       {rows.map((n) => (
-        <article key={n.id}>
+        <article key={n.id} className="grid gap-2 rounded-xl border border-current/10 p-4">
           <h4>{n.title}</h4>
           <p>{n.body}</p>
           {!n.read && (
@@ -99,8 +100,8 @@ export default function Notices({ user }) {
           )}
         </article>
       ))}
-      {!rows.length && <p>No notices available.</p>}
-      <nav aria-label="Notice pagination" className="flex flex-wrap items-center justify-end gap-2 pt-2">
+      {!rows.length && <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-current/20 p-6 text-center"><Inbox size={24} aria-hidden="true"/><p className="!m-0">No notices available.</p></div>}
+      {(page > 0 || rows.length >= 50) && <nav aria-label="Notice pagination" className="flex flex-wrap items-center justify-end gap-2 pt-2">
       <button
         className="!w-auto !min-w-24 !m-0 inline-flex items-center justify-center px-4 py-2"
         disabled={busy || page === 0}
@@ -115,7 +116,7 @@ export default function Notices({ user }) {
       >
         Next
       </button>
-      </nav>
+      </nav>}
     </section>
   );
 }
