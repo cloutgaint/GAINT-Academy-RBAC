@@ -232,13 +232,13 @@ export default function ParentTracking({ collegeWeb = false }) {
       )}
 
 
-      <div className="tracking-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-[minmax(0,1fr)_minmax(0,2fr)] university:!gap-4 school:!grid school:!grid-cols-1 school:xl:!grid-cols-[minmax(0,1fr)_minmax(0,2fr)] school:!gap-4"><style>{`.college-web .tracking-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:14px;align-items:start}.college-web .tracking-grid>.panel{min-width:0;padding:16px}.college-web .tracking-grid .child-card{width:100%;text-align:start;overflow-wrap:anywhere;border-radius:10px}.college-web .tracking-grid .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.college-web .tracking-grid .google-map-wrapper{min-width:0;overflow:hidden;border-radius:12px}.college-web .tracking-grid .panel-title{flex-wrap:wrap;gap:8px}@media(max-width:800px){.college-web .tracking-grid{grid-template-columns:minmax(0,1fr)}}`}</style>
+      <div className="tracking-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-[minmax(0,1fr)_minmax(0,2fr)] university:!gap-4 school:!grid school:!grid-cols-1 school:xl:!grid-cols-[minmax(0,1fr)_minmax(0,2fr)] school:!gap-4 college:!grid college:!grid-cols-1 college:xl:!grid-cols-[minmax(0,1fr)_minmax(0,2fr)] college:!gap-4"><style>{`.college-web .tracking-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:14px;align-items:start}.college-web .tracking-grid>.panel{min-width:0;padding:16px}.college-web .tracking-grid .child-card{width:100%;text-align:start;overflow-wrap:anywhere;border-radius:10px}.college-web .tracking-grid .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.college-web .tracking-grid .google-map-wrapper{min-width:0;overflow:hidden;border-radius:12px}.college-web .tracking-grid .panel-title{flex-wrap:wrap;gap:8px}@media(max-width:800px){.college-web .tracking-grid{grid-template-columns:minmax(0,1fr)}}`}</style>
 
         {/* CHILD LIST */}
 
-        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">
+        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto college:!rounded-xl college:!border college:!border-current/10 college:!p-4 college:!min-w-0 college:!h-auto">
 
-          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 school:!flex-wrap school:!gap-3">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 school:!flex-wrap school:!gap-3 college:!flex-wrap college:!gap-3">
             <b>
               My Children
             </b>
@@ -309,9 +309,9 @@ export default function ParentTracking({ collegeWeb = false }) {
 
         {/* TRACKING DETAILS */}
 
-        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">
+        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto college:!rounded-xl college:!border college:!border-current/10 college:!p-4 college:!min-w-0 college:!h-auto">
 
-          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 school:!flex-wrap school:!gap-3">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 school:!flex-wrap school:!gap-3 college:!flex-wrap college:!gap-3">
             <b>
               Current Safety
               Status
