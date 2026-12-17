@@ -5,7 +5,7 @@ const editions = process.env.ACADEMY_ACCOUNT_PREFIX !== undefined ? [process.env
 
 for (const accountPrefix of editions) for (const role of roles) {
   test(`${accountPrefix || "university."}${role}: every authorized page renders without a runtime exception`, async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.stack || error.message));
     page.on("console", (message) => {
@@ -30,8 +30,16 @@ for (const accountPrefix of editions) for (const role of roles) {
       await navigation.getByRole("button", { name, exact: true }).click();
       await expect(page.locator("#main-content")).toHaveAttribute("aria-label", name);
       await page.waitForTimeout(200);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
-      expect(overflow, `${name}: document horizontal overflow`).toBe(false);
+      for (const width of [1440, 768, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+        expect.soft(overflow, `${name}: document horizontal overflow at ${width}px`).toBe(false);
+        if (process.env.ACADEMY_UI_SCREENSHOTS === "1") {
+          const file = `${name.replace(/[^a-z0-9]+/gi, "-")}-${width}.png`;
+          await page.screenshot({ path: test.info().outputPath(file), animations: "disabled" });
+        }
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
     }
 
     expect(errors, errors.join("\n\n")).toEqual([]);
