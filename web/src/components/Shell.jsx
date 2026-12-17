@@ -372,7 +372,14 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         ]);
         const items = universityWeb && user.role === "Institution Admin"
           ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item))
-          : authorizedItems;
+          : universityWeb && user.role === "Teacher"
+            ? authorizedItems.filter(item => !new Set([
+                "Notifications", "Identity & Documents", "K-Links", "Webinars",
+                "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
+                "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
+                "Mailing Groups", "Birthday Greetings",
+              ]).has(item))
+            : authorizedItems;
         setMenu(items);
         setActive((current) =>
           items.includes(current) ? current : "Dashboard",
