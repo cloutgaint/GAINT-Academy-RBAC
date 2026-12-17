@@ -50,13 +50,13 @@ export default function TeacherLeave({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
-      <div className="setup-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4">
-        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+      <div className="setup-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4 school:!grid school:!grid-cols-1 school:xl:!grid-cols-2 school:!items-start school:!gap-4">
+        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Request Leave</b>
             <span>Self service</span>
           </div>
-          <div className="setup-form university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto">
+          <div className="setup-form university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto school:!grid school:!grid-cols-1 school:md:!grid-cols-2 school:!gap-4 school:!items-end school:[&>label]:!grid school:[&>label]:!gap-2 school:[&>label:has(textarea)]:!col-span-full school:[&>button]:!col-span-full school:[&>button]:!justify-self-end school:[&>button]:!w-auto">
             <label>
               Leave Type
               <select value={type} onChange={(e) => setType(e.target.value)}>
@@ -90,19 +90,19 @@ export default function TeacherLeave({ ui }) {
             </label>
           </div>
           <button
-            className="primary university:!w-auto university:!min-h-11 university:!px-5"
+            className="primary university:!w-auto university:!min-h-11 university:!px-5 school:!w-auto school:!min-h-11 school:!px-5"
             disabled={!start || !end || !reason.trim()}
             onClick={submit}
           >
             Submit Leave Request
           </button>
         </section>
-        <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+        <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto">
           <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Leave Requests</b>
             <span>{rows?.length || 0}</span>
           </div>
-          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3 school:!rounded-lg school:!border school:!border-current/10 school:!max-w-full school:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
