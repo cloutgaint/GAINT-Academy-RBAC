@@ -393,7 +393,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           </p>
         </div>
 
-        <div className="page-actions">
+        <div className="page-actions flex flex-wrap gap-2">
           {canExport && (
             <button type="button" className="secondary" onClick={handleExport}>
               {t("Export")}
@@ -527,11 +527,11 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
         {success && <div className="success-message">{success}</div>}
 
         {college ? <div className="record-toolbar"><div><h2>{t("Records")}</h2><small>{rows.length} {t("records on this page")}</small></div><label className="record-search"><Search size={18} aria-hidden="true"/><input placeholder={t("Search records")} aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label></div> : <label>{t("Search records")} <input aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>}
-        {!college && <div className="page-actions"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>}
+        {!college && <div className="page-actions flex flex-wrap gap-2"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>}
         {loading ? (
           <div className="readonly-note">{t("Loading records...")}</div>
         ) : (
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
