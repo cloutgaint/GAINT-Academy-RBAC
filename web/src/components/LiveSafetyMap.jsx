@@ -1,4 +1,4 @@
-import { MapPin, ShieldCheck, Users, RefreshCw } from "lucide-react";
+import { MapPin, ShieldCheck, Users, RefreshCw, Bus, Inbox, MapPinned } from "lucide-react";
 import {t} from "../i18n.js";
 import React,{useEffect,useState} from "react";
 import {api} from "../api";
@@ -8,13 +8,28 @@ export default function LiveSafetyMap(){
   const [loading,setLoading]=useState(true);
   async function refresh(){setLoading(true);setError("");try{const r=await api.get("/api/v1/admin/live-locations");setRows(r.data)}catch(e){setError(e?.response?.data?.detail||e.message)}finally{setLoading(false)}}
   useEffect(()=>{refresh()},[]);
-  return <>
-    <div className="page-title"><div><h1 className="flex min-w-0 items-center gap-3"><MapPin size={24} className="shrink-0" aria-hidden="true"/><span>{t("Live Safety Map")}</span></h1><p>{t("Authorized campus/transport monitoring.")}</p></div></div>
-    {error && <div className="error">{error}</div>}
-    <section className="panel live-safety-map-workspace min-w-0"><style>{`.college-web .live-safety-map-workspace :is(h1,h2,h3){margin:0;line-height:1.35}.college-web .live-safety-map-workspace :is(p,small,td){overflow-wrap:anywhere}.college-web .live-safety-map-workspace button{min-height:40px;white-space:normal}.college-web .live-safety-map-workspace .readonly-note{background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-border)}@media(max-width:600px){.college-web .live-safety-map-workspace button{min-height:44px}} .college-web .live-safety-map-workspace{display:grid;gap:14px;min-width:0}.college-web .live-safety-map-workspace>p[role=status]:empty{display:none}.college-web .live-safety-map-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .live-safety-map-workspace form label{display:grid;gap:6px;min-width:0}.college-web .live-safety-map-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .live-safety-map-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .live-safety-map-workspace td{overflow-wrap:anywhere}.college-web .live-safety-map-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .live-safety-map-workspace form{grid-template-columns:1fr}}.college-web .live-safety-map-workspace .map-placeholder{background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-border);border-radius:12px;overflow-wrap:anywhere}`}</style>
-      <div className="school-safety-summary"><div><Users size={22} aria-hidden="true"/><span>{t("Student")}</span><strong>{loading||error?"—":rows.length}</strong></div><div><ShieldCheck size={22} aria-hidden="true"/><span>{t("Authorized campus/transport monitoring.")}</span></div><button type="button" disabled={loading} onClick={refresh}><RefreshCw size={16} aria-hidden="true"/>{t("Refresh location")}</button></div><div className="map-placeholder large w-full overflow-hidden rounded-xl">AUTHORIZED LIVE LOCATION MAP</div>
-      <div className="table-scroll min-w-0 overflow-x-auto"><table><thead><tr><th>Student</th><th>Status</th><th>Context</th><th>Latitude</th><th>Longitude</th></tr></thead>
-      <tbody>{rows.map(x=><tr key={x.student_id}><td>{x.name}</td><td>{x.status}</td><td>{x.tracking_context}</td><td>{x.latitude}</td><td>{x.longitude}</td></tr>)}</tbody></table></div>{!loading&&!error&&!rows.length&&<p className="school-operation-empty">{t("No records available.")}</p>}
-    </section>
-  </>
+  const ready=!loading&&!error;
+  const active=rows.filter(x=>x.status==="ACTIVE").length;
+  const transport=rows.filter(x=>x.tracking_context==="TRANSPORT").length;
+  const metrics=[[Users,t("Student"),rows.length],[ShieldCheck,t("Active"),active],[Bus,t("Transport"),transport]];
+  return <section className="grid min-w-0 content-start gap-5 py-4">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600"><MapPin size={25} aria-hidden="true"/></span><div className="min-w-0"><h1 className="!m-0 !p-0 !text-2xl !font-semibold">{t("Live Safety Map")}</h1><p className="!m-0 text-sm opacity-70">{t("Authorized campus/transport monitoring.")}</p></div></div>
+      <button type="button" className="!inline-flex !w-auto !min-w-0 !items-center !justify-center !gap-2 !rounded-lg !bg-blue-600 !px-4 !py-2.5 !text-white hover:!bg-blue-700 disabled:opacity-50" disabled={loading} onClick={refresh}><RefreshCw size={16} className={loading?"animate-spin":""} aria-hidden="true"/>{t("Refresh location")}</button>
+    </header>
+    {error&&<p role="alert" className="rounded-lg bg-red-500/10 p-3 text-red-600">{typeof error==="string"?error:JSON.stringify(error)}</p>}
+    <div className="grid min-w-0 gap-3 sm:grid-cols-3">{metrics.map(([Icon,label,count])=><article key={label} className="flex min-w-0 items-center gap-4 rounded-xl border border-current/10 p-4"><span className="grid size-11 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-600"><Icon size={22} aria-hidden="true"/></span><div className="grid min-w-0 gap-1"><span className="text-sm opacity-75">{label}</span><strong className="text-2xl font-semibold tabular-nums">{ready?count:"—"}</strong></div></article>)}</div>
+    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <article className="grid min-w-0 gap-3 rounded-xl border border-current/10 p-4">
+        <h2 className="!m-0 !text-base !font-semibold">{t("Live Safety Map")}</h2>
+        <div className="grid min-h-48 content-center justify-items-center gap-3 rounded-lg border border-dashed border-current/20 bg-blue-500/[0.04] p-6 text-center"><MapPinned size={36} className="text-blue-500" aria-hidden="true"/><p className="!m-0 text-sm font-medium">{t("Map unavailable")}</p><p className="!m-0 max-w-xs text-xs opacity-70">{t("Geographic map integration is not configured. Authorized location records are available below.")}</p></div>
+      </article>
+      <article className="grid min-w-0 gap-3 rounded-xl border border-current/10 p-4">
+        <h2 className="!m-0 !text-base !font-semibold">{t("Student locations")}</h2>
+        {loading&&<p role="status" className="p-3 text-sm">{t("Loading…")}</p>}
+        {ready&&!rows.length&&<div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-current/15 p-6 text-sm opacity-70"><Inbox size={24} aria-hidden="true"/>{t("No records available.")}</div>}
+        {ready&&rows.map(x=><div key={x.student_id} className="grid min-w-0 gap-3 rounded-lg border border-current/10 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="min-w-0 break-words text-sm">{x.name}</strong><span className={x.status==="ACTIVE"?"rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300":"rounded-full bg-current/10 px-3 py-1 text-xs font-medium"}>{t(x.status)}</span></div><dl className="!m-0 grid min-w-0 grid-cols-2 gap-3 text-sm"><div className="col-span-full"><dt className="text-xs opacity-65">{t("Context")}</dt><dd className="!m-0 break-words">{t(x.tracking_context)}</dd></div><div className="min-w-0"><dt className="text-xs opacity-65">{t("Latitude")}</dt><dd className="!m-0 break-all font-medium tabular-nums">{x.latitude??"—"}</dd></div><div className="min-w-0"><dt className="text-xs opacity-65">{t("Longitude")}</dt><dd className="!m-0 break-all font-medium tabular-nums">{x.longitude??"—"}</dd></div></dl></div>)}
+      </article>
+    </div>
+  </section>
 }
