@@ -53,7 +53,7 @@ export default function StudentFinance({ ui }) {
   }
   return (
     <div>
-      <div className="page-title">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student Finance</span>
           <h1>{labels.title}</h1>
@@ -76,7 +76,7 @@ export default function StudentFinance({ ui }) {
         </article>
       </div>
       <section className="panel structure-table">
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -124,11 +124,11 @@ export default function StudentFinance({ ui }) {
       </section>
       {receipts.length > 0 && (
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>Receipts</b>
             <span>{receipts.length}</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
