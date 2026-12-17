@@ -89,12 +89,12 @@ function IdentityContent({ user }) {
     return () => clearTimeout(timer);
   }, [token]);
   return (
-    <section className="panel college-identitydocuments documents-layout"><style>{`.documents-layout{display:grid;gap:16px;min-width:0}.documents-layout form.document-upload,.documents-layout form.document-search{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:14px!important;align-items:end!important;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px}.documents-layout form:is(.document-upload,.document-search)>h3,.documents-layout form.document-upload>p{grid-column:1/-1;margin:0}.documents-layout form:is(.document-upload,.document-search)>label{display:grid!important;gap:8px;min-width:0}.documents-layout form:is(.document-upload,.document-search) label :is(input,select){width:100%!important;min-width:0;min-height:44px}.documents-layout form.document-upload input[type=file]{padding:8px;border:1px dashed currentColor;border-radius:8px}.documents-layout .document-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.documents-layout :is(.document-actions,form.document-upload)>button,.documents-layout>button{width:auto!important;min-width:100px;padding:10px 16px!important;min-height:42px;justify-self:start}.documents-layout form.document-upload>button[type=submit]{grid-column:1/-1;justify-self:end}.documents-layout article{min-width:0;overflow-wrap:anywhere}`}</style><style>{`.college-web .college-identitydocuments{display:grid;gap:14px;min-width:0}.college-web .college-identitydocuments>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-identitydocuments>p[role=status]:empty{display:none}.college-web .college-identitydocuments .record-form{min-width:0;align-items:end}.college-web .college-identitydocuments .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-identitydocuments :is(article,p,td){overflow-wrap:anywhere}.college-web .college-identitydocuments .table-scroll{min-width:0;max-width:100%}.college-web .college-identitydocuments .record-form button{min-height:44px}.college-web .college-identitydocuments iframe{max-width:100%;border:1px solid var(--c-border);border-radius:9px}.college-web .college-identitydocuments .flex.items-center{flex-wrap:wrap}`}</style>
+    <section className="panel college-identitydocuments documents-layout university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto"><style>{`.documents-layout{display:grid;gap:16px;min-width:0}.documents-layout form.document-upload,.documents-layout form.document-search{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:14px!important;align-items:end!important;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px}.documents-layout form:is(.document-upload,.document-search)>h3,.documents-layout form.document-upload>p{grid-column:1/-1;margin:0}.documents-layout form:is(.document-upload,.document-search)>label{display:grid!important;gap:8px;min-width:0}.documents-layout form:is(.document-upload,.document-search) label :is(input,select){width:100%!important;min-width:0;min-height:44px}.documents-layout form.document-upload input[type=file]{padding:8px;border:1px dashed currentColor;border-radius:8px}.documents-layout .document-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.documents-layout :is(.document-actions,form.document-upload)>button,.documents-layout>button{width:auto!important;min-width:100px;padding:10px 16px!important;min-height:42px;justify-self:start}.documents-layout form.document-upload>button[type=submit]{grid-column:1/-1;justify-self:end}.documents-layout article{min-width:0;overflow-wrap:anywhere}`}</style><style>{`.college-web .college-identitydocuments{display:grid;gap:14px;min-width:0}.college-web .college-identitydocuments>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-identitydocuments>p[role=status]:empty{display:none}.college-web .college-identitydocuments .record-form{min-width:0;align-items:end}.college-web .college-identitydocuments .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-identitydocuments :is(article,p,td){overflow-wrap:anywhere}.college-web .college-identitydocuments .table-scroll{min-width:0;max-width:100%}.college-web .college-identitydocuments .record-form button{min-height:44px}.college-web .college-identitydocuments iframe{max-width:100%;border:1px solid var(--c-border);border-radius:9px}.college-web .college-identitydocuments .flex.items-center{flex-wrap:wrap}`}</style>
       <h2>{t("Identity & Documents")}</h2>
       {error && <p role="alert">{error}</p>}
       {admin && (
         <form
-          className="record-form min-w-0 document-search"
+          className="record-form min-w-0 document-search university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!w-auto university:[&>button]:!justify-self-end university:[&>button]:!col-span-full"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -415,7 +415,7 @@ function IdentityContent({ user }) {
         </button>
       }
       <form
-        className="record-form min-w-0"
+        className="record-form min-w-0 university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:[&>label]:!min-w-0 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!w-auto university:[&>button]:!justify-self-end university:[&>button]:!col-span-full"
         onSubmit={(e) => {
           e.preventDefault();
           const filters = Object.fromEntries(
@@ -457,7 +457,7 @@ function IdentityContent({ user }) {
             )}
           </select>
         </label>
-        <div className="document-actions"><button type="submit" disabled={busy}>{t("Search")}</button>
+        <div className="document-actions university:!flex university:!flex-wrap university:!gap-2 university:!justify-end"><button type="submit" disabled={busy}>{t("Search")}</button>
         <button
           type="reset"
           disabled={busy}
