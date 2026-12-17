@@ -258,3 +258,20 @@ th{color:#4a5d72}
 :is(.school-web,.college-web,.university-web) .content :is(.exam-question-card,.exam-question-editor)>button{width:auto!important;justify-self:start;}
 :is(.school-web,.college-web,.university-web) .content .college-workflow .record-form{align-items:end;gap:12px;}
 @media(max-width:600px){:is(.school-web,.college-web,.university-web) .content .exam-option-row{grid-template-columns:minmax(0,1fr);gap:4px}:is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace,.college-workflow){padding:12px;}}
+
+/* Shared academic results, communication and workflow polish. */
+:is(.school-web,.college-web,.university-web) .content :is(.college-results,.college-communication){@apply grid min-w-0 gap-4 rounded-xl p-5;border-inline-start:3px solid var(--academic-accent,#2563eb);}
+:is(.school-web,.college-web,.university-web) .content :is(.college-results,.college-communication)>h1{@apply m-0 pb-3 text-xl font-semibold;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);}
+:is(.school-web,.college-web,.university-web) .content .college-results>label{@apply grid w-full max-w-md gap-2;}
+:is(.school-web,.college-web,.university-web) .content .college-communication>h2{@apply m-0 text-base font-semibold;}
+:is(.school-web,.college-web,.university-web) .content .college-communication label:has(>input[type=checkbox]){display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:36px;margin:0;}
+:is(.school-web,.college-web,.university-web) .content .college-communication input[type=checkbox]{width:16px!important;height:16px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;flex:none;accent-color:var(--academic-accent,#2563eb);}
+:is(.school-web,.college-web,.university-web) .content .college-communication>button{width:auto!important;justify-self:start;}
+:is(.school-web,.college-web,.university-web) .content .college-communication .record-form{@apply grid gap-3 rounded-xl p-4;grid-template-columns:minmax(0,1fr);}
+:is(.school-web,.college-web,.university-web) .content .college-communication .record-form>label:not(:has(>input[type=checkbox])){@apply grid w-full min-w-0 gap-2;}
+:is(.school-web,.college-web,.university-web) .content .college-communication .record-form :is(input:not([type=checkbox]),textarea,select){width:100%;max-width:100%;}
+:is(.school-web,.college-web,.university-web) .content .college-workflow .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;gap:16px;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;background:color-mix(in srgb,var(--academic-accent,#2563eb) 3%,transparent);}
+:is(.school-web,.college-web,.university-web) .content .college-workflow .record-form>label{@apply grid min-w-0 gap-2;}
+:is(.school-web,.college-web,.university-web) .content .college-workflow .record-form>button{grid-column:1/-1;justify-self:start;width:auto!important;background:var(--academic-accent,#2563eb);color:white;border-color:transparent;}
+:is(.school-web,.college-web,.university-web) .content .college-workflow .table-scroll>p{@apply m-0 p-5 text-center text-sm;}
+@media(max-width:600px){:is(.school-web,.college-web,.university-web) .content :is(.college-results,.college-communication){padding:12px;}}
