@@ -53,7 +53,7 @@ export default function StudentLeave({ ui }) {
       </div>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
-      <section className="panel">
+      <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
         <form onSubmit={submit}>
           <label>Leave Type</label>
           <select
@@ -86,12 +86,12 @@ export default function StudentLeave({ ui }) {
             onChange={(e) => setForm({ ...form, reason: e.target.value })}
           />
           <div className="actions flex flex-wrap items-center gap-2">
-            <button className="primary !w-auto">Submit Leave Request</button>
+            <button className="primary !w-auto university:!w-auto university:!min-h-11 university:!px-5">Submit Leave Request</button>
           </div>
         </form>
       </section>
-      <section className="panel structure-table min-w-0 space-y-3">
-        <div className="table-scroll min-w-0 overflow-x-auto">
+      <section className="panel structure-table min-w-0 space-y-3 university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+        <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
           <table>
             <thead>
               <tr>
