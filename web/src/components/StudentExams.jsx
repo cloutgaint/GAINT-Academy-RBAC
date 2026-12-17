@@ -1,3 +1,4 @@
+import { ClipboardList } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 export default function StudentExams({ ui }) {
@@ -19,7 +20,7 @@ export default function StudentExams({ ui }) {
       <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
-          <h1>Exams</h1>
+          <h1 className="flex min-w-0 items-center gap-3"><ClipboardList size={24} className="shrink-0" aria-hidden="true"/><span>Exams</span></h1>
           <p>
             View examinations assigned to your enrolled courses and sections.
             Published marks are available separately under Results.
@@ -27,7 +28,7 @@ export default function StudentExams({ ui }) {
         </div>
       </div>
       {err && <div className="error">{err}</div>}
-      <div className="work-grid">
+      <div className="work-grid min-w-0 gap-4">
         {rows.length ? (
           rows.map((x) => (
             <section className="panel" key={x.id}>
@@ -36,7 +37,7 @@ export default function StudentExams({ ui }) {
                 <span>{x.status}</span>
               </div>
               <p>{x.description || "No description"}</p>
-              <div className="work-meta">
+              <div className="work-meta flex flex-wrap gap-2">
                 <span>Maximum Marks: {x.max_marks}</span>
                 <span>
                   Scheduled / Due:{" "}
