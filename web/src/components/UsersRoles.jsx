@@ -96,7 +96,7 @@ export default function UsersRoles({ currentUser }) {
       {error && <div className="error-banner">{error}</div>}
       {message && <div className="success-banner">{message}</div>}
       <section className="panel">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Add User</b>
           <span>Institution-scoped account</span>
         </div>
@@ -161,7 +161,7 @@ export default function UsersRoles({ currentUser }) {
         </form>
       </section>
       <section className="panel">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Institution Users</b>
           <span>{rows.length} users</span>
         </div>
@@ -171,7 +171,7 @@ export default function UsersRoles({ currentUser }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -258,7 +258,7 @@ export default function UsersRoles({ currentUser }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="5" className="empty-cell">
+                  <td colSpan="5" className="empty-cell text-center">
                     No users found.
                   </td>
                 </tr>
