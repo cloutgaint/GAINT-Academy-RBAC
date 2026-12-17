@@ -81,7 +81,7 @@ function OperationsContent({ user, title }) {
       <p role="status">{t(msg)}</p>
       {(library ? admin : !admin) && (
         <form
-          className="record-form"
+          className="record-form min-w-0"
           onSubmit={(e) => {
             e.preventDefault();
             if (!library && form.start_day > form.end_day) {
