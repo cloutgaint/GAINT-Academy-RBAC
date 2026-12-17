@@ -277,14 +277,14 @@ function CommunityContent({ user, title }) {
     </label>
   );
   return (
-    <section className="panel college-communityworkspace"><style>{`.college-web .college-communityworkspace{display:grid;gap:14px;min-width:0}.college-web .college-communityworkspace>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-communityworkspace>p[role=status]:empty{display:none}.college-web .college-communityworkspace .record-form{min-width:0;align-items:end}.college-web .college-communityworkspace .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-communityworkspace :is(article,p,td){overflow-wrap:anywhere}.college-web .college-communityworkspace .table-scroll{min-width:0;max-width:100%}.college-web .college-communityworkspace .record-form button{min-height:44px}.college-web .college-communityworkspace article.panel{padding:14px;margin:0}.college-web .college-communityworkspace .whitespace-pre-wrap{line-height:1.55} .college-communityworkspace .community-editor{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}.college-communityworkspace .community-editor>label:first-of-type{grid-column:1/-1}.college-communityworkspace .community-editor>button{grid-column:1/-1;justify-self:end!important;width:auto!important}.college-communityworkspace header>button{width:auto!important;min-width:0!important}@media(max-width:640px){.college-communityworkspace .community-editor{grid-template-columns:minmax(0,1fr)!important}}`}</style>
+    <section className="panel college-communityworkspace school-community-layout"><style>{`.college-web .college-communityworkspace{display:grid;gap:14px;min-width:0}.college-web .college-communityworkspace>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-communityworkspace>p[role=status]:empty{display:none}.college-web .college-communityworkspace .record-form{min-width:0;align-items:end}.college-web .college-communityworkspace .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-communityworkspace :is(article,p,td){overflow-wrap:anywhere}.college-web .college-communityworkspace .table-scroll{min-width:0;max-width:100%}.college-web .college-communityworkspace .record-form button{min-height:44px}.college-web .college-communityworkspace article.panel{padding:14px;margin:0}.college-web .college-communityworkspace .whitespace-pre-wrap{line-height:1.55} .college-communityworkspace .community-editor{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}.college-communityworkspace .community-editor>label:first-of-type{grid-column:1/-1}.college-communityworkspace .community-editor>button{grid-column:1/-1;justify-self:end!important;width:auto!important}.college-communityworkspace header>button{width:auto!important;min-width:0!important}@media(max-width:640px){.college-communityworkspace .community-editor{grid-template-columns:minmax(0,1fr)!important}}`}</style>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-3"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-blue-500/10 text-blue-600">{React.createElement(communityIcons[kind] || LayoutGrid, { size: 20, "aria-hidden": true })}</span><h1 className="!m-0 !p-0 text-xl font-semibold">{t(title)}</h1></div><button type="button" className="!w-auto !min-w-0 inline-flex items-center gap-2" disabled={busy} onClick={() => run(() => load())}><RefreshCw size={16} aria-hidden="true"/>{t("Refresh")}</button></header>
       {error && <p role="alert">{error}</p>}
       <p role="status">{message}</p>
 
       {canCreate && (
         <form className="record-form community-editor min-w-0" onSubmit={save}>
-          <h2>{editing ? "Edit draft" : "Create draft"}</h2>
+          <h2 className="community-form-heading">{editing ? t("Edit draft") : t("Create draft")}</h2>
           {field("title", "Title")}
           <label>
             {t("Details")}
@@ -464,14 +464,14 @@ function CommunityContent({ user, title }) {
               </button>
             </fieldset>
           )}
-          <button disabled={busy}>
-            {editing ? "Save draft" : "Create draft"}
+          <div className="community-form-actions"><button type="submit" disabled={busy}>
+            {editing ? t("Save draft") : t("Create draft")}
           </button>
           {editing && (
             <button type="button" onClick={reset}>
               {t("Cancel editing")}
             </button>
-          )}
+          )}</div>
         </form>
       )}
       {kind === "BIRTHDAY" && (
@@ -531,11 +531,10 @@ function CommunityContent({ user, title }) {
       )}
       {kind !== "BIRTHDAY" &&
         rows.map((row) => (
-          <article key={row.id} className="panel">
-            <h2>{row.title}</h2>
+          <article key={row.id} className="panel community-record-card">
+            <div className="community-record-heading"><h2>{row.title}</h2><span className="community-record-status" data-status={row.status}>{t(row.status)}</span></div>
             <p className="whitespace-pre-wrap">{row.details}</p>
             <p>
-              {row.status}
               {row.starts_at
                 ? " · " + new Date(row.starts_at).toLocaleString()
                 : ""}
@@ -696,8 +695,8 @@ function CommunityContent({ user, title }) {
                 </label>
               )}
             {row.assets.map((asset) => (
-              <p key={asset.id}>
-                {asset.filename} · {Math.ceil(asset.size / 1024)} KB{" "}
+              <div key={asset.id} className="community-attachment"><span className="community-attachment-name">
+                {asset.filename} · {Math.ceil(asset.size / 1024)} KB</span>
                 <button disabled={busy} onClick={() => preview(row, asset)}>
                   {t("View attachment")}
                 </button>
@@ -709,7 +708,7 @@ function CommunityContent({ user, title }) {
                     {t("Remove draft attachment")}
                   </button>
                 )}
-              </p>
+              </div>
             ))}
             {row.status === "Published" &&
               canSubmit &&
