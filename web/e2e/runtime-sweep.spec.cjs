@@ -1,15 +1,22 @@
 const { test, expect } = require("@playwright/test");
 
 const roles = ["admin", "teacher", "student", "parent", "accounts", "hr", "campus", "auditor"];
+const accountPrefix = process.env.ACADEMY_ACCOUNT_PREFIX || "";
 
 for (const role of roles) {
   test(`${role}: every authorized page renders without a runtime exception`, async ({ page }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.stack || error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error" && !message.text().startsWith("Failed to load resource:")) errors.push(`console: ${message.text()}`);
+    });
+    page.on("response", (response) => {
+      if (response.status() >= 400) errors.push(`http ${response.status()}: ${response.url()}`);
+    });
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.getByLabel("Email address").fill(`${role}@gaintacademy.com`);
+    await page.getByLabel("Email address").fill(`${accountPrefix}${role}@gaintacademy.com`);
     await page.locator("#login-password").fill("Password@123");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
 

@@ -1,6 +1,31 @@
 const {test,expect}=require('@playwright/test');
 const collegeEmail=process.env.ACADEMY_COLLEGE_TEST_EMAIL;
 const password=process.env.ACADEMY_COLLEGE_TEST_PASSWORD;
+const api='http://127.0.0.1:8199/api/v1';
+async function collegeToken(request,email){
+  const response=await request.post(api+'/auth/login',{data:{email,password}});
+  expect(response.ok()).toBeTruthy();
+  return {Authorization:'Bearer '+(await response.json()).access_token};
+}
+async function collegeAcademicFixture(request,{publish=false}={}){
+  const headers=await collegeToken(request,collegeEmail);
+  const studentHeaders=await collegeToken(request,process.env.ACADEMY_COLLEGE_STUDENT_EMAIL);
+  const student=await (await request.get(api+'/auth/me',{headers:studentHeaders})).json();
+  const tag=Date.now()+'-'+Math.random().toString(36).slice(2,6);
+  const created=await request.post(api+'/academic/groups',{headers,data:{code:'COL-'+tag,name:'College UI '+tag,academic_year:'2026-27',campus_id:1}});
+  expect(created.status()).toBe(201);
+  const group=await created.json();
+  expect((await request.post(api+'/academic/groups/'+group.id+'/allocations',{headers,data:{user_id:student.id}})).ok()).toBeTruthy();
+  const itemResponse=await request.post(api+'/academic/groups/'+group.id+'/items',{headers,data:{kind:'Exams',title:'College assessment '+tag,subject:'Quality Engineering',day:'2026-12-20',details:'Isolated browser fixture'}});
+  expect(itemResponse.ok()).toBeTruthy();
+  const item=await itemResponse.json();
+  if(publish){
+    const itemPath=api+'/academic/groups/'+group.id+'/items/'+item.id;
+    expect((await request.put(itemPath+'/grade',{headers,data:{student_id:student.id,marks:88,feedback:'Verified College result'}})).ok()).toBeTruthy();
+    expect((await request.post(itemPath+'/publish',{headers,data:{}})).ok()).toBeTruthy();
+  }
+  return {group,item,student};
+}
 test.describe('College Edition UI',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test account credentials');
   for(const width of [320,360,390,430,768,1024,1440,1920]){
@@ -50,9 +75,9 @@ for(const edition of ['school','university']){
   });
 }
 
-test.describe('College generic record workflows',()=>{
+test.describe('College directory workflows',()=>{
   const moduleName=process.env.ACADEMY_COLLEGE_RECORD_TEST_MODULE;
-  test.skip(!collegeEmail||!password||!moduleName,'Configure a dedicated College test account and writable generic record module');
+  test.skip(!collegeEmail||!password||!moduleName,'Configure a dedicated College test account and authorized directory module');
   test.beforeEach(async({page})=>{
     await page.setViewportSize({width:390,height:844});
     await page.goto('/');
@@ -62,33 +87,32 @@ test.describe('College generic record workflows',()=>{
     await expect(page.locator('.shell')).toHaveClass(/college-web/);
     await page.getByRole('button',{name:'Open navigation',exact:true}).click();
     await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:moduleName,exact:true}).click();
-    await expect(page.locator('.college-records')).toBeVisible();
-    await expect(page.locator('.record-pagination')).toBeVisible();
+    await expect(page.locator('.directory-workspace')).toBeVisible();
+    await expect(page.locator('.directory-pagination')).toBeVisible();
   });
-  test('empty record name displays validation',async({page})=>{
-    await page.getByRole('textbox',{name:'Record name',exact:true}).fill('');
-    await page.locator('.record-form').getByRole('button',{name:'Add',exact:true}).click();
-    await expect(page.locator('.college-records .error')).toContainText('Please enter a record name first.');
+  test('student profile disclosure opens and closes without losing directory state',async({page})=>{
+    const profile=page.getByRole('button',{name:/^View profile:/}).first();
+    await expect(profile).toBeVisible();
+    await profile.click();
+    const form=page.locator('.directory-workspace .record-form');
+    await expect(form).toBeVisible();
+    await form.getByRole('button',{name:'Close profile',exact:true}).click();
+    await expect(form).toHaveCount(0);
+    await expect(profile).toBeVisible();
   });
   test('pagination starts at first page and search resets page',async({page})=>{
-    const pagination=page.locator('.record-pagination');
-    await expect(pagination.getByRole('button',{name:'Previous'})).toBeDisabled();
-    await page.getByRole('textbox',{name:'Search records'}).fill('no-match-'+Date.now());
-    await expect(page.locator('.record-empty')).toBeVisible();
-    await expect(pagination.getByRole('button',{name:'Previous'})).toBeDisabled();
-    await expect(pagination.getByRole('button',{name:'Next'})).toBeDisabled();
+    const pagination=page.locator('.directory-pagination');
+    await expect(pagination.getByRole('button',{name:'Previous accounts'})).toBeDisabled();
+    await page.getByRole('textbox',{name:'Find student'}).fill('no-match-'+Date.now());
+    await page.getByRole('button',{name:'Search students'}).click();
+    await expect(page.locator('.school-directory-empty')).toBeVisible();
+    await expect(pagination.getByRole('button',{name:'Previous accounts'})).toBeDisabled();
+    await expect(pagination.getByRole('button',{name:'Next accounts'})).toBeDisabled();
   });
-  test('delete dialog cancellation preserves record',async({page})=>{
-    const row=page.locator('.college-records tbody tr').filter({has:page.getByRole('button',{name:'Delete',exact:true})}).first();
-    await expect(row).toBeVisible();
-    const name=await row.locator('td').first().innerText();
-    await row.getByRole('button',{name:'Delete',exact:true}).click();
-    const dialog=page.locator('.college-delete-dialog');
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button',{name:'Cancel'})).toBeFocused();
-    await dialog.getByRole('button',{name:'Cancel'}).click();
-    await expect(dialog).not.toBeVisible();
-    await expect(row.locator('td').first()).toHaveText(name);
+  test('authorized account-management action keeps the College shell',async({page})=>{
+    await page.getByRole('button',{name:'Manage student accounts',exact:true}).click();
+    await expect(page.locator('.college-accountadmin')).toBeVisible();
+    await expect(page.locator('.shell')).toHaveClass(/college-web/);
   });
 });
 
@@ -177,36 +201,39 @@ test.describe('College header and logout regression',()=>{
 test.describe('College module responsive regression',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
   const modules=[
-    ['ATTENDANCE','.academic-group-workspace'],
-    ['TIMETABLE','.academic-workspace'],
-    ['ASSIGNMENTS','.college-academic-items'],
-    ['EXAMS','.college-academic-items'],
-    ['RESULTS','.college-results'],
-    ['FEES','.finance-workspace'],
-    ['LEDGER','.finance-ledger-workspace'],
-    ['LIBRARY','.college-operations'],
-    ['TRANSPORT','.transport-workspace'],
-    ['HOSTEL','.college-operations'],
-    ['COMMUNICATION','.college-communication'],
-    ['SAFETY','.college-studentsafety'],
-    ['HR','.college-hrworkspace'],
-    ['ACCESS_CONTROL','.settings-section'],
-    ['DIRECTORY','.directory-workspace'],
-    ['ACCOUNT_ADMIN','.college-accountadmin'],
-    ['AUDIT','.audit-workspace'],
-    ['COMPLIANCE','.college-complianceworkspace-detail'],
-    ['COMMUNITY','.college-communityworkspace'],
-    ['NOTICES','.college-notices'],
-    ['LIVE_SAFETY_MAP','.live-safety-map-workspace']
+    ['ATTENDANCE','.academic-group-workspace','ADMIN'],
+    ['TIMETABLE','.academic-workspace','ADMIN'],
+    ['ASSIGNMENTS','.college-academic-items','FACULTY'],
+    ['EXAMS','.college-academic-items','ADMIN'],
+    ['RESULTS','.college-results','FACULTY'],
+    ['FEES','.finance-workspace','ADMIN'],
+    ['LEDGER','.finance-ledger-workspace','ACCOUNTS'],
+    ['LIBRARY','.college-operations','ADMIN'],
+    ['TRANSPORT','.transport-workspace','ADMIN'],
+    ['HOSTEL','.college-workflow','CAMPUS'],
+    ['COMMUNICATION','.college-communication','ADMIN'],
+    ['SAFETY','.college-studentsafety','STUDENT'],
+    ['HR','.college-hrworkspace','HR'],
+    ['ACCESS_CONTROL','.settings-section','ADMIN'],
+    ['DIRECTORY','.directory-workspace','ADMIN'],
+    ['ACCOUNT_ADMIN','.college-accountadmin','ADMIN'],
+    ['AUDIT','.audit-workspace','AUDITOR'],
+    ['COMPLIANCE','.college-complianceworkspace-detail','AUDITOR'],
+    ['COMMUNITY','.college-communityworkspace','ADMIN'],
+    ['NOTICES','.college-notices','ADMIN'],
+    ['REPORTS','.college-roleworkflows-detail','ADMIN'],
+    ['LIVE_SAFETY_MAP','.live-safety-map-workspace','CAMPUS']
   ];
-  for(const [key,selector] of modules){
+  for(const [key,selector,role] of modules){
     test(key.toLowerCase()+' workspace fits desktop and mobile',async({page})=>{
       const module=process.env['ACADEMY_COLLEGE_'+key+'_MODULE'];
-      test.skip(!module,'Configure the module label and an authorized test account');
+      const roleEmail=process.env['ACADEMY_COLLEGE_'+role+'_EMAIL'];
+      const rolePassword=process.env['ACADEMY_COLLEGE_'+role+'_PASSWORD'];
+      test.skip(!module||!roleEmail||!rolePassword,'Configure the module label and its authorized College role account');
       await page.setViewportSize({width:1440,height:900});
       await page.goto('/');
-      await page.getByLabel('Email address').fill(collegeEmail);
-      await page.locator('#login-password').fill(password);
+      await page.getByLabel('Email address').fill(roleEmail);
+      await page.locator('#login-password').fill(rolePassword);
       await page.getByRole('button',{name:'Sign in',exact:true}).click();
       await expect(page.locator('.shell')).toHaveClass(/college-web/);
       await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:module,exact:true}).click();
@@ -226,7 +253,7 @@ test.describe('College module responsive regression',()=>{
   }
 });
 
-for(const role of ['STUDENT','FACULTY','HOD','PRINCIPAL','ADMIN']){
+for(const role of ['STUDENT','FACULTY','PARENT','ADMIN','ACCOUNTS','HR','CAMPUS','AUDITOR']){
   test('College '+role.toLowerCase()+' dashboard responsive themes',async({page})=>{
     const email=process.env['ACADEMY_COLLEGE_'+role+'_EMAIL'];
     const secret=process.env['ACADEMY_COLLEGE_'+role+'_PASSWORD'];
@@ -252,6 +279,12 @@ for(const role of ['STUDENT','FACULTY','HOD','PRINCIPAL','ADMIN']){
   });
 }
 
+for(const role of ['HOD','PRINCIPAL']){
+  test('College '+role.toLowerCase()+' dashboard responsive themes',()=>{
+    test.skip(true,role+' is not defined by the current backend RBAC or demo seed; frontend tests cannot manufacture permissions.');
+  });
+}
+
 test.describe('College academic controls and language layouts',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
   test.beforeEach(async({page})=>{
@@ -274,10 +307,12 @@ test.describe('College academic controls and language layouts',()=>{
       }
     });
   }
-  test('assessment disclosure and grading constraints',async({page})=>{
+  test('assessment disclosure and grading constraints',async({page,request})=>{
     const module=process.env.ACADEMY_COLLEGE_ASSESSMENT_MODULE;
     test.skip(!module,'Configure module with existing assessment items');
+    const fixture=await collegeAcademicFixture(request);
     await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:module,exact:true}).click();
+    await page.locator('.college-academic-items').getByLabel('Academic group').selectOption(String(fixture.group.id));
     const assessment=page.locator('.academic-assessment').first();
     const toggle=assessment.locator('button[aria-expanded]').first();
     await expect(toggle).toBeVisible();
@@ -295,10 +330,12 @@ test.describe('College academic controls and language layouts',()=>{
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded','false');
   });
-  test('published report card responsive controls',async({page})=>{
+  test('published report card responsive controls',async({page,request})=>{
     const module=process.env.ACADEMY_COLLEGE_REPORT_CARD_MODULE;
     test.skip(!module,'Configure module with a selected group and published marks');
+    const fixture=await collegeAcademicFixture(request,{publish:true});
     await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:module,exact:true}).click();
+    await page.locator('.college-academic-items').getByLabel('Academic group').selectOption(String(fixture.group.id));
     const report=page.locator('.college-reportcards-detail').first();
     await expect(report.locator('#academy-report-card')).toBeVisible();
     await expect(report.getByRole('button',{name:'Download PDF',exact:true})).toBeEnabled();
@@ -335,4 +372,19 @@ test.describe('College navigation search regression in both themes',()=>{
       await expect(nav.locator('.menu-empty')).toHaveCount(0);
     }
   });
+});
+
+test('College parent live location uses a clean no-key fallback',async({page})=>{
+  const consoleErrors=[];
+  page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/');
+  await page.getByLabel('Email address').fill(process.env.ACADEMY_COLLEGE_PARENT_EMAIL);
+  await page.locator('#login-password').fill(process.env.ACADEMY_COLLEGE_PARENT_PASSWORD);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:'Live Location',exact:true}).click();
+  await expect(page.locator('.map-placeholder')).toContainText('Map preview unavailable');
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.screenshot({path:process.env.ACADEMY_EVIDENCE+'/screens/college-parent-live-location-fallback.png',fullPage:true});
+  expect(consoleErrors).toEqual([]);
 });

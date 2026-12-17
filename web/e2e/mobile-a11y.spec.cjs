@@ -7,24 +7,27 @@ const fs=require("fs");
 const base=process.env.ACADEMY_WEB||"http://127.0.0.1:5179";
 const evidence=process.env.ACADEMY_EVIDENCE||"/tmp";
 const password="Password@123";
+const accountPrefix=process.env.ACADEMY_ACCOUNT_PREFIX||"";
 const ROLES=["admin","teacher","student","parent","accounts","hr","campus","auditor"];
-const VIEWPORTS=[[320,640],[360,780],[390,844],[414,896],[768,1024],[1024,768],[1440,900]];
+const VIEWPORTS=[[320,640],[360,780],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1920,1080]];
 const AXE_WIDTHS=new Set([360,1440]);
 const SHOT_WIDTHS=new Set([360,768,1440]);
 const findings=[];
 
 async function login(page,role){
   await page.goto(base);
-  await page.locator("#login-email").fill(role+"@gaintacademy.com");
+  await page.locator("#login-email").fill(accountPrefix+role+"@gaintacademy.com");
   await page.locator("#login-password").fill(password);
   await page.getByRole("button",{name:"Sign in",exact:true}).click();
   await expect(page.getByRole("navigation",{name:"Role navigation"})).toBeAttached();
 }
 async function open(page,name,mobile){
   const nav=page.getByRole("navigation",{name:"Role navigation"});
-  if(mobile&&!(await nav.isVisible())) await page.getByRole("navigation",{name:"Mobile shortcuts"}).getByRole("button",{name:"Modules"}).click();
+  const modules=page.getByRole("navigation",{name:"Mobile shortcuts"}).getByRole("button",{name:"Modules"});
+  if(mobile&&(await modules.getAttribute("aria-expanded"))!=="true") await modules.click();
   await nav.getByRole("button",{name,exact:true}).click();
-  if(mobile) await expect(nav).toBeHidden();
+  if(mobile&&(await modules.getAttribute("aria-expanded"))==="true") await modules.click();
+  if(mobile) await expect(modules).toHaveAttribute("aria-expanded","false");
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(150);
 }
