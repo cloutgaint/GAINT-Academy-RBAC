@@ -300,3 +300,61 @@ th{color:#4a5d72}
 :is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .table-scroll{min-width:0;max-width:100%;overflow-x:auto;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .table-scroll td[colspan]{padding:24px 12px;text-align:center;}
 @media(max-width:640px){:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px;}}
+
+/* Shared application-wide sizing and surfaces for all web editions. */
+.school-web{--edition-surface:var(--s-surface,#fff);--edition-bg:var(--s-bg,#f4f7fc);--edition-text:var(--s-text,#172b46);--edition-muted:var(--s-muted,#52647a);--edition-border:var(--s-border,#e2e8f0);--edition-tab-selected:var(--school-yellow,#ffc53d);--edition-tab-text:#2d2d2d}
+.college-web{--edition-surface:var(--c-surface,#fff);--edition-bg:var(--c-bg,#f7f7fc);--edition-text:var(--c-text,#0f172a);--edition-muted:var(--c-muted,#64748b);--edition-border:var(--c-border,#e2e8f0);--edition-tab-selected:var(--c-soft,#efedff);--edition-tab-text:var(--c-text,#0f172a)}
+.university-web{--edition-surface:var(--u-surface,#fff);--edition-bg:var(--u-bg,#f4f7fb);--edition-text:var(--u-text,#172b46);--edition-muted:var(--u-muted,#52657b);--edition-border:var(--u-border,#dce5ee);--edition-tab-selected:var(--u-soft,#e6f5f4);--edition-tab-text:var(--u-text,#172b46)}
+:is(.school-web,.college-web,.university-web) .content{min-width:0;max-width:100%;padding:24px clamp(16px,2.4vw,32px);color:var(--edition-text)}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card,.record-form,.record-toolbar,.record-pagination){min-width:0;border-color:var(--edition-border)}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card){background:var(--edition-surface);color:var(--edition-text)}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi){padding:16px}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi) :is(h1,h2,h3,h4,label,legend){color:var(--edition-text)}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi) :is(p,small,.muted,.helper-text){color:var(--edition-muted)}
+:is(.school-web,.college-web,.university-web) .content :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600){color:var(--edition-muted)}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.record-toolbar,.record-pagination){background:var(--edition-surface);color:var(--edition-text)}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) label{min-width:0;max-width:100%;gap:6px}
+:is(.school-web,.college-web,.university-web) .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple]),textarea){box-sizing:border-box;min-width:0;max-width:100%;min-height:42px;border-color:var(--edition-border);border-radius:8px;background:var(--edition-surface);color:var(--edition-text);padding:8px 10px}
+:is(.school-web,.college-web,.university-web) .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple])){width:min(100%,28rem)}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple])){width:100%}
+:is(.school-web,.college-web,.university-web) .content :is(input[type=date],input[type=datetime-local],input[type=time]){width:auto;max-width:100%}
+:is(.school-web,.college-web,.university-web) .content :is(.record-search,.directory-search,.nav-search) input{width:100%;max-width:28rem;min-width:0}
+:is(.school-web,.college-web,.university-web) .content textarea{width:100%;max-width:100%;min-height:5rem;resize:vertical}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end;gap:12px}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>button{justify-self:start;align-self:end;width:auto;max-width:100%;white-space:normal}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(textarea){grid-column:1/-1}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:8px}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid) input:is([type=checkbox],[type=radio]){width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none}
+:is(.school-web,.college-web,.university-web) .content :is(.actions,.page-actions,.form-actions){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.page-actions,.form-actions) button{max-width:100%;white-space:normal}
+:is(.school-web,.college-web,.university-web) .content .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+:is(.school-web,.college-web,.university-web) .content .table-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+:is(.school-web,.college-web,.university-web) .content table{max-width:100%}
+:is(.school-web,.college-web,.university-web) .content :is(th,td){overflow-wrap:anywhere}
+:is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) table{margin-block:0}
+:is(.school-web,.college-web,.university-web) .topbar,:is(.school-web,.college-web,.university-web) .mobile-tabbar{background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border)}
+:is(.school-web,.college-web,.university-web) .topbar :is(input,select){background:var(--edition-bg);color:var(--edition-text);border-color:var(--edition-border)}
+:is(.school-web,.college-web,.university-web) .mobile-tabbar button[aria-current=page]{background:var(--edition-tab-selected);color:var(--edition-tab-text)!important}
+:is(.school-web,.college-web,.university-web) .topbar .topuser>.text-btn{min-height:44px;padding:8px 10px;white-space:normal}
+.school-web.school-dark .content :is(.panel,.kpi,.child-card,.record-form,.record-toolbar,.record-pagination),
+.college-web.college-dark .content :is(.panel,.kpi,.child-card,.record-form,.record-toolbar,.record-pagination),
+.university-web.university-dark .content :is(.panel,.kpi,.child-card,.record-form,.record-toolbar,.record-pagination),
+.school-web.school-dark .content :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.college-web.college-dark .content :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.university-web.university-dark .content :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border)}
+.school-web.school-dark .content :is(input,textarea)::placeholder,
+.college-web.college-dark .content :is(input,textarea)::placeholder,
+.university-web.university-dark .content :is(input,textarea)::placeholder{color:var(--edition-muted);opacity:1}
+.school-web.school-dark .content table[data-cards] tr,
+.college-web.college-dark .content table[data-cards] tr,
+.university-web.university-dark .content table[data-cards] tr{background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border)}
+@media(max-width:1100px){:is(.school-web,.college-web,.university-web) .content .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  :is(.school-web,.college-web,.university-web) .content{padding:14px max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi){padding:12px}
+  :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid){grid-template-columns:minmax(0,1fr);gap:10px}
+  :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(textarea){grid-column:auto}
+  :is(.school-web,.college-web,.university-web) .content :is(input,select,textarea){font-size:16px}
+  :is(.school-web,.college-web,.university-web) .content :is(.page-actions,.form-actions)>button{flex:1 1 auto}
+}
+@media(max-width:380px){:is(.school-web,.college-web,.university-web) .content .cards{grid-template-columns:minmax(0,1fr)}}
