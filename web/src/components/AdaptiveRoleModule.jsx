@@ -44,7 +44,7 @@ export default function AdaptiveRoleModule({title,user,ui}){
   const cfg=CONFIG[user.role]?.[ui.label];
   if(!cfg) return <RoleModule title={title} user={user}/>;
   return <div className={"adaptive-role-module arm-"+ui.label.toLowerCase()}>
-    <section className="module-context min-w-0">
+    <section className="module-context min-w-0 !rounded-xl !border !border-current/10 !p-4 !mb-4">
       <div>
         <span className="eyebrow">{ui.label} • {user.role}</span>
         <h1>{displayMenuLabel(title,ui)}</h1>
