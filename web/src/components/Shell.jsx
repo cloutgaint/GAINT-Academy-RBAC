@@ -581,7 +581,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       </>
     );
   } else if (user.role === "Parent / Guardian" && active === "Live Location") {
-    content = <ParentTracking />;
+    content = <ParentTracking collegeWeb={collegeWeb} />;
   } else if (active === "Identity & Documents") {
     content = (
       <IdentityDocuments
@@ -1545,6 +1545,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web{--c-accent:#5946d2;--c-muted:#526178;--c-teal:#087f83;--c-border:#dce2ee}
 .college-web.college-dark{--c-accent:#b5a9ff;--c-muted:#b8bfd4;--c-teal:#5eead4;--c-border:#38394f}
 .college-web .content{padding:clamp(12px,1.6vw,24px);max-width:100%;min-width:0}
+@media(max-width:720px){.college-web .content{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 .college-web .content .panel{padding:16px;border-radius:12px;box-shadow:0 2px 8px rgb(15 23 42 / 4%);min-width:0}
 .college-web .content .page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .college-web .content h1{font-size:clamp(20px,2vw,26px);line-height:1.25;letter-spacing:-.025em;overflow-wrap:break-word}
@@ -1559,7 +1560,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .college-web .content .table-scroll :is(th,td){padding:10px 12px;vertical-align:middle}
 .college-web .content .table-scroll tbody tr:hover{background:var(--c-soft)}
 .college-web .content input::placeholder,.college-web .content textarea::placeholder{color:var(--c-muted);opacity:1}
-@media(max-width:600px){.college-web .content{padding:10px}.college-web .content .panel{padding:12px}.college-web .content .primary{min-height:44px}.college-web .content .table-scroll :is(th,td){padding:8px 10px}}
+@media(max-width:600px){.college-web .content{padding:10px 10px calc(96px + env(safe-area-inset-bottom,0px))}.college-web .content .panel{padding:12px}.college-web .content .primary{min-height:44px}.college-web .content .table-scroll :is(th,td){padding:8px 10px}}
 
 .college-web .sidebar .menu{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .college-web .menu button{display:flex;align-items:center;gap:10px;min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.4}

@@ -18,8 +18,14 @@ const mapContainerStyle = {
   height: "420px",
 };
 
+function GoogleTrackingMap({ apiKey, center, title }) {
+  const { isLoaded, loadError } = useJsApiLoader({ googleMapsApiKey: apiKey });
+  if (loadError) return <div className="error">Google Maps could not be loaded. Check your Google Maps API key.</div>;
+  if (!isLoaded) return <div className="map-placeholder"><div>Loading Map</div><small>Connecting to Google Maps...</small></div>;
+  return <div className="google-map-wrapper"><GoogleMap mapContainerStyle={mapContainerStyle} center={center} zoom={16} options={{streetViewControl:false,mapTypeControl:false,fullscreenControl:true,zoomControl:true}}><MarkerF position={center} title={title}/></GoogleMap></div>;
+}
 
-export default function ParentTracking() {
+export default function ParentTracking({ collegeWeb = false }) {
   const request = useRef(null);
   const [children, setChildren] =
     useState([]);
@@ -41,14 +47,7 @@ export default function ParentTracking() {
   ] = useState(false);
 
 
-  const {
-    isLoaded,
-    loadError,
-  } = useJsApiLoader({
-    googleMapsApiKey:
-      import.meta.env
-        .VITE_GOOGLE_MAPS_API_KEY || "",
-  });
+  const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
 
 
   async function loadLocation(
@@ -416,71 +415,13 @@ export default function ParentTracking() {
 
               {/* GOOGLE MAP */}
 
-              {loadError ? (
-                <div className="error">
-                  Google Maps
-                  could not be
-                  loaded. Check
-                  your Google
-                  Maps API key.
-                </div>
-              ) : !isLoaded ? (
+              {collegeWeb && !mapsApiKey ? (
                 <div className="map-placeholder">
-
-                  <div>
-                    Loading Map
-                  </div>
-
-                  <small>
-                    Connecting to
-                    Google Maps...
-                  </small>
-
+                  <div>Map preview unavailable</div>
+                  <small>Configure a Google Maps API key to display live coordinates on the map.</small>
                 </div>
               ) : (
-                <div className="google-map-wrapper">
-
-                  <GoogleMap
-
-                    mapContainerStyle={
-                      mapContainerStyle
-                    }
-
-                    center={
-                      mapCenter
-                    }
-
-                    zoom={16}
-
-                    options={{
-                      streetViewControl:
-                        false,
-
-                      mapTypeControl:
-                        false,
-
-                      fullscreenControl:
-                        true,
-
-                      zoomControl:
-                        true,
-                    }}
-                  >
-
-                    <MarkerF
-                      position={
-                        mapCenter
-                      }
-
-                      title={
-                        loc.name ||
-                        "Student Location"
-                      }
-                    />
-
-                  </GoogleMap>
-
-                </div>
+                <GoogleTrackingMap apiKey={mapsApiKey} center={mapCenter} title={loc.name || "Student Location"}/>
               )}
 
             </>

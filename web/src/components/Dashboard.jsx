@@ -101,10 +101,14 @@ function safeDate(value) {
 const asArray = (value) => Array.isArray(value) ? value : [];
 const asObject = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : {};
 
-function useRoleDetails(user, refresh) {
+function useRoleDetails(user, refresh, enabled) {
   const [state, setState] = useState({ status: "idle", data: null });
   useEffect(() => {
     const controller = new AbortController();
+    if (!enabled) {
+      setState({ status: "ready", data: null });
+      return () => controller.abort();
+    }
     const config = { signal: controller.signal };
     let requests = [];
     switch (user.role) {
@@ -127,15 +131,23 @@ function useRoleDetails(user, refresh) {
       setState({ status: values.some(Boolean) ? "ready" : "unavailable", data: values });
     });
     return () => controller.abort();
-  }, [user.id, user.role, user.tenant_id, user.campus_id, refresh]);
+  }, [enabled, user.id, user.role, user.tenant_id, user.campus_id, refresh]);
   return state;
 }
 
-function deriveRoleContent(user, dashboard, details) {
+function deriveRoleContent(user, dashboard, details, canonicalOnly = false) {
   const allowed = new Set(dashboard.quick_actions || []);
   const link = (page) => allowed.has(page) ? page : undefined;
-  const fallbackCards = (dashboard.cards || []).map((card) => ({ ...card, page: link(card.page) }));
-  const output = { cards: fallbackCards, title: "Live priorities", rows: [], secondaryTitle: "At a glance", secondary: [] };
+  const priority = ROLE_PRIORITY[user.role] || /./;
+  const fallbackCards = (dashboard.cards || []).map((card) => ({ ...card, page: link(card.page || card.label) }));
+  const prioritized = [...fallbackCards].sort((a, b) => Number(priority.test(b.label)) - Number(priority.test(a.label)));
+  const output = canonicalOnly ? {
+    cards: fallbackCards,
+    title: "Live priorities",
+    rows: prioritized.slice(0, 4).map((card) => ({ eyebrow: card.hint || "Live data", title: card.label, meta: String(card.value ?? "—"), page: card.page })),
+    secondaryTitle: "At a glance",
+    secondary: prioritized.slice(0, 3).map((card) => ({ label: card.label, value: card.value })),
+  } : { cards: fallbackCards, title: "Live priorities", rows: [], secondaryTitle: "At a glance", secondary: [] };
   if (!details) return output;
 
   if (user.role === "Student") {
@@ -284,13 +296,13 @@ export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb 
     return () => controller.abort();
   }, [user.id, user.role, user.tenant_id, user.campus_id, refresh]);
 
-  const details = useRoleDetails(user, refresh);
+  const details = useRoleDetails(user, refresh, !collegeWeb);
   const resolved = resolveInstitutionType(user);
   const edition = universityWeb ? "University" : collegeWeb ? "College" : resolved === "SCHOOL" ? "School" : resolved === "COLLEGE" ? "College" : "University";
   const role = ROLE_HERO[user.role] || ROLE_HERO.Student;
   const layout = ROLE_LAYOUT[user.role] || "general";
   const rootClass = edition === "School" ? "school-role-dashboard" : edition === "College" ? "college-dashboard" : "university-dashboard";
-  const content = useMemo(() => dashboard ? deriveRoleContent(user, dashboard, details.data) : null, [dashboard, details.data, user]);
+  const content = useMemo(() => dashboard ? deriveRoleContent(user, dashboard, details.data, collegeWeb) : null, [collegeWeb, dashboard, details.data, user]);
   const actions = useMemo(() => {
     if (!dashboard) return [];
     const priority = ROLE_PRIORITY[user.role] || /./;
