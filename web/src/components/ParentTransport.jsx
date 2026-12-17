@@ -50,13 +50,13 @@ export default function ParentTransport({ ui }) {
         </label>
       </section>
       {err && <div className="error">{err}</div>}
-      <section className="panel structure-table">
-        <div className="panel-title flex items-center justify-between gap-2.5">
+      <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
           <b>{data?.student?.name || "Child"} Transport</b>
           <span>{data?.allocated ? "Allocated" : "Not allocated"}</span>
         </div>
         {data?.allocated ? (
-          <div className="table-scroll min-w-0 overflow-x-auto">
+          <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
             <table>
               <thead>
                 <tr>
