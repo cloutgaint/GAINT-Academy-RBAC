@@ -16,7 +16,7 @@ export default function StudentExams({ ui }) {
   }, []);
   return (
     <div>
-      <div className="page-title">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
           <h1>Exams</h1>
@@ -31,7 +31,7 @@ export default function StudentExams({ ui }) {
         {rows.length ? (
           rows.map((x) => (
             <section className="panel" key={x.id}>
-              <div className="panel-title">
+              <div className="panel-title flex items-center justify-between gap-2.5">
                 <b>{x.title}</b>
                 <span>{x.status}</span>
               </div>
