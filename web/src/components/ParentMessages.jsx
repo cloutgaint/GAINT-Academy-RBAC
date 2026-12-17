@@ -54,13 +54,13 @@ export default function ParentMessages({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
-      <div className="setup-grid">
-        <section className="panel">
-          <div className="panel-title flex items-center justify-between gap-2.5">
+      <div className="setup-grid university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4">
+        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3">
             <b>New Message</b>
             <span>Linked teachers only</span>
           </div>
-          <div className="setup-form">
+          <div className="setup-form university:!grid university:!grid-cols-1 university:md:!grid-cols-2 university:!gap-4 university:!items-end university:[&>label]:!grid university:[&>label]:!gap-2 university:[&>label:has(textarea)]:!col-span-full university:[&>button]:!col-span-full university:[&>button]:!justify-self-end university:[&>button]:!w-auto">
             <label>
               Teacher
               <select
@@ -91,19 +91,19 @@ export default function ParentMessages({ ui }) {
             </label>
           </div>
           <button
-            className="primary"
+            className="primary university:!w-auto university:!min-h-11 university:!px-5"
             disabled={!selected || !subject.trim() || !body.trim()}
             onClick={send}
           >
             Send Message
           </button>
         </section>
-        <section className="panel structure-table">
-          <div className="panel-title flex items-center justify-between gap-2.5">
+        <section className="panel structure-table university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3">
             <b>Message History</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll min-w-0 overflow-x-auto">
+          <div className="table-scroll min-w-0 overflow-x-auto university:!rounded-lg university:!border university:!border-current/10 university:!max-w-full university:[&_td]:!py-3">
             <table>
               <thead>
                 <tr>
