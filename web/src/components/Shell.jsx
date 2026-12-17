@@ -385,7 +385,13 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                   "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
                   "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
                 ]).has(item))
-              : authorizedItems;
+              : universityWeb && user.role === "Parent / Guardian"
+                ? authorizedItems.filter(item => !new Set([
+                    "Notifications", "Identity & Documents", "K-Links", "Webinars",
+                    "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
+                    "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
+                  ]).has(item))
+                : authorizedItems;
         setMenu(items);
         setActive((current) =>
           items.includes(current) ? current : "Dashboard",
