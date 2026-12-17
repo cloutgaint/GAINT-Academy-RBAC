@@ -79,7 +79,7 @@ export default function ParentStudentLinks() {
       {error && <div className="error-banner">{error}</div>}
       {message && <div className="success-banner">{message}</div>}
       <section className="panel">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Add Link</b>
           <span>Required for parent academic, fee and location access</span>
         </div>
@@ -132,11 +132,11 @@ export default function ParentStudentLinks() {
         </form>
       </section>
       <section className="panel structure-table">
-        <div className="panel-title">
+        <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Existing Links</b>
           <span>{links.length} relationships</span>
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll min-w-0 overflow-x-auto">
           <table>
             <thead>
               <tr>
@@ -173,7 +173,7 @@ export default function ParentStudentLinks() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" className="empty-cell">
+                  <td colSpan="4" className="empty-cell text-center">
                     No parent/student links found.
                   </td>
                 </tr>
