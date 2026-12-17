@@ -92,7 +92,7 @@ export default function TeacherNotes({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid">
         <section className="panel">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>New Student Note</b>
             <span>Teacher scoped</span>
           </div>
@@ -161,11 +161,11 @@ export default function TeacherNotes({ ui }) {
           </button>
         </section>
         <section className="panel structure-table">
-          <div className="panel-title">
+          <div className="panel-title flex items-center justify-between gap-2.5">
             <b>My Notes</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll min-w-0 overflow-x-auto">
             <table>
               <thead>
                 <tr>
@@ -199,7 +199,7 @@ export default function TeacherNotes({ ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="empty-cell">
+                    <td colSpan="7" className="empty-cell text-center">
                       No teacher notes created yet.
                     </td>
                   </tr>
