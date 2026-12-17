@@ -267,21 +267,33 @@ function deriveRoleContent(user, dashboard, details, canonicalOnly = false) {
   return output;
 }
 
-function MetricCard({ card, onNavigate }) {
+// Full literal class strings so Tailwind's scanner picks them up; keeps each edition's accent isolated.
+const ACCENT = {
+  School: { text: "text-orange-700 dark:text-orange-300", chip: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300", dot: "bg-orange-600 ring-orange-100 dark:bg-orange-300 dark:ring-orange-950", hover: "hover:border-orange-500 hover:bg-orange-50 dark:hover:border-orange-400 dark:hover:bg-slate-700" },
+  College: { text: "text-indigo-700 dark:text-indigo-300", chip: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300", dot: "bg-indigo-600 ring-indigo-100 dark:bg-indigo-300 dark:ring-indigo-950", hover: "hover:border-indigo-500 hover:bg-indigo-50 dark:hover:border-indigo-400 dark:hover:bg-slate-700" },
+  University: { text: "text-teal-700 dark:text-teal-300", chip: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300", dot: "bg-teal-600 ring-teal-100 dark:bg-teal-300 dark:ring-teal-950", hover: "hover:border-teal-500 hover:bg-teal-50 dark:hover:border-teal-400 dark:hover:bg-slate-700" },
+};
+
+function MetricCard({ card, onNavigate, edition }) {
   const Icon = iconFor(card.label);
   const percent = /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(String(card.value || ""));
-  return <article className="role-metric">
-    <div className="role-metric-head"><span className="role-icon"><Icon size={20} aria-hidden="true" /></span>{percent && <span className="role-percent">{percent[1]}%</span>}</div>
-    <small>{t(card.label)}</small><strong>{card.value ?? "—"}</strong><span>{t(card.hint || "Live institution data")}</span>
-    {card.page && <button type="button" onClick={() => onNavigate?.(card.page)}>{t("View details")}<ArrowRight size={15} aria-hidden="true" /></button>}
+  const ac = ACCENT[edition] || ACCENT.College;
+  const accent = ac.chip;
+  const shape = edition === "School" ? "rounded-[20px_20px_20px_7px]" : edition === "University" ? "rounded-xl" : "rounded-2xl border-t-[3px] border-t-indigo-400";
+  return <article className={`relative flex min-h-40 min-w-0 flex-col overflow-hidden border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ${shape}`}>
+    <div className="mb-3.5 flex items-center justify-between gap-2"><span className={`grid size-10 shrink-0 place-items-center rounded-xl ${accent}`}><Icon size={20} aria-hidden="true" /></span>{percent && <span className={`rounded-full px-2 py-1 text-[11px] font-extrabold ${accent}`}>{percent[1]}%</span>}</div>
+    <small className="text-xs font-bold text-slate-500 dark:text-slate-300">{t(card.label)}</small><strong className="my-1 break-words text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">{card.value ?? "—"}</strong><span className="relative z-10 text-xs leading-5 text-slate-500 dark:text-slate-300">{t(card.hint || "Live institution data")}</span>
+    {card.page && <button className={`relative z-10 mt-auto flex w-full items-center justify-between gap-2 border-0 bg-transparent pt-3 text-left text-xs font-bold hover:underline ${ac.text}`} type="button" onClick={() => onNavigate?.(card.page)}>{t("View details")}<ArrowRight size={15} aria-hidden="true" /></button>}
   </article>;
 }
 
-function ActivityRows({ rows, onNavigate }) {
-  if (!rows.length) return <div className="role-empty"><CheckCircle2 size={20} aria-hidden="true" /><span>{t("No immediate items need attention.")}</span></div>;
-  return <div className="role-activity-list">{rows.map((row, index) => {
-    const content = <><span className="role-activity-dot" aria-hidden="true" /><span><small>{t(row.eyebrow || "Update")}</small><b>{t(row.title || "Untitled")}</b><em>{t(row.meta || "")}</em></span>{row.page && <ChevronRight size={17} aria-hidden="true" />}</>;
-    return row.page ? <button type="button" key={`${row.title}-${index}`} onClick={() => onNavigate?.(row.page)}>{content}</button> : <div key={`${row.title}-${index}`}>{content}</div>;
+function ActivityRows({ rows, onNavigate, edition }) {
+  const ac = ACCENT[edition] || ACCENT.College;
+  if (!rows.length) return <div className="flex min-h-24 items-center justify-center gap-2 p-5 text-center text-sm text-slate-500 dark:text-slate-300"><CheckCircle2 size={20} aria-hidden="true" /><span>{t("No immediate items need attention.")}</span></div>;
+  return <div className="grid">{rows.map((row, index) => {
+    const content = <><span className={`size-2 rounded-full ring-4 ${ac.dot}`} aria-hidden="true" /><span className="min-w-0"><small className="mb-1 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t(row.eyebrow || "Update")}</small><b className="block text-sm text-slate-900 dark:text-white">{t(row.title || "Untitled")}</b><em className="mt-1 block text-xs not-italic text-slate-500 dark:text-slate-300">{t(row.meta || "")}</em></span>{row.page && <ChevronRight className="text-slate-400" size={17} aria-hidden="true" />}</>;
+    const classes = "grid w-full grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-3 border-0 border-b border-slate-200 bg-white px-1 py-3.5 text-left text-slate-900 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800";
+    return row.page ? <button className={classes} type="button" key={`${row.title}-${index}`} onClick={() => onNavigate?.(row.page)}>{content}</button> : <div className={classes} key={`${row.title}-${index}`}>{content}</div>;
   })}</div>;
 }
 
@@ -309,31 +321,33 @@ export default function Dashboard({ user, onNavigate, collegeWeb, universityWeb 
     return [...(dashboard.quick_actions || [])].sort((a, b) => Number(priority.test(b)) - Number(priority.test(a))).slice(0, 8);
   }, [dashboard, user.role]);
 
-  if (error) return <div className="dashboard-error" role="alert"><ShieldCheck size={24} aria-hidden="true" /><div><b>{t("Dashboard unavailable")}</b><span>{t(error)}</span></div><button type="button" onClick={() => setRefresh((value) => value + 1)}><RefreshCw size={16} />{t("Retry")}</button></div>;
-  if (!dashboard || !content) return <section className="premium-dashboard-loading" role="status" aria-busy="true"><span /><span /><span /><p>{t("Loading dashboard...")}</p></section>;
+  if (error) return <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert"><ShieldCheck size={24} aria-hidden="true" /><div className="grid flex-1"><b>{t("Dashboard unavailable")}</b><span className="text-sm">{t(error)}</span></div><button className="flex min-h-10 items-center gap-2 rounded-xl border border-red-300 bg-white px-3 py-2 font-bold text-red-800" type="button" onClick={() => setRefresh((value) => value + 1)}><RefreshCw size={16} />{t("Retry")}</button></div>;
+  if (!dashboard || !content) return <section className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="status" aria-busy="true"><span className="h-36 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" /><span className="h-36 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" /><span className="h-36 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" /><p className="col-span-full text-slate-500">{t("Loading dashboard...")}</p></section>;
 
   const HeroIcon = role.icon;
-  return <div className={`premium-role-dashboard ${rootClass}`} data-edition={edition.toLowerCase()} data-role-layout={layout}>
-    <header className="role-welcome"><div className="role-welcome-copy">
-      <span className="role-eyebrow"><Sparkles size={15} aria-hidden="true" />{t(user.role)} · {t(`${edition} Edition`)}</span>
-      <h1>{t(role.title[edition] || dashboard.title)}</h1><p>{t(role.subtitle)}</p>
-      <div className="role-live"><span />{t("Live workspace")}<b>{user.name}</b></div>
-    </div><div className="role-hero-mark" aria-hidden="true"><HeroIcon size={42} strokeWidth={1.45} /></div></header>
+  const ac = ACCENT[edition] || ACCENT.College;
+  const hero = edition === "School" ? "from-slate-900 via-teal-900 to-orange-700 rounded-[28px_28px_28px_8px]" : edition === "University" ? "from-slate-950 via-teal-950 to-amber-800 rounded-2xl border-t-4 border-amber-400" : "from-indigo-950 via-indigo-800 to-cyan-700 rounded-3xl";
+  return <div className={`premium-role-dashboard ${rootClass} grid min-w-0 gap-5`} data-edition={edition.toLowerCase()} data-role-layout={layout}>
+    <header className={`relative isolate flex min-h-48 items-center justify-between gap-6 overflow-hidden bg-gradient-to-br p-[clamp(22px,4vw,38px)] text-white shadow-xl max-md:min-h-0 max-md:rounded-2xl max-md:p-5 ${hero}`}><div className="min-w-0 max-w-3xl">
+      <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-white"><Sparkles size={15} aria-hidden="true" />{t(user.role)} · {t(`${edition} Edition`)}</span>
+      <h1 className="my-2.5 break-words text-[clamp(27px,4vw,42px)] font-black leading-tight tracking-[-.04em] text-white">{t(role.title[edition] || dashboard.title)}</h1><p className="m-0 max-w-2xl text-[clamp(14px,1.5vw,17px)] leading-6 text-white/85">{t(role.subtitle)}</p>
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/80"><span className="size-2 rounded-full bg-emerald-300 ring-4 ring-emerald-300/15" />{t("Live workspace")}<b className="text-white">{user.name}</b></div>
+    </div><div className="grid size-24 shrink-0 place-items-center rounded-3xl border border-white/20 bg-white/10 shadow-inner max-md:hidden" aria-hidden="true"><HeroIcon size={42} strokeWidth={1.45} /></div></header>
 
-    <section className="role-metrics-section" aria-labelledby="role-overview-heading">
-      <div className="role-section-heading"><div><span>{t("Overview")}</span><h2 id="role-overview-heading">{t(dashboard.title)}</h2></div><small>{details.status === "loading" ? t("Updating live details…") : t(dashboard.subtitle)}</small></div>
-      <div className="role-metrics">{content.cards.slice(0, 6).map((card) => <MetricCard key={card.label} card={card} onNavigate={onNavigate} />)}</div>
-      {!content.cards.length && <div className="role-empty"><CheckCircle2 size={20} /><span>{t("No accessible records yet.")}</span></div>}
+    <section aria-labelledby="role-overview-heading">
+      <div className="mb-3 flex items-start justify-between gap-4 max-md:flex-col max-md:gap-1"><div><span className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}>{t("Overview")}</span><h2 className="m-0 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white" id="role-overview-heading">{t(dashboard.title)}</h2></div><small className="max-w-[48%] text-right leading-5 text-slate-500 max-md:max-w-full max-md:text-left dark:text-slate-300">{details.status === "loading" ? t("Updating live details…") : t(dashboard.subtitle)}</small></div>
+      <div className="grid grid-cols-2 gap-3 min-[1100px]:grid-cols-4 max-[340px]:grid-cols-1">{content.cards.slice(0, 6).map((card) => <MetricCard key={card.label} card={card} onNavigate={onNavigate} edition={edition} />)}</div>
+      {!content.cards.length && <div className="flex min-h-24 items-center justify-center gap-2 p-5 text-center text-sm text-slate-500"><CheckCircle2 size={20} /><span>{t("No accessible records yet.")}</span></div>}
     </section>
 
-    <div className="role-dashboard-grid">
-      <section className="role-surface role-focus-panel"><div className="role-panel-title"><div><span>{t("Now")}</span><h2>{t(content.title)}</h2></div><Clock3 size={20} aria-hidden="true" /></div><ActivityRows rows={content.rows} onNavigate={onNavigate} /></section>
-      <section className="role-surface role-snapshot-panel"><div className="role-panel-title"><div><span>{t("Snapshot")}</span><h2>{t(content.secondaryTitle)}</h2></div><TrendingUp size={20} aria-hidden="true" /></div>
-        <div className="role-snapshot-list">{content.secondary.length ? content.secondary.map((item) => <div key={item.label}><span>{t(item.label)}</span><strong>{item.value}</strong></div>) : <div className="role-empty"><CheckCircle2 size={20} /><span>{t("No additional live details available.")}</span></div>}</div>
+    <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(260px,.65fr)] items-start gap-4 max-md:grid-cols-1">
+      <section className="row-span-2 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:row-auto max-md:p-4 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3.5 dark:border-slate-700"><div><span className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}>{t("Now")}</span><h2 className="m-0 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">{t(content.title)}</h2></div><Clock3 className={ac.text} size={20} aria-hidden="true" /></div><ActivityRows rows={content.rows} onNavigate={onNavigate} edition={edition} /></section>
+      <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:p-4 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3.5 dark:border-slate-700"><div><span className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}>{t("Snapshot")}</span><h2 className="m-0 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">{t(content.secondaryTitle)}</h2></div><TrendingUp className={ac.text} size={20} aria-hidden="true" /></div>
+        <div className="grid">{content.secondary.length ? content.secondary.map((item) => <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-0.5 py-3 last:border-0 dark:border-slate-700" key={item.label}><span className="min-w-0 break-words text-sm text-slate-500 dark:text-slate-300">{t(item.label)}</span><strong className="text-right text-sm text-slate-900 dark:text-white">{item.value}</strong></div>) : <div className="flex min-h-24 items-center justify-center gap-2 p-5 text-center text-sm text-slate-500"><CheckCircle2 size={20} /><span>{t("No additional live details available.")}</span></div>}</div>
       </section>
-      <section className="role-surface role-actions-panel"><div className="role-panel-title"><div><span>{t("Shortcuts")}</span><h2>{t("Quick actions")}</h2></div><Sparkles size={20} aria-hidden="true" /></div>
-        <div className="role-actions">{actions.map((page) => { const Icon = iconFor(page); return <button type="button" key={page} onClick={() => onNavigate?.(page)}><span className="role-icon"><Icon size={18} aria-hidden="true" /></span><span>{t(page)}</span><ArrowRight size={15} aria-hidden="true" /></button>; })}</div>
-        {!actions.length && <div className="role-empty"><CheckCircle2 size={20} /><span>{t("No accessible modules yet.")}</span></div>}
+      <section className="col-span-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:col-auto max-md:p-4 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3.5 dark:border-slate-700"><div><span className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}>{t("Shortcuts")}</span><h2 className="m-0 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">{t("Quick actions")}</h2></div><Sparkles className={ac.text} size={20} aria-hidden="true" /></div>
+        <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">{actions.map((page) => { const Icon = iconFor(page); return <button className={`flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-left text-slate-900 transition dark:border-slate-700 dark:bg-slate-800 dark:text-white ${ac.hover}`} type="button" key={page} onClick={() => onNavigate?.(page)}><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${ac.chip}`}><Icon size={18} aria-hidden="true" /></span><span className="min-w-0 flex-1 break-words text-sm font-bold">{t(page)}</span><ArrowRight className="shrink-0 text-slate-400" size={15} aria-hidden="true" /></button>; })}</div>
+        {!actions.length && <div className="flex min-h-24 items-center justify-center gap-2 p-5 text-center text-sm text-slate-500"><CheckCircle2 size={20} /><span>{t("No accessible modules yet.")}</span></div>}
       </section>
     </div>
   </div>;

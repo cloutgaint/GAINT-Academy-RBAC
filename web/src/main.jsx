@@ -4,7 +4,6 @@ import App from "./App";
 import "./styles.css";
 import "./mobile-layout.css";
 import "./theme.css";
-import "./role-dashboard.css";
 import { restoreLanguage } from "./i18n.js";
 import AccountDeletionInfo from "./components/AccountDeletionInfo.jsx";
 restoreLanguage();

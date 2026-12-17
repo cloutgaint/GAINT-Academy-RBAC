@@ -132,78 +132,56 @@ export default function Login({ onLogin }) {
         : challenge
           ? verifyMfa
           : submit;
+  // The native Capacitor webview keeps the roomier mobile layout; the mobile web page uses a compact one.
+  const native = Boolean(globalThis.Capacitor?.isNativePlatform?.());
+  const pick = (nativeCls, webCls) => (native ? nativeCls : webCls);
+  const phoneText = "max-phone:text-[#2d2d2d] max-phone:os-dark:text-[#f5f5f5]";
+  const labelCls = `mb-1.5 block text-xs font-semibold text-black max-phone:text-[15px] ${phoneText}`;
+  const fieldCls = `mb-4 ${pick("", "max-md:mb-2.5")}`;
+  const inputPhone = `${phoneText} max-phone:placeholder:text-[#62564f] max-phone:os-dark:bg-transparent max-phone:os-dark:placeholder:text-[#d0c3ba] ${pick("max-phone:min-h-12 max-phone:focus-visible:outline-offset-3!", "max-md:min-h-11 max-md:py-2")}`;
+  const groupCls = `flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 px-3 ${pick("focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100", "focus-within:border-[#2563eb] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#2563eb]")}`;
+  const groupInputCls = `min-w-0 w-full flex-1 border-0 bg-transparent py-3 text-black outline-none ${pick("", "focus:outline-none! focus-visible:outline-none!")} ${inputPhone}`;
+  const plainInputCls = `w-full rounded-lg border border-gray-200 px-3 py-3 text-black outline-none ${inputPhone}`;
+  const linkBtnCls = `mt-3 border-0 bg-transparent text-gray-600 max-phone:min-h-11 max-phone:text-[15px]! ${pick("", "max-md:mt-1")}`;
   return (
-    <main className="school-auth min-h-screen flex items-center justify-center bg-slate-50 p-4 text-black">
-      {!globalThis.Capacitor?.isNativePlatform?.() && <style>{`
-        .school-auth .login-input-group { min-width:0; box-sizing:border-box; }
-        .school-auth .login-input-group:focus-within { border-color:#2563eb; outline:2px solid #2563eb; outline-offset:1px; box-shadow:none; }
-        .school-auth .login-input-group input:is(:focus,:focus-visible) { outline:none!important; box-shadow:none!important; border:0!important; }
-        .school-auth .login-input-group input { min-width:0; flex:1 1 0; }
-        .school-auth .login-input-group button { flex-shrink:0; }
-        .school-auth .login-input-group button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; border-radius:4px; }
-        @media (max-width: 767px) {
-          .school-auth { box-sizing:border-box; min-height:100dvh; padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px)); }
-          .school-auth .school-auth-card { min-width:0; max-width:440px; }
-          .school-auth .school-auth-brand { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:10px; padding:12px!important; }
-          .school-auth .school-auth-brand > .mb-4 { margin:0; width:40px; height:40px; flex-shrink:0; }
-          .school-auth .school-auth-brand h1 { font-size:clamp(22px,6vw,28px); line-height:1.2; }
-          .school-auth .school-auth-brand h3,
-          .school-auth .school-auth-brand p,
-          .school-auth .school-auth-brand > .mt-5,
-          .school-auth .school-auth-form > .mb-4:first-child { display:none; }
-          .school-auth .school-auth-form { padding:16px!important; }
-          .school-auth .school-auth-language { width:100%; min-height:44px; margin:0 0 10px; padding:6px 10px; }
-          .school-auth .school-auth-form > p { margin:4px 0 12px; }
-          .school-auth .school-auth-form > .mb-4 { margin-bottom:10px; }
-          .school-auth .school-auth-form input { min-height:44px; font-size:16px; padding-block:8px; }
-          .school-auth .school-auth-submit { min-height:44px; padding-block:8px; margin-top:4px; }
-          .school-auth .school-auth-form > button:not(.school-auth-submit) { margin-top:4px; min-height:44px; }
-          .school-auth .school-auth-form > .mt-5 { margin-top:8px; }
-        }
-        @media (max-width:767px) and (max-height:600px) {
-          .school-auth .school-auth-brand { padding:8px!important; }
-          .school-auth .school-auth-form { padding:10px 14px!important; }
-          .school-auth .school-auth-form > p { margin-bottom:8px; }
-          .school-auth .school-auth-form > .mt-5 { margin-top:4px; }
-        }
-      `}</style>}
-      <div className="school-auth-card grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2">
+    <main className={`flex min-h-screen items-center justify-center bg-slate-50 p-4 text-black max-phone:min-h-dvh max-phone:bg-[#fff8f3] ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
+      <div className={`grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 max-md:min-w-0 max-phone:max-w-[440px] max-phone:rounded-[24px] max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-[440px]")}`}>
         {/* Branding section */}
-        <section className="school-auth-brand relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8">
+        <section className={`relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8 max-phone:bg-transparent max-phone:bg-[linear-gradient(140deg,#fff0e6,#fff8f3_65%,#fff1bb)] max-phone:text-[#2d2d2d] max-phone:os-dark:bg-[linear-gradient(145deg,#32251e,#251f1b)] ${pick("max-phone:px-[22px] max-phone:pt-[26px] max-phone:pb-5 max-xs:px-4 max-xs:pt-5 max-xs:pb-4", "max-md:flex-row max-md:items-center max-md:justify-center max-md:gap-2.5 max-md:p-3 max-md:[@media(max-height:600px)]:p-2")}`}>
           {/* Diagonal background design */}
           <div className="pointer-events-none absolute -right-24 -top-20 -z-10 h-105 w-52 rotate-45 bg-violet-200/50" />
           <div className="pointer-events-none absolute -right-36 -top-10 -z-10 h-112.5 w-52 rotate-45 bg-emerald-100/70" />
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm">
+          <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm ${pick("", "max-md:m-0 max-md:size-10 max-md:shrink-0")}`}>
             <GraduationCap size={28} className="text-orange-500" />
           </div>
-          <h1 className="m-0 text-3xl font-bold tracking-tight text-black">
-            GAINT <span className="text-orange-500">Academy</span>
+          <h1 className={`m-0 text-3xl font-bold tracking-tight text-black ${phoneText} ${pick("max-phone:text-[clamp(24px,7vw,32px)]", "max-md:text-[clamp(22px,6vw,28px)] max-md:leading-[1.2]")}`}>
+            GAINT <span className="text-[#c2410c] max-phone:text-[#a83c12] max-phone:os-dark:text-[#ffab85]">Academy</span>
           </h1>
-          <h3 className="mt-3 text-base font-semibold leading-relaxed text-black">
+          <h3 className={`mt-3 text-base font-semibold leading-relaxed text-black max-phone:text-[#46392f] max-phone:os-dark:text-[#f5f5f5] ${pick("", "max-md:hidden")}`}>
             {t("Intelligent education.")}
             <br />
             {t("Connected campuses.")}
           </h3>
-          <p className="mt-2 text-xs leading-relaxed text-gray-600">
+          <p className={`mt-2 text-xs leading-relaxed text-gray-600 max-phone:text-[#46392f] max-phone:os-dark:text-[#f5f5f5] ${pick("", "max-md:hidden")}`}>
             {t("AI-powered unified education and campus management platform for schools, colleges and universities.")}
           </p>
           {/* Compact feature grid */}
-          <div className="mt-5 grid grid-cols-2 gap-2">
+          <div className={`mt-5 grid grid-cols-2 gap-2 ${pick("", "max-md:hidden")}`}>
             {features.map(({ icon: Icon, name, color }) => (
               <div
                 key={name}
-                className={`flex items-center gap-2 rounded-xl ${color} border border-white/80 px-3 py-3`}
+                className={`flex items-center gap-2 rounded-xl ${color} border border-white/80 px-3 py-3 max-phone:min-h-12 max-phone:rounded-[14px] max-phone:os-dark:border-[#594337] max-phone:os-dark:bg-[#413126]`}
               >
                 <Icon
                   size={18}
                   strokeWidth={1.8}
-                  className="shrink-0 text-black"
+                  className="shrink-0 text-black max-phone:os-dark:text-[#f5f5f5]"
                 />
-                <span className="text-xs font-medium text-black">{t(name)}</span>
+                <span className="text-xs font-medium text-black max-phone:os-dark:text-[#f5f5f5]">{t(name)}</span>
               </div>
             ))}
           </div>
-          <div className="mt-5 flex items-center gap-2 text-xs text-gray-600">
+          <div className={`mt-5 flex items-center gap-2 text-xs text-gray-600 ${pick("", "max-md:hidden")}`}>
             <ShieldCheck size={15} />
             {t("One platform. Every institution.")}
           </div>
@@ -211,30 +189,30 @@ export default function Login({ onLogin }) {
         {/* Login section */}
         <form
           onSubmit={formHandler}
-          className="school-auth-form flex min-w-0 flex-col justify-center bg-white p-6 md:p-8"
+          className={`flex min-w-0 flex-col justify-center bg-white p-6 md:p-8 ${phoneText} max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:px-[22px] max-phone:pt-6 max-phone:pb-7 max-xs:px-4 max-xs:pt-5 max-xs:pb-6", "max-md:p-4 max-md:[@media(max-height:600px)]:px-3.5 max-md:[@media(max-height:600px)]:py-2.5")}`}
         >
-          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50">
+          <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 ${pick("", "max-md:hidden")}`}>
             <LockKeyhole size={22} className="text-orange-500" />
           </div>
-          <select className="school-auth-language" aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
-          <h2 className="m-0 text-2xl font-bold tracking-tight text-black">
+          <select className={`max-phone:rounded-[14px] max-phone:border max-phone:border-[#e9d9ce] max-phone:bg-white max-phone:text-base ${phoneText} max-phone:focus-visible:outline-offset-3! max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:mb-[18px] max-phone:min-h-12 max-phone:w-full max-phone:px-3 max-phone:py-2.5", "max-md:mb-2.5 max-md:min-h-11 max-md:w-full max-md:px-2.5 max-md:py-1.5")}`} aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+          <h2 className={`m-0 text-2xl font-bold tracking-tight text-black max-phone:text-[26px] ${phoneText}`}>
             {recoveryMode ? t("Recover access") : t("Welcome back")}
           </h2>
-          <p className="mb-6 mt-1 text-xs text-gray-500">
+          <p className={`mb-6 mt-1 text-xs text-gray-500 max-phone:text-[15px] ${phoneText} ${pick("", "max-md:mb-3 max-md:mt-1 max-md:[@media(max-height:600px)]:mb-2")}`}>
             {recoveryMode
               ? t("Reset your institution password")
               : t("Sign in to your institution workspace")}
           </p>
           {/* Email field */}
           {recoveryMode !== "reset" && (
-            <div className="mb-4">
+            <div className={fieldCls}>
               <label
                 htmlFor="login-email"
-                className="mb-1.5 block text-xs font-semibold text-black"
+                className={labelCls}
               >
                 {t("Email address")}
               </label>
-              <div className="login-input-group flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
+              <div className={groupCls}>
                 <Mail size={17} className="shrink-0 text-gray-500" />
 
                 <input
@@ -245,17 +223,17 @@ export default function Login({ onLogin }) {
                   placeholder={t("Enter your email")}
                   autoComplete="username"
                   required
-                  className="min-w-0 w-full border-0 bg-transparent py-3 text-sm text-black outline-none"
+                  className={groupInputCls}
                 />
               </div>
             </div>
           )}
 
           {challenge && (
-            <div className="mb-4">
+            <div className={fieldCls}>
               <label
                 htmlFor="mfa-code"
-                className="mb-1.5 block text-xs font-semibold text-black"
+                className={labelCls}
               >
                 {t("Verification code")}
               </label>
@@ -269,20 +247,20 @@ export default function Login({ onLogin }) {
                 pattern="[0-9]{6}"
                 placeholder={t("Six-digit email code")}
                 required
-                className="w-full rounded-lg border border-gray-200 px-3 py-3 text-sm text-black outline-none"
+                className={plainInputCls}
               />
             </div>
           )}
           {/* Password field */}
           {!challenge && !recoveryMode && (
-            <div className="mb-4">
+            <div className={fieldCls}>
               <label
                 htmlFor="login-password"
-                className="mb-1.5 block text-xs font-semibold text-black"
+                className={labelCls}
               >
                 {t("Password")}
               </label>
-              <div className="login-input-group flex items-center gap-2 rounded-lg border border-gray-200 px-3 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
+              <div className={groupCls}>
                 <LockKeyhole size={17} className="shrink-0 text-gray-500" />
                 <input
                   id="login-password"
@@ -292,13 +270,13 @@ export default function Login({ onLogin }) {
                   placeholder={t("Enter your password")}
                   autoComplete="current-password"
                   required
-                  className="min-w-0 w-full border-0 bg-transparent py-3 text-sm text-black outline-none"
+                  className={groupInputCls}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? t("Hide password") : t("Show password")}
-                  className="shrink-0 border-0 bg-transparent p-0 text-gray-500 hover:text-black"
+                  className={`shrink-0 border-0 bg-transparent p-0 text-gray-500 hover:text-black max-phone:min-h-11 max-phone:text-[15px]! ${pick("", "focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]")}`}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -309,7 +287,7 @@ export default function Login({ onLogin }) {
             <>
               <label
                 htmlFor="reset-token"
-                className="mb-1.5 block text-xs font-semibold text-black"
+                className={labelCls}
               >
                 {t("Recovery token")}
               </label>
@@ -318,11 +296,11 @@ export default function Login({ onLogin }) {
                 value={resetToken}
                 onChange={(e) => setResetToken(e.target.value)}
                 required
-                className="mb-4 w-full rounded-lg border border-gray-200 px-3 py-3 text-sm"
+                className={`${fieldCls} ${plainInputCls}`}
               />
               <label
                 htmlFor="new-password"
-                className="mb-1.5 block text-xs font-semibold text-black"
+                className={labelCls}
               >
                 {t("New password")}
               </label>
@@ -333,7 +311,7 @@ export default function Login({ onLogin }) {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
-                className="mb-4 w-full rounded-lg border border-gray-200 px-3 py-3 text-sm"
+                className={`${fieldCls} ${plainInputCls}`}
               />
             </>
           )}
@@ -341,7 +319,7 @@ export default function Login({ onLogin }) {
           {error && (
             <div
               role="alert"
-              className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600"
+              className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600 max-phone:text-sm max-phone:leading-normal max-phone:text-[#991b1b]"
             >
               {t(error)}
             </div>
@@ -349,7 +327,7 @@ export default function Login({ onLogin }) {
           {message && (
             <div
               role="status"
-              className="mb-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700"
+              className="mb-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700 max-phone:text-sm max-phone:leading-normal max-phone:text-[#166534]"
             >
               {t(message)}
             </div>
@@ -358,7 +336,7 @@ export default function Login({ onLogin }) {
           <button
             type="submit"
             disabled={busy}
-            className="school-auth-submit mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60 max-phone:bg-[#ff7a45] max-phone:text-[#2d2d2d] max-phone:shadow-[0_4px_12px_#ff7a4538] max-phone:enabled:hover:bg-[#ff925f] ${pick("max-phone:min-h-[52px]", "max-md:mt-1 max-md:min-h-11 max-md:py-2")}`}
           >
             {busy
               ? t("Please wait...")
@@ -380,7 +358,7 @@ export default function Login({ onLogin }) {
                 setChallenge("");
                 setCode("");
               }}
-              className="mt-3 border-0 bg-transparent text-xs font-semibold text-gray-600"
+              className={linkBtnCls}
             >
               {t("Back to sign in")}
             </button>
@@ -393,7 +371,7 @@ export default function Login({ onLogin }) {
                 setError("");
                 setMessage("");
               }}
-              className="mt-3 border-0 bg-transparent text-xs font-semibold text-gray-600"
+              className={linkBtnCls}
             >
               {t("Forgot password?")}
             </button>
@@ -405,13 +383,13 @@ export default function Login({ onLogin }) {
                 setRecoveryMode("");
                 setError("");
               }}
-              className="mt-3 border-0 bg-transparent text-xs font-semibold text-gray-600"
+              className={linkBtnCls}
             >
               {t("Back to sign in")}
             </button>
           )}
 
-          <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
+          <div className={`mt-5 flex items-center justify-center gap-1.5 text-[11px] text-gray-500 ${pick("", "max-md:mt-2 max-md:[@media(max-height:600px)]:mt-1")}`}>
             <ShieldCheck size={14} />
             {t("Secure institution access")}
           </div>
