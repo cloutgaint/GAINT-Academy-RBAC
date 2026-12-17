@@ -1,10 +1,11 @@
 const { test, expect } = require("@playwright/test");
 
 const roles = ["admin", "teacher", "student", "parent", "accounts", "hr", "campus", "auditor"];
-const accountPrefix = process.env.ACADEMY_ACCOUNT_PREFIX || "";
+const editions = process.env.ACADEMY_ACCOUNT_PREFIX !== undefined ? [process.env.ACADEMY_ACCOUNT_PREFIX] : ["", "school.", "college."];
 
-for (const role of roles) {
-  test(`${role}: every authorized page renders without a runtime exception`, async ({ page }) => {
+for (const accountPrefix of editions) for (const role of roles) {
+  test(`${accountPrefix || "university."}${role}: every authorized page renders without a runtime exception`, async ({ page }) => {
+    test.setTimeout(180_000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.stack || error.message));
     page.on("console", (message) => {
@@ -29,6 +30,8 @@ for (const role of roles) {
       await navigation.getByRole("button", { name, exact: true }).click();
       await expect(page.locator("#main-content")).toHaveAttribute("aria-label", name);
       await page.waitForTimeout(200);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+      expect(overflow, `${name}: document horizontal overflow`).toBe(false);
     }
 
     expect(errors, errors.join("\n\n")).toEqual([]);
