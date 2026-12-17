@@ -1119,6 +1119,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web.school-dark .content .child-card small{color:var(--s-muted)}
 .school-web.school-dark .content .tracking-status-grid>div{background:var(--s-soft);color:var(--s-text);border-color:var(--s-border)}
 .school-web.school-dark .content .tracking-status-grid small{color:var(--s-muted)}
+.school-web.school-dark .content .tracking-status-grid :is(strong,b){color:var(--s-text)}
 .school-web.school-dark .content .map-placeholder{background:var(--s-soft);color:var(--s-text)}
 .school-web.school-dark .content .map-placeholder small{color:var(--s-muted)}
 /* Bare tables (no .table-scroll wrapper) scroll inside their panel instead of pushing past it on tablets. */
