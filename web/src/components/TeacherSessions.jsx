@@ -103,8 +103,8 @@ export default function TeacherSessions({ ui, mode }) {
     }
   }
   return (
-    <div>
-      <section className="module-context">
+    <div className="grid min-w-0 gap-4">
+      <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
           <h1>{mode}</h1>
@@ -115,7 +115,7 @@ export default function TeacherSessions({ ui, mode }) {
         </div>
       </section>
       {err && <div className="error">{err}</div>}
-      <div className="setup-grid">
+      <div className="setup-grid min-w-0 gap-4">
         {mode === "Timetable" && (
           <section className="panel">
             <div className="panel-title flex items-center justify-between gap-2.5">
