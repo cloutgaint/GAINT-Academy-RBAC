@@ -46,8 +46,8 @@ export default function InstitutionSelector({ onSelect }) {
 
     <div className="relative z-10 mx-auto w-full max-w-[1120px] text-center">
       <header className="flex flex-col items-center" aria-label="GAINT Academy"><AcademyMark/><p className="-mt-1 bg-linear-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-[39px] font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-[58px]">GAINT <span className="text-orange-600">Academy</span></p></header>
-      <section className="mt-9 sm:mt-12" aria-labelledby="welcome-heading"><h1 id="welcome-heading" className="m-0 text-[30px] font-extrabold tracking-[-.035em] sm:text-[47px]">Welcome to GAINT Academy</h1><p className="mt-2 text-lg text-[#3d4563] sm:text-[27px] os-dark:text-slate-300">Select your institution type to log in</p></section>
-      <section className="mt-8 grid grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
+      <section className="mt-9 sm:mt-12" aria-labelledby="welcome-heading"><h1 id="welcome-heading" className="m-0 text-[clamp(24px,6vw,30px)] font-extrabold tracking-[-.035em] sm:text-[47px]">Welcome to GAINT Academy</h1><p className="mt-2 text-base text-[#3d4563] sm:text-[27px] os-dark:text-slate-300">Select your institution type to log in</p></section>
+      <section className="mt-8 grid grid-cols-1 gap-3 sm:mt-12 md:grid-cols-3 md:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
       <footer className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-violet-200/60 pt-5 text-sm text-slate-600 sm:mt-12 os-dark:border-slate-700 os-dark:text-slate-300"><ShieldCheck size={18} className="text-violet-600" aria-hidden="true"/><span>Secure institution access</span><span aria-hidden="true">·</span><span>One platform. Every institution.</span></footer>
     </div>
   </main>;
