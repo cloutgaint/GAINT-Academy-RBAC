@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, BookOpen, GraduationCap, Landmark } from "lucide-react";
 import academyLogo from "../../../mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp";
 
 function SchoolCampus() {
@@ -27,49 +27,59 @@ function UniversityCampus() {
 }
 
 function CampusLandscape() {
-  return <svg viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 w-full opacity-60 sm:h-40 os-dark:opacity-20">
-    <path d="M0 118c165-28 308 3 466-11 171-15 321-72 515-36 184 34 268-11 459-18v117H0Z" fill="#dbeafe"/><path d="M0 139c174-23 321 13 512 1 183-11 342-55 526-26 154 24 266-7 402-14v70H0Z" fill="#c7d2fe"/>
-    <g fill="#a5b4fc" opacity=".48"><path d="M70 92h137v58H70zm27-31h83v89H97zm220 33h154v56H317zm44-37h67v93h-67zm183 42h91v51h-91zm181-21h181v72H725zm50-32h79v104h-79zm261 48h122v56h-122zm43-31h61v87h-61zm170 25h126v62h-126z"/></g>
-    <g fill="#818cf8" opacity=".35"><circle cx="31" cy="105" r="25"/><path d="M27 105h8v48h-8z"/><circle cx="685" cy="102" r="22"/><path d="M681 102h8v53h-8z"/><circle cx="1398" cy="95" r="31"/><path d="M1394 95h8v60h-8z"/></g>
+  return <svg viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 w-full opacity-80 sm:h-44 lg:h-48 os-dark:opacity-20">
+    <path d="M0 124c165-28 308 3 466-11 171-15 321-72 515-36 184 34 268-11 459-18v131H0Z" fill="#ede9fe"/><path d="M0 151c174-23 321 13 512 1 183-11 342-55 526-26 154 24 266-7 402-14v78H0Z" fill="#ddd6fe"/>
+    <g fill="#a5b4fc" opacity=".5"><path d="M70 102h137v58H70zm27-31h83v89H97zm220 33h154v56H317zm44-37h67v93h-67zm183 42h91v51h-91zm181-21h181v72H725zm50-32h79v104h-79zm261 48h122v56h-122zm43-31h61v87h-61zm170 25h126v62h-126z"/></g>
+    <g fill="#818cf8" opacity=".44"><circle cx="31" cy="115" r="25"/><path d="M27 115h8v48h-8z"/><circle cx="685" cy="112" r="22"/><path d="M681 112h8v53h-8z"/><circle cx="1398" cy="105" r="31"/><path d="M1394 105h8v60h-8z"/></g>
+    <path d="M0 165c197-6 311 25 491 19 176-6 295-34 463-20 170 14 285 5 486-1v27H0Z" fill="#8b5cf6" opacity=".88"/><path d="M0 176c170-9 307-8 477 14H0Z" fill="#6d28d9"/><path d="M1440 172c-154-10-291-3-458 18h458Z" fill="#7c3aed"/>
+    <path d="m645 190 74-35 78 35" fill="#f8fafc" opacity=".92"/>
+  </svg>;
+}
+
+function LeafCanopy() {
+  return <svg viewBox="0 0 410 220" aria-hidden="true" className="pointer-events-none absolute -left-10 -top-8 hidden h-52 w-96 lg:block os-dark:opacity-30">
+    <path d="M0 34c91 8 145 43 209 117" fill="none" stroke="#5b3a20" strokeWidth="12" strokeLinecap="round"/>
+    <path d="M18 15c86 21 150 58 218 134M90 0c38 49 75 81 134 116" fill="none" stroke="#6f4a25" strokeWidth="6" strokeLinecap="round"/>
+    <g><ellipse cx="20" cy="35" rx="37" ry="18" fill="#65a30d" transform="rotate(30 20 35)"/><ellipse cx="70" cy="20" rx="38" ry="19" fill="#84cc16" transform="rotate(15 70 20)"/><ellipse cx="114" cy="39" rx="35" ry="17" fill="#4d7c0f" transform="rotate(-28 114 39)"/><ellipse cx="158" cy="20" rx="35" ry="17" fill="#a3e635" transform="rotate(16 158 20)"/><ellipse cx="198" cy="46" rx="39" ry="18" fill="#65a30d" transform="rotate(35 198 46)"/><ellipse cx="248" cy="30" rx="36" ry="17" fill="#84cc16" transform="rotate(-20 248 30)"/><ellipse cx="289" cy="55" rx="33" ry="16" fill="#4d7c0f" transform="rotate(28 289 55)"/><ellipse cx="338" cy="38" rx="37" ry="18" fill="#a3e635" transform="rotate(18 338 38)"/><ellipse cx="53" cy="77" rx="37" ry="18" fill="#4d7c0f" transform="rotate(-40 53 77)"/><ellipse cx="101" cy="91" rx="35" ry="17" fill="#65a30d" transform="rotate(40 101 91)"/><ellipse cx="148" cy="74" rx="36" ry="17" fill="#84cc16" transform="rotate(-25 148 74)"/><ellipse cx="199" cy="98" rx="38" ry="18" fill="#4d7c0f" transform="rotate(37 199 98)"/><ellipse cx="252" cy="83" rx="36" ry="17" fill="#a3e635" transform="rotate(-15 252 83)"/><ellipse cx="303" cy="105" rx="37" ry="18" fill="#65a30d" transform="rotate(35 303 105)"/></g>
   </svg>;
 }
 
 const institutions = [
-  { id:"school", name:"Schools", description:"K–12 School Edition", action:"Login to School", Illustration:SchoolCampus, accent:"text-orange-700 os-dark:text-orange-300", iconBg:"bg-orange-50 os-dark:bg-orange-950/40", border:"hover:border-orange-300 os-dark:hover:border-orange-700", button:"bg-[#b93800] hover:bg-[#982f00] focus-visible:outline-orange-500 os-dark:bg-[#b93800] os-dark:hover:bg-[#d1430b]", tick:"text-orange-600 os-dark:text-orange-400" },
-  { id:"college", name:"College", description:"Degree & Professional College Edition", action:"Login to College", Illustration:CollegeCampus, accent:"text-violet-700 os-dark:text-violet-300", iconBg:"bg-violet-50 os-dark:bg-violet-950/40", border:"hover:border-violet-300 os-dark:hover:border-violet-700", button:"bg-violet-700 hover:bg-violet-800 focus-visible:outline-violet-500 os-dark:bg-[#5b21b6] os-dark:hover:bg-[#4c1d95]", tick:"text-violet-600 os-dark:text-violet-400" },
-  { id:"university", name:"University", description:"Higher Education & Research Edition", action:"Login to University", Illustration:UniversityCampus, accent:"text-teal-700 os-dark:text-teal-300", iconBg:"bg-cyan-50 os-dark:bg-cyan-950/40", border:"hover:border-teal-300 os-dark:hover:border-teal-700", button:"bg-teal-700 hover:bg-teal-800 focus-visible:outline-teal-500 os-dark:bg-[#0f766e] os-dark:hover:bg-[#115e59]", tick:"text-teal-600 os-dark:text-teal-400" },
+  { id:"school", name:"Schools", description:"K–12 School Edition", action:"Login to School", Illustration:SchoolCampus, Icon:BookOpen, accent:"text-[#11194f] os-dark:text-orange-300", iconBg:"bg-[linear-gradient(135deg,#fff4dd,#fffaf1)] os-dark:bg-orange-950/40", border:"border-orange-200/90 hover:border-orange-300 os-dark:border-orange-900/60", iconPill:"from-amber-400 to-orange-600", button:"from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 focus-visible:outline-orange-500" },
+  { id:"college", name:"College", description:"Degree & Professional College Edition", action:"Login to College", Illustration:CollegeCampus, Icon:GraduationCap, accent:"text-[#11194f] os-dark:text-violet-300", iconBg:"bg-[linear-gradient(135deg,#eeeaff,#faf8ff)] os-dark:bg-violet-950/40", border:"border-violet-200/90 hover:border-violet-300 os-dark:border-violet-900/60", iconPill:"from-violet-500 to-purple-700", button:"from-violet-500 to-purple-700 hover:from-violet-600 hover:to-purple-800 focus-visible:outline-violet-500" },
+  { id:"university", name:"University", description:"Higher Education & Research Edition", action:"Login to University", Illustration:UniversityCampus, Icon:Landmark, accent:"text-[#11194f] os-dark:text-teal-300", iconBg:"bg-[linear-gradient(135deg,#dff9fc,#f3fdff)] os-dark:bg-cyan-950/40", border:"border-cyan-200/90 hover:border-cyan-300 os-dark:border-cyan-900/60", iconPill:"from-cyan-400 to-teal-600", button:"from-cyan-500 to-teal-600 hover:from-cyan-600 hover:to-teal-700 focus-visible:outline-teal-500" },
 ];
 
 function InstitutionCard({ institution, onSelect }) {
-  const { id, name, description, action, Illustration, accent, iconBg, border, button, tick } = institution;
-  return <article className={`group relative flex min-w-0 flex-row items-center overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-3 shadow-[0_18px_55px_-30px_rgba(15,23,42,.35)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-[0_26px_70px_-30px_rgba(15,23,42,.5)] sm:flex-col sm:p-4 lg:p-5 os-dark:border-slate-700 os-dark:bg-slate-900/85 os-dark:shadow-black/30 ${border}`}>
-    <div className={`grid h-24 w-28 shrink-0 place-items-center overflow-hidden rounded-2xl p-1 sm:h-36 sm:w-full lg:h-40 ${iconBg}`}><Illustration /></div>
-    <div className="min-w-0 flex-1 px-3 py-1 text-left sm:flex sm:w-full sm:flex-1 sm:flex-col sm:items-center sm:px-1 sm:pb-0 sm:pt-4 sm:text-center">
-      <h3 className={`m-0 text-xl font-extrabold tracking-tight sm:text-2xl lg:text-[1.65rem] ${accent}`}>{name}</h3>
-      <p className="mt-1 min-h-0 text-[13px] font-medium leading-snug text-slate-500 sm:mt-2 sm:min-h-10 sm:text-sm os-dark:text-slate-400">{description}</p>
-      <div className="mt-2 hidden items-center gap-1.5 text-xs font-semibold text-slate-500 sm:flex os-dark:text-slate-400"><Check size={14} className={tick} aria-hidden="true" /> Dedicated institution portal</div>
-      <button type="button" onClick={() => onSelect(id)} className={`mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-3 text-[13px] font-bold text-white shadow-sm transition duration-200 hover:shadow-md focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 sm:mt-auto sm:min-h-11 sm:text-sm ${button}`} aria-label={`${action} — ${description}`}>
-        <span className="truncate">{action}</span><ArrowUpRight size={17} className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+  const { id, name, description, action, Illustration, Icon, accent, iconBg, border, iconPill, button } = institution;
+  return <article className={`group relative flex min-w-0 flex-row items-center overflow-hidden rounded-[28px] border bg-white/90 p-3 shadow-[0_22px_55px_-28px_rgba(49,46,129,.32)] backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_30px_65px_-28px_rgba(49,46,129,.42)] sm:min-h-[385px] sm:flex-col sm:p-1.5 lg:min-h-[398px] os-dark:bg-slate-900/90 os-dark:shadow-black/30 ${border}`}>
+    <div className={`grid h-24 w-28 shrink-0 place-items-center overflow-hidden rounded-[22px] p-1 sm:h-[174px] sm:w-full lg:h-[185px] ${iconBg}`}><Illustration /></div>
+    <div className="min-w-0 flex-1 px-3 py-1 text-left sm:flex sm:w-full sm:flex-col sm:items-center sm:px-5 sm:pb-5 sm:pt-3 sm:text-center">
+      <div className="flex items-center gap-3">
+        <span className={`hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg sm:flex ${iconPill}`}><Icon size={23} strokeWidth={2} aria-hidden="true" /></span>
+        <h3 className={`m-0 text-xl font-extrabold tracking-tight sm:text-[1.75rem] ${accent}`}>{name}</h3>
+      </div>
+      <p className="mt-1 min-h-0 text-[13px] font-medium leading-snug text-slate-500 sm:mt-2 sm:min-h-8 sm:text-[15px] os-dark:text-slate-300">{description}</p>
+      <button type="button" onClick={() => onSelect(id)} className={`mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r px-2 text-[13px] font-extrabold text-white shadow-md transition duration-200 hover:shadow-lg focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 sm:mt-auto sm:min-h-12 sm:gap-4 sm:px-3 sm:text-base ${button}`} aria-label={`${action} — ${description}`}>
+        <span className="whitespace-nowrap">{action}</span><ArrowRight size={20} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
       </button>
     </div>
   </article>;
 }
 
 export default function InstitutionSelector({ onSelect }) {
-  return <main className="relative isolate min-h-screen min-h-dvh overflow-hidden bg-[linear-gradient(145deg,#f8fafc_0%,#f8f7ff_48%,#eff6ff_100%)] px-4 pb-24 pt-4 text-slate-950 sm:px-6 sm:pb-36 sm:pt-6 os-dark:bg-[linear-gradient(145deg,#080d1b_0%,#111327_48%,#081827_100%)] os-dark:text-white">
-    <div aria-hidden="true" className="absolute -left-20 -top-24 h-64 w-64 rounded-full bg-violet-200/30 blur-3xl os-dark:bg-violet-900/20"/><div aria-hidden="true" className="absolute -right-24 top-24 h-72 w-72 rounded-full bg-cyan-200/30 blur-3xl os-dark:bg-cyan-900/20"/><CampusLandscape />
-    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col">
-      <header className="flex items-center justify-center gap-3 sm:gap-4" aria-label="GAINT Academy">
-        <img src={academyLogo} alt="GAINT Academy logo" className="h-14 w-14 shrink-0 rounded-2xl object-contain shadow-[0_8px_24px_-12px_rgba(6,26,120,.7)] sm:h-16 sm:w-16"/>
-        <div className="min-w-0 border-l border-slate-300 pl-3 text-left sm:pl-4 os-dark:border-slate-700"><p className="m-0 text-xl font-extrabold tracking-[-.04em] text-[#061a78] sm:text-2xl os-dark:text-white">GAINT <span className="text-[#f28c00]">Academy</span></p><p className="mt-0.5 max-w-[245px] text-[10px] font-semibold leading-snug tracking-wide text-slate-500 sm:max-w-none sm:text-xs os-dark:text-slate-400">One Academic Platform for Schools, Colleges &amp; Universities.</p></div>
+  return <main className="relative isolate min-h-screen min-h-dvh overflow-hidden bg-[radial-gradient(circle_at_50%_10%,#ffffff_0%,#f8f8ff_42%,#f1efff_100%)] px-4 pb-24 pt-3 text-slate-950 sm:px-6 sm:pb-40 sm:pt-5 os-dark:bg-[radial-gradient(circle_at_50%_10%,#151a31_0%,#0d1225_48%,#080d1b_100%)] os-dark:text-white">
+    <div aria-hidden="true" className="absolute -left-24 top-16 h-80 w-80 rounded-full bg-violet-200/30 blur-3xl os-dark:bg-violet-900/20"/><div aria-hidden="true" className="absolute -right-24 top-16 h-96 w-96 rounded-full bg-blue-200/35 blur-3xl os-dark:bg-cyan-900/20"/><div aria-hidden="true" className="absolute right-[-8%] top-[-20%] h-[62%] w-[35%] rotate-[32deg] rounded-[45%] bg-blue-200/30 os-dark:bg-blue-900/10"/><LeafCanopy/><CampusLandscape />
+    <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col">
+      <header className="flex items-center justify-center gap-3 sm:gap-5" aria-label="GAINT Academy">
+        <img src={academyLogo} alt="GAINT Academy logo" className="h-14 w-14 shrink-0 rounded-2xl object-contain shadow-[0_8px_24px_-12px_rgba(6,26,120,.7)] sm:h-20 sm:w-20 lg:h-[86px] lg:w-[86px]"/>
+        <div className="min-w-0 text-left"><p className="m-0 text-xl font-black italic tracking-[-.04em] text-[#f97300] sm:text-4xl lg:text-[3.2rem]">GAINT <span className="not-italic text-[#081955] os-dark:text-white">Academy</span></p><div className="mt-0.5 flex items-center gap-2 text-[9px] font-semibold leading-snug text-[#101b4f] sm:text-xs os-dark:text-slate-300"><span className="hidden h-px w-8 bg-[#26376d] sm:block"/><span>One Academic Platform for Schools, Colleges &amp; Universities</span><span className="hidden h-px w-8 bg-[#26376d] sm:block"/></div></div>
       </header>
-      <section className="mt-6 text-center sm:mt-8" aria-labelledby="institution-heading">
-        <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[.22em] text-indigo-600 sm:text-xs os-dark:text-indigo-300">Your learning community starts here</p>
-        <h1 id="institution-heading" className="m-0 text-[2rem] font-extrabold tracking-[-.045em] text-slate-950 sm:text-4xl lg:text-[2.75rem] os-dark:text-white">Choose Your <span className="bg-gradient-to-r from-violet-700 to-blue-600 bg-clip-text text-transparent os-dark:from-violet-300 os-dark:to-cyan-300">Institution</span></h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-3 sm:text-base os-dark:text-slate-300">Select your institution type to continue to your dedicated portal.</p>
+      <section className="mt-5 text-center sm:mt-8 lg:mt-9" aria-labelledby="institution-heading">
+        <h1 id="institution-heading" className="m-0 text-[2rem] font-black tracking-[-.045em] text-[#081955] sm:text-5xl lg:text-[3.6rem] os-dark:text-white">Choose Your <span className="relative inline-block bg-gradient-to-r from-violet-700 to-purple-500 bg-clip-text text-transparent after:absolute after:-bottom-1 after:left-[5%] after:h-1 after:w-[90%] after:rounded-full after:bg-gradient-to-r after:from-amber-400 after:to-orange-500 after:content-[''] os-dark:from-violet-300 os-dark:to-cyan-300">Institution</span></h1>
+        <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-xl os-dark:text-slate-300">Select the type of institution you belong to and login to continue</p>
       </section>
-      <section className="mt-5 grid grid-cols-1 gap-3 sm:mt-7 sm:grid-cols-3 sm:gap-4 lg:mt-8 lg:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
-      <footer className="mt-5 text-center text-[11px] font-medium text-slate-500 sm:mt-7 sm:text-xs os-dark:text-slate-400">Secure access · Institution-specific workspace · Role-based permissions</footer>
+      <section className="mx-auto mt-5 grid w-full max-w-[1180px] grid-cols-1 gap-3 sm:mt-9 sm:grid-cols-3 sm:gap-5 lg:mt-10 lg:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
     </div>
   </main>;
 }
