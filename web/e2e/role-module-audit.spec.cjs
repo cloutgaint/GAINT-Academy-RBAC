@@ -157,6 +157,19 @@ for (const edition of ['school','college','university']) {
               result.formAudit.push({width, controls});
               const overflowing = controls.filter(c=>c.outsideViewport);
               expect(overflowing, 'Form controls outside viewport').toEqual([]);
+              if (width <= 390) {
+                const spacing = await page.evaluate(() => {
+                  const nav = document.querySelector('.mobile-tabbar');
+                  const main = document.querySelector('#main-content');
+                  if (!nav || !main || !nav.getClientRects().length || getComputedStyle(nav).position !== 'fixed') return null;
+                  return {navigation:nav.getBoundingClientRect().height,padding:parseFloat(getComputedStyle(main).paddingBottom)};
+                });
+                if (spacing) expect(spacing.padding, 'Content clearance for fixed mobile navigation').toBeGreaterThanOrEqual(spacing.navigation);
+              }
+              result.accessibility ||= [];
+              if (width === 390 || width === 1440) {
+                result.accessibility.push({width, unlabelledControls:controls.filter(c=>!c.labelled), unnamedButtons:await main.getByRole('button',{name:'',exact:true}).count()});
+              }
               result.widths.push(width);
             } catch(error) {
               result.failures.push('Viewport '+width+': '+error.message);
