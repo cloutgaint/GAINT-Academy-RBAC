@@ -634,12 +634,12 @@ th{color:#4a5d72}
   overflow-wrap:anywhere;
 }
 :is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) {
-  overflow-x:auto;
+  @apply overflow-x-auto;
   max-inline-size:100%;
 }
 @media (max-width:1024px) {
   :is(.school-web,.college-web,.university-web) .content :is(.record-toolbar,.page-actions,.form-actions,.record-pagination,.document-actions,.community-form-actions) {
-    flex-wrap:wrap;
+    @apply flex-wrap;
     gap:8px;
   }
   :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) {
@@ -671,17 +671,17 @@ th{color:#4a5d72}
 }
 
 /* Responsive navigation, including narrow landscape and translated labels. */
-:is(.school-web,.college-web,.university-web) .topbar .workspace-heading {min-width:0;flex:1 1 100px}
-:is(.school-web,.college-web,.university-web) .topbar .topuser {min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
-:is(.school-web,.college-web,.university-web) .sidebar .nav-search input {min-width:0;width:100%}
-:is(.school-web,.college-web,.university-web) .topbar .language-choice select {max-width:100%;min-height:36px}
+:is(.school-web,.college-web,.university-web) .topbar .workspace-heading {@apply min-w-0;flex:1 1 100px}
+:is(.school-web,.college-web,.university-web) .topbar .topuser {@apply min-w-0;max-width:100%;@apply flex-wrap;justify-content:flex-end}
+:is(.school-web,.college-web,.university-web) .sidebar .nav-search input {@apply min-w-0;width:100%}
+:is(.school-web,.college-web,.university-web) .topbar .language-choice select {@apply max-w-full;min-height:36px}
 :is(.school-web,.college-web,.university-web) :is(.school-profile-popover,.college-profile-popover) {max-width:calc(100vw - 24px);overflow-wrap:anywhere}
 @media(max-width:720px){
-  :is(.school-web,.college-web,.university-web) .topbar {flex-wrap:wrap;gap:6px;padding-inline:10px}
+  :is(.school-web,.college-web,.university-web) .topbar {@apply flex-wrap;gap:6px;padding-inline:10px}
   :is(.school-web,.college-web,.university-web) .topbar .topuser {flex:0 1 auto;gap:4px}
   :is(.school-web,.college-web,.university-web) .topbar .language-choice select {width:78px;font-size:12px}
   :is(.school-web,.college-web,.university-web) .topbar :is(.school-profile-label,.college-profile-label) {display:none!important}
-  :is(.school-web,.college-web,.university-web) .topbar :is(.network-status,.text-btn) {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  :is(.school-web,.college-web,.university-web) .topbar :is(.network-status,.text-btn) {@apply max-w-full;white-space:normal;overflow-wrap:anywhere}
   :is(.school-web,.college-web,.university-web) .sidebar.mobile-menu-open {max-width:calc(100vw - 24px);max-height:100dvh;overflow-y:auto}
 }
 @media(max-width:380px){
@@ -690,22 +690,22 @@ th{color:#4a5d72}
 
 /* Module workspaces: responsive controls without changing module permissions. */
 :is(.school-web,.college-web,.university-web) .content :is(.school-community-layout,.college-notices,.documents-layout,.school-report-grid,.school-campus-operations,.school-campus-reports) {
-  min-width:0;max-width:100%;
+  @apply min-w-0;max-width:100%;
 }
 :is(.school-web,.college-web,.university-web) .content :is(.community-record-heading,.community-attachment,.document-actions,.school-report-actions,.community-form-actions) {
-  flex-wrap:wrap;gap:10px;
+  @apply flex-wrap;gap:10px;
 }
-:is(.school-web,.college-web,.university-web) .content :is(.community-attachment-name,.community-record-heading h2) {min-width:0;overflow-wrap:anywhere}
+:is(.school-web,.college-web,.university-web) .content :is(.community-attachment-name,.community-record-heading h2) {@apply min-w-0;overflow-wrap:anywhere}
 @media(max-width:640px){
   :is(.school-web,.college-web,.university-web) .content :is(.school-report-grid,.exam-option-row,.document-upload) {grid-template-columns:minmax(0,1fr)!important}
-  :is(.school-web,.college-web,.university-web) .content :is(.school-report-actions,.community-form-actions,.document-actions) > button {flex:1 1 120px;max-width:100%;white-space:normal}
+  :is(.school-web,.college-web,.university-web) .content :is(.school-report-actions,.community-form-actions,.document-actions) > button {flex:1 1 120px;@apply max-w-full;white-space:normal}
   :is(.school-web,.college-web,.university-web) .content :is(.community-editor,.exam-question-card,.school-report-card) {padding:12px;min-width:0}
-  :is(.school-web,.college-web,.university-web) .content input[type=file] {width:100%;max-width:100%;overflow:hidden}
+  :is(.school-web,.college-web,.university-web) .content input[type=file] {width:100%;@apply max-w-full;overflow:hidden}
 }
 
 /* Responsive dialog and menu containment. Native dialog focus management is retained. */
 :is(.school-web,.college-web,.university-web) dialog {
-  box-sizing:border-box;
+  @apply box-border;
   max-width:calc(100vw - 24px);
   max-height:calc(100dvh - 24px);
   overflow-y:auto;
@@ -713,23 +713,23 @@ th{color:#4a5d72}
   overflow-wrap:anywhere;
 }
 :is(.school-web,.college-web,.university-web) dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
-  min-width:0;max-width:100%;box-sizing:border-box;
+  @apply min-w-0;max-width:100%;@apply box-border;
 }
 :is(.school-web,.college-web,.university-web) :is(.college-delete-dialog-actions,.school-profile-popover,.college-profile-popover) button {
-  max-width:100%;white-space:normal;overflow-wrap:anywhere;
+  @apply max-w-full;white-space:normal;overflow-wrap:anywhere;
 }
 :is(.school-web,.college-web,.university-web) :is(.school-profile-popover,.college-profile-popover) {
   max-height:min(65dvh,420px);overflow-y:auto;overscroll-behavior:contain;
 }
 @media(max-width:640px){
   :is(.school-web,.college-web,.university-web) dialog.college-delete-dialog {width:min(420px,calc(100vw - 24px));padding:16px}
-  :is(.school-web,.college-web,.university-web) .college-delete-dialog-actions {display:flex;flex-wrap:wrap;gap:8px}
+  :is(.school-web,.college-web,.university-web) .college-delete-dialog-actions {display:flex;@apply flex-wrap;gap:8px}
   :is(.school-web,.college-web,.university-web) .college-delete-dialog-actions button {flex:1 1 110px;min-height:44px}
 }
 
 /* Responsive data surfaces; preserve readable columns and interactive map controls. */
 :is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) {
-  min-inline-size:0;max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+  min-inline-size:0;max-inline-size:100%;@apply overflow-x-auto;overscroll-behavior-inline:contain;
 }
 :is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) :is(th,td) {
   overflow-wrap:anywhere;
@@ -751,7 +751,7 @@ th{color:#4a5d72}
     padding-left:max(8px,env(safe-area-inset-left,0px));
     padding-right:max(8px,env(safe-area-inset-right,0px));
   }
-  :is(.school-web,.college-web,.university-web) .mobile-tabbar button {min-width:0;min-height:44px;font-size:clamp(10px,2.8vw,12px);line-height:1.2}
+  :is(.school-web,.college-web,.university-web) .mobile-tabbar button {@apply min-w-0;min-height:44px;font-size:clamp(10px,2.8vw,12px);line-height:1.2}
   :is(.school-web,.college-web,.university-web) .content {scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-height:500px) and (orientation:landscape) and (max-width:1024px){
@@ -1005,7 +1005,7 @@ th{color:#4a5d72}
 }
 :is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination)>button {
   @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold;
-  min-height:40px;max-width:100%;white-space:normal;
+  min-height:40px;@apply max-w-full;white-space:normal;
 }
 :is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination)>button>svg {
   @apply shrink-0;
