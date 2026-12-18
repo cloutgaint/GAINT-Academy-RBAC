@@ -7,6 +7,35 @@ const roles = [
   ['CAMPUS', 'Campus Admin'], ['AUDITOR', 'Auditor'],
 ];
 const widths = [360, 390, 768, 1024, 1440];
+const commonHidden = [
+  'Notifications', 'Identity & Documents', 'K-Links', 'Webinars',
+  'Campus Tube', 'Photo Gallery', 'Feedback Surveys', 'Extra Curricular',
+  'Discussion Forum', 'Question Banks', 'Campus News', 'E-Circulars',
+];
+function hiddenPages(edition, key) {
+  const schoolOrCollege = edition !== 'university';
+  const extras = {
+    ADMIN: ['Payroll', 'Mailing Groups', 'Birthday Greetings', ...(!schoolOrCollege ? ['Timetable'] : [])],
+    FACULTY: ['Mailing Groups', 'Birthday Greetings', ...(schoolOrCollege ? ['Learning Materials', 'Parent-Teacher Meetings'] : [])],
+    STUDENT: schoolOrCollege ? ['Learning Materials', 'Online Exams'] : [],
+    PARENT: schoolOrCollege ? ['Parent-Teacher Meetings'] : [],
+    HR: ['Payroll'],
+    CAMPUS: ['Hostel', 'Health', 'Online Exams', 'Learning Materials'],
+  };
+  return new Set([...commonHidden, ...(extras[key] || [])]);
+}
+// University uses presentation labels rather than raw API module names.
+const universityLabels = {
+  ADMIN: {'Staff':'Faculty & Staff','Admissions':'Admissions & Enrollment','Academics':'Schools, Programs & Curriculum','Exams & Results':'Assessment & Academic Records','Communication':'University Communication','Learning / LMS':'Digital Learning','Events':'Research & Events','Grievance':'Student Support','Fees & Payments':'Student Finance','Transport':'Campus Services','Hostel':'Residence / Hostel','Inventory & Assets':'University Assets','Health':'Health & Wellness','Reports':'Institutional Reports','Users & Roles':'Identity & Roles'},
+  FACULTY: {'My Classes':'My Courses','My Students':'Advisees','Timetable':'Courses','Homework':'Coursework','Assignments':'Assessments','Exams':'Examinations','Results':'Academic Records','Teacher Notes':'Faculty Notes','Communication':'University Communication','Events':'Research & Events'},
+  STUDENT: {'My Profile':'My Program','Homework':'Coursework','Assignments':'Assessments','Exams':'Examinations','Results':'Academic Records','Fees':'Student Finance','Transport':'Campus Services','Events':'Research & Events','Grievance':'Student Support','My Safety':'Campus Safety'},
+  PARENT: {'My Children':'Student Overview','Homework':'Coursework','Results':'Academic Records','Fees':'Student Finance','Transport':'Campus Services','Live Location':'Campus Services / Location','Events':'Research & Events','Grievance':'Student Support'},
+  ACCOUNTS: {'Fees':'Student Finance','Payments':'Student Payments','Receipts':'Receipts & Statements','Concessions':'Scholarships & Financial Aid','Reconciliation':'Finance Reconciliation','Finance Reports':'Financial Analytics'},
+  HR: {'Staff':'Faculty & Staff Directory','Documents':'Faculty & Staff Records','Recruitment':'Talent Acquisition','Performance':'Faculty & Staff Performance','HR Reports':'Workforce Analytics'},
+  CAMPUS: {'Staff':'Faculty & Staff','Campus Attendance':'Campus Presence','Transport':'Campus Services','Live Safety Map':'Campus Safety Operations','Assets':'Facilities & Assets','Events':'Research & Events','Grievance':'Student Support','Reports':'Institutional Reports'},
+  AUDITOR: {'Compliance':'Governance & Compliance','Exception Reports':'Risk & Exceptions','Evidence':'Audit Evidence','Export Reports':'Audit Reports'},
+};
+
 
 for (const edition of ['school', 'college', 'university']) {
   for (const [key, role] of roles) {
@@ -22,7 +51,8 @@ for (const edition of ['school', 'college', 'university']) {
       await page.locator('#login-password').fill(password);
       const navigation = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/navigation' && r.ok());
       await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-      await navigation;
+      const navigationData = await (await navigation).json();
+      expect(Array.isArray(navigationData.items)).toBe(true);
       const shell = page.locator('.shell');
       await expect(shell).toHaveClass(new RegExp(edition + '-web'));
       const dashboard = page.locator('.premium-role-dashboard');
@@ -30,6 +60,14 @@ for (const edition of ['school', 'college', 'university']) {
       await expect(dashboard.locator('header')).toContainText(role);
       const nav = page.getByRole('navigation', { name: 'Role navigation' });
       await expect(nav.getByRole('button', { name: 'Dashboard', exact: true })).toBeVisible();
+      const hidden = hiddenPages(edition, key);
+      const label = item => edition === 'university' ? (universityLabels[key]?.[item] || item) : item;
+      const permitted = navigationData.items.filter(item => !hidden.has(item)).map(label);
+      expect(permitted).toContain('Dashboard');
+      await expect.poll(async () => (await nav.getByRole('button').allTextContents()).map(x => x.trim()).sort()).toEqual([...permitted].sort());
+      for (const item of hidden) {
+        if (!permitted.includes(label(item))) await expect(nav.getByRole('button', { name: label(item), exact: true })).toHaveCount(0);
+      }
       const expected = process.env[prefix + 'NAVIGATION_JSON'];
       if (expected) {
         const labels = JSON.parse(expected);
