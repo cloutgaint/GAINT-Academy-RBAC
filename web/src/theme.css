@@ -350,7 +350,7 @@ th{color:#4a5d72}
 .university-web.university-dark .content table[data-cards] tr{background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border)}
 @media(max-width:1100px){:is(.school-web,.college-web,.university-web) .content .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){
-  :is(.school-web,.college-web,.university-web) .content{padding:14px max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  :is(.school-web,.college-web,.university-web) .content{padding:14px max(12px,env(safe-area-inset-right,0px)) calc(88px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
   :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi){padding:12px}
   :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid){grid-template-columns:minmax(0,1fr);gap:10px}
   :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(textarea){grid-column:auto}
@@ -565,5 +565,35 @@ th{color:#4a5d72}
   }
   :is(.school-web,.college-web,.university-web) .sidebar.mobile-menu-open{
     overscroll-behavior-y:contain;
+  }
+}
+
+/* Edition-aware native controls and keyboard focus, including explicit theme switches. */
+:is(.school-web,.college-web,.university-web){color-scheme:light}
+:is(.school-web.school-dark,.college-web.college-dark,.university-web.university-dark){color-scheme:dark}
+:is(.school-web,.college-web,.university-web) :is(.nav-search,.mobile-nav-toggle,.mobile-back){
+  background:var(--edition-surface);
+  color:var(--edition-text);
+  border-color:var(--edition-border);
+}
+:is(.school-web,.college-web,.university-web) .nav-search input{
+  background:transparent;
+  color:var(--edition-text);
+}
+:is(.school-web,.college-web,.university-web) :is(.content,.nav-search) :is(input,textarea)::placeholder{
+  color:var(--edition-muted);
+  opacity:1;
+}
+:is(.school-web,.college-web,.university-web) :is(.content,.sidebar,.topbar,.mobile-tabbar) :is(button,a,input,select,textarea):focus-visible{
+  outline:2px solid var(--edition-text);
+  outline-offset:2px;
+}
+:is(.school-web,.college-web,.university-web) .record-search:focus-within{
+  outline-color:var(--edition-text);
+}
+@media(max-width:720px){
+  :is(.school-web,.college-web,.university-web) .sidebar.mobile-menu-open{
+    background:var(--edition-surface);
+    color:var(--edition-text);
   }
 }
