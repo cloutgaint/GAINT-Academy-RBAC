@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Tailwind v4: scan application source only. Automatic workspace scanning also
+   picked up dist/test-results and caused non-deterministic, oversized CSS. */
+@import "tailwindcss" source(none);
+@source "./";
 /* `dark:` follows the in-app edition dark toggle (set on .shell by Shell.jsx), not the OS. */
 @custom-variant dark (&:where(.school-dark, .school-dark *, .college-dark, .college-dark *, .university-dark, .university-dark *));
 /* OS-level dark preference, for screens rendered outside the Shell (login, native webview). */
