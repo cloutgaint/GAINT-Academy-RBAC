@@ -1085,3 +1085,24 @@ th{color:#4a5d72}
  :is(.school-web,.college-web,.university-web) .content .recharts-cartesian-axis-tick-value{font-size:10px}
  :is(.school-web,.college-web,.university-web) .content .leaflet-control-zoom a{width:36px;height:36px;line-height:36px}
 }
+
+/* Shared overlays: constrain content without changing dismissal or focus behavior. */
+:is(.school-web,.college-web,.university-web) :is(.school-profile-popover,.college-profile-popover) {
+ @apply rounded-xl border shadow-lg;
+ max-inline-size:min(320px,calc(100vw - 24px));max-block-size:65dvh;overflow-y:auto;
+ background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border);
+}
+:is(.school-web,.college-web,.university-web) dialog {
+ max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 32px);overflow-y:auto;
+}
+:is(.school-web,.college-web,.university-web) dialog :is(h2,h3,p,label) {overflow-wrap:anywhere}
+:is(.school-web,.college-web,.university-web) dialog .college-delete-dialog-actions {
+ @apply flex flex-wrap items-center justify-end gap-2;
+}
+:is(.school-web,.college-web,.university-web) :is(dialog,.school-profile-popover,.college-profile-popover) :is(button,select,a):focus-visible {
+ outline:2px solid var(--premium-accent);outline-offset:2px;
+}
+@media(max-width:640px){
+ :is(.school-web,.college-web,.university-web) dialog .college-delete-dialog-actions button{min-height:44px;flex:1 1 auto}
+ :is(.school-web,.college-web,.university-web) :is(.school-profile-popover,.college-profile-popover) button{min-height:44px}
+}
