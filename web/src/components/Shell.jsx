@@ -458,6 +458,13 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         ]);
         const items = schoolWeb && user.role === "Institution Admin"
           ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item) || item === "Timetable")
+          : schoolWeb && user.role === "Teacher"
+          ? authorizedItems.filter(item => !new Set([
+              "Learning Materials", "Parent-Teacher Meetings", "Notifications", "Identity & Documents",
+              "K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys",
+              "Extra Curricular", "Discussion Forum", "Question Banks", "Campus News",
+              "E-Circulars", "Mailing Groups", "Birthday Greetings",
+            ]).has(item))
           : universityWeb && user.role === "Institution Admin"
           ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item))
           : universityWeb && user.role === "Teacher"
