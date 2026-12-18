@@ -60,8 +60,26 @@ const collegeTest = {
   ACADEMY_UNIVERSITY_TEST_EMAIL: "admin@gaintacademy.com",
   ACADEMY_UNIVERSITY_TEST_PASSWORD: demoPassword,
 };
+// Match backend demo seed accounts in the isolated acceptance database.
+const roleAccounts = Object.fromEntries(
+  ["SCHOOL", "COLLEGE", "UNIVERSITY"].flatMap(edition =>
+    Object.entries({
+      ADMIN: "admin", FACULTY: "teacher", STUDENT: "student",
+      PARENT: "parent", ACCOUNTS: "accounts", HR: "hr",
+      CAMPUS: "campus", AUDITOR: "auditor",
+    }).flatMap(([role, account]) => {
+      const prefix = `ACADEMY_${edition}_${role}_`;
+      const emailPrefix = edition === "UNIVERSITY" ? "" : edition.toLowerCase() + ".";
+      return [
+        [prefix + "EMAIL", `${emailPrefix}${account}@gaintacademy.com`],
+        [prefix + "PASSWORD", demoPassword],
+      ];
+    })
+  )
+);
 const env = {
   ...collegeTest,
+  ...roleAccounts,
   ...process.env,
   DATABASE_URL: `sqlite:///${path.join(tempDir, "acceptance.db")}`,
   SECRET_KEY: randomBytes(32).toString("hex"),
