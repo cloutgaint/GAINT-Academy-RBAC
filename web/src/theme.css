@@ -1064,3 +1064,24 @@ th{color:#4a5d72}
  :is(.school-web,.college-web,.university-web) .content :is(.record-pagination,.college-table-pagination,.directory-pagination,.academic-record-pagination,.academic-roster-pagination) button{min-height:44px}
  :is(.school-web,.college-web,.university-web) .content .table-scroll :is(th,td){@apply px-2 py-2;}
 }
+
+/* Analytics and map presentation; preserve chart data and map interaction. */
+:is(.school-web,.college-web,.university-web) .content :is(.recharts-responsive-container,.leaflet-container,.map-placeholder) {
+ @apply min-w-0 max-w-full rounded-xl;
+}
+:is(.school-web,.college-web,.university-web) .content .recharts-cartesian-axis-tick-value {fill:var(--edition-muted);font-size:12px}
+:is(.school-web,.college-web,.university-web) .content .recharts-cartesian-grid line {stroke:var(--edition-border)}
+:is(.school-web,.college-web,.university-web) .content .recharts-default-tooltip {
+ background:var(--edition-surface)!important;color:var(--edition-text)!important;border-color:var(--edition-border)!important;
+ @apply rounded-lg shadow-lg;
+}
+:is(.school-web,.college-web,.university-web) .content .recharts-legend-item-text {color:var(--edition-text)!important}
+:is(.school-web,.college-web,.university-web) .content .leaflet-container {border:1px solid var(--edition-border);isolation:isolate}
+:is(.school-web,.college-web,.university-web) .content .leaflet-popup-content-wrapper {
+ background:var(--edition-surface);color:var(--edition-text);@apply rounded-xl shadow-lg;
+}
+:is(.school-web,.college-web,.university-web) .content .leaflet-popup-tip {background:var(--edition-surface)}
+@media(max-width:640px){
+ :is(.school-web,.college-web,.university-web) .content .recharts-cartesian-axis-tick-value{font-size:10px}
+ :is(.school-web,.college-web,.university-web) .content .leaflet-control-zoom a{width:36px;height:36px;line-height:36px}
+}
