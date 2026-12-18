@@ -297,6 +297,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   }, []);
 
   const contentRef = useRef(null);
+  const mobileNavObserver = useRef(null);
+  useEffect(() => () => mobileNavObserver.current?.disconnect(), []);
   useEffect(() => observeTables(contentRef.current), []);
   useEffect(() => {
     if (!mobileMenu) return;
@@ -2298,9 +2300,16 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           }
         `}</style>
         <nav ref={(node) => {
+          mobileNavObserver.current?.disconnect();
+          mobileNavObserver.current = null;
           if (!node) return;
           const shell = node.closest(".shell");
-          if (shell) shell.style.setProperty("--mobile-nav-height", Math.ceil(node.getBoundingClientRect().height) + "px");
+          const measure = () => shell?.style.setProperty("--mobile-nav-height", Math.ceil(node.getBoundingClientRect().height) + "px");
+          measure();
+          if (typeof ResizeObserver !== "undefined") {
+            mobileNavObserver.current = new ResizeObserver(measure);
+            mobileNavObserver.current.observe(node);
+          }
         }} className="mobile-tabbar" aria-label={t("Mobile shortcuts")}>
           <button
             aria-current={active === "Dashboard" ? "page" : undefined}
