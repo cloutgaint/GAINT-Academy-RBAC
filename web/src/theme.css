@@ -838,3 +838,46 @@ th{color:#4a5d72}
  .school-web dialog.college-delete-dialog {@apply p-4;}
  .school-web .content :is(.page-actions,.form-actions) button {min-height:44px}
 }
+
+/* Premium College workspaces — shared record primitives, scoped to the web edition. */
+.college-web .content :is(.academic-group-workspace,.college-academic-items,.college-results,.college-attendance-workspace,.finance-workspace,.finance-ledger-workspace,.transport-workspace,.college-communication,.college-communityworkspace,.college-notices,.college-hrworkspace,.audit-workspace,.college-records) {
+  @apply rounded-2xl gap-4;
+}
+.college-web .content .page-title {
+  @apply border-b pb-4 mb-4;
+  border-color:var(--edition-border);
+}
+.college-web .content .page-title h1 {
+  @apply font-bold tracking-tight;
+  font-size:clamp(22px,2.3vw,30px);
+}
+.college-web .content .record-form {
+  @apply rounded-2xl border p-4 gap-4;
+  background:var(--edition-bg);border-color:var(--edition-border);
+}
+.college-web .content .record-form-heading {
+  @apply text-base font-semibold;
+  color:var(--edition-text);
+}
+.college-web .content .record-toolbar {
+  @apply rounded-xl border p-3;
+  background:var(--edition-surface);border-color:var(--edition-border);
+}
+.college-web .content .record-toolbar h2 {@apply text-base font-semibold m-0;}
+.college-web .content .record-toolbar small {color:var(--edition-muted)}
+.college-web .content .record-search {@apply rounded-lg; background:var(--edition-bg)}
+.college-web .content .table-scroll {
+  @apply rounded-xl border;
+  border-color:var(--edition-border);background:var(--edition-surface);
+}
+.college-web .content .table-scroll th {@apply text-xs font-semibold normal-case;}
+.college-web .content .table-scroll td {@apply text-sm border-b; border-color:var(--edition-border)}
+.college-web .content .table-scroll tbody tr:last-child td {@apply border-b-0;}
+.college-web .content .record-pagination {@apply py-2;}
+.college-web .content .record-pagination button {@apply rounded-lg transition-colors;}
+.college-web .content .record-pagination button:hover:not(:disabled) {background:var(--c-soft);color:var(--c-accent)}
+@media(max-width:640px){
+ .college-web .content .page-title {@apply pb-2 mb-3;}
+ .college-web .content .record-form {@apply p-3 gap-3;}
+ .college-web .content .record-pagination button {min-height:44px}
+}
