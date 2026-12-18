@@ -447,110 +447,30 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       .then((response) => {
         if (cancelled) return;
         const authorizedItems = response.data.items || ["Dashboard"];
-        // University admin web sidebar: exclude standalone entries absent from
-        // the approved live sidebar. Keep API permissions and shared modules intact.
-        const excludedUniversityAdminItems = new Set([
-          "Payroll", "Timetable", "Notifications", "Identity & Documents",
-          "K-Links", "Webinars", "Campus Tube", "Photo Gallery",
-          "Feedback Surveys", "Extra Curricular", "Discussion Forum",
-          "Question Banks", "Campus News", "E-Circulars", "Mailing Groups",
-          "Birthday Greetings",
+        // Presentation-only exclusions; API authorization remains authoritative.
+        const commonExclusions = [
+          "Notifications", "Identity & Documents", "K-Links", "Webinars",
+          "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
+          "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
+        ];
+        const staffExtras = ["Mailing Groups", "Birthday Greetings"];
+        const schoolOrCollege = schoolWeb || collegeWeb;
+        const roleExclusions = new Map([
+          ["Institution Admin", ["Payroll", ...staffExtras, ...(!schoolOrCollege ? ["Timetable"] : [])]],
+          ["Teacher", [...staffExtras, ...(schoolOrCollege ? ["Learning Materials", "Parent-Teacher Meetings"] : [])]],
+          ["Student", schoolOrCollege ? ["Learning Materials", "Online Exams"] : []],
+          ["Parent / Guardian", schoolOrCollege ? ["Parent-Teacher Meetings"] : []],
+          ["Accounts", []],
+          ["HR", ["Payroll"]],
+          ["Campus Admin", ["Hostel", "Health", "Online Exams", "Learning Materials"]],
+          ["Auditor", []],
         ]);
-        const items = collegeWeb && user.role === "Institution Admin"
-          ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item) || item === "Timetable")
-          : schoolWeb && user.role === "Institution Admin"
-          ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item) || item === "Timetable")
-          : (schoolWeb || collegeWeb) && user.role === "Teacher"
-          ? authorizedItems.filter(item => !new Set([
-              "Learning Materials", "Parent-Teacher Meetings", "Notifications", "Identity & Documents",
-              "K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys",
-              "Extra Curricular", "Discussion Forum", "Question Banks", "Campus News",
-              "E-Circulars", "Mailing Groups", "Birthday Greetings",
-            ]).has(item))
-          : (schoolWeb || collegeWeb) && user.role === "Student"
-          ? authorizedItems.filter(item => !new Set([
-              "Learning Materials", "Online Exams", "Notifications", "Identity & Documents",
-              "K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys",
-              "Extra Curricular", "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-            ]).has(item))
-          : (schoolWeb || collegeWeb) && user.role === "Parent / Guardian"
-          ? authorizedItems.filter(item => !new Set([
-              "Parent-Teacher Meetings", "Notifications", "Identity & Documents",
-              "K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys",
-              "Extra Curricular", "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-            ]).has(item))
-          : (schoolWeb || collegeWeb) && user.role === "Accounts"
-          ? authorizedItems.filter(item => !new Set([
-              "Notifications", "Identity & Documents", "K-Links", "Webinars",
-              "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-              "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-            ]).has(item))
-          : (schoolWeb || collegeWeb) && user.role === "HR"
-          ? authorizedItems.filter(item => !new Set([
-              "Payroll", "Notifications", "Identity & Documents", "K-Links", "Webinars",
-              "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-              "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-            ]).has(item))
-          : (schoolWeb || collegeWeb) && user.role === "Campus Admin"
-          ? authorizedItems.filter(item => !new Set([
-              "Hostel", "Health", "Online Exams", "Learning Materials",
-              "Notifications", "Identity & Documents", "K-Links", "Webinars",
-              "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-              "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-            ]).has(item))
-          : (schoolWeb || collegeWeb) && user.role === "Auditor"
-          ? authorizedItems.filter(item => !new Set([
-              "Notifications", "Identity & Documents", "K-Links", "Webinars",
-              "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-              "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-            ]).has(item))
-          : universityWeb && user.role === "Institution Admin"
-          ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item))
-          : universityWeb && user.role === "Teacher"
-            ? authorizedItems.filter(item => !new Set([
-                "Notifications", "Identity & Documents", "K-Links", "Webinars",
-                "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-                "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-                "Mailing Groups", "Birthday Greetings",
-              ]).has(item))
-            : universityWeb && user.role === "Student"
-              ? authorizedItems.filter(item => !new Set([
-                  "Notifications", "Identity & Documents", "K-Links", "Webinars",
-                  "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-                  "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-                ]).has(item))
-              : universityWeb && user.role === "Parent / Guardian"
-                ? authorizedItems.filter(item => !new Set([
-                    "Notifications", "Identity & Documents", "K-Links", "Webinars",
-                    "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-                    "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-                  ]).has(item))
-                : universityWeb && user.role === "HR"
-                  ? authorizedItems.filter(item => !new Set([
-                      "Payroll", "Notifications", "Identity & Documents", "K-Links", "Webinars",
-                      "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-                      "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-                    ]).has(item))
-                  : universityWeb && user.role === "Accounts"
-                    ? authorizedItems.filter(item => !new Set([
-                        "Notifications", "Identity & Documents", "K-Links", "Webinars",
-                        "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-                        "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-                      ]).has(item))
-                    : universityWeb && user.role === "Campus Admin"
-                      ? authorizedItems.filter(item => !new Set([
-                          "Hostel", "Health", "Online Exams", "Learning Materials",
-                          "Notifications", "Identity & Documents", "K-Links", "Webinars",
-                          "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-                          "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-                        ]).has(item))
-                      : universityWeb && user.role === "Auditor"
-                        ? authorizedItems.filter(item => !new Set([
-                            "Notifications", "Identity & Documents", "K-Links", "Webinars",
-                            "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-                            "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
-                          ]).has(item))
-                        : authorizedItems;
+        const exclusions = (schoolOrCollege || universityWeb) && roleExclusions.has(user.role)
+          ? new Set([...commonExclusions, ...roleExclusions.get(user.role)])
+          : null;
+        const items = exclusions
+          ? authorizedItems.filter(item => !exclusions.has(item))
+          : authorizedItems;
         setMenu(items);
         setActive((current) =>
           items.includes(current) ? current : "Dashboard",
@@ -568,7 +488,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       controller.abort();
       cancelled = true;
     };
-  }, [user.id, user.tenant_id, user.campus_id, user.role, revision, universityWeb]);
+  }, [user.id, user.tenant_id, user.campus_id, user.role, revision, schoolWeb, collegeWeb, universityWeb]);
 
   let content;
 
