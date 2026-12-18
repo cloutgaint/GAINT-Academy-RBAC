@@ -19,9 +19,9 @@ import { api } from "../api";
 import { session } from "../session.js";
 import InstitutionSelector from "./InstitutionSelector.jsx";
 const editionDesign = {
-  school: {title:"School Edition", headline:"Learn, play and grow together.", description:"A connected space for students, teachers and families.", panel:"bg-sky-50", accent:"text-emerald-700", button:"bg-emerald-700 hover:bg-emerald-800"},
-  college: {title:"College Edition", headline:"Build skills. Shape your future.", description:"Connect with classmates, faculty and opportunities.", panel:"bg-violet-50", accent:"text-violet-700", button:"bg-violet-700 hover:bg-violet-800"},
-  university: {title:"University Edition", headline:"Discover knowledge. Create impact.", description:"A connected academic and research community.", panel:"bg-indigo-50", accent:"text-indigo-800", button:"bg-indigo-800 hover:bg-indigo-900"},
+  school: {title:"School Edition", headline:"Learn, play and grow together.", description:"A connected space for students, teachers and families.", panel:"bg-linear-to-br from-blue-50 via-sky-100 to-emerald-100", accent:"text-emerald-700", button:"bg-emerald-700 hover:bg-emerald-800", frame:"bg-sky-50", focus:"focus-within:border-emerald-600 focus-within:ring-emerald-600", highlights:["Academics","Learning","Safety"]},
+  college: {title:"College Edition", headline:"Build skills. Shape your future.", description:"Connect with classmates, faculty and opportunities.", panel:"bg-linear-to-br from-violet-100 via-indigo-50 to-teal-100", accent:"text-violet-700", button:"bg-violet-700 hover:bg-violet-800", frame:"bg-violet-50", focus:"focus-within:border-violet-600 focus-within:ring-violet-600", highlights:["Academics","Campus","AI Tools"]},
+  university: {title:"University Edition", headline:"Discover knowledge. Create impact.", description:"A connected academic and research community.", panel:"bg-linear-to-br from-slate-100 via-blue-50 to-amber-50", accent:"text-indigo-800", button:"bg-[#142d52] hover:bg-[#203e68]", frame:"bg-slate-100", focus:"focus-within:border-indigo-700 focus-within:ring-indigo-700", highlights:["Academics","Learning","Campus"]},
 };
 function LoginIllustration({edition}) {
   const school=edition==="school", college=edition==="college";
@@ -185,7 +185,7 @@ export default function Login({ onLogin }) {
   const labelCls = `mb-1.5 block text-xs font-semibold text-black max-phone:text-[15px] ${phoneText}`;
   const fieldCls = `mb-4 ${pick("", "max-md:mb-2.5")}`;
   const inputPhone = `${phoneText} max-phone:placeholder:text-[#62564f] max-phone:os-dark:bg-transparent max-phone:os-dark:placeholder:text-[#d0c3ba] ${pick("max-phone:min-h-12 max-phone:focus-visible:outline-offset-3!", "max-md:min-h-11 max-md:py-2")}`;
-  const groupCls = `flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 px-3 ${pick("focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100", "focus-within:border-blue-600 focus-within:ring-1 focus-within:ring-blue-600")}`;
+  const groupCls = `flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 px-3 ${pick("focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100", `focus-within:ring-1 ${design.focus}`)}`;
   const groupInputCls = `min-w-0 w-full flex-1 border-0 bg-transparent py-3 text-black outline-none ${pick("", "focus:outline-none! focus-visible:outline-none! focus:ring-0! focus-visible:ring-0! shadow-none! border-0!")} ${inputPhone}`;
   const plainInputCls = `w-full rounded-lg border border-gray-200 px-3 py-3 text-black outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${inputPhone}`;
   const linkBtnCls = `mt-3 border-0 bg-transparent text-gray-600 max-phone:min-h-11 max-phone:text-[15px]! ${pick("", "max-md:mt-1")}`;
@@ -193,13 +193,14 @@ export default function Login({ onLogin }) {
     return <InstitutionSelector onSelect={selectInstitution} />;
   }
   return (
-    <main className={`flex min-h-screen items-center justify-center bg-slate-50 p-4 text-black max-phone:min-h-dvh max-phone:bg-[#fff8f3] ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
-      <div className={`grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 max-md:min-w-0 max-phone:max-w-110 max-phone:rounded-3xl max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-110")}`}>
-        {!native ? <section className={`flex min-w-0 flex-col justify-center p-4 md:p-8 ${design.panel} os-dark:bg-slate-900`}>
+    <main className={`flex min-h-screen items-center justify-center ${native ? "bg-slate-50" : design.frame} p-4 text-black max-phone:min-h-dvh max-phone:bg-[#fff8f3] ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
+      <div className={`grid w-full ${native ? "max-w-212.5" : "max-w-5xl"} grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white ${native ? "shadow-sm" : "shadow-xl shadow-slate-900/8"} md:grid-cols-2 max-md:min-w-0 max-phone:max-w-110 max-phone:rounded-3xl max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-110")}`}>
+        {!native ? <section className={`flex min-w-0 flex-col justify-center p-4 md:p-10 lg:p-12 ${design.panel} os-dark:bg-slate-900`}>
           <div className="flex items-center gap-3"><img src={import.meta.env.BASE_URL + "gaint-academy-logo.svg"} alt="" width="56" height="56" className="size-14 shrink-0 object-contain"/><div><h1 className="text-2xl font-bold text-slate-900 os-dark:text-white">GAINT <span className="text-orange-600">Academy</span></h1><p className={`text-sm font-semibold ${design.accent} os-dark:text-slate-200`}>{t(design.title)}</p></div></div>
-          <h2 className="mt-6 hidden text-2xl font-bold text-slate-900 md:block os-dark:text-white">{t(design.headline)}</h2>
-          <p className="mt-2 hidden text-sm text-slate-600 md:block os-dark:text-slate-300">{t(design.description)}</p>
+          <h2 className="mt-8 hidden text-4xl leading-tight font-bold tracking-tight text-slate-900 md:block os-dark:text-white">{t(design.headline)}</h2>
+          <p className="mt-3 hidden text-base leading-relaxed text-slate-600 md:block os-dark:text-slate-300">{t(design.description)}</p>
           <LoginIllustration edition={institutionType}/>
+          <div className="mt-5 hidden flex-wrap gap-2 md:flex">{design.highlights.map(name=><span key={name} className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-700">{t(name)}</span>)}</div>
         </section> : <>        {/* Branding section */}
         <section className={`relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8 max-phone:bg-transparent max-phone:bg-[linear-gradient(140deg,#fff0e6,#fff8f3_65%,#fff1bb)] max-phone:text-[#2d2d2d] max-phone:os-dark:bg-[linear-gradient(145deg,#32251e,#251f1b)] ${pick("max-phone:px-5.5 max-phone:pt-6.5 max-phone:pb-5 max-xs:px-4 max-xs:pt-5 max-xs:pb-4", "max-md:flex-row max-md:items-center max-md:justify-center max-md:gap-2.5 max-md:p-3 max-md:[@media(max-height:600px)]:p-2")}`}>
           {/* Diagonal background design */}
@@ -244,7 +245,7 @@ export default function Login({ onLogin }) {
         {/* Login section */}
         <form
           onSubmit={formHandler}
-          className={`flex min-w-0 flex-col justify-center bg-white p-6 md:p-8 ${phoneText} max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:px-5.5 max-phone:pt-6 max-phone:pb-7 max-xs:px-4 max-xs:pt-5 max-xs:pb-6", "max-md:p-4 max-md:[@media(max-height:600px)]:px-3.5 max-md:[@media(max-height:600px)]:py-2.5")}`}
+          className={`flex min-w-0 flex-col justify-center bg-white p-6 ${native ? "md:p-8" : "md:p-10 lg:p-12"} ${phoneText} max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:px-5.5 max-phone:pt-6 max-phone:pb-7 max-xs:px-4 max-xs:pt-5 max-xs:pb-6", "max-md:p-4 max-md:[@media(max-height:600px)]:px-3.5 max-md:[@media(max-height:600px)]:py-2.5")}`}
         >
           {!native && !recoveryMode && !challenge && (
             <button
@@ -275,10 +276,10 @@ export default function Login({ onLogin }) {
               </div>
             </div>
           )}
-          <h2 className={`m-0 text-2xl font-bold tracking-tight text-black max-phone:text-[26px] ${phoneText}`}>
+          <h2 className={`m-0 ${native ? "text-2xl" : "text-3xl"} font-bold tracking-tight text-black max-phone:text-[26px] ${phoneText}`}>
             {recoveryMode ? t("Recover access") : t("Welcome back")}
           </h2>
-          <p className={`mb-6 mt-1 text-xs text-gray-500 max-phone:text-[15px] ${phoneText} ${pick("", "max-md:mb-3 max-md:mt-1 max-md:[@media(max-height:600px)]:mb-2")}`}>
+          <p className={`mb-6 mt-1 ${native ? "text-xs" : "text-sm"} text-gray-500 max-phone:text-[15px] ${phoneText} ${pick("", "max-md:mb-3 max-md:mt-1 max-md:[@media(max-height:600px)]:mb-2")}`}>
             {recoveryMode
               ? t("Reset your institution password")
               : t("Sign in to your institution workspace")}
