@@ -2,13 +2,7 @@ import React from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
 function AcademyMark() {
-  return <svg viewBox="0 0 190 115" aria-hidden="true" className="h-[76px] w-[126px] sm:h-[104px] sm:w-[172px]">
-    <defs><linearGradient id="academy-mark-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#172b72"/><stop offset="1" stopColor="#6234db"/></linearGradient></defs>
-    <path fill="url(#academy-mark-gradient)" d="M95 4 16 35a6 6 0 0 0 0 11l31 12v27c13 12 29 18 48 18s35-6 48-18V58l31-12a6 6 0 0 0 0-11L95 4Z"/>
-    <path fill="#fff" d="m52 54 43 17 43-17v11L95 83 52 65V54Z"/>
-    <path fill="none" stroke="url(#academy-mark-gradient)" strokeLinecap="round" strokeWidth="8" d="M29 45v41"/><circle cx="29" cy="91" r="7" fill="#542fce"/>
-    <path fill="none" stroke="url(#academy-mark-gradient)" strokeLinecap="round" strokeWidth="8" d="M18 109c28-13 52-10 77 5 25-15 49-18 77-5"/><path fill="none" stroke="#7653e5" strokeLinecap="round" strokeWidth="7" d="M22 97c26-9 49-5 73 10 24-15 47-19 73-10"/>
-  </svg>;
+  return <img src={import.meta.env.BASE_URL + "gaint-academy-logo.svg"} alt="" width="96" height="96" className="size-20 object-contain sm:size-28"/>;
 }
 
 function SchoolIllustration() {
@@ -51,7 +45,7 @@ export default function InstitutionSelector({ onSelect }) {
     <div aria-hidden="true" className="absolute -left-24 -top-52 h-[330px] w-[430px] rotate-[-16deg] rounded-full bg-[linear-gradient(135deg,rgba(129,111,244,.5),rgba(223,202,255,.5))]"/><div aria-hidden="true" className="absolute -left-3 -top-28 h-[210px] w-[410px] rotate-[-14deg] rounded-full bg-[#d7c4ff61]"/>
 
     <div className="relative z-10 mx-auto w-full max-w-[1120px] text-center">
-      <header className="flex flex-col items-center" aria-label="GAINT Academy"><AcademyMark/><p className="-mt-1 bg-linear-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-[39px] font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-[58px]">GAINT Academy</p></header>
+      <header className="flex flex-col items-center" aria-label="GAINT Academy"><AcademyMark/><p className="-mt-1 bg-linear-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-[39px] font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-[58px]">GAINT <span className="text-orange-600">Academy</span></p></header>
       <section className="mt-9 sm:mt-12" aria-labelledby="welcome-heading"><h1 id="welcome-heading" className="m-0 text-[30px] font-extrabold tracking-[-.035em] sm:text-[47px]">Welcome to GAINT Academy</h1><p className="mt-2 text-lg text-[#3d4563] sm:text-[27px] os-dark:text-slate-300">Select your institution type to log in</p></section>
       <section className="mt-8 grid grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
       <footer className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-violet-200/60 pt-5 text-sm text-slate-600 sm:mt-12 os-dark:border-slate-700 os-dark:text-slate-300"><ShieldCheck size={18} className="text-violet-600" aria-hidden="true"/><span>Secure institution access</span><span aria-hidden="true">·</span><span>One platform. Every institution.</span></footer>
