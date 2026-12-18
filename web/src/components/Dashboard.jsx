@@ -875,19 +875,19 @@ export default function Dashboard({
         : "from-indigo-950 via-indigo-800 to-cyan-700 rounded-3xl";
   return (
     <div
-      className={`premium-role-dashboard ${rootClass} grid min-w-0 gap-5`}
+      className={`premium-role-dashboard ${rootClass} grid min-w-0 gap-5 max-sm:gap-3`}
       data-edition={edition.toLowerCase()}
       data-role-layout={layout}
     >
       <header
-        className={`relative isolate flex min-h-48 items-center justify-between gap-6 overflow-hidden bg-linear-to-br p-[clamp(22px,4vw,38px)] text-white shadow-xl max-md:min-h-0 max-md:rounded-2xl max-md:p-5 ${hero}`}
+        className={`relative isolate flex min-h-48 items-center justify-between gap-6 overflow-hidden bg-linear-to-br p-[clamp(22px,4vw,38px)] text-white shadow-xl max-md:min-h-0 max-md:rounded-2xl max-md:p-5 max-sm:p-4 ${hero}`}
       >
         <div className="min-w-0 max-w-3xl">
-          <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-white">
+          <span className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-white">
             <Sparkles size={15} aria-hidden="true" />
             {t(user.role)} · {t(`${edition} Edition`)}
           </span>
-          <h1 className="my-2.5 wrap-break-word text-[clamp(27px,4vw,42px)] font-black leading-tight tracking-[-.04em] text-white">
+          <h1 className="my-2.5 wrap-break-word text-[clamp(23px,4vw,42px)] font-black leading-tight tracking-[-.04em] text-white">
             {t(role.title[edition] || dashboard.title)}
           </h1>
           <p className="m-0 max-w-2xl text-[clamp(14px,1.5vw,17px)] leading-6 text-white/85">
@@ -928,7 +928,7 @@ export default function Dashboard({
               : t(dashboard.subtitle)}
           </small>
         </div>
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] items-stretch gap-3">
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] items-stretch gap-3">
           {content.cards.slice(0, 6).map((card) => (
             <MetricCard
               key={card.label}
@@ -946,9 +946,9 @@ export default function Dashboard({
         )}
       </section>
 
-      <div className="grid min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)] items-start gap-4 max-lg:grid-cols-1">
-        <section className="row-span-2 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-lg:row-auto max-md:p-4 dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3.5 dark:border-slate-700">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)] items-start gap-4 max-xl:grid-cols-1">
+        <section className="row-span-2 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
                 className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}
@@ -967,8 +967,8 @@ export default function Dashboard({
             edition={edition}
           />
         </section>
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:p-4 dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3.5 dark:border-slate-700">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
                 className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}
@@ -1004,8 +1004,8 @@ export default function Dashboard({
             )}
           </div>
         </section>
-        <section className="col-span-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:col-auto max-md:p-4 dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3.5 dark:border-slate-700">
+        <section className="col-span-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:col-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
                 className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}
@@ -1018,7 +1018,7 @@ export default function Dashboard({
             </div>
             <Sparkles className={ac.text} size={20} aria-hidden="true" />
           </div>
-          <div className="mt-3.5 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-2">
+          <div className="mt-3.5 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-2">
             {actions.map((page) => {
               const Icon = iconFor(page);
               return (
