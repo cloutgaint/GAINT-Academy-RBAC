@@ -2028,6 +2028,25 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
  .college-web .content .directory-page-info{flex-basis:100%}
  .college-web .content .directory-pagination :is(button,select){min-height:44px}
 }
+
+/* Premium College navigation — violet and teal, without changing the role menu. */
+.college-web{--c-bg:#f7f5ff;--c-accent:#5946d2;--c-soft:#efedff;--c-teal:#007f78}
+.college-web.college-dark{--c-bg:#141426;--c-accent:#c4b5fd;--c-soft:#292541;--c-teal:#5eead4}
+.college-web .sidebar{border-inline-end:1px solid var(--c-border)}
+.college-web .sidebar .institution{border-radius:16px;border:1px solid var(--c-border);background:var(--c-soft)}
+.college-web .sidebar .nav-search{border-radius:12px;background:var(--c-bg)}
+.college-web .sidebar .menu{gap:5px;padding-inline:10px}
+.college-web .sidebar .menu button{border-radius:12px;font-weight:500;transition:background-color .15s,color .15s}
+.college-web .sidebar .menu button.active{background:var(--c-soft);color:var(--c-accent);font-weight:700}
+.college-web .sidebar .menu button.active svg{stroke-width:2.4}
+.college-web .college-menu-label{letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--c-muted)}
+.college-web .topbar{border-bottom:1px solid var(--c-border);box-shadow:0 2px 14px rgb(76 29 149 / .05)}
+.college-web .workspace-heading small{font-size:clamp(14px,1.4vw,18px);font-weight:700;letter-spacing:-.02em}
+.college-web .college-profile-menu summary{border-radius:12px;padding:5px 8px}
+.college-web .college-profile-menu summary:hover{background:var(--c-soft)}
+.college-web .college-sidebar-logout{border-radius:12px}
+.college-web .mobile-tabbar button[aria-current=page]{background:var(--c-soft);color:var(--c-accent)}
+@media(prefers-reduced-motion:reduce){.college-web .sidebar .menu button{transition:none}}
 `}</style>}
       <aside
         id="academy-navigation"
