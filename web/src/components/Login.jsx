@@ -4,6 +4,8 @@ import {
   GraduationCap,
   BookOpen,
   School,
+  Landmark,
+  Building2,
   Wallet,
   Brain,
   ShieldCheck,
@@ -17,6 +19,11 @@ import {
 import { api } from "../api";
 import { session } from "../session.js";
 import InstitutionSelector from "./InstitutionSelector.jsx";
+const institutions = [
+  {name:"School", icon:School, color:"text-amber-700 bg-amber-50"},
+  {name:"University", icon:Landmark, color:"text-indigo-700 bg-indigo-50"},
+  {name:"College", icon:Building2, color:"text-violet-700 bg-violet-50"},
+];
 const features = [
   { icon: BookOpen, name: "Academics", color: "bg-blue-50" },
   { icon: School, name: "Campus", color: "bg-violet-50" },
@@ -36,6 +43,7 @@ export default function Login({ onLogin }) {
         ? "school"
         : "";
   });
+  const [institution,setInstitution]=useState("");
   const [language,setLocalLanguage]=useState(getLanguage);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -169,6 +177,28 @@ export default function Login({ onLogin }) {
   if (!institutionType && !native) {
     return <InstitutionSelector onSelect={selectInstitution} />;
   }
+  if (!native && !institution && !recoveryMode && !new URLSearchParams(window.location.search).has("token")) return (
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#f8f7ff] px-4 py-6 text-slate-900">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-32 -z-10 size-96 rounded-full bg-violet-200/50 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-linear-to-t from-violet-100 to-transparent" />
+      <div className="w-full max-w-5xl text-center">
+        <GraduationCap aria-hidden="true" className="mx-auto size-14 text-indigo-800 sm:size-20" strokeWidth={1.6}/>
+        <p className="mt-2 text-3xl font-bold tracking-tight text-indigo-950 sm:text-5xl">GAINT <span className="text-orange-600">Academy</span></p>
+        <h1 className="mt-5 text-xl font-bold sm:mt-8 sm:text-3xl">{t("Welcome to GAINT Academy")}</h1>
+        <p className="mt-2 text-sm text-slate-600 sm:text-lg">{t("Select your institution type to log in")}</p>
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:mt-9 sm:grid-cols-3 sm:gap-5">
+          {institutions.map(({name,icon:Icon,color})=>(
+            <button key={name} type="button" onClick={()=>setInstitution(name)} aria-label={t(name)+" "+t("Login")} className="group flex w-full items-center gap-4 rounded-2xl border border-violet-100 bg-white p-4 text-left shadow-sm transition hover:border-violet-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-600 sm:flex-col sm:gap-5 sm:p-8 sm:text-center">
+              <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl sm:size-28 ${color}`}><Icon aria-hidden="true" className="size-9 sm:size-16" strokeWidth={1.5}/></span>
+              <span className="flex-1 text-lg font-semibold text-slate-900 sm:text-2xl">{t(name)}</span>
+              <span className="flex items-center gap-2 rounded-full bg-violet-100 px-4 py-2 text-sm font-semibold text-violet-800 group-hover:bg-violet-200 sm:px-8">{t("Login")} <ArrowRight size={17}/></span>
+            </button>
+          ))}
+        </div>
+        <footer className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-500 sm:mt-12 sm:text-sm"><ShieldCheck size={16}/>{t("Secure institution access")} · {t("One platform. Every institution.")}</footer>
+      </div>
+    </main>
+  );
   return (
     <main className={`flex min-h-screen items-center justify-center bg-slate-50 p-4 text-black max-phone:min-h-dvh max-phone:bg-[#fff8f3] ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
       <div className={`grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 max-md:min-w-0 max-phone:max-w-110 max-phone:rounded-3xl max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-110")}`}>
@@ -238,6 +268,7 @@ export default function Login({ onLogin }) {
               ? t("Reset your institution password")
               : t("Sign in to your institution workspace")}
           </p>
+          {!native && institution && !challenge && !recoveryMode && <button type="button" onClick={()=>{setInstitution("");setPassword("");setError("");}} className="mb-3 self-start rounded-lg bg-violet-50 px-3 py-2 text-sm font-medium text-violet-800">{t(institution)} · {t("Change institution")}</button>}
           {/* Email field */}
           {recoveryMode !== "reset" && (
             <div className={fieldCls}>
@@ -354,7 +385,7 @@ export default function Login({ onLogin }) {
           {error && (
             <div
               role="alert"
-              className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600 max-phone:text-sm max-phone:leading-normal max-phone:text-[#991b1b] break-words"
+              className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600 max-phone:text-sm max-phone:leading-normal max-phone:text-[#991b1b] wrap-break-word"
             >
               {t(error)}
             </div>
@@ -362,7 +393,7 @@ export default function Login({ onLogin }) {
           {message && (
             <div
               role="status"
-              className="mb-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700 max-phone:text-sm max-phone:leading-normal max-phone:text-[#166534] break-words"
+              className="mb-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700 max-phone:text-sm max-phone:leading-normal max-phone:text-[#166534] wrap-break-word"
             >
               {t(message)}
             </div>
