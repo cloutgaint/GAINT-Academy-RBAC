@@ -859,9 +859,7 @@ export default function Dashboard({
         role="status"
         aria-busy="true"
       >
-        <span className="h-36 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
-        <span className="h-36 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
-        <span className="h-36 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        {Array.from({length:3},(_,index)=><span key={index} aria-hidden="true" className="h-36 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none dark:bg-slate-800" />)}
         <p className="col-span-full text-slate-500">
           {t("Loading dashboard...")}
         </p>

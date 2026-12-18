@@ -1,12 +1,22 @@
 const { test, expect } = require('@playwright/test');
 
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const visual = process.env.ACADEMY_VISUAL_AUDIT === '1';
+async function capture(page, info, name) {
+  if (!visual) return;
+  const target = info.outputPath('visual', name+'.png');
+  await fs.mkdir(path.dirname(target), {recursive:true});
+  await page.screenshot({path:target, animations:'disabled', timeout:10000});
+}
+
 const roles = ['ADMIN','FACULTY','STUDENT','PARENT','ACCOUNTS','HR','CAMPUS','AUDITOR'];
 const widths = [320, 360, 390, 768, 844, 1024, 1440, 1920];
 
 for (const edition of ['school','college','university']) {
   for (const role of roles) {
     test(`${edition} / ${role} — authorized module audit`, async ({ page }, info) => {
-      test.setTimeout(600000);
+      test.setTimeout(visual ? 1200000 : 600000);
       const prefix = `ACADEMY_${edition.toUpperCase()}_${role}_`;
       const email = process.env[prefix+'EMAIL'];
       const password = process.env[prefix+'PASSWORD'];
@@ -20,6 +30,33 @@ for (const edition of ['school','college','university']) {
       await navigation;
       await expect(page.locator('.shell')).toHaveClass(new RegExp(edition+'-web'));
       await expect(page.locator('.premium-role-dashboard')).toBeVisible();
+      if (visual) {
+        for (const width of [320,390,768,1440]) {
+          await page.setViewportSize({width,height:width<=390?740:900});
+          const toggle = page.locator('.'+edition+'-theme-toggle');
+          for (const dark of [false,true]) {
+            if (await toggle.getAttribute('aria-pressed') !== String(dark)) await toggle.click();
+            await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+            await capture(page,info,'dashboard-'+width+'-'+(dark?'dark':'light'));
+          }
+        }
+        const language = page.locator('.language-choice select');
+        for (const width of [390,1440]) {
+          await page.setViewportSize({width,height:width===390?740:900});
+          for (const lang of ['te','hi']) {
+            await language.selectOption(lang);
+            await expect(language).toHaveValue(lang);
+            await expect(page.locator('.premium-role-dashboard')).toBeVisible();
+            await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+            await capture(page,info,'dashboard-'+width+'-'+lang);
+          }
+        }
+        await language.selectOption('en');
+        await expect(language).toHaveValue('en');
+        await page.setViewportSize({width:1440,height:900});
+        const toggle = page.locator('.'+edition+'-theme-toggle');
+        if (await toggle.getAttribute('aria-pressed') === 'true') await toggle.click();
+      }
       const nav = page.getByRole('navigation',{name:'Role navigation'});
       await expect.poll(()=>nav.getByRole('button').count()).toBeGreaterThan(1);
       const modules = (await nav.getByRole('button').allTextContents()).map(x=>x.trim()).filter(x=>x && x!=='Dashboard');
@@ -67,6 +104,33 @@ for (const edition of ['school','college','university']) {
               else await expect(shell).not.toHaveClass(new RegExp(edition+'-dark'));
               await expect(main).toHaveAttribute('aria-label',name);
               await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),{timeout:2500}).toBe(true);
+              await capture(page,info,'module-'+String(index+1).padStart(2,'0')+'-'+name.replace(/[^a-z0-9]+/gi,'-').slice(0,60)+'-'+width+'-'+(dark?'dark':'light'));
+              if (visual) {
+                const contrast = await main.evaluate(root => {
+                  const rgb = value => {const m=value.match(/^rgba?\(([^)]+)\)$/);if(!m)return null;const v=m[1].split(',').map(Number);return v.length>=3&&v.every(Number.isFinite)?v:null};
+                  const lum = c => c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+                  const findings=[];
+                  for(const el of root.querySelectorAll('h1,h2,h3,p,label,button,small,th,td')){
+                    if(!el.getClientRects().length||!el.textContent.trim()||el.children.length||el.disabled||el.closest('[aria-disabled="true"]'))continue;
+                    const style=getComputedStyle(el),fg=rgb(style.color);
+                    if(!fg||(fg[3]??1)!==1)continue;
+                    let bg=null,unsupported=false;
+                    for(let node=el;node;node=node.parentElement){
+                      const cs=getComputedStyle(node),c=rgb(cs.backgroundColor);
+                      if(cs.backgroundImage!=='none'||Number(cs.opacity)!==1){unsupported=true;break}
+                      if(c&&(c[3]??1)===1){bg=c;break}
+                      if(c&&(c[3]??1)>0){unsupported=true;break}
+                    }
+                    if(unsupported||!bg)continue;
+                    const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                    const size=parseFloat(style.fontSize),large=size>=24||(size>=18.67&&Number(style.fontWeight)>=700);
+                    if(ratio<(large?3:4.5))findings.push({tag:el.tagName.toLowerCase(),ratio:Number(ratio.toFixed(2)),required:large?3:4.5,color:style.color,background:bg.slice(0,3)});
+                  }
+                  return findings;
+                });
+                result.contrast ||= [];
+                result.contrast.push({width,dark,findings:contrast});
+              }
               result.themes.push({width,dark});
             }
           }
@@ -119,6 +183,19 @@ for (const edition of ['school','college','university']) {
               result.formAudit.push({width, controls});
               const overflowing = controls.filter(c=>c.outsideViewport);
               expect(overflowing, 'Form controls outside viewport').toEqual([]);
+              if (width <= 390) {
+                const spacing = await page.evaluate(() => {
+                  const nav = document.querySelector('.mobile-tabbar');
+                  const main = document.querySelector('#main-content');
+                  if (!nav || !main || !nav.getClientRects().length || getComputedStyle(nav).position !== 'fixed') return null;
+                  return {navigation:nav.getBoundingClientRect().height,padding:parseFloat(getComputedStyle(main).paddingBottom)};
+                });
+                if (spacing) expect(spacing.padding, 'Content clearance for fixed mobile navigation').toBeGreaterThanOrEqual(spacing.navigation);
+              }
+              result.accessibility ||= [];
+              if (width === 390 || width === 1440) {
+                result.accessibility.push({width, unlabelledControls:controls.filter(c=>!c.labelled), unnamedButtons:await main.getByRole('button',{name:'',exact:true}).count()});
+              }
               result.widths.push(width);
             } catch(error) {
               result.failures.push('Viewport '+width+': '+error.message);
