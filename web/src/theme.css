@@ -1106,3 +1106,27 @@ th{color:#4a5d72}
  :is(.school-web,.college-web,.university-web) dialog .college-delete-dialog-actions button{min-height:44px;flex:1 1 auto}
  :is(.school-web,.college-web,.university-web) :is(.school-profile-popover,.college-profile-popover) button{min-height:44px}
 }
+
+/* Multilingual wrapping and theme-aware shared surfaces. */
+:is(.school-web,.college-web,.university-web) .content :is(.page-title,.record-toolbar,.form-actions,.page-actions,.record-pagination) > * {
+ min-inline-size:0;max-inline-size:100%;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.page-title,.record-toolbar,.form-actions,.page-actions,.record-pagination) :is(h1,h2,h3,button,label,small) {
+ overflow-wrap:anywhere;white-space:normal;line-height:1.5;
+}
+:is(.school-web,.college-web,.university-web) .sidebar .menu button span {
+ min-inline-size:0;overflow-wrap:anywhere;white-space:normal;line-height:1.5;
+}
+:is(.school-dark,.college-dark,.university-dark) .content :is(.record-toolbar,.record-form,.table-scroll) {
+ color:var(--edition-text);border-color:var(--edition-border);
+}
+:is(.school-dark,.college-dark,.university-dark) .content :is(.record-search,.directory-search) input::placeholder {
+ color:var(--edition-muted);opacity:1;
+}
+:is(.school-dark,.college-dark,.university-dark) .content :is(input,select,textarea) {color-scheme:dark}
+:is(.school-web,.college-web,.university-web) .content :is(.record-empty,.readonly-note) {
+ color:var(--edition-muted);overflow-wrap:anywhere;
+}
+@media(max-width:640px){
+ :is(.school-web,.college-web,.university-web) .mobile-tabbar button {white-space:normal;overflow-wrap:anywhere}
+}
