@@ -637,11 +637,11 @@ function deriveRoleContent(user, dashboard, details, canonicalOnly = false) {
 // Full literal class strings so Tailwind's scanner picks them up; keeps each edition's accent isolated.
 const ACCENT = {
   School: {
-    text: "text-orange-700 dark:text-orange-300",
-    chip: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
-    dot: "bg-orange-600 ring-orange-100 dark:bg-orange-300 dark:ring-orange-950",
+    text: "text-blue-700 dark:text-blue-300",
+    chip: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+    dot: "bg-blue-600 ring-blue-100 dark:bg-blue-300 dark:ring-blue-950",
     hover:
-      "hover:border-orange-500 hover:bg-orange-50 dark:hover:border-orange-400 dark:hover:bg-slate-700",
+      "hover:border-blue-500 hover:bg-blue-50 dark:hover:border-blue-400 dark:hover:bg-slate-700",
   },
   College: {
     text: "text-indigo-700 dark:text-indigo-300",
@@ -663,10 +663,10 @@ function MetricCard({ card, onNavigate, edition }) {
   const Icon = iconFor(card.label);
   const percent = /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(String(card.value || ""));
   const ac = ACCENT[edition] || ACCENT.College;
-  const accent = ac.chip;
+  const accent = edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
   const shape =
     edition === "School"
-      ? "rounded-[20px_20px_20px_7px]"
+      ? "rounded-2xl border-t-2 border-t-blue-400"
       : edition === "University"
         ? "rounded-xl"
         : "rounded-2xl border-t-[3px] border-t-indigo-400";
@@ -869,7 +869,7 @@ export default function Dashboard({
   const ac = ACCENT[edition] || ACCENT.College;
   const hero =
     edition === "School"
-      ? "from-slate-900 via-teal-900 to-orange-700 rounded-[28px_28px_28px_8px]"
+      ? ({ "Institution Admin":"from-blue-950 via-blue-800 to-teal-700", Teacher:"from-blue-900 via-blue-700 to-cyan-700", Student:"from-emerald-900 via-teal-700 to-blue-700", "Parent / Guardian":"from-blue-950 via-indigo-800 to-blue-700", Parent:"from-blue-950 via-indigo-800 to-blue-700" }[user.role] || "from-blue-950 via-blue-800 to-teal-700") + " rounded-2xl"
       : edition === "University"
         ? "from-slate-950 via-teal-950 to-amber-800 rounded-2xl border-t-4 border-amber-400"
         : "from-indigo-950 via-indigo-800 to-cyan-700 rounded-3xl";
@@ -880,10 +880,10 @@ export default function Dashboard({
       data-role-layout={layout}
     >
       <header
-        className={`relative isolate flex min-h-48 items-center justify-between gap-6 overflow-hidden bg-linear-to-br p-[clamp(22px,4vw,38px)] text-white shadow-xl max-md:min-h-0 max-md:rounded-2xl max-md:p-5 max-sm:p-4 ${hero}`}
+        className={`relative isolate flex min-h-48 items-center justify-between gap-6 overflow-hidden bg-linear-to-br p-[clamp(22px,4vw,38px)] text-white shadow-lg max-md:min-h-0 max-md:rounded-2xl max-md:p-5 max-sm:p-4 ${hero}`}
       >
         <div className="min-w-0 max-w-3xl">
-          <span className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-white">
+          <span className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-white">
             <Sparkles size={15} aria-hidden="true" />
             {t(user.role)} · {t(`${edition} Edition`)}
           </span>
@@ -911,7 +911,7 @@ export default function Dashboard({
         <div className="mb-3 flex items-start justify-between gap-4 max-md:flex-col max-md:gap-1">
           <div>
             <span
-              className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}
+              className={`mb-1 block text-[11px] font-semibold tracking-wide ${ac.text}`}
             >
               {t("Overview")}
             </span>
@@ -928,7 +928,7 @@ export default function Dashboard({
               : t(dashboard.subtitle)}
           </small>
         </div>
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] items-stretch gap-3">
+        <div className={`grid min-w-0 ${edition === "School" ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
           {content.cards.slice(0, 6).map((card) => (
             <MetricCard
               key={card.label}
@@ -951,7 +951,7 @@ export default function Dashboard({
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
-                className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}
+                className={`mb-1 block text-[11px] font-semibold tracking-wide ${ac.text}`}
               >
                 {t("Now")}
               </span>
@@ -971,7 +971,7 @@ export default function Dashboard({
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
-                className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}
+                className={`mb-1 block text-[11px] font-semibold tracking-wide ${ac.text}`}
               >
                 {t("Snapshot")}
               </span>
@@ -1008,7 +1008,7 @@ export default function Dashboard({
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
-                className={`mb-1 block text-[11px] font-extrabold uppercase tracking-widest ${ac.text}`}
+                className={`mb-1 block text-[11px] font-semibold tracking-wide ${ac.text}`}
               >
                 {t("Shortcuts")}
               </span>
