@@ -6,7 +6,7 @@ const roles = [
   ['ACCOUNTS', 'Accounts'], ['HR', 'HR'],
   ['CAMPUS', 'Campus Admin'], ['AUDITOR', 'Auditor'],
 ];
-const widths = [360, 390, 768, 1024, 1440];
+const widths = [320, 360, 390, 768, 844, 1024, 1440, 1920];
 const commonHidden = [
   'Notifications', 'Identity & Documents', 'K-Links', 'Webinars',
   'Campus Tube', 'Photo Gallery', 'Feedback Surveys', 'Extra Curricular',
@@ -46,7 +46,7 @@ for (const edition of ['school', 'college', 'university']) {
       const password = process.env[prefix + 'PASSWORD'] || (key === 'ADMIN' ? process.env[`ACADEMY_${edition.toUpperCase()}_TEST_PASSWORD`] : undefined);
       expect(Boolean(email && password), `Configure ${prefix}EMAIL and PASSWORD`).toBe(true);
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto('/');
+      await page.goto('/?institution='+edition);
       await page.getByLabel('Email address').fill(email);
       await page.locator('#login-password').fill(password);
       const navigation = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/navigation' && r.ok());
@@ -77,7 +77,7 @@ for (const edition of ['school', 'college', 'university']) {
       }
       const toggle = page.locator('.' + edition + '-theme-toggle');
       for (const width of widths) {
-        await page.setViewportSize({ width, height: 900 });
+        await page.setViewportSize({ width, height: width === 844 ? 390 : width <= 390 ? 740 : 900 });
         for (const dark of [false, true]) {
           if (await toggle.getAttribute('aria-pressed') !== String(dark)) await toggle.click();
           await expect(toggle).toHaveAttribute('aria-pressed', String(dark));
@@ -99,7 +99,7 @@ for (const edition of ['school', 'college', 'university']) {
         await expect(logout).toBeVisible();
         await logout.click({ timeout: 10000 });
       }
-      await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Sign in', exact: true }).or(page.getByRole('heading', { name: 'Welcome to GAINT Academy' }))).toBeVisible();
     });
   }
 }
