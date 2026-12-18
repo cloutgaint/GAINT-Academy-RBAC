@@ -13,6 +13,7 @@ import {
   EyeOff,
   ArrowRight,
   ArrowLeft,
+  Languages,
 } from "lucide-react";
 import { api } from "../api";
 import { session } from "../session.js";
@@ -184,9 +185,9 @@ export default function Login({ onLogin }) {
   const labelCls = `mb-1.5 block text-xs font-semibold text-black max-phone:text-[15px] ${phoneText}`;
   const fieldCls = `mb-4 ${pick("", "max-md:mb-2.5")}`;
   const inputPhone = `${phoneText} max-phone:placeholder:text-[#62564f] max-phone:os-dark:bg-transparent max-phone:os-dark:placeholder:text-[#d0c3ba] ${pick("max-phone:min-h-12 max-phone:focus-visible:outline-offset-3!", "max-md:min-h-11 max-md:py-2")}`;
-  const groupCls = `flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 px-3 ${pick("focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100", "focus-within:border-[#2563eb] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#2563eb]")}`;
-  const groupInputCls = `min-w-0 w-full flex-1 border-0 bg-transparent py-3 text-black outline-none ${pick("", "focus:outline-none! focus-visible:outline-none!")} ${inputPhone}`;
-  const plainInputCls = `w-full rounded-lg border border-gray-200 px-3 py-3 text-black outline-none ${inputPhone}`;
+  const groupCls = `flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 px-3 ${pick("focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100", "focus-within:border-blue-600 focus-within:ring-1 focus-within:ring-blue-600")}`;
+  const groupInputCls = `min-w-0 w-full flex-1 border-0 bg-transparent py-3 text-black outline-none ${pick("", "focus:outline-none! focus-visible:outline-none! focus:ring-0! focus-visible:ring-0! shadow-none! border-0!")} ${inputPhone}`;
+  const plainInputCls = `w-full rounded-lg border border-gray-200 px-3 py-3 text-black outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${inputPhone}`;
   const linkBtnCls = `mt-3 border-0 bg-transparent text-gray-600 max-phone:min-h-11 max-phone:text-[15px]! ${pick("", "max-md:mt-1")}`;
   if (!institutionType && !native) {
     return <InstitutionSelector onSelect={selectInstitution} />;
@@ -258,7 +259,22 @@ export default function Login({ onLogin }) {
           <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 ${pick("", "max-md:hidden")}`}>
             <LockKeyhole size={22} className="text-orange-500" />
           </div>
+          {native ? (
           <select className={`max-phone:rounded-[14px] max-phone:border max-phone:border-[#e9d9ce] max-phone:bg-white max-phone:text-base ${phoneText} max-phone:focus-visible:outline-offset-3! max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:mb-4.5 max-phone:min-h-12 max-phone:w-full max-phone:px-3 max-phone:py-2.5", "max-md:mb-2.5 max-md:min-h-11 max-md:w-full max-md:px-2.5 max-md:py-1.5")}`} aria-label={t("Language")} value={language} onChange={e=>{setLanguage(e.target.value);setLocalLanguage(getLanguage());}}><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+          ) : (
+            <div className="mb-4 flex flex-wrap items-center justify-end gap-2 max-md:mb-2">
+              <Languages size={16} aria-hidden="true" className="text-slate-500"/>
+              <div role="group" aria-label={t("Language")} className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 os-dark:border-slate-600 os-dark:bg-slate-800">
+                {[["en","English"],["te","తెలుగు"],["hi","हिन्दी"]].map(([value,label]) => (
+                  <button key={value} type="button" aria-pressed={language===value}
+                    onClick={()=>{setLanguage(value);setLocalLanguage(getLanguage());}}
+                    className={`min-h-9 rounded-md px-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${language===value?"bg-blue-700 text-white!":"text-slate-700 hover:bg-slate-200 os-dark:text-slate-200 os-dark:hover:bg-slate-700"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <h2 className={`m-0 text-2xl font-bold tracking-tight text-black max-phone:text-[26px] ${phoneText}`}>
             {recoveryMode ? t("Recover access") : t("Welcome back")}
           </h2>
