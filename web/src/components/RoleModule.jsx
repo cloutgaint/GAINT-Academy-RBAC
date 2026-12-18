@@ -402,7 +402,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canPay && (
             <button
               type="button"
-              className="primary !w-auto !min-h-11 !px-5"
+              className="primary w-auto! min-h-11! px-5!"
               onClick={() => runModuleAction("pay", "Payment")}
             >
               {t("Pay / Payment Details")}
@@ -411,7 +411,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canMessage && (
             <button
               type="button"
-              className="primary !w-auto !min-h-11 !px-5"
+              className="primary w-auto! min-h-11! px-5!"
               onClick={() => runModuleAction("message", "New Message")}
             >
               {t("New Message")}
@@ -420,7 +420,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canApprove && (
             <button
               type="button"
-              className="primary !w-auto !min-h-11 !px-5"
+              className="primary w-auto! min-h-11! px-5!"
               onClick={() => runModuleAction("approve", "Approval")}
             >
               {t("Approvals")}
@@ -429,7 +429,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canCreateGrievance && (
             <button
               type="button"
-              className="primary !w-auto !min-h-11 !px-5"
+              className="primary w-auto! min-h-11! px-5!"
               onClick={() => runModuleAction("create_grievance", "Raise Grievance")}
             >
               {t("Raise Grievance")}
@@ -438,7 +438,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canRequestLeave && (
             <button
               type="button"
-              className="primary !w-auto !min-h-11 !px-5"
+              className="primary w-auto! min-h-11! px-5!"
               onClick={() => runModuleAction("request_leave", "Request Leave")}
             >
               {t("Request Leave")}
@@ -447,7 +447,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canManageUsers && (
             <button
               type="button"
-              className="primary !w-auto !min-h-11 !px-5"
+              className="primary w-auto! min-h-11! px-5!"
               onClick={() => runModuleAction("manage_users", "User Management")}
             >
               {t("Manage Users")}
@@ -456,10 +456,10 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
         </div>
       </div>
 
-      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+      <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
         {(canCreate || (canUpdate && editingId !== null)) ? (
-          <div className="record-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end">
-            {college && <h2 className="record-form-heading !col-span-full">{editingId !== null ? <Pencil size={18}/> : <Plus size={18}/>} {t(editingId !== null ? "Edit record" : "Add record")}</h2>}
+          <div className="record-form grid! grid-cols-1! md:grid-cols-2! gap-4! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!">
+            {college && <h2 className="record-form-heading col-span-full!">{editingId !== null ? <Pencil size={18}/> : <Plus size={18}/>} {t(editingId !== null ? "Edit record" : "Add record")}</h2>}
             <div className="inline-form">
               <input
                 type="text"
@@ -498,7 +498,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
               </select>
               <button
                 type="button"
-                className="primary !w-auto !min-h-11 !px-5"
+                className="primary w-auto! min-h-11! px-5!"
                 onClick={handleSave}
                 disabled={saving || loading}
               >
@@ -526,12 +526,12 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
         {error && <div className="error">{error}</div>}
         {success && <div className="success-message">{success}</div>}
 
-        {college ? <div className="record-toolbar !flex !flex-wrap !items-center !gap-3"><div><h2>{t("Records")}</h2><small>{rows.length} {t("records on this page")}</small></div><label className="record-search"><Search size={18} aria-hidden="true"/><input placeholder={t("Search records")} aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label></div> : <label className="grid w-full max-w-md gap-2">{t("Search records")}<span className="relative block"><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 opacity-60" aria-hidden="true"/><input className="!w-full !pl-10" aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></span></label>}
+        {college ? <div className="record-toolbar flex! flex-wrap! items-center! gap-3!"><div><h2>{t("Records")}</h2><small>{rows.length} {t("records on this page")}</small></div><label className="record-search"><Search size={18} aria-hidden="true"/><input placeholder={t("Search records")} aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label></div> : <label className="grid w-full max-w-md gap-2">{t("Search records")}<span className="relative block"><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 opacity-60" aria-hidden="true"/><input className="w-full! pl-10!" aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></span></label>}
         {!college && (page>0||rows.length>=50) && <div className="page-actions flex flex-wrap justify-end gap-2"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>}
         {loading ? (
           <div className="readonly-note">{t("Loading records...")}</div>
         ) : (
-          <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+          <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
             <table>
               <thead>
                 <tr>
@@ -588,7 +588,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
             </table>
           </div>
         )}
-        {college && (page>0||rows.length>=50) && <div className="record-pagination !flex !flex-wrap !justify-end !gap-2 [&>button]:!w-auto"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}><ChevronLeft size={16}/>{t("Previous")}</button><span>{t("Page {{number}}", {number:page+1})}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}<ChevronRight size={16}/></button></div>}
+        {college && (page>0||rows.length>=50) && <div className="record-pagination flex! flex-wrap! justify-end! gap-2! [&>button]:w-auto!"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}><ChevronLeft size={16}/>{t("Previous")}</button><span>{t("Page {{number}}", {number:page+1})}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}<ChevronRight size={16}/></button></div>}
       </section>
     </div>
   );
