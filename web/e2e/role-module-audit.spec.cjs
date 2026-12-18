@@ -40,6 +40,19 @@ for (const edition of ['school','college','university']) {
             await capture(page,info,'dashboard-'+width+'-'+(dark?'dark':'light'));
           }
         }
+        const language = page.locator('.language-choice select');
+        for (const width of [390,1440]) {
+          await page.setViewportSize({width,height:width===390?740:900});
+          for (const lang of ['te','hi']) {
+            await language.selectOption(lang);
+            await expect(language).toHaveValue(lang);
+            await expect(page.locator('.premium-role-dashboard')).toBeVisible();
+            await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+            await capture(page,info,'dashboard-'+width+'-'+lang);
+          }
+        }
+        await language.selectOption('en');
+        await expect(language).toHaveValue('en');
         await page.setViewportSize({width:1440,height:900});
         const toggle = page.locator('.'+edition+'-theme-toggle');
         if (await toggle.getAttribute('aria-pressed') === 'true') await toggle.click();
