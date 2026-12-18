@@ -1,12 +1,22 @@
 const { test, expect } = require('@playwright/test');
 
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const visual = process.env.ACADEMY_VISUAL_AUDIT === '1';
+async function capture(page, info, name) {
+  if (!visual) return;
+  const target = info.outputPath('visual', name+'.png');
+  await fs.mkdir(path.dirname(target), {recursive:true});
+  await page.screenshot({path:target, animations:'disabled', timeout:10000});
+}
+
 const roles = ['ADMIN','FACULTY','STUDENT','PARENT','ACCOUNTS','HR','CAMPUS','AUDITOR'];
 const widths = [320, 360, 390, 768, 844, 1024, 1440, 1920];
 
 for (const edition of ['school','college','university']) {
   for (const role of roles) {
     test(`${edition} / ${role} — authorized module audit`, async ({ page }, info) => {
-      test.setTimeout(600000);
+      test.setTimeout(visual ? 1200000 : 600000);
       const prefix = `ACADEMY_${edition.toUpperCase()}_${role}_`;
       const email = process.env[prefix+'EMAIL'];
       const password = process.env[prefix+'PASSWORD'];
@@ -20,6 +30,20 @@ for (const edition of ['school','college','university']) {
       await navigation;
       await expect(page.locator('.shell')).toHaveClass(new RegExp(edition+'-web'));
       await expect(page.locator('.premium-role-dashboard')).toBeVisible();
+      if (visual) {
+        for (const width of [320,390,768,1440]) {
+          await page.setViewportSize({width,height:width<=390?740:900});
+          const toggle = page.locator('.'+edition+'-theme-toggle');
+          for (const dark of [false,true]) {
+            if (await toggle.getAttribute('aria-pressed') !== String(dark)) await toggle.click();
+            await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+            await capture(page,info,'dashboard-'+width+'-'+(dark?'dark':'light'));
+          }
+        }
+        await page.setViewportSize({width:1440,height:900});
+        const toggle = page.locator('.'+edition+'-theme-toggle');
+        if (await toggle.getAttribute('aria-pressed') === 'true') await toggle.click();
+      }
       const nav = page.getByRole('navigation',{name:'Role navigation'});
       await expect.poll(()=>nav.getByRole('button').count()).toBeGreaterThan(1);
       const modules = (await nav.getByRole('button').allTextContents()).map(x=>x.trim()).filter(x=>x && x!=='Dashboard');
@@ -67,6 +91,7 @@ for (const edition of ['school','college','university']) {
               else await expect(shell).not.toHaveClass(new RegExp(edition+'-dark'));
               await expect(main).toHaveAttribute('aria-label',name);
               await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),{timeout:2500}).toBe(true);
+              await capture(page,info,'module-'+String(index+1).padStart(2,'0')+'-'+name.replace(/[^a-z0-9]+/gi,'-').slice(0,60)+'-'+width+'-'+(dark?'dark':'light'));
               result.themes.push({width,dark});
             }
           }
