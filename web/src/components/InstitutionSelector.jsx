@@ -31,14 +31,14 @@ function CampusLandscape() {
     <path d="M0 122c159-30 299 1 452-12 191-16 339-68 532-34 175 31 280-12 456-20v134H0Z" fill="#ede9fe"/><path d="M0 151c174-23 321 13 512 1 183-11 342-55 526-26 154 24 266-7 402-14v78H0Z" fill="#ddd6fe"/>
 
     {/* K-12 school: pitched roof, flag, clock and classroom wings. */}
-    <g opacity=".56">
+    <g opacity=".56" transform="translate(42.9 0) scale(.78 1)">
       <path d="M78 112h235v50H78z" fill="#a5b4fc"/><path d="M52 114 195 65l145 49Z" fill="#8b8ff0"/><path d="M150 88h90v74h-90z" fill="#c7d2fe"/><path d="m195 64 52 26H143z" fill="#7c83e8"/>
       <circle cx="195" cy="111" r="12" fill="#eef2ff"/><path d="M195 104v8l6 3" fill="none" stroke="#818cf8" strokeWidth="3" strokeLinecap="round"/><path d="M184 134h22v28h-22z" fill="#818cf8"/>
       <g fill="#e0e7ff"><path d="M94 126h18v15H94zm31 0h18v15h-18zm122 0h18v15h-18zm31 0h18v15h-18z"/></g><path d="M192 64V46h4v18" stroke="#7377da" strokeWidth="3"/><path d="M196 47h25l-6 8 6 8h-25z" fill="#a78bfa"/>
     </g>
 
     {/* Central college: long academic wings and a recognisable clock tower. */}
-    <g opacity=".62">
+    <g opacity=".62" transform="translate(230.4 0) scale(.68 1)">
       <path d="M470 116h204v48H470zm296 0h204v48H766z" fill="#a5b4fc"/><path d="M454 116h236l-18-13H473zm296 0h236l-18-13H769z" fill="#8b8ff0"/>
       <path d="M665 84h110v80H665z" fill="#c7d2fe"/><path d="M680 56h80v108h-80z" fill="#afbaf8"/><path d="m720 35 49 24h-98z" fill="#7c83e8"/><path d="M711 35V21h18v14" fill="#9298ed"/>
       <circle cx="720" cy="78" r="15" fill="#eef2ff"/><path d="M720 69v10l7 4" fill="none" stroke="#818cf8" strokeWidth="3" strokeLinecap="round"/><path d="M705 128h30v36h-30z" fill="#7c83e8"/>
@@ -46,7 +46,7 @@ function CampusLandscape() {
     </g>
 
     {/* University: domed library with columned façade and separate research hall. */}
-    <g opacity=".58">
+    <g opacity=".58" transform="translate(267.1 0) scale(.78 1)">
       <path d="M1060 110h190v54h-190z" fill="#a5b4fc"/><path d="M1038 112h234l-117-38z" fill="#858be8"/><path d="M1081 114h148v50h-148z" fill="#c7d2fe"/>
       <path d="M1112 78c0-28 19-47 43-47s43 19 43 47" fill="#9da8f4"/><path d="M1151 31V17h8v14" stroke="#7377da" strokeWidth="4"/><circle cx="1155" cy="15" r="5" fill="#818cf8"/>
       <g fill="#eef2ff"><path d="M1095 117h14v43h-14zm27 0h14v43h-14zm54 0h14v43h-14zm27 0h14v43h-14z"/></g><path d="M1142 132h26v32h-26z" fill="#7c83e8"/>
