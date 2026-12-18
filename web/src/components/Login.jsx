@@ -17,6 +17,20 @@ import {
 import { api } from "../api";
 import { session } from "../session.js";
 import InstitutionSelector from "./InstitutionSelector.jsx";
+const editionDesign = {
+  school: {title:"School Edition", headline:"Learn, play and grow together.", description:"A connected space for students, teachers and families.", panel:"bg-sky-50", accent:"text-emerald-700", button:"bg-emerald-700 hover:bg-emerald-800"},
+  college: {title:"College Edition", headline:"Build skills. Shape your future.", description:"Connect with classmates, faculty and opportunities.", panel:"bg-violet-50", accent:"text-violet-700", button:"bg-violet-700 hover:bg-violet-800"},
+  university: {title:"University Edition", headline:"Discover knowledge. Create impact.", description:"A connected academic and research community.", panel:"bg-indigo-50", accent:"text-indigo-800", button:"bg-indigo-800 hover:bg-indigo-900"},
+};
+function LoginIllustration({edition}) {
+  const school=edition==="school", college=edition==="college";
+  const palette=school?["#d8f1ff","#8bd4a4","#f7bd55"]:college?["#e8ddff","#b6a4ee","#19a99b"]:["#dce6ff","#a5b9e8","#536eb4"];
+  const person=(x,y,shirt,skin="#bd815d",pose=false)=><g transform={`translate(${x} ${y})`}><path d="M-13 42 -18 78 M13 42 19 78" stroke="#34466b" strokeWidth="9" strokeLinecap="round"/><rect x="-22" y="0" width="44" height="48" rx="15" fill={shirt}/><path d={pose?"M-17 9 -39 -9 M17 9 39 -12":"M-17 10 -31 34 M17 10 31 34"} stroke={skin} strokeWidth="8" strokeLinecap="round"/><circle cy="-19" r="17" fill={skin}/><path d="M-17 -19a17 17 0 0 1 34 0l-8-9-26 9" fill="#26354d"/><path d="M-24 79h12m25 0h12" stroke="#26354d" strokeWidth="7" strokeLinecap="round"/></g>;
+  return <svg viewBox="0 0 420 260" aria-hidden="true" className="mt-4 w-full max-w-md self-center max-md:hidden">
+    <rect x="4" y="4" width="412" height="252" rx="28" fill={palette[0]}/>
+    {school?<><circle cx="350" cy="43" r="23" fill="#ffdb79"/><path d="M4 176Q90 130 200 178T416 165V228Q416 256 388 256H32Q4 256 4 228Z" fill={palette[1]}/><g fill="#56aa79"><circle cx="52" cy="104" r="32"/><circle cx="375" cy="108" r="34"/></g><path d="M52 105v72m323-69v69" stroke="#87654e" strokeWidth="9"/><path d="M142 112h130v66H142z" fill="#fff2ce"/><path d="m130 112 77-57 77 57" fill="#e9a56c"/><rect x="193" y="137" width="27" height="41" rx="4" fill="#6985ad"/>{person(105,151,"#f3b647","#b97b55",true)}{person(215,144,"#438bc5","#e3ab80",true)}{person(310,153,"#e77c86","#9a6249")}<circle cx="266" cy="226" r="13" fill="#fff" stroke="#52637d" strokeWidth="3"/></>:<><rect x="32" y="35" width="356" height="132" rx="12" fill="#fff" opacity=".7"/>{college?<><rect x="65" y="60" width="94" height="62" rx="5" fill={palette[1]}/><path d="M82 105l20-24 15 12 24-22" fill="none" stroke="#fff" strokeWidth="5"/><rect x="260" y="62" width="90" height="10" rx="5" fill={palette[2]}/><rect x="260" y="82" width="64" height="8" rx="4" fill={palette[1]}/></>:<><path d="m210 34 110 48H100z" fill={palette[2]}/><path d="M115 86h190v12H115zM105 148h210v10H105z" fill={palette[1]}/>{[125,170,215,260].map(x=><rect key={x} x={x} y="98" width="22" height="50" rx="3" fill={palette[2]}/>)}</>}{person(98,146,palette[2])}{person(322,146,college?"#7757c7":"#394e88","#dba17b")}<rect x="135" y="174" width="150" height="12" rx="5" fill="#53617c"/><path d="M150 186v45m120-45v45" stroke="#53617c" strokeWidth="8"/><rect x="182" y="135" width="57" height="38" rx="4" fill="#34466b"/><path d="M176 174h69" stroke="#34466b" strokeWidth="5"/></>}
+  </svg>;
+}
 const features = [
   { icon: BookOpen, name: "Academics", color: "bg-blue-50" },
   { icon: School, name: "Campus", color: "bg-violet-50" },
@@ -157,6 +171,7 @@ export default function Login({ onLogin }) {
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     setInstitutionType("");
   };
+  const design = editionDesign[institutionType] || editionDesign.school;
   const pick = (nativeCls, webCls) => (native ? nativeCls : webCls);
   const phoneText = "max-phone:text-[#2d2d2d] max-phone:os-dark:text-[#f5f5f5]";
   const labelCls = `mb-1.5 block text-xs font-semibold text-black max-phone:text-[15px] ${phoneText}`;
@@ -172,7 +187,12 @@ export default function Login({ onLogin }) {
   return (
     <main className={`flex min-h-screen items-center justify-center bg-slate-50 p-4 text-black max-phone:min-h-dvh max-phone:bg-[#fff8f3] ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
       <div className={`grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 max-md:min-w-0 max-phone:max-w-110 max-phone:rounded-3xl max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-110")}`}>
-        {/* Branding section */}
+        {!native ? <section className={`flex min-w-0 flex-col justify-center p-4 md:p-8 ${design.panel} os-dark:bg-slate-900`}>
+          <div className="flex items-center gap-3"><GraduationCap className={`size-10 shrink-0 ${design.accent}`}/><div><h1 className="text-2xl font-bold text-slate-900 os-dark:text-white">GAINT <span className="text-orange-600">Academy</span></h1><p className={`text-sm font-semibold ${design.accent} os-dark:text-slate-200`}>{t(design.title)}</p></div></div>
+          <h2 className="mt-6 hidden text-2xl font-bold text-slate-900 md:block os-dark:text-white">{t(design.headline)}</h2>
+          <p className="mt-2 hidden text-sm text-slate-600 md:block os-dark:text-slate-300">{t(design.description)}</p>
+          <LoginIllustration edition={institutionType}/>
+        </section> : <>        {/* Branding section */}
         <section className={`relative isolate flex flex-col justify-center overflow-hidden bg-violet-50 p-6 md:p-8 max-phone:bg-transparent max-phone:bg-[linear-gradient(140deg,#fff0e6,#fff8f3_65%,#fff1bb)] max-phone:text-[#2d2d2d] max-phone:os-dark:bg-[linear-gradient(145deg,#32251e,#251f1b)] ${pick("max-phone:px-5.5 max-phone:pt-6.5 max-phone:pb-5 max-xs:px-4 max-xs:pt-5 max-xs:pb-4", "max-md:flex-row max-md:items-center max-md:justify-center max-md:gap-2.5 max-md:p-3 max-md:[@media(max-height:600px)]:p-2")}`}>
           {/* Diagonal background design */}
           <div className="pointer-events-none absolute -right-24 -top-20 -z-10 h-105 w-52 rotate-45 bg-violet-200/50" />
@@ -212,6 +232,7 @@ export default function Login({ onLogin }) {
             {t("One platform. Every institution.")}
           </div>
         </section>
+</>}
         {/* Login section */}
         <form
           onSubmit={formHandler}
@@ -371,7 +392,7 @@ export default function Login({ onLogin }) {
           <button
             type="submit"
             disabled={busy}
-            className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60 max-phone:bg-[#ff7a45] max-phone:text-[#2d2d2d] max-phone:shadow-[0_4px_12px_#ff7a4538] max-phone:enabled:hover:bg-[#ff925f] ${pick("max-phone:min-h-13", "max-md:mt-1 max-md:min-h-11 max-md:py-2")}`}
+            className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full ${native ? "bg-black hover:bg-gray-800" : design.button} px-4 py-3 text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${native ? "max-phone:bg-[#ff7a45] max-phone:text-[#2d2d2d] max-phone:shadow-[0_4px_12px_#ff7a4538] max-phone:enabled:hover:bg-[#ff925f]" : ""} ${pick("max-phone:min-h-13", "max-md:mt-1 max-md:min-h-11 max-md:py-2")}`}
           >
             {busy
               ? t("Please wait...")
