@@ -419,58 +419,58 @@ th{color:#4a5d72}
 @media(max-width:640px){.school-web .school-operation-actions>button{width:100%!important}.school-web :is(.transport-workspace,.school-campus-operations) form{grid-template-columns:minmax(0,1fr)!important}}
 
 /* School academic and campus workflows */
-.school-web .school-campus-operations>header{padding:18px;gap:14px}
-.school-web .school-campus-operations .record-form> :is(section,fieldset,h2,h3,p),.school-web .school-campus-operations .record-form>label:has(textarea),.school-web .school-campus-operations .record-form>label:has(input[type=file]){grid-column:1/-1;min-width:0}
-.school-web .school-campus-operations textarea{min-height:96px;resize:vertical}
-.school-web .school-campus-operations input[type=file]{padding:12px;border:1px dashed currentColor;border-radius:10px}
-.school-web .school-campus-operations .exam-question-editor{display:grid;gap:16px}
-.school-web .school-campus-operations .exam-question-card{min-width:0;display:grid;gap:12px;padding:16px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:12px}
-.school-web .school-campus-operations .exam-option-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,auto);align-items:end;gap:12px}
-.school-web .school-campus-operations .exam-correct-answer{display:flex!important;flex-direction:row;align-items:center;min-height:44px;gap:8px}
-.school-web .school-campus-operations input:is([type=radio],[type=checkbox]){width:16px!important;height:16px!important;min-height:0!important;flex:none}
-.school-web .school-campus-operations .exam-question-editor button{width:auto!important;min-height:40px;padding:8px 14px;justify-self:start}
-.school-web .school-campus-operations .workflow-status{display:inline-flex;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent);font-weight:600}
+.school-web .school-campus-operations>header{padding:18px;@apply gap-3.5;}
+.school-web .school-campus-operations .record-form> :is(section,fieldset,h2,h3,p),.school-web .school-campus-operations .record-form>label:has(textarea),.school-web .school-campus-operations .record-form>label:has(input[type=file]){grid-column:1/-1;@apply min-w-0;}
+.school-web .school-campus-operations textarea{min-height:96px;@apply resize-y;}
+.school-web .school-campus-operations input[type=file]{@apply p-3;border:1px dashed currentColor;@apply rounded-[10px];}
+.school-web .school-campus-operations .exam-question-editor{@apply grid;@apply gap-4;}
+.school-web .school-campus-operations .exam-question-card{@apply min-w-0;@apply grid;@apply gap-3;@apply p-4;border:1px solid color-mix(in srgb,currentColor 16%,transparent);@apply rounded-xl;}
+.school-web .school-campus-operations .exam-option-row{@apply grid;grid-template-columns:minmax(0,1fr) minmax(130px,auto);@apply items-end;@apply gap-3;}
+.school-web .school-campus-operations .exam-correct-answer{display:flex!important;@apply flex-row;@apply items-center;@apply min-h-11;@apply gap-2;}
+.school-web .school-campus-operations input:is([type=radio],[type=checkbox]){width:16px!important;height:16px!important;min-height:0!important;@apply flex-none;}
+.school-web .school-campus-operations .exam-question-editor button{width:auto!important;@apply min-h-10;padding:8px 14px;justify-self:start}
+.school-web .school-campus-operations .workflow-status{@apply inline-flex;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent);font-weight:600}
 .school-web .school-campus-operations .workflow-status:is([data-status=Approved],[data-status=Published],[data-status=Resolved],[data-status=Completed]){background:#dcfce7;color:#166534}
 .school-web .school-campus-operations .workflow-status:is([data-status=Pending],[data-status=Proposed]){background:#fef3c7;color:#92400e}
-.school-web .school-campus-reports{display:grid;gap:18px;min-width:0}
-.school-web .school-campus-reports .record-form{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;align-items:end}
-.school-web .school-campus-reports .record-form label{display:grid;gap:8px;min-width:0}
-.school-web .school-campus-reports .record-form input{width:100%;min-height:44px;min-width:0}
-.school-web .school-report-actions{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;grid-column:1/-1}
-.school-web .school-report-actions button{width:auto!important;min-width:112px;min-height:44px;padding:10px 16px!important}
-.school-web .school-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.school-web .school-report-card{min-width:0;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px}
+.school-web .school-campus-reports{@apply grid;gap:18px;@apply min-w-0;}
+.school-web .school-campus-reports .record-form{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));@apply gap-4;@apply p-4;border:1px solid color-mix(in srgb,currentColor 15%,transparent);@apply rounded-xl;@apply items-end;}
+.school-web .school-campus-reports .record-form label{@apply grid;@apply gap-2;@apply min-w-0;}
+.school-web .school-campus-reports .record-form input{@apply w-full;@apply min-h-11;@apply min-w-0;}
+.school-web .school-report-actions{display:flex!important;@apply flex-wrap;@apply items-center;@apply justify-end;@apply gap-2.5;grid-column:1/-1}
+.school-web .school-report-actions button{width:auto!important;min-width:112px;@apply min-h-11;padding:10px 16px!important}
+.school-web .school-report-grid{@apply grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));@apply gap-4;}
+.school-web .school-report-card{@apply min-w-0;@apply p-4;border:1px solid color-mix(in srgb,currentColor 15%,transparent);@apply rounded-xl;}
 .school-web .school-report-card h3{margin:0 0 12px;text-transform:capitalize}
-.school-web .school-report-card .table-scroll{overflow-x:auto;min-width:0}
-.school-web .school-report-card :is(th,td){padding:10px;text-align:left}
-.school-web .school-report-card :is(th,td):last-child{text-align:right;font-variant-numeric:tabular-nums}
+.school-web .school-report-card .table-scroll{@apply overflow-x-auto;@apply min-w-0;}
+.school-web .school-report-card :is(th,td){padding:10px;@apply text-left;}
+.school-web .school-report-card :is(th,td):last-child{@apply text-right;@apply tabular-nums;}
 @media(max-width:640px){.school-web .school-campus-operations .exam-option-row{grid-template-columns:minmax(0,1fr)}.school-web .school-report-actions button{flex:1 1 120px}}
 
 /* School community and document workspaces */
-.school-web :is(.school-community-layout,.college-notices,.documents-layout){display:grid;gap:18px;min-width:0}
-.school-web .school-community-layout .community-editor{display:grid!important;gap:16px!important;padding:18px;border:1px solid var(--c-border,currentColor);border-radius:12px}
+.school-web :is(.school-community-layout,.college-notices,.documents-layout){@apply grid;gap:18px;@apply min-w-0;}
+.school-web .school-community-layout .community-editor{display:grid!important;gap:16px!important;padding:18px;border:1px solid var(--c-border,currentColor);@apply rounded-xl;}
 .school-web .community-form-heading,.school-web .community-editor>label:has(textarea),.school-web .community-form-actions{grid-column:1/-1}
-.school-web .school-community-layout label{display:grid;gap:8px;min-width:0}
-.school-web .school-community-layout label:has(input:is([type=radio],[type=checkbox])){display:flex;align-items:center;gap:8px}
-.school-web .school-community-layout input:is([type=radio],[type=checkbox]){width:16px!important;height:16px!important;min-height:0!important;flex:none}
-.school-web .school-community-layout :is(input:not([type=radio]):not([type=checkbox]),select,textarea){width:100%;min-width:0;min-height:44px;box-sizing:border-box}
-.school-web .school-community-layout textarea{min-height:100px;resize:vertical}
-.school-web .community-form-actions,.school-web .community-record-heading,.school-web .community-attachment{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.school-web .community-form-actions{justify-content:flex-end}
-.school-web .community-record-heading{justify-content:space-between}
-.school-web .community-record-heading h2{margin:0;overflow-wrap:anywhere}
-.school-web .community-record-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px;margin:0;border-radius:12px;min-width:0}
-.school-web .community-record-card>:not(button){flex-basis:100%;min-width:0}
+.school-web .school-community-layout label{@apply grid;@apply gap-2;@apply min-w-0;}
+.school-web .school-community-layout label:has(input:is([type=radio],[type=checkbox])){@apply flex;@apply items-center;@apply gap-2;}
+.school-web .school-community-layout input:is([type=radio],[type=checkbox]){width:16px!important;height:16px!important;min-height:0!important;@apply flex-none;}
+.school-web .school-community-layout :is(input:not([type=radio]):not([type=checkbox]),select,textarea){@apply w-full;@apply min-w-0;@apply min-h-11;@apply box-border;}
+.school-web .school-community-layout textarea{min-height:100px;@apply resize-y;}
+.school-web .community-form-actions,.school-web .community-record-heading,.school-web .community-attachment{@apply flex;@apply flex-wrap;@apply items-center;@apply gap-2.5;}
+.school-web .community-form-actions{@apply justify-end;}
+.school-web .community-record-heading{@apply justify-between;}
+.school-web .community-record-heading h2{@apply m-0;@apply wrap-anywhere;}
+.school-web .community-record-card{@apply flex;@apply flex-wrap;@apply items-center;@apply gap-3;padding:18px;@apply m-0;@apply rounded-xl;@apply min-w-0;}
+.school-web .community-record-card>:not(button){flex-basis:100%;@apply min-w-0;}
 .school-web .community-record-status{border-radius:999px;padding:5px 12px;background:color-mix(in srgb,currentColor 8%,transparent);font-size:13px;font-weight:600}
 .school-web .community-record-status[data-status=Published]{background:#dcfce7;color:#166534}
 .school-web .community-record-status[data-status=Draft]{background:#fef3c7;color:#92400e}
-.school-web .community-attachment{padding:12px;border:1px solid var(--c-border,currentColor);border-radius:10px}
-.school-web .community-attachment-name{flex:1 1 180px;overflow-wrap:anywhere}
-.school-web .school-community-layout button,.school-web .documents-layout button,.school-web .college-notices button{width:auto!important;min-height:40px;padding:9px 14px!important;white-space:normal;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.school-web .community-attachment{@apply p-3;border:1px solid var(--c-border,currentColor);@apply rounded-[10px];}
+.school-web .community-attachment-name{flex:1 1 180px;@apply wrap-anywhere;}
+.school-web .school-community-layout button,.school-web .documents-layout button,.school-web .college-notices button{width:auto!important;@apply min-h-10;padding:9px 14px!important;white-space:normal;@apply inline-flex;@apply items-center;@apply justify-center;@apply gap-2;}
 .school-web .school-community-layout>p[role=status]:empty{display:none}
-.school-web .school-community-layout input[type=file],.school-web .documents-layout input[type=file]{padding:10px;border:1px dashed var(--c-border,currentColor);border-radius:9px;max-width:100%}
-.school-web .documents-layout .document-upload{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;gap:14px}
-.school-web .documents-layout .document-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.school-web .school-community-layout input[type=file],.school-web .documents-layout input[type=file]{padding:10px;border:1px dashed var(--c-border,currentColor);border-radius:9px;@apply max-w-full;}
+.school-web .documents-layout .document-upload{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));@apply items-end;@apply gap-3.5;}
+.school-web .documents-layout .document-actions{@apply flex;@apply flex-wrap;@apply gap-2.5;@apply items-center;}
 @media(max-width:640px){.school-web .community-form-actions button{flex:1 1 130px}.school-web .community-attachment-name{flex-basis:100%}}
 
 /* Compact standalone form fields; retain full-width narrative and upload controls. */
