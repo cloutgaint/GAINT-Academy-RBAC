@@ -55,6 +55,23 @@ for (const edition of ['school','college','university']) {
           await expect(main).toHaveAttribute('aria-label',name);
           await expect(main.locator('[aria-busy="true"]')).toHaveCount(0);
           await expect.poll(async()=> (await main.innerText()).trim().length).toBeGreaterThan(0);
+          const toggle = page.locator('.'+edition+'-theme-toggle');
+          const shell = page.locator('.shell');
+          result.themes = [];
+          for (const width of [1440,390]) {
+            await page.setViewportSize({width,height:900});
+            for (const dark of [false,true]) {
+              if (await toggle.getAttribute('aria-pressed') !== String(dark)) await toggle.click({timeout:5000});
+              await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
+              if (dark) await expect(shell).toHaveClass(new RegExp(edition+'-dark'));
+              else await expect(shell).not.toHaveClass(new RegExp(edition+'-dark'));
+              await expect(main).toHaveAttribute('aria-label',name);
+              await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),{timeout:2500}).toBe(true);
+              result.themes.push({width,dark});
+            }
+          }
+          await page.setViewportSize({width:1440,height:900});
+          if (await toggle.getAttribute('aria-pressed') === 'true') await toggle.click({timeout:5000});
           // Read-only table and pagination checks at desktop width.
           result.tables = await main.locator('table').evaluateAll(tables => tables.filter(t=>t.getClientRects().length).map(t=>({
             headers: t.querySelectorAll('thead th').length,
