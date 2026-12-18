@@ -170,6 +170,11 @@ export default function Login({ onLogin }) {
     url.searchParams.delete("institution");
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     setInstitutionType("");
+    setEmail("");
+    setPassword("");
+    setError("");
+    setMessage("");
+    setShowPassword(false);
   };
   const design = editionDesign[institutionType] || editionDesign.school;
   const pick = (nativeCls, webCls) => (native ? nativeCls : webCls);
@@ -242,9 +247,9 @@ export default function Login({ onLogin }) {
             <button
               type="button"
               onClick={clearInstitution}
-              className="mb-5 flex w-fit items-center gap-1.5 border-0 bg-transparent p-0 text-sm font-semibold text-violet-700 hover:text-violet-900 max-md:mb-3"
+              className="mb-4 inline-flex min-h-10 w-fit items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 max-md:mb-2 os-dark:border-slate-600 os-dark:bg-slate-800 os-dark:text-blue-300"
             >
-              <ArrowLeft size={17} /> Change institution
+              <ArrowLeft size={17} aria-hidden="true" /> {t("Back to home")}
             </button>
           )}
           <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 ${pick("", "max-md:hidden")}`}>
