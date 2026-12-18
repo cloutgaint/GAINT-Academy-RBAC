@@ -802,3 +802,39 @@ th{color:#4a5d72}
 @media print {
   :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card){box-shadow:none}
 }
+
+/* School edition component finishing: native dialog behavior and existing actions retained. */
+.school-web dialog.college-delete-dialog {
+  @apply rounded-2xl border p-5 shadow-xl;
+  background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border);
+}
+.school-web dialog::backdrop {background:rgb(15 23 42 / .55)}
+.school-web .school-profile-popover {
+  @apply rounded-xl border p-3 shadow-lg;
+  background:var(--edition-surface);border-color:var(--edition-border);color:var(--edition-text);
+}
+.school-web .school-profile-popover button { @apply rounded-lg transition-colors; }
+.school-web .school-profile-popover button:hover {background:var(--s-soft)}
+.school-web .content :is(.page-actions,.form-actions,.record-toolbar) button {
+  @apply rounded-lg font-semibold transition-colors;
+}
+.school-web .content :is(.record-form,.form-grid) select {
+  @apply rounded-lg;
+  color:var(--edition-text);background-color:var(--edition-surface);
+}
+.school-web .content :is(.record-form,.form-grid) :is(input,select,textarea):disabled {
+  @apply cursor-not-allowed opacity-70;
+}
+.school-web .content [role=alert]:not(:empty) {
+  @apply rounded-xl wrap-break-word;
+}
+.school-web .content .error {
+  @apply border border-red-200 bg-red-50 text-red-800;
+}
+.school-web.school-dark .content .error {
+  @apply border-red-900 bg-red-950 text-red-200;
+}
+@media(max-width:640px){
+ .school-web dialog.college-delete-dialog {@apply p-4;}
+ .school-web .content :is(.page-actions,.form-actions) button {min-height:44px}
+}
