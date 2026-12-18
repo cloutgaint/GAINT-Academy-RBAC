@@ -82,6 +82,7 @@ export default function Login({ onLogin }) {
       const { data } = await api.post("/api/v1/auth/login", {
         email,
         password,
+        ...(!native ? { institution_type: institutionType } : {}),
       });
 
       if (data.mfa_required) {
@@ -104,6 +105,7 @@ export default function Login({ onLogin }) {
       const { data } = await api.post("/api/v1/auth/mfa/verify", {
         challenge_token: challenge,
         code,
+        ...(!native ? { institution_type: institutionType } : {}),
       });
       await completeLogin(data);
     } catch (err) {
@@ -246,6 +248,7 @@ export default function Login({ onLogin }) {
           {!native && !recoveryMode && !challenge && (
             <button
               type="button"
+              disabled={busy}
               onClick={clearInstitution}
               className="mb-4 inline-flex min-h-10 w-fit items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 max-md:mb-2 os-dark:border-slate-600 os-dark:bg-slate-800 os-dark:text-blue-300"
             >
