@@ -1,0 +1,58 @@
+const { test, expect } = require('@playwright/test');
+
+const roles = ['ADMIN','FACULTY','STUDENT','PARENT','ACCOUNTS','HR','CAMPUS','AUDITOR'];
+const widths = [1440, 1024, 768, 390, 360];
+
+for (const edition of ['school','college','university']) {
+  for (const role of roles) {
+    test(`${edition} / ${role} — authorized module audit`, async ({ page }, info) => {
+      test.setTimeout(600000);
+      const prefix = `ACADEMY_${edition.toUpperCase()}_${role}_`;
+      const email = process.env[prefix+'EMAIL'];
+      const password = process.env[prefix+'PASSWORD'];
+      expect(Boolean(email && password), 'Missing isolated test credentials: '+prefix).toBe(true);
+      await page.setViewportSize({width:1440,height:900});
+      await page.goto('/');
+      await page.getByLabel('Email address').fill(email);
+      await page.locator('#login-password').fill(password);
+      const navigation = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/navigation' && r.ok());
+      await page.getByRole('button',{name:'Sign in',exact:true}).click();
+      await navigation;
+      await expect(page.locator('.shell')).toHaveClass(new RegExp(edition+'-web'));
+      await expect(page.locator('.premium-role-dashboard')).toBeVisible();
+      const nav = page.getByRole('navigation',{name:'Role navigation'});
+      await expect.poll(()=>nav.getByRole('button').count()).toBeGreaterThan(1);
+      const modules = (await nav.getByRole('button').allTextContents()).map(x=>x.trim()).filter(x=>x && x!=='Dashboard');
+      const main = page.locator('#main-content');
+      const results = [];
+      for (const [index,name] of modules.entries()) {
+        const result = {module:name, widths:[], controls:0, failures:[]};
+        results.push(result);
+        try {
+          await page.setViewportSize({width:1440,height:900});
+          const button = nav.getByRole('button',{name,exact:true});
+          await button.click({timeout:10000});
+          await expect(button).toHaveAttribute('aria-current','page');
+          await expect(main).toHaveAttribute('aria-label',name);
+          await expect(main.locator('[aria-busy="true"]')).toHaveCount(0);
+          await expect.poll(async()=> (await main.innerText()).trim().length).toBeGreaterThan(0);
+          for (const width of widths) {
+            await page.setViewportSize({width,height:900});
+            try {
+              await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),{timeout:2500}).toBe(true);
+              result.widths.push(width);
+            } catch(error) {
+              result.failures.push('Viewport '+width+': '+error.message);
+              await info.attach('module-'+index+'-width-'+width,{body:await page.screenshot(),contentType:'image/png'});
+            }
+          }
+        } catch(error) {
+          result.failures.push(error.message);
+          await info.attach('module-'+index+'-failure',{body:await page.screenshot(),contentType:'image/png'});
+        }
+      }
+      await info.attach('module-audit',{body:JSON.stringify(results,null,2),contentType:'application/json'});
+      expect(results.flatMap(r=>r.failures.map(f=>r.module+': '+f))).toEqual([]);
+    });
+  }
+}
