@@ -472,3 +472,26 @@ th{color:#4a5d72}
 .school-web .documents-layout .document-upload{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;gap:14px}
 .school-web .documents-layout .document-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media(max-width:640px){.school-web .community-form-actions button{flex:1 1 130px}.school-web .community-attachment-name{flex-basis:100%}}
+
+/* Compact standalone form fields; retain full-width narrative and upload controls. */
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form)>label:has(> :is(input:not([type]),input:is([type=text],[type=email],[type=tel],[type=number],[type=date],[type=time],[type=datetime-local],[type=password],[type=url],[type=search]),select:not([multiple]))):not(:has(textarea,input[type=file])){
+  @apply w-full min-w-0 max-w-sm;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form)>label> :is(input:not([type]),input:is([type=text],[type=email],[type=tel],[type=number],[type=date],[type=time],[type=datetime-local],[type=password],[type=url],[type=search]),select:not([multiple])){
+  @apply box-border w-full min-w-0 max-w-full min-h-11;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(> :is(textarea,input[type=file],select[multiple])){
+  grid-column:1/-1;
+  @apply min-w-0 max-w-full;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label>textarea{
+  @apply box-border w-full min-w-0 max-w-full min-h-24 resize-y;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.form-actions,.record-toolbar,.page-actions){
+  @apply flex-wrap gap-2;
+}
+@media(max-width:640px){
+  :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form)>label:has(> :is(input,select)){
+    @apply max-w-full;
+  }
+}
