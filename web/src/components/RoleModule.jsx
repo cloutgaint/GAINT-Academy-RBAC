@@ -1,3 +1,4 @@
+const recordActionClass = "primary w-auto! min-h-11! px-5!";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { saveDownload } from "../downloads.js";
@@ -402,7 +403,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canPay && (
             <button
               type="button"
-              className="primary w-auto! min-h-11! px-5!"
+              className={recordActionClass}
               onClick={() => runModuleAction("pay", "Payment")}
             >
               {t("Pay / Payment Details")}
@@ -411,7 +412,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canMessage && (
             <button
               type="button"
-              className="primary w-auto! min-h-11! px-5!"
+              className={recordActionClass}
               onClick={() => runModuleAction("message", "New Message")}
             >
               {t("New Message")}
@@ -420,7 +421,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canApprove && (
             <button
               type="button"
-              className="primary w-auto! min-h-11! px-5!"
+              className={recordActionClass}
               onClick={() => runModuleAction("approve", "Approval")}
             >
               {t("Approvals")}
@@ -429,7 +430,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canCreateGrievance && (
             <button
               type="button"
-              className="primary w-auto! min-h-11! px-5!"
+              className={recordActionClass}
               onClick={() => runModuleAction("create_grievance", "Raise Grievance")}
             >
               {t("Raise Grievance")}
@@ -438,7 +439,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canRequestLeave && (
             <button
               type="button"
-              className="primary w-auto! min-h-11! px-5!"
+              className={recordActionClass}
               onClick={() => runModuleAction("request_leave", "Request Leave")}
             >
               {t("Request Leave")}
@@ -447,7 +448,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           {canManageUsers && (
             <button
               type="button"
-              className="primary w-auto! min-h-11! px-5!"
+              className={recordActionClass}
               onClick={() => runModuleAction("manage_users", "User Management")}
             >
               {t("Manage Users")}
@@ -498,7 +499,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
               </select>
               <button
                 type="button"
-                className="primary w-auto! min-h-11! px-5!"
+                className={recordActionClass}
                 onClick={handleSave}
                 disabled={saving || loading}
               >
