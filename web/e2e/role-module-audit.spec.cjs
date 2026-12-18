@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const roles = ['ADMIN','FACULTY','STUDENT','PARENT','ACCOUNTS','HR','CAMPUS','AUDITOR'];
-const widths = [1440, 1024, 768, 390, 360];
+const widths = [320, 360, 390, 768, 844, 1024, 1440, 1920];
 
 for (const edition of ['school','college','university']) {
   for (const role of roles) {
@@ -12,7 +12,7 @@ for (const edition of ['school','college','university']) {
       const password = process.env[prefix+'PASSWORD'];
       expect(Boolean(email && password), 'Missing isolated test credentials: '+prefix).toBe(true);
       await page.setViewportSize({width:1440,height:900});
-      await page.goto('/');
+      await page.goto('/?institution='+edition);
       await page.getByLabel('Email address').fill(email);
       await page.locator('#login-password').fill(password);
       const navigation = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/navigation' && r.ok());
@@ -59,7 +59,7 @@ for (const edition of ['school','college','university']) {
           const shell = page.locator('.shell');
           result.themes = [];
           for (const width of [1440,390]) {
-            await page.setViewportSize({width,height:900});
+            await page.setViewportSize({width,height:width === 844 ? 390 : width <= 390 ? 740 : 900});
             for (const dark of [false,true]) {
               if (await toggle.getAttribute('aria-pressed') !== String(dark)) await toggle.click({timeout:5000});
               await expect(toggle).toHaveAttribute('aria-pressed',String(dark));
@@ -97,7 +97,7 @@ for (const edition of ['school','college','university']) {
             }
           }
           for (const width of widths) {
-            await page.setViewportSize({width,height:900});
+            await page.setViewportSize({width,height:width === 844 ? 390 : width <= 390 ? 740 : 900});
             try {
               await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),{timeout:2500}).toBe(true);
               // Read-only audit: do not submit forms or change seeded records.
