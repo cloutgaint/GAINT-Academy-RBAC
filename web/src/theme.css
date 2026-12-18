@@ -988,3 +988,35 @@ th{color:#4a5d72}
  .university-web dialog.college-delete-dialog {@apply p-4;}
  .university-web .content :is(.page-actions,.form-actions) button {min-height:44px}
 }
+
+/* Cross-edition control consistency: compact fields, predictable action sizing. */
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form)>label {
+  @apply min-w-0 gap-2 text-sm font-medium;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form)>label>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]):not([type=file]),select,textarea) {
+  @apply rounded-lg border px-3 py-2 text-sm min-w-0 max-w-full;
+  background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border);
+}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form)>label>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):focus-visible {
+  outline:2px solid var(--premium-accent);outline-offset:1px;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination) {
+  @apply flex flex-wrap items-center gap-2;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination)>button {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold;
+  min-height:40px;max-width:100%;white-space:normal;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination)>button>svg {
+  @apply shrink-0;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination)>button:disabled {
+  @apply cursor-not-allowed opacity-60;
+}
+@media(max-width:640px){
+ :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form)>label>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]),select,textarea){font-size:16px;min-height:44px}
+ :is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination)>button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.school-web,.college-web,.university-web) .content :is(.form-actions,.page-actions,.record-pagination)>button{transition:none}
+}
