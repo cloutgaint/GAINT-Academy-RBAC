@@ -495,3 +495,45 @@ th{color:#4a5d72}
     @apply max-w-full;
   }
 }
+
+/* Shared records toolbar and pagination alignment across web editions. */
+:is(.school-web,.college-web,.university-web) .content .record-toolbar{
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+:is(.school-web,.college-web,.university-web) .content .record-toolbar .record-search{
+  @apply flex min-w-0 w-full max-w-sm items-center gap-2;
+}
+:is(.school-web,.college-web,.university-web) .content .record-search>svg{
+  @apply shrink-0;
+}
+:is(.school-web,.college-web,.university-web) .content .record-toolbar .record-search>input{
+  @apply min-w-0 w-full flex-1 border-0 bg-transparent shadow-none;
+}
+:is(.school-web,.college-web,.university-web) .content .record-search:focus-within{
+  outline:2px solid var(--academic-accent);
+  outline-offset:2px;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap){
+  @apply min-w-0 max-w-full overflow-x-auto;
+  overscroll-behavior-inline:contain;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) td{
+  @apply align-middle;
+}
+:is(.school-web,.college-web,.university-web) .content .record-pagination{
+  @apply flex flex-wrap items-center gap-2;
+}
+:is(.school-web,.college-web,.university-web) .content .record-pagination>button{
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5;
+}
+:is(.school-web,.college-web,.university-web) .content .record-pagination>span{
+  @apply tabular-nums;
+}
+@media(max-width:640px){
+  :is(.school-web,.college-web,.university-web) .content .record-toolbar .record-search{
+    @apply max-w-full basis-full;
+  }
+  :is(.school-web,.college-web,.university-web) .content .record-pagination{
+    @apply justify-center;
+  }
+}
