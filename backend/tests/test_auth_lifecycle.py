@@ -59,6 +59,22 @@ def test_password_recovery_and_mfa_email_otp_flow():
     assert mfa.status_code == 200
     challenge = login("recovery-test@gaintacademy.com", "RecoveredPass@123")
     assert challenge["mfa_required"] is True
+    credentials = {"email": "recovery-test@gaintacademy.com", "password": "RecoveredPass@123"}
+    denied = client.post("/api/v1/auth/login", json={**credentials, "institution_type": "school"})
+    assert denied.status_code == 403
+    assert "challenge_token" not in denied.json()
+    edition_response = client.post("/api/v1/auth/login", json={**credentials, "institution_type": "university"})
+    assert edition_response.status_code == 200, edition_response.text
+    edition_challenge = edition_response.json()
+    assert edition_challenge["mfa_required"] is True
+    otp = {"challenge_token": edition_challenge["challenge_token"], "code": edition_challenge["debug_code"]}
+    for wrong in ({}, {"institution_type": "school"}, {"institution_type": "college"}):
+        rejected = client.post("/api/v1/auth/mfa/verify", json={**otp, **wrong})
+        assert rejected.status_code == 401, rejected.text
+        assert "access_token" not in rejected.json()
+    accepted = client.post("/api/v1/auth/mfa/verify", json={**otp, "institution_type": "university"})
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["user"]["institution"]["institution_type"] == "UNIVERSITY"
     verified = client.post("/api/v1/auth/mfa/verify", json={
         "challenge_token": challenge["challenge_token"],
         "code": challenge["debug_code"],
