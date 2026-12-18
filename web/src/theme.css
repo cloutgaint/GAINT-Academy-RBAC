@@ -537,3 +537,33 @@ th{color:#4a5d72}
     @apply justify-center;
   }
 }
+
+/* Narrow web viewports: keep controls inside their own layout containers. */
+@media(max-width:720px){
+  :is(.school-web,.college-web,.university-web) .content{
+    padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.page-title,.module-context,.role-hero){
+    @apply min-w-0 flex-wrap gap-3;
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.page-title,.module-context,.role-hero)>*{
+    @apply min-w-0 max-w-full;
+    overflow-wrap:anywhere;
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.form-grid,.record-form)>*{
+    @apply min-w-0 max-w-full;
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]),select,textarea){
+    font-size:16px;
+  }
+  :is(.school-web,.college-web,.university-web) .mobile-tabbar button{
+    @apply min-w-0 flex-1;
+    overflow-wrap:anywhere;
+  }
+  :is(.school-web,.college-web,.university-web) .mobile-tabbar button svg{
+    @apply shrink-0;
+  }
+  :is(.school-web,.college-web,.university-web) .sidebar.mobile-menu-open{
+    overscroll-behavior-y:contain;
+  }
+}
