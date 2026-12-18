@@ -1,5 +1,6 @@
 import datetime as dt
 import secrets
+from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select, update
@@ -30,11 +31,13 @@ router = APIRouter(prefix="/api/v1/auth", tags=["authentication"])
 
 
 class LoginIn(BaseModel):
+    institution_type: Literal['school', 'college', 'university'] | None = None
     email: str = Field(min_length=3, max_length=180)
     password: str = Field(min_length=1, max_length=72)
 
 
 class ChallengeIn(BaseModel):
+    institution_type: Literal['school', 'college', 'university'] | None = None
     challenge_token: str = Field(min_length=32, max_length=200)
     code: str = Field(pattern=r"^\d{6}$")
 
@@ -138,14 +141,23 @@ def consume_challenge(db: Session, payload: ChallengeIn, purpose: str) -> User:
     return user
 
 
+def validate_login_edition(db: Session, user: User, edition: str | None) -> None:
+    if edition is None:
+        return  # Existing edition-neutral clients retain their login flow.
+    institution = db.get(Institution, user.tenant_id)
+    if institution is None or institution.kind.lower() != edition:
+        raise HTTPException(403, "Your account is not authorized for this institution type. Please select the correct institution.")
+
+
 @router.post("/login")
 def login(payload: LoginIn, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
     if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(401, "Invalid email or password")
+    validate_login_edition(db, user, payload.institution_type)
     mfa = db.get(UserMfaSetting, user.id)
     if mfa and mfa.enabled:
-        challenge, code = create_challenge(db, user, "LOGIN")
+        challenge, code = create_challenge(db, user, "LOGIN" if payload.institution_type is None else f"LOGIN_{payload.institution_type.upper()}")
         try:
             send_email(user.email, "GAINT Academy sign-in code", f"Your code is {code}. It expires in {settings.MFA_CODE_EXPIRE_MINUTES} minutes.")
         except RuntimeError as error:
@@ -163,7 +175,9 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
 
 @router.post("/mfa/verify")
 def verify_mfa(payload: ChallengeIn, db: Session = Depends(get_db)):
-    user = consume_challenge(db, payload, "LOGIN")
+    purpose = "LOGIN" if payload.institution_type is None else f"LOGIN_{payload.institution_type.upper()}"
+    user = consume_challenge(db, payload, purpose)
+    validate_login_edition(db, user, payload.institution_type)
     result = issue_session(db, user)
     db.add(Audit(tenant_id=user.tenant_id, actor=user.email, action="MFA_LOGIN", resource=f"user:{user.id}", details="Email OTP verified"))
     db.commit()
