@@ -36,6 +36,30 @@ for (const edition of ['school','college','university']) {
           await expect(main).toHaveAttribute('aria-label',name);
           await expect(main.locator('[aria-busy="true"]')).toHaveCount(0);
           await expect.poll(async()=> (await main.innerText()).trim().length).toBeGreaterThan(0);
+          // Read-only table and pagination checks at desktop width.
+          result.tables = await main.locator('table').evaluateAll(tables => tables.filter(t=>t.getClientRects().length).map(t=>({
+            headers: t.querySelectorAll('thead th').length,
+            rows: t.querySelectorAll('tbody tr').length,
+            contained: t.getBoundingClientRect().right <= innerWidth+1 || Boolean(t.closest('.table-scroll,.table-wrap,[class*="overflow-x"]')),
+          })));
+          expect(result.tables.filter(t=>!t.contained), 'Uncontained tables').toEqual([]);
+          const pagination = main.locator('.record-pagination:visible');
+          result.pagination = [];
+          for (const pager of await pagination.all()) {
+            const next = pager.getByRole('button',{name:'Next',exact:true});
+            const previous = pager.getByRole('button',{name:'Previous',exact:true});
+            if (await next.count() !== 1 || await previous.count() !== 1) continue;
+            const before = await pager.innerText();
+            const canAdvance = await next.isEnabled();
+            result.pagination.push({before,canAdvance});
+            if (canAdvance) {
+              await next.click({timeout:5000});
+              await expect.poll(()=>pager.innerText()).not.toBe(before);
+              await expect(previous).toBeEnabled();
+              await previous.click({timeout:5000});
+              await expect.poll(()=>pager.innerText()).toBe(before);
+            }
+          }
           for (const width of widths) {
             await page.setViewportSize({width,height:900});
             try {
