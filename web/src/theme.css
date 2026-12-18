@@ -620,3 +620,52 @@ th{color:#4a5d72}
     overflow-wrap:anywhere;
   }
 }
+
+/* Responsive web workspace: preserve table scrolling locally, not on the page. */
+:is(.school-web,.college-web,.university-web) .content > *,
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.role-hero,.module-context,.record-toolbar,.form-actions,.page-actions,.premium-role-dashboard,.college-role-body) > * {
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+:is(.school-web,.college-web,.university-web) .content :is(img,video,canvas,iframe) {
+  max-inline-size:100%;
+}
+:is(.school-web,.college-web,.university-web) .content :is(h1,h2,h3,p,label) {
+  overflow-wrap:anywhere;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) {
+  overflow-x:auto;
+  max-inline-size:100%;
+}
+@media (max-width:1024px) {
+  :is(.school-web,.college-web,.university-web) .content :is(.record-toolbar,.page-actions,.form-actions,.record-pagination,.document-actions,.community-form-actions) {
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) {
+    min-inline-size:0;
+    max-inline-size:100%;
+  }
+}
+@media (max-width:640px) {
+  :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.document-upload,.community-editor,.exam-option-row) {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.document-upload,.community-editor) > * {
+    grid-column:1/-1;
+    min-inline-size:0;
+    max-inline-size:100%;
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.record-toolbar,.page-actions,.form-actions,.document-actions) > button {
+    min-height:44px;
+    flex:1 1 auto;
+    white-space:normal;
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.panel,.school-report-card,.community-record-card) {
+    padding-inline:clamp(10px,3vw,16px);
+  }
+  :is(.school-web,.college-web,.university-web) .content :is(.record-search,.record-pagination) {
+    max-inline-size:100%;
+    min-inline-size:0;
+  }
+}
