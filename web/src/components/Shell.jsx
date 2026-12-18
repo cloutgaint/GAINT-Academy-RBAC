@@ -1259,6 +1259,24 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .workspace-heading b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .school-web .workspace-heading small{font-size:15px;font-weight:700;line-height:1.3;color:var(--s-text)}
 }
+
+/* Premium School navigation: keep the existing RBAC menu and mobile drawer behavior. */
+.school-web{--s-bg:#f0f7ff;--s-soft:#eaf3ff}
+.school-web.school-dark{--s-bg:#0f172a;--s-soft:#233653}
+.school-web .sidebar{border-inline-end:1px solid var(--s-border)}
+.school-web .sidebar .institution{border-radius:14px;background:var(--s-surface);border-color:var(--s-border)}
+.school-web .sidebar .nav-search{border-radius:12px;background:var(--s-bg)}
+.school-web .sidebar .menu{gap:5px;padding-inline:10px}
+.school-web .sidebar .menu button{border-radius:12px;font-size:14px;font-weight:500;transition:background-color .15s,color .15s}
+.school-web .sidebar .menu button:hover:not(.active){box-shadow:none;background:var(--s-soft)}
+.school-web .sidebar .menu button.active{background:var(--s-soft);color:var(--s-accent);font-weight:700;box-shadow:inset 3px 0 var(--s-accent)}
+.school-web .sidebar .menu button.active svg{stroke-width:2.4}
+.school-web .school-sidebar-footer button{border-radius:12px}
+.school-web .topbar{border-bottom:1px solid var(--s-border);box-shadow:0 2px 12px rgb(30 64 175 / .04)}
+.school-web .workspace-heading small{font-size:clamp(15px,1.4vw,19px);font-weight:700;letter-spacing:-.02em}
+.school-web .school-profile-menu summary{border-radius:12px;padding:5px 8px}
+.school-web .school-profile-menu summary:hover{background:var(--s-soft)}
+.school-web .mobile-tabbar button[aria-current=page]{background:var(--s-soft);color:var(--s-accent)}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
