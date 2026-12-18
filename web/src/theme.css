@@ -669,3 +669,21 @@ th{color:#4a5d72}
     min-inline-size:0;
   }
 }
+
+/* Responsive navigation, including narrow landscape and translated labels. */
+:is(.school-web,.college-web,.university-web) .topbar .workspace-heading {min-width:0;flex:1 1 100px}
+:is(.school-web,.college-web,.university-web) .topbar .topuser {min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+:is(.school-web,.college-web,.university-web) .sidebar .nav-search input {min-width:0;width:100%}
+:is(.school-web,.college-web,.university-web) .topbar .language-choice select {max-width:100%;min-height:36px}
+:is(.school-web,.college-web,.university-web) :is(.school-profile-popover,.college-profile-popover) {max-width:calc(100vw - 24px);overflow-wrap:anywhere}
+@media(max-width:720px){
+  :is(.school-web,.college-web,.university-web) .topbar {flex-wrap:wrap;gap:6px;padding-inline:10px}
+  :is(.school-web,.college-web,.university-web) .topbar .topuser {flex:0 1 auto;gap:4px}
+  :is(.school-web,.college-web,.university-web) .topbar .language-choice select {width:78px;font-size:12px}
+  :is(.school-web,.college-web,.university-web) .topbar :is(.school-profile-label,.college-profile-label) {display:none!important}
+  :is(.school-web,.college-web,.university-web) .topbar :is(.network-status,.text-btn) {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  :is(.school-web,.college-web,.university-web) .sidebar.mobile-menu-open {max-width:calc(100vw - 24px);max-height:100dvh;overflow-y:auto}
+}
+@media(max-width:380px){
+  :is(.school-web,.college-web,.university-web) .topbar .topuser {flex-basis:100%;justify-content:flex-end}
+}
