@@ -340,8 +340,8 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
     }
   }
 
-  if (!access && error) return <div className="error">{error}</div>;
-  if (!access) return <div>{t("Loading module...")}</div>;
+  if (!access && error) return <div className="error" role="alert">{error}</div>;
+  if (!access) return <div role="status" className="flex min-h-32 items-center justify-center gap-3 rounded-xl border border-current/10 p-4 text-sm"><span aria-hidden="true" className="size-5 shrink-0 animate-spin rounded-full border-2 border-current/20 border-t-current motion-reduce:animate-none"/>{t("Loading module...")}</div>;
 
   return (
     <div className={college ? "college-records" : undefined}>
@@ -523,13 +523,13 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
           </div>
         )}
 
-        {error && <div className="error">{error}</div>}
+        {error && <div className="error" role="alert">{error}</div>}
         {success && <div className="success-message">{success}</div>}
 
         {college ? <div className="record-toolbar flex! flex-wrap! items-center! gap-3!"><div><h2>{t("Records")}</h2><small>{rows.length} {t("records on this page")}</small></div><label className="record-search"><Search size={18} aria-hidden="true"/><input placeholder={t("Search records")} aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label></div> : <label className="grid w-full max-w-md gap-2">{t("Search records")}<span className="relative block"><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 opacity-60" aria-hidden="true"/><input className="w-full! pl-10!" aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></span></label>}
         {!college && (page>0||rows.length>=50) && <div className="page-actions flex flex-wrap justify-end gap-2"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>}
         {loading ? (
-          <div className="readonly-note">{t("Loading records...")}</div>
+          <div role="status" className="readonly-note flex min-h-24 items-center justify-center gap-3"><span aria-hidden="true" className="size-5 shrink-0 animate-spin rounded-full border-2 border-current/20 border-t-current motion-reduce:animate-none"/>{t("Loading records...")}</div>
         ) : (
           <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
             <table>
@@ -549,7 +549,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
                       colSpan={canUpdate || canDelete ? 5 : 4}
                       className="empty-cell"
                     >
-                      <div className="record-empty flex flex-col items-center justify-center gap-3 py-8 text-center"><Database size={32} className="opacity-60" aria-hidden="true"/><strong>{t("No records available.")}</strong></div>
+                      <div className="record-empty flex min-h-28 flex-col items-center justify-center gap-3 px-4 py-6 text-center"><Database size={32} className="shrink-0 opacity-60" aria-hidden="true"/><strong>{t("No records available.")}</strong></div>
                     </td>
                   </tr>
                 ) : (
