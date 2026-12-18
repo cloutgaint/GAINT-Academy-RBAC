@@ -687,3 +687,18 @@ th{color:#4a5d72}
 @media(max-width:380px){
   :is(.school-web,.college-web,.university-web) .topbar .topuser {flex-basis:100%;justify-content:flex-end}
 }
+
+/* Module workspaces: responsive controls without changing module permissions. */
+:is(.school-web,.college-web,.university-web) .content :is(.school-community-layout,.college-notices,.documents-layout,.school-report-grid,.school-campus-operations,.school-campus-reports) {
+  min-width:0;max-width:100%;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.community-record-heading,.community-attachment,.document-actions,.school-report-actions,.community-form-actions) {
+  flex-wrap:wrap;gap:10px;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.community-attachment-name,.community-record-heading h2) {min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){
+  :is(.school-web,.college-web,.university-web) .content :is(.school-report-grid,.exam-option-row,.document-upload) {grid-template-columns:minmax(0,1fr)!important}
+  :is(.school-web,.college-web,.university-web) .content :is(.school-report-actions,.community-form-actions,.document-actions) > button {flex:1 1 120px;max-width:100%;white-space:normal}
+  :is(.school-web,.college-web,.university-web) .content :is(.community-editor,.exam-question-card,.school-report-card) {padding:12px;min-width:0}
+  :is(.school-web,.college-web,.university-web) .content input[type=file] {width:100%;max-width:100%;overflow:hidden}
+}
