@@ -1,0 +1,510 @@
+
+
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-studentsafety,.live-safety-map-workspace,.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace){gap:14px;min-width:0}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace) .record-form{padding:14px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.settings-section) .record-form>button:not([type=button]){background:#2563eb;color:#fff;border:1px solid #2563eb;border-radius:9px;min-height:44px}
+.school-web :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100{padding:14px;background:var(--s-soft);color:var(--s-text);border-radius:10px}
+.school-web .tracking-grid .child-card{background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);padding:12px}
+.school-web .tracking-grid .child-card:is(.active,[aria-pressed=true]){border-color:var(--s-accent);background:var(--s-soft)}
+.school-web .tracking-grid .child-card:hover{border-color:var(--s-accent)}
+.school-web .settings-section .row-form{padding:10px 0;border-bottom:1px solid var(--s-border)}
+.school-web .settings-section .perm-table th{background:var(--s-soft);color:var(--s-text)}
+.school-web .settings-section .brand-preview{max-width:100%;overflow-wrap:anywhere}
+.school-web :is(.audit-workspace,.college-reportcards-detail) :is(pre,code){white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.college-studentsafety,.settings-section,.audit-workspace) .table-scroll>p{padding:16px;text-align:center;color:var(--s-muted)}
+@media(max-width:600px){.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace,.settings-section,.audit-workspace) .record-form{padding:10px}.school-web .settings-section .row-form>*{max-width:100%}.school-web .tracking-grid .child-card{padding:10px}}
+
+
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices){padding:20px;gap:14px}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices)>h1{margin:0;font-size:22px;font-weight:650}
+.school-web :is(.college-communication,.college-communityworkspace)>p[role=status]:empty{display:none}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .record-form{padding:14px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .record-form>h2{grid-column:1/-1;margin:0}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .record-form>button:not([type=button]){background:#2563eb;color:#fff;border:1px solid #2563eb;min-height:44px;border-radius:9px}
+.school-web .college-communication article{display:grid;gap:8px;margin:0;border-inline-start:3px solid var(--s-accent)}
+.school-web .college-communication article p{margin:0}
+.school-web .college-communication article button{justify-self:start;min-height:40px}
+.school-web .college-communication label.flex{align-items:center;gap:8px;min-height:36px}
+.school-web .college-communityworkspace article.panel{padding:14px;margin:0;background:var(--s-surface)}
+.school-web .college-communityworkspace article.panel p{margin-block:8px}
+.school-web .content .page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .content .page-actions button{min-height:40px;border-radius:9px}
+.school-web .content .inline-form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;min-width:0}
+.school-web .content .inline-form>*{min-width:0;max-width:100%}
+.school-web .content .record-form-heading{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.school-web .content button.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.school-web .content button.primary:hover:not(:disabled){background:#1d4ed8}
+@media(max-width:600px){.school-web :is(.college-communication,.college-communityworkspace,.college-notices){padding:12px;gap:12px}.school-web .content .inline-form>*{flex-basis:100%}.school-web .content .page-actions button{min-height:44px}}
+
+
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results){padding:20px;gap:16px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results)>h1{margin:0;font-size:22px;font-weight:650}
+.school-web :is(.college-academic-items,.college-results)>label,.school-web .academic-group-picker{display:grid;gap:6px;width:100%;max-width:440px;font-weight:500}
+.school-web :is(.college-academic-items,.college-results,.academic-group-workspace) .academic-group-picker,.school-web :is(.college-academic-items,.college-results)>label{min-width:0}
+.school-web :is(.college-academic-items,.college-results)>label select,.school-web .academic-group-picker :is(select,input){width:100%;min-height:44px;border-radius:9px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .record-form{padding:14px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .record-form>button:not([type=button]),.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .record-form button[type=submit]{background:#2563eb;color:#fff;border:1px solid #2563eb;min-height:44px;border-radius:9px}
+.school-web :is(.academic-group-workspace,.college-academic-items,.college-results) .table-scroll>p{padding:20px 12px;text-align:center;color:var(--s-muted);margin:0}
+.school-web .college-results-hint{display:block;padding:14px;border:1px dashed var(--s-border);border-radius:10px;background:var(--s-bg);color:var(--s-muted);margin:0}
+.school-web .academic-ticket-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.school-web .academic-ticket-actions>div{flex-basis:100%;min-width:0;overflow-x:auto}
+.school-web .academic-ticket-actions>button{min-height:44px;border-radius:9px}
+.school-web .academic-group-workspace .plain-list li{background:var(--s-surface);color:var(--s-text)}
+.school-web .college-attendance-workspace .attendance-state{min-width:64px;text-align:center}
+@media(max-width:600px){.school-web :is(.academic-group-workspace,.college-academic-items,.college-results){padding:12px;gap:12px}.school-web :is(.academic-group-workspace,.college-academic-items,.college-results)>h1{font-size:20px}.school-web .academic-ticket-actions>button{flex:1 1 140px}}
+
+
+.school-web .content .panel>h1{font-size:22px;font-weight:650;line-height:1.35;margin:0 0 14px;color:var(--s-text)}
+.school-web .content .table-scroll table{width:100%;border-collapse:collapse}
+.school-web .content .table-scroll th{background:var(--s-soft);color:var(--s-text);font-weight:600;text-align:start}
+.school-web .content .table-scroll tbody tr:hover{background:var(--s-soft)}
+.school-web .content :is(.record-pagination,.college-table-pagination){justify-content:flex-end;gap:8px}
+.school-web .content :is(.record-pagination,.college-table-pagination) :is(button,select){background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border)}
+.school-web .content :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{border-color:var(--s-accent);outline:2px solid var(--s-accent);outline-offset:1px}
+.school-web .content :is(.record-form,.form-grid,.row-form) label{font-weight:500;font-size:14px;line-height:1.4}
+.school-web .content :is(.record-toolbar,.form-actions) button{min-height:40px;border-radius:9px}
+.school-web .content .record-search{min-width:0;max-width:100%}
+.school-web .content .record-search input{min-width:0;width:100%}
+.school-web .content :is(.record-empty,.empty-cell){padding:24px 12px;text-align:center;color:var(--s-muted)}
+@media(max-width:600px){.school-web .content .panel>h1{font-size:20px}.school-web .content .record-search{flex:1 1 100%}.school-web .content :is(.record-pagination,.college-table-pagination){justify-content:flex-start}.school-web .content :is(.record-pagination,.college-table-pagination,.form-actions) button{min-height:44px}}
+
+
+.school-web :is(.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace,.college-complianceworkspace-detail,.college-workflow){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-hrworkspace,.college-reportcards-detail,.settings-section,.audit-workspace,.college-complianceworkspace-detail,.college-workflow) :is(h2,h3){font-size:18px;line-height:1.4;margin:0 0 8px;overflow-wrap:anywhere;color:var(--s-text)}
+.school-web .college-hrworkspace .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.school-web .college-hrworkspace .bg-slate-100{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border);border-radius:10px;overflow-wrap:anywhere}
+.school-web .settings-section :is(.tree-wrap,.checklist,.plain-list){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.school-web .settings-section .tree-wrap{overflow:auto;overscroll-behavior-inline:contain}
+.school-web .settings-section .perm-table{min-width:640px}
+.school-web .settings-section .chip{display:inline-block;padding:4px 8px;border-radius:8px;background:var(--s-soft);color:var(--s-text)}
+.school-web .settings-section .chip-granted{background:#dcfce7;color:#166534}
+.school-web .settings-section .chip-denied{background:#fee2e2;color:#991b1b}
+.school-web :is(.record-form,.form-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;align-items:end;min-width:0}
+.school-web :is(.record-form,.form-grid)>label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.school-web :is(.record-form,.form-grid)>label:has(input:is([type=checkbox],[type=radio])){flex-direction:row;align-items:center}
+.school-web :is(.record-form,.form-grid)>:is(fieldset,section,p,[role=alert],.form-actions){grid-column:1/-1;min-width:0}
+.school-web :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:44px;max-width:100%;min-width:0;box-sizing:border-box;border-radius:9px}
+.school-web :is(.record-form,.form-grid) textarea{min-height:96px;resize:vertical}
+.school-web input[type=file]{max-width:100%;overflow:hidden}
+.school-web input:is([type=checkbox],[type=radio]){accent-color:var(--s-accent)}
+.school-web :is(.record-toolbar,.directory-search,.form-actions,.row-form){display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.school-web :is(.record-pagination,.directory-pagination,.college-table-pagination){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;color:var(--s-text)}
+.school-web :is(.record-pagination,.directory-pagination,.college-table-pagination) :is(button,select){min-height:40px;border-radius:8px}
+.school-web .content .table-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid var(--s-border);border-radius:10px}
+.school-web .content .table-scroll :is(th,td){padding:10px;line-height:1.4;border-color:var(--s-border)}
+.school-web .content .table-scroll th{text-transform:none}
+.school-web :is(.record-empty,.empty-cell,.readonly-note){color:var(--s-muted);overflow-wrap:anywhere}
+.school-web .empty-cell{text-align:center;padding:20px 12px}
+.school-web .college-confirm-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--s-border);border-radius:14px;padding:20px;background:var(--s-surface);color:var(--s-text)}
+.school-web .college-confirm-dialog::backdrop{background:#0f172a88}
+.school-web .college-confirm-dialog :is(h2,p){overflow-wrap:anywhere;color:var(--s-text)}
+.school-web .college-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.school-web .college-confirm-actions button{min-height:44px;border-radius:8px}
+.school-web .table-action.danger{color:#b91c1c}
+.school-web.school-dark .table-action.danger{color:#fca5a5}
+.school-web button:disabled{opacity:.55;cursor:not-allowed}
+.school-web .content [role=alert]{overflow-wrap:anywhere}
+@media(max-width:600px){.school-web :is(.record-form,.form-grid){grid-template-columns:minmax(0,1fr)}.school-web :is(.record-form,.form-grid,.row-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}.school-web :is(.record-pagination,.directory-pagination,.college-table-pagination){justify-content:flex-start}.school-web .content .table-scroll button{min-height:44px}.school-web .college-hrworkspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.school-web *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(h2,h3){font-size:18px;line-height:1.4;margin:0 0 8px;color:var(--s-text);overflow-wrap:anywhere}
+.school-web .college-communication article{padding:12px;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.school-web .college-communication article small{color:var(--s-muted)}
+.school-web .college-communication :is(.border,.rounded-xl){border-color:var(--s-border);min-width:0}
+.school-web :is(.college-communication,.college-communityworkspace) .whitespace-pre-wrap{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.school-web .college-communication .flex.gap-2{flex-wrap:wrap;align-items:center}
+.school-web .college-communityworkspace .panel{box-shadow:none;border:1px solid var(--s-border);margin-block:4px}
+.school-web .college-notices .record-form{min-width:0;max-width:100%;margin-bottom:8px}
+.school-web .college-notices :is(p,li){overflow-wrap:anywhere;line-height:1.5}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(.actions,.form-actions){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(.actions,.form-actions) button{min-height:44px;border-radius:9px;white-space:normal;overflow-wrap:anywhere}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(textarea,input,select){min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-communication,.college-communityworkspace,.college-notices) textarea{resize:vertical}
+@media(max-width:600px){.school-web :is(.college-communication,.college-communityworkspace,.college-notices) :is(h2,h3){font-size:16px}.school-web .college-communication article{padding:10px}.school-web :is(.college-communication,.college-communityworkspace,.college-notices) .form-actions button{flex:1 1 120px}}
+
+
+.school-web :is(.college-studentsafety,.live-safety-map-workspace){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace)>h2{font-size:18px;line-height:1.4;margin:0 0 8px;color:var(--s-text);overflow-wrap:anywhere}
+.school-web .tracking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;min-width:0;align-items:start}
+.school-web .tracking-grid>.panel{min-width:0;max-width:100%}
+.school-web .tracking-grid .child-card{width:100%;min-width:0;text-align:start;overflow-wrap:anywhere;border-radius:10px;min-height:44px}
+.school-web .tracking-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;min-width:0;overflow-wrap:anywhere}
+.school-web :is(.live-safety-map-workspace,.tracking-grid) :is(.map-placeholder,.google-map-wrapper){min-width:0;max-width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--s-border)}
+.school-web :is(.college-studentsafety,.tracking-grid) .readonly-note{color:var(--s-muted);line-height:1.5;overflow-wrap:anywhere;padding:10px;border:1px solid var(--s-border);border-radius:9px}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace,.tracking-grid) :is(.actions,.form-actions){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace,.tracking-grid) :is(.actions,.form-actions) button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.school-web :is(.college-studentsafety,.live-safety-map-workspace,.tracking-grid) [role="alert"]{overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:767px){.school-web .tracking-grid{grid-template-columns:minmax(0,1fr)}.school-web :is(.college-studentsafety,.live-safety-map-workspace)>h2{font-size:16px}}
+
+
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace){display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(h2,h3){margin:0 0 8px;font-size:18px;line-height:1.4;color:var(--s-text);overflow-wrap:anywhere}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(.actions,.form-actions){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(.actions,.form-actions) button{min-height:44px;border-radius:9px;white-space:normal;overflow-wrap:anywhere}
+.school-web .finance-ledger-workspace .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.school-web .finance-ledger-workspace .bg-slate-100{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border);border-radius:10px;overflow-wrap:anywhere}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) .table-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid var(--s-border);border-radius:10px;overscroll-behavior-inline:contain}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(th,td){padding:10px 12px;vertical-align:middle;line-height:1.4}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) th{font-weight:600;text-transform:none}
+.school-web .transport-workspace .bus-tracking{min-width:0;max-width:100%;overflow-wrap:anywhere;border:1px solid var(--s-border);border-radius:12px;padding:12px;background:var(--s-surface)}
+.school-web .transport-workspace .bus-tracking :is(iframe,img){max-width:100%;border-radius:8px}
+.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:600px){.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) :is(h2,h3){font-size:16px}.school-web .finance-ledger-workspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}.school-web :is(.finance-workspace,.finance-ledger-workspace,.college-operations,.transport-workspace) .form-actions button{flex:1 1 120px}}
+
+
+.school-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results){display:grid;gap:12px;min-width:0}
+.school-web :is(.academic-group-workspace,.academic-workspace,.college-academic-items,.college-results)>h3{margin:6px 0 0;padding:10px 0 4px;border-top:1px solid var(--s-border);font-size:18px;color:var(--s-text)}
+.school-web .academic-group-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .academic-group-picker select{min-height:44px;max-width:100%;min-width:0}
+.school-web .academic-group-hint{color:var(--s-muted);font-size:13px;overflow-wrap:anywhere}
+.school-web .academic-group-workspace .plain-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;padding:0;list-style:none}
+.school-web .academic-group-workspace .plain-list li{padding:12px;border:1px solid var(--s-border);border-radius:10px;overflow-wrap:anywhere}
+.school-web .attendance-state{display:inline-block;padding:4px 8px;border-radius:7px;background:var(--s-soft);color:var(--s-text);font-weight:600}
+.school-web .attendance-state[data-state="Present"]{background:#dcfce7;color:#166534}
+.school-web .attendance-state[data-state="Absent"]{background:#fee2e2;color:#991b1b}
+.school-web .attendance-state[data-state="Late"]{background:#fef3c7;color:#92400e}
+.school-web .college-table-pagination{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:10px 0;color:var(--s-text)}
+.school-web .college-table-pagination :is(button,select){min-height:40px;border:1px solid var(--s-border);border-radius:8px;background:var(--s-surface);color:var(--s-text)}
+.school-web .college-table-pagination button:disabled{opacity:.5;cursor:not-allowed}
+.school-web .academic-workspace .table-scroll,.school-web .academic-group-workspace .table-scroll,.school-web .college-results .table-scroll,.school-web .college-academic-items .table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--s-border);border-radius:10px}
+.school-web .weekly-calendar-scroll{max-width:100%;overflow-x:auto}
+.school-web .weekly-calendar-day{min-width:0;border:1px solid var(--s-border);border-radius:10px;padding:8px;background:var(--s-surface)}
+.school-web .weekly-period{overflow-wrap:anywhere;border-radius:8px}
+@media(max-width:600px){.school-web .academic-group-picker{align-items:stretch;flex-direction:column}.school-web .academic-group-picker select{width:100%}.school-web .college-table-pagination{justify-content:flex-start}.school-web :is(.academic-workspace,.college-results,.college-academic-items)>h3{font-size:16px}}
+
+.school-web{--s-bg:#f4f7fc;--s-surface:#fff;--s-text:#172b46;--s-muted:#52647a;--s-border:#e2e8f0;--s-accent:#2563eb;--s-soft:#eff6ff;background:var(--s-bg);color:var(--s-text);font-family:Poppins,"Noto Sans Telugu",system-ui,sans-serif}
+.school-web.school-dark{color-scheme:dark;--s-bg:#0f172a;--s-surface:#1e293b;--s-text:#f1f5f9;--s-muted:#b6c5d8;--s-border:#334155;--s-accent:#93c5fd;--s-soft:#233653}
+.school-web :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
+.school-web :is(th,td){color:var(--s-text);border-color:var(--s-border)}
+.school-web th{background:var(--s-soft)}
+.school-web .school-theme-toggle{display:grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0;border:1px solid var(--s-border);border-radius:9px;background:var(--s-surface);color:var(--s-text)}
+.school-web .school-profile-menu{position:relative;min-width:0}
+.school-web .school-profile-menu summary{display:flex;align-items:center;gap:8px;min-height:40px;list-style:none;cursor:pointer;padding:4px 8px;border-radius:9px}
+.school-web .school-profile-menu summary::-webkit-details-marker{display:none}
+.school-web .school-profile-menu[open] summary>svg:last-child{transform:rotate(180deg)}
+.school-web .school-profile-menu summary:hover{background:var(--s-soft)}
+.school-web .school-profile-label{display:grid;min-width:0}
+.school-web .school-profile-label b{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.school-web .school-profile-menu small{color:var(--s-muted)}
+.school-web .school-profile-popover{position:absolute;right:0;top:calc(100% + 8px);z-index:100;width:min(250px,80vw);box-sizing:border-box;display:grid;gap:6px;padding:12px;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:12px;box-shadow:0 8px 24px #0003;overflow-wrap:anywhere}
+.school-web .school-profile-menu:not([open]) .school-profile-popover{display:none}
+.school-web .school-profile-popover button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;border:0;border-radius:8px;background:transparent;color:var(--s-text);text-align:left}
+.school-web .school-profile-popover button:hover{background:var(--s-soft)}
+.school-web .school-profile-menu summary:focus-visible{outline:2px solid var(--s-accent)}
+@media(max-width:600px){.school-web .school-profile-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.school-web .school-profile-menu{margin-inline-start:auto}}
+.school-web .main,.school-web .content{background:var(--s-bg);color:var(--s-text);min-width:0}
+.school-web :is(.sidebar,.topbar,.panel,.kpi,.mobile-tabbar){background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
+.school-web :is(.panel,.kpi){border:1px solid var(--s-border);border-radius:14px;min-width:0}
+.school-web .sidebar{display:flex;flex-direction:column;min-width:0}
+.school-web .sidebar .institution,.school-web .nav-search{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border);border-radius:10px}
+.school-web .sidebar .menu{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:8px}
+.school-web .menu button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;padding:9px 12px;border-radius:9px;color:var(--s-text);text-align:left;white-space:normal;overflow-wrap:anywhere;text-transform:none;flex-shrink:0}
+.school-web .menu button svg{flex-shrink:0}
+.school-web .menu button.active,.school-web .menu button:hover{background:var(--s-soft);color:var(--s-accent);box-shadow:inset 3px 0 var(--s-accent)}
+.school-web .nav-search{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:42px}
+.school-web .sidebar .nav-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px}
+.school-web .sidebar .nav-search input{flex:1;min-width:0;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;outline:none;padding:8px 0;color:var(--s-text)}
+.school-web .sidebar .nav-search:focus-within{outline:2px solid var(--s-accent);outline-offset:1px}
+.school-web .sidebar .nav-search svg{flex-shrink:0}
+.school-web .sidebar .nav-search input::placeholder{color:var(--s-muted);opacity:1}
+.school-web .school-profile-menu summary>svg{flex-shrink:0}
+.school-web .school-profile-popover button:focus-visible{outline:2px solid var(--s-accent);outline-offset:1px}
+.school-web .school-profile-popover button{overflow-wrap:anywhere}
+.school-web .school-sidebar-footer button:focus-visible{outline:2px solid var(--s-accent);outline-offset:1px}
+@media(max-width:600px){.school-web .school-profile-menu summary{padding:4px;gap:4px}.school-web .school-profile-popover{max-width:calc(100vw - 24px)}}
+.school-web .nav-search:focus-within{outline:2px solid var(--s-accent)}
+.school-web .school-sidebar-footer{flex:0 0 auto;margin-top:auto;padding:12px;border-top:1px solid var(--s-border)}
+.school-web .school-sidebar-footer button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--s-border);border-radius:9px;background:transparent;color:var(--s-text);font-weight:600}
+.school-web .school-sidebar-footer button:hover{background:var(--s-soft);color:var(--s-accent)}
+.school-web .topuser{gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.school-web .topuser select{min-height:40px;border:1px solid var(--s-border);border-radius:9px;background:var(--s-surface);color:var(--s-text)}
+.school-web .topuser .avatar{background:var(--s-soft);color:var(--s-accent);flex-shrink:0}
+.school-web .workspace-profile{min-width:0;overflow-wrap:anywhere}
+.school-web :is(button,select,input,a):focus-visible{outline:2px solid var(--s-accent);outline-offset:2px}
+@media(max-width:767px){.school-web .topuser{gap:8px}.school-web .school-sidebar-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}.school-web .content .panel{padding:12px}}
+
+/* School layout normalization: final cascade after module rules. */
+.school-web .content{min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .content :is(.panel,.record-form,.form-grid,.inline-form,.page-title,.page-actions,.table-scroll){min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .content .page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.school-web .content .page-title h1{margin:0;line-height:1.35;overflow-wrap:anywhere}
+.school-web .content .panel>h1{margin:0 0 12px;line-height:1.35}
+.school-web .content :is(.record-form,.form-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end;gap:12px}
+.school-web .content :is(.record-form,.form-grid)>:is(h1,h2,h3,h4,.inline-form,.form-actions,fieldset,section,p,[role=alert],[role=status]){grid-column:1/-1;min-width:0}
+.school-web .content :is(.record-form,.form-grid)>:is(h2,h3,h4){margin:0}
+.school-web .content :is(.record-form,.form-grid,.inline-form) label{min-width:0;line-height:1.4}
+.school-web .content :is(.record-form,.form-grid,.inline-form) label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;box-sizing:border-box;min-width:0;max-width:100%}
+.school-web .content :is(.record-form,.form-grid,.inline-form,.form-actions,.page-actions) button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:break-word}
+.school-web .content :is(.form-actions,.page-actions,.record-toolbar){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.school-web .content .inline-form{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.school-web .content .inline-form>label{flex:1 1 200px}
+.school-web .content .table-scroll{overflow-x:auto;overscroll-behavior-inline:contain}
+.school-web .content .table-scroll :is(th,td){vertical-align:middle;text-align:start;line-height:1.45}
+.school-web .content .table-scroll td{overflow-wrap:anywhere}
+.school-web .content .table-scroll td button{margin:2px;white-space:normal}
+.school-web .content .table-scroll .empty-cell{text-align:center}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) label{display:flex;flex-direction:row;align-items:center;gap:6px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) :is(button,select){min-height:40px;width:auto;max-width:100%}
+.school-web .content .academic-group-picker{display:grid;align-items:start;gap:6px}
+.school-web .topuser{align-items:center;gap:8px}
+@media(max-width:600px){
+.school-web .content :is(.record-form,.form-grid){grid-template-columns:minmax(0,1fr)}
+.school-web .content .page-title{align-items:flex-start}
+.school-web .content .page-title .page-actions{width:100%}
+.school-web .content .inline-form>label{flex-basis:100%}
+.school-web .content :is(.form-actions,.page-actions)>button{flex:1 1 120px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){justify-content:flex-start}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) button{min-height:44px}
+}
+
+.school-web .topbar,.school-web .topuser,.school-web .workspace-profile{min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .topuser>select{max-width:100%;min-width:0}
+.school-web .topuser>button{flex-shrink:0}
+.school-web .sidebar .menu button{min-width:0;white-space:normal;overflow-wrap:break-word;word-break:normal;text-align:start}
+.school-web .sidebar .menu button svg{flex-shrink:0}
+.school-web .content :is(.tracking-grid,.tracking-status-grid,.google-map-wrapper,.weekly-calendar-scroll,.tree-wrap){min-width:0;max-width:100%;box-sizing:border-box}
+.school-web .content :is(.weekly-calendar-scroll,.tree-wrap){overflow-x:auto}
+.school-web .content :is(.record-form,.form-grid) input[type=file]{width:100%;max-width:100%;min-width:0}
+.school-web .content :is(.record-form,.form-grid) fieldset{max-width:100%;box-sizing:border-box}
+.school-web .content :is(.record-form,.form-grid) legend{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+.school-web .topuser{gap:6px}
+.school-web .topuser>select{max-width:112px}
+.school-web .content :is(.tracking-grid,.tracking-status-grid){grid-template-columns:minmax(0,1fr)}
+.school-web .content .record-toolbar>*{min-width:0;max-width:100%}
+.school-web .content .record-toolbar .record-search{flex:1 1 100%}
+.school-web .content .table-scroll{max-width:100%}
+}
+
+/* School feedback and contrast normalization */
+.school-web .content :is(.error,.success-message,.readonly-note){box-sizing:border-box;padding:12px;border-radius:9px;line-height:1.5;overflow-wrap:anywhere}
+.school-web .content .error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.school-web .content .success-message{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.school-web .content .readonly-note{background:var(--s-soft);color:var(--s-text);border:1px solid var(--s-border)}
+.school-web.school-dark .content .error{background:#450a0a;color:#fecaca;border-color:#991b1b}
+.school-web.school-dark .content .success-message{background:#052e16;color:#bbf7d0;border-color:#166534}
+.school-web.school-dark .content :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600){color:var(--s-muted)}
+.school-web.school-dark .content :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-gray-700,.text-gray-800,.text-gray-900){color:var(--s-text)}
+.school-web.school-dark .content :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100){background:var(--s-surface);color:var(--s-text)}
+.school-web.school-dark .content :is(.border-slate-200,.border-gray-200){border-color:var(--s-border)}
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]),textarea,select){color:var(--s-text);background-color:var(--s-surface);border-color:var(--s-border)}
+.school-web .content :is(input,textarea)::placeholder{color:var(--s-muted);opacity:1}
+.school-web .content :is(input,textarea,select)[aria-invalid=true]{border-color:#dc2626}
+.school-web .content :is(input,textarea,select)[aria-invalid=true]:focus{outline-color:#dc2626}
+.school-web .content .record-empty{display:grid;justify-items:center;gap:8px}
+.school-web .content .record-empty svg{color:var(--s-muted)}
+.school-web .content :is(.record-status,.attendance-state){display:inline-flex;align-items:center;justify-content:center;line-height:1.4;white-space:normal;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:600}
+.school-web .content .record-status[data-tone=good]{background:#dcfce7;color:#166534}
+.school-web .content .record-status[data-tone=warn]{background:#fef3c7;color:#92400e}
+.school-web .content .record-status[data-tone=bad]{background:#fee2e2;color:#991b1b}
+.school-web .content .record-status[data-tone=neutral]{background:var(--s-soft);color:var(--s-text)}
+.school-web :is(.college-confirm-dialog,.college-delete-dialog){box-sizing:border-box;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:12px;padding:20px}
+.school-web :is(.college-confirm-dialog,.college-delete-dialog)::backdrop{background:#0f172a99}
+.school-web :is(.college-confirm-actions,.college-delete-dialog-actions){display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button{min-height:44px}
+.school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+@media(max-width:600px){.school-web :is(.college-confirm-actions,.college-delete-dialog-actions) button{flex:1 1 120px}.school-web :is(.college-confirm-dialog,.college-delete-dialog){padding:16px}}
+
+/* Compact workspace rhythm, preserving accessible control sizes. */
+.school-web .content{padding:clamp(12px,1.5vw,20px)}
+.school-web .content .panel{padding:16px;margin-block:0 12px}
+.school-web .content .panel:last-child{margin-bottom:0}
+.school-web .content .panel .panel{padding:12px;margin-block:0}
+.school-web .content .panel>h1{font-size:22px;line-height:1.3;margin:0 0 12px}
+.school-web .content .panel>h2{font-size:18px;line-height:1.4;margin:0 0 10px}
+.school-web .content .panel>h3{font-size:16px;line-height:1.4;margin:8px 0 4px}
+.school-web .content :is(.record-form,.form-grid){gap:10px;margin-block:0 10px}
+.school-web .content :is(.record-form,.form-grid):last-child{margin-bottom:0}
+.school-web .content :is(.record-form,.form-grid)>label{gap:5px}
+.school-web .content :is(.record-form,.form-grid) textarea{min-height:80px}
+.school-web .content .table-scroll :is(th,td){padding:8px 10px;font-size:14px}
+.school-web .content .table-scroll th{font-weight:600}
+.school-web .content .table-scroll td .table-action{min-height:36px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination){padding-block:8px;gap:8px}
+.school-web .content :is(.record-empty,.empty-cell){padding:18px 12px}
+.school-web .content .page-title{margin-block:0 12px}
+.school-web .content .page-title h1{font-size:24px}
+@media(max-width:600px){
+.school-web .content{padding:10px}
+.school-web .content .panel{padding:12px;margin-bottom:10px}
+.school-web .content .panel>h1,.school-web .content .page-title h1{font-size:20px}
+.school-web .content .table-scroll :is(th,td){padding:8px}
+.school-web .content .table-scroll td .table-action{min-height:44px}
+}
+
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination,.college-academic-items .college-table-pagination){justify-content:flex-end;gap:8px!important;padding:10px!important;border-top:1px solid var(--s-border)}
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination,.college-academic-items .college-table-pagination)>span:first-child{margin-inline-end:auto;color:var(--s-muted)}
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination) label{display:flex;flex-direction:row;align-items:center;gap:6px}
+.school-web .content :is(.academic-roster-pagination,.academic-record-pagination) :is(select,button){width:auto;min-height:40px;border-radius:8px}
+.school-web .academic-allocation-form{display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding:12px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:10px}
+.school-web .academic-allocation-form label{display:grid;gap:6px;flex:1 1 220px;min-width:0}
+.school-web .academic-allocation-form :is(select,button){min-height:44px}
+.school-web .content :is(.college-academic-items,.college-results)>label{display:grid;gap:6px;width:min(100%,440px)}
+.school-web .content :is(.college-academic-items,.college-results)>label select{width:100%;min-height:44px}
+.school-web .college-results table :is(th,td):nth-child(5){text-align:end;font-variant-numeric:tabular-nums}
+.school-web .college-academic-items .academic-ticket-actions>div{flex-basis:100%;min-width:0;overflow:auto}
+.school-web .college-academic-items #academy-hall-ticket{padding:12px;border:1px solid var(--s-border);border-radius:10px}
+.school-web .content :is(.college-academic-items,.college-results,.academic-group-workspace) .table-scroll>p{margin:0;padding:16px;text-align:center;color:var(--s-muted)}
+@media(max-width:600px){.school-web .content :is(.academic-roster-pagination,.academic-record-pagination,.college-academic-items .college-table-pagination){justify-content:flex-start}.school-web .content :is(.academic-roster-pagination,.academic-record-pagination)>span:first-child{flex-basis:100%}.school-web .academic-allocation-form button{width:100%}}
+
+.school-web .academic-assessment{margin-top:8px;min-width:0}
+.school-web .academic-assessment-body{display:grid;gap:10px;padding:10px;margin-top:8px;background:var(--s-bg);border:1px solid var(--s-border);border-radius:9px;min-width:0}
+.school-web .academic-assessment-body>p:empty{display:none}
+.school-web .academic-assessment-form{display:grid;gap:8px;min-width:0}
+.school-web .academic-assessment-form label{display:grid;gap:5px;min-width:0}
+.school-web .academic-assessment-form :is(input,select,textarea){width:100%;min-width:0;box-sizing:border-box;min-height:44px}
+.school-web .academic-assessment-form textarea{min-height:80px}
+.school-web .academic-assessment-form button{justify-self:start;min-height:44px}
+.school-web .academic-assessment-response{padding:10px;background:var(--s-surface);border:1px solid var(--s-border);border-radius:8px;overflow-wrap:anywhere}
+.school-web .academic-assessment-response p{margin:6px 0;white-space:pre-wrap}
+.school-web .college-reportcards-detail>label{display:grid;gap:6px;width:min(100%,440px)}
+.school-web .college-reportcards-detail>label select{width:100%;min-height:44px}
+.school-web .college-reportcards-detail #academy-report-card{padding:14px;border:1px solid var(--s-border);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.school-web #academy-report-card :is(h2,h3){margin:0 0 8px}
+.school-web #academy-report-card p{margin:8px 0}
+.school-web #academy-report-card table :is(th,td):nth-child(4){text-align:end;font-variant-numeric:tabular-nums}
+.school-web .college-reportcards-detail>button,.school-web .college-communication>button{justify-self:start;min-height:44px}
+.school-web .college-communication .record-form>label:has(textarea),.school-web .college-communityworkspace .record-form>label:has(textarea){grid-column:1/-1}
+.school-web .college-communication .record-form fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px;border:1px solid var(--s-border);border-radius:9px}
+.school-web .college-communication .record-form fieldset label{display:flex;align-items:center;gap:6px}
+.school-web .college-communication select[multiple]{min-height:110px}
+.school-web .college-communityworkspace section[aria-label] form:not(.record-form){display:grid;gap:8px;min-width:0}
+.school-web .college-communityworkspace section[aria-label] form label{display:grid;gap:6px}
+.school-web .college-communityworkspace section[aria-label] form textarea{width:100%;box-sizing:border-box;min-height:80px}
+@media(max-width:600px){.school-web .academic-assessment-form button,.school-web .college-reportcards-detail>button{width:100%}}
+
+.school-web .content :is(.finance-workspace,.transport-workspace) form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;min-width:0}
+.school-web .content :is(.finance-workspace,.transport-workspace) form>label{display:grid;gap:6px;flex:1 1 200px;min-width:0}
+.school-web .content :is(.finance-workspace,.transport-workspace) form>label :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;box-sizing:border-box;min-height:44px}
+.school-web .content :is(.finance-workspace,.transport-workspace) form>button{min-height:44px}
+.school-web .finance-workspace table :is(th,td):nth-child(3){text-align:end;font-variant-numeric:tabular-nums}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .grid-cols-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100{min-width:0;overflow-wrap:anywhere}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100 p{margin:0 0 6px;color:var(--s-muted)}
+.school-web .content :is(.finance-ledger-workspace,.college-hrworkspace) .bg-slate-100 strong{font-size:20px;font-variant-numeric:tabular-nums}
+.school-web .college-operations .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .college-operations .actions button{min-height:44px;white-space:normal}
+.school-web .tracking-grid .panel-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.school-web .tracking-grid .panel-title :is(h2,h3){margin:0}
+.school-web .tracking-grid .child-card{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:start}
+.school-web .tracking-grid .child-card .avatar{flex-shrink:0}
+.school-web .tracking-grid .child-card>*{min-width:0;overflow-wrap:anywhere}
+.school-web .settings-section .perm-table .chip{display:inline-flex;align-items:center;margin:2px;white-space:normal;overflow-wrap:anywhere}
+.school-web .settings-section .row-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.school-web .settings-section .row-form button{min-height:40px}
+@media(max-width:600px){.school-web .content :is(.finance-workspace,.transport-workspace) form>label{flex-basis:100%}.school-web .content :is(.finance-workspace,.transport-workspace) form>button{width:100%}.school-web .college-operations .actions button{flex:1 1 140px}}
+
+.school-web .institution>small{color:var(--s-muted)}
+
+/* School UI audit: field sizing, multi-column forms, content-width actions and dark-mode surfaces.
+   Last in the School cascade so it settles conflicts from shared cross-edition rules. */
+/* Muted helper text: AA contrast on the School page background (slate-500 measured 4.43:1). */
+.school-web .content :is(.text-slate-500,.text-gray-500){color:var(--s-muted)}
+/* Grid panels: no child may force a track wider than the panel (tablet overflow). */
+.school-web .content .panel>*{min-width:0}
+/* Actions placed straight inside a grid or block container keep their content width instead of filling the row. */
+.school-web .content :is(.panel,section,fieldset,.record-form,.form-grid,.actions)>button:not([class*=w-full]):not([class*=justify-self]){justify-self:start;align-self:start;width:auto;max-width:100%}
+.school-web .content :is(.record-form,.form-grid)>button:not([class*=w-full]):not([class*=justify-self]){align-self:end}
+/* Single-line fields: sized to their content, never a full 1100px row on wide screens. */
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select:not([multiple])){max-width:min(100%,640px)}
+.school-web .content :is(.record-search,.directory-search,.nav-search) input{max-width:min(100%,480px)}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination,.academic-roster-pagination,.academic-record-pagination) select{max-width:120px}
+.school-web .content textarea{max-width:min(100%,960px)}
+/* Consistent control metrics across workspaces. */
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select:not([multiple])){min-height:44px;border-radius:9px;padding-inline:12px;box-sizing:border-box}
+/* Compose and community editors: related short fields side by side; long text keeps the full row. */
+.school-web .content .college-communication .record-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.school-web .content :is(.college-communication,.college-communityworkspace) .record-form>label:has(textarea,select[multiple]){grid-column:1/-1}
+.school-web .content :is(.college-communication,.college-communityworkspace) .record-form>label:not(:has(textarea,select[multiple])){grid-column:auto}
+/* Unstyled buttons: themed surface in light and dark (theme.css made them hard white). Same specificity as that rule,
+   so module-specific button styles (e.g. directory search) still win. */
+:where(.school-web) .content button:not([class]){background:var(--s-surface);color:var(--s-text);border:1px solid var(--s-border);border-radius:9px;min-height:40px}
+:where(.school-web) .content button:not([class]):hover:not(:disabled){background:var(--s-soft);border-color:var(--s-accent)}
+/* Dark-mode legibility for shared status lists, captions and pills. */
+.school-web .workspace-heading small,.school-web .content .page-title p{color:var(--s-muted)}
+.school-web.school-dark .content .checklist li{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .checklist li.done{background:#052e16;color:#bbf7d0}
+.school-web.school-dark .content .chip{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .chip-granted{background:#052e16;color:#bbf7d0}
+.school-web.school-dark .content .chip-denied{background:#450a0a;color:#fecaca}
+.school-web.school-dark .content .module-status{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .module-status.active{background:#052e16;color:#bbf7d0}
+/* Dark mode: secondary actions, live-tracking cards and placeholders use School surfaces instead of light fills. */
+.school-web.school-dark .content button.secondary{background:var(--s-surface);color:var(--s-text);border-color:var(--s-border)}
+.school-web.school-dark .content button.secondary:hover:not(:disabled){background:var(--s-soft)}
+.school-web.school-dark .content .child-card{background:var(--s-surface);color:var(--s-text)}
+.school-web.school-dark .content .child-card :is(b,strong){color:var(--s-text)}
+.school-web.school-dark .content .child-card small{color:var(--s-muted)}
+.school-web.school-dark .content .tracking-status-grid>div{background:var(--s-soft);color:var(--s-text);border-color:var(--s-border)}
+.school-web.school-dark .content .tracking-status-grid small{color:var(--s-muted)}
+.school-web.school-dark .content .tracking-status-grid :is(strong,b){color:var(--s-text)}
+.school-web.school-dark .content .map-placeholder{background:var(--s-soft);color:var(--s-text)}
+.school-web.school-dark .content .map-placeholder small{color:var(--s-muted)}
+/* Bare tables (no .table-scroll wrapper) scroll inside their panel instead of pushing past it on tablets. */
+@media(max-width:1024px){.school-web .content .panel>table{display:block;max-width:100%;overflow-x:auto}}
+.school-web .content input[type=file]{max-width:min(100%,480px)}
+@media(max-width:600px){
+.school-web .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select:not([multiple]),textarea){max-width:100%}
+.school-web .content :is(.panel,section,fieldset,.actions)>button:not([class*=w-full]){max-width:100%}
+}
+/* Phones: the sidebar is the Modules sheet, shown only while it is open (School's flex display had kept it always visible). */
+@media(max-width:720px){
+.school-web .sidebar:not(.mobile-menu-open){display:none}
+/* Language stays reachable on phones (shared mobile CSS hides it; School has no other language control). */
+.school-web .topuser .language-choice{display:flex;align-items:center;min-width:0;margin:0}
+.school-web .topuser .language-choice select{min-width:0;width:88px;min-height:40px;padding-inline:6px}
+.school-web .content :is(.record-pagination,.directory-pagination,.college-table-pagination) button{white-space:nowrap}
+}
+/* Narrow phones: the top bar names the current page; the product name stays for screen readers (brand shows in the sidebar). */
+@media(max-width:420px){
+.school-web .workspace-heading b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.school-web .workspace-heading small{font-size:15px;font-weight:700;line-height:1.3;color:var(--s-text)}
+}
+
+/* Premium School navigation: keep the existing RBAC menu and mobile drawer behavior. */
+.school-web{--s-bg:#f0f7ff;--s-soft:#eaf3ff}
+.school-web.school-dark{--s-bg:#0f172a;--s-soft:#233653}
+.school-web .sidebar{border-inline-end:1px solid var(--s-border)}
+.school-web .sidebar .institution{border-radius:14px;background:var(--s-surface);border-color:var(--s-border)}
+.school-web .sidebar .nav-search{border-radius:12px;background:var(--s-bg)}
+.school-web .sidebar .menu{gap:5px;padding-inline:10px}
+.school-web .sidebar .menu button{border-radius:12px;font-size:14px;font-weight:500;transition:background-color .15s,color .15s}
+.school-web .sidebar .menu button:hover:not(.active){box-shadow:none;background:var(--s-soft)}
+.school-web .sidebar .menu button.active{background:var(--s-soft);color:var(--s-accent);font-weight:700;box-shadow:inset 3px 0 var(--s-accent)}
+.school-web .sidebar .menu button.active svg{stroke-width:2.4}
+.school-web .school-sidebar-footer button{border-radius:12px}
+.school-web .topbar{border-bottom:1px solid var(--s-border);box-shadow:0 2px 12px rgb(30 64 175 / .04)}
+.school-web .workspace-heading small{font-size:clamp(15px,1.4vw,19px);font-weight:700;letter-spacing:-.02em}
+.school-web .school-profile-menu summary{border-radius:12px;padding:5px 8px}
+.school-web .school-profile-menu summary:hover{background:var(--s-soft)}
+.school-web .mobile-tabbar button[aria-current=page]{background:var(--s-soft);color:var(--s-accent)}
+
+/* School module workspaces: consistent record surfaces, actions and readable tables. */
+.school-web .content :is(.academic-group-workspace,.college-academic-items,.college-results,.college-attendance-workspace,.finance-workspace,.finance-ledger-workspace,.transport-workspace,.college-communication,.college-communityworkspace,.college-notices,.college-hrworkspace,.audit-workspace) {
+  border-radius:16px;gap:16px;
+}
+.school-web .content .page-title{padding-block:4px 12px;border-bottom:1px solid var(--s-border);margin-bottom:16px}
+.school-web .content .page-title h1{font-size:clamp(22px,2.3vw,30px);font-weight:700;letter-spacing:-.025em}
+.school-web .content :is(.record-form,.form-grid){border-radius:14px;gap:16px}
+.school-web .content .record-form{background:var(--s-bg);border:1px solid var(--s-border);padding:clamp(12px,2vw,20px)}
+.school-web .content .record-form-heading{font-size:17px;font-weight:650;color:var(--s-text)}
+.school-web .content .record-toolbar{border:1px solid var(--s-border);border-radius:14px;padding:12px 14px;background:var(--s-surface)}
+.school-web .content .record-toolbar h2{font-size:17px;font-weight:650;margin:0}
+.school-web .content .record-toolbar small{color:var(--s-muted)}
+.school-web .content .record-search{border-radius:10px;background:var(--s-bg)}
+.school-web .content .table-scroll{border:1px solid var(--s-border);border-radius:12px;background:var(--s-surface)}
+.school-web .content .table-scroll th{font-size:12px;letter-spacing:.01em;text-transform:none;padding-block:12px}
+.school-web .content .table-scroll td{font-size:13px;border-bottom:1px solid var(--s-border)}
+.school-web .content .table-scroll tbody tr:last-child td{border-bottom:0}
+.school-web .content .record-pagination{padding-block:10px}
+.school-web .content .record-pagination button{border-radius:9px;min-height:40px}
+.school-web .content .record-pagination button:hover:not(:disabled){background:var(--s-soft);color:var(--s-accent)}
+@media(max-width:640px){
+ .school-web .content .page-title{padding-bottom:8px;margin-bottom:12px}
+ .school-web .content .record-toolbar{padding:10px}
+ .school-web .content .record-form{gap:12px}
+ .school-web .content .record-pagination button{min-height:44px}
+}
