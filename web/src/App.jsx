@@ -1,11 +1,10 @@
 import {cancelNativeSync} from "./native-sync.js";
 import {stopPush, configurePush, initializePush} from "./push-registration.js";
 import {backgroundTracking} from "./background-tracking.js";
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { session } from "./session.js";
 import Login from "./components/Login";
-import Shell from "./components/Shell";
 import { clearOfflineScope, configureOffline, syncOffline, offlineStatus } from "./offline.js";
 import {startAutomaticSync} from "./automatic-sync.js";
 import {biometric} from "./biometric.js";
@@ -13,6 +12,8 @@ import {guardBiometricResume} from "./biometric-resume.js";
 import {t} from "./i18n.js";
 import {createOfflineGrant, verifyOfflineGrant} from "./offline-access.js";
 import {erasureEligible, erasurePayload, ERASURE_CONFIRMATION} from "./account-erasure.js";
+
+const Shell = lazy(() => import("./components/Shell"));
 
 function RetentionReview({onClose}) {
   const [rows, setRows] = useState([]);
@@ -296,6 +297,7 @@ export default function App() {
   if (!user) return <Login onLogin={setUser} />;
   return (
     <>
+    <Suspense fallback={<div className="center" role="status">{t("Loading GAINT Academy...")}</div>}>
     <Shell
       key={`${user.tenant_id}:${user.campus_id}:${user.role}`}
       user={user}
@@ -303,6 +305,7 @@ export default function App() {
       onDeleteAccount={() => user.role === "Institution Admin" ? setRetentionOpen(true) : setDeletionOpen(true)}
       onUserChange={setUser}
     />
+    </Suspense>
     {retentionOpen && user.role === "Institution Admin" && !offlineExpiry && <RetentionReview key={`${user.id}:${user.tenant_id}:${user.campus_id}`} onClose={() => setRetentionOpen(false)} />}
     {deletionOpen && user.role !== "Institution Admin" && <section role="dialog" aria-label={t("Request account deletion")}>
       <form onSubmit={requestDeletion}>
