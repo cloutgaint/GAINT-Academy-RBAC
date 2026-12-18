@@ -25,9 +25,28 @@ for (const edition of ['school','college','university']) {
       const modules = (await nav.getByRole('button').allTextContents()).map(x=>x.trim()).filter(x=>x && x!=='Dashboard');
       const main = page.locator('#main-content');
       const results = [];
+      const diagnostics = [];
+      let currentModule = 'Dashboard';
+      page.on('pageerror', error => diagnostics.push({module:currentModule,type:'pageerror',message:error.message}));
+      page.on('console', message => {
+        if (message.type() === 'error') diagnostics.push({module:currentModule,type:'console',message:message.text()});
+      });
+      page.on('response', response => {
+        const url = new URL(response.url());
+        if (url.pathname.startsWith('/api/') && response.status() >= 400) {
+          diagnostics.push({module:currentModule,type:'api',status:response.status(),path:url.pathname,method:response.request().method()});
+        }
+      });
+      page.on('requestfailed', request => {
+        const url = new URL(request.url());
+        if (url.pathname.startsWith('/api/') && !/ERR_ABORTED/.test(request.failure()?.errorText || '')) {
+          diagnostics.push({module:currentModule,type:'network',path:url.pathname,message:request.failure()?.errorText});
+        }
+      });
       for (const [index,name] of modules.entries()) {
         const result = {module:name, widths:[], controls:0, failures:[]};
         results.push(result);
+        currentModule = name;
         try {
           await page.setViewportSize({width:1440,height:900});
           const button = nav.getByRole('button',{name,exact:true});
@@ -95,6 +114,9 @@ for (const edition of ['school','college','university']) {
         }
       }
       await info.attach('module-audit',{body:JSON.stringify(results,null,2),contentType:'application/json'});
+      await info.attach('browser-diagnostics',{body:JSON.stringify(diagnostics,null,2),contentType:'application/json'});
+      const critical = diagnostics.filter(d=>d.type==='pageerror'||d.type==='network'||(d.type==='api'&&d.status>=500));
+      expect.soft(critical, 'Unhandled browser errors, network failures and API 5xx').toEqual([]);
       expect(results.flatMap(r=>r.failures.map(f=>r.module+': '+f))).toEqual([]);
     });
   }
