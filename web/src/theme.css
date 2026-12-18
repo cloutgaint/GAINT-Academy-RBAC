@@ -597,3 +597,26 @@ th{color:#4a5d72}
     color:var(--edition-text);
   }
 }
+
+/* Shared module containment for long content and native form controls. */
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.record-form,.form-grid,.table-scroll,.table-wrap){
+  @apply min-w-0 max-w-full;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid) :is(select,textarea,input[type=file]){
+  @apply min-w-0 max-w-full box-border;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.page-title,.record-toolbar,.form-actions) button{
+  @apply max-w-full whitespace-normal;
+  overflow-wrap:anywhere;
+}
+@media(max-width:720px){
+  :is(.school-web,.college-web,.university-web) .content :is(.form-grid,.record-form,.inline-form) > label{
+    @apply min-w-0 max-w-full;
+  }
+  :is(.school-web,.college-web,.university-web) .content .record-pagination{
+    @apply max-w-full;
+  }
+  :is(.school-web,.college-web,.university-web) .content .record-pagination > span{
+    overflow-wrap:anywhere;
+  }
+}
