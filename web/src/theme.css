@@ -726,3 +726,21 @@ th{color:#4a5d72}
   :is(.school-web,.college-web,.university-web) .college-delete-dialog-actions {display:flex;flex-wrap:wrap;gap:8px}
   :is(.school-web,.college-web,.university-web) .college-delete-dialog-actions button {flex:1 1 110px;min-height:44px}
 }
+
+/* Responsive data surfaces; preserve readable columns and interactive map controls. */
+:is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) {
+  min-inline-size:0;max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) :is(th,td) {
+  overflow-wrap:anywhere;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.recharts-responsive-container,.recharts-wrapper,.leaflet-container,.map-placeholder,.live-safety-map-workspace,.transport-workspace) {
+  min-inline-size:0;max-inline-size:100%;
+}
+:is(.school-web,.college-web,.university-web) .content .recharts-responsive-container {width:100%!important}
+:is(.school-web,.college-web,.university-web) .content .leaflet-popup-content {max-width:calc(100vw - 100px);overflow-wrap:anywhere}
+@media(max-width:640px){
+  :is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) :is(th,td) {padding-inline:8px}
+  :is(.school-web,.college-web,.university-web) .content .map-placeholder {min-height:200px;padding:12px}
+  :is(.school-web,.college-web,.university-web) .content .recharts-legend-wrapper {max-width:100%}
+}
