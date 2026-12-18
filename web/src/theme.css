@@ -911,3 +911,50 @@ th{color:#4a5d72}
  .college-web dialog.college-delete-dialog {@apply p-4;}
  .college-web .content :is(.page-actions,.form-actions) button {min-height:44px}
 }
+
+/* University module surfaces: academic and administrative record primitives. */
+.university-web .content :is(.academic-workspace,.academic-group-workspace,.college-academic-items,.college-results,.college-attendance-workspace,.finance-workspace,.finance-ledger-workspace,.transport-workspace,.college-communication,.college-communityworkspace,.college-notices,.college-hrworkspace,.audit-workspace,.college-records) {
+  @apply rounded-xl gap-4;
+}
+.university-web .content .page-title {
+  @apply border-b pb-4 mb-4;
+  border-color:var(--edition-border);
+}
+.university-web .content .page-title h1 {
+  @apply font-bold tracking-tight;
+  font-size:clamp(22px,2.3vw,30px);
+}
+.university-web .content .record-form {
+  @apply rounded-xl border p-4 gap-4;
+  background:var(--edition-bg);border-color:var(--edition-border);
+}
+.university-web .content .record-form-heading {
+  @apply text-base font-semibold;
+  color:var(--edition-text);
+}
+.university-web .content .record-toolbar {
+  @apply rounded-xl border p-3;
+  background:var(--edition-surface);border-color:var(--edition-border);
+}
+.university-web .content .record-toolbar h2 {@apply text-base font-semibold m-0;}
+.university-web .content .record-toolbar small {color:var(--edition-muted)}
+.university-web .content .record-search {@apply rounded-lg; background:var(--edition-bg)}
+.university-web .content .table-scroll {
+  @apply rounded-xl border;
+  border-color:var(--edition-border);background:var(--edition-surface);
+}
+.university-web .content .table-scroll th {
+  @apply text-xs font-semibold normal-case;
+  background:var(--u-soft);color:var(--edition-text);
+}
+.university-web .content .table-scroll td {@apply text-sm border-b; border-color:var(--edition-border)}
+.university-web .content .table-scroll tbody tr:last-child td {@apply border-b-0;}
+.university-web .content .table-scroll tbody tr:hover {background:var(--u-soft)}
+.university-web .content .record-pagination {@apply py-2;}
+.university-web .content .record-pagination button {@apply rounded-lg transition-colors;}
+.university-web .content .record-pagination button:hover:not(:disabled) {background:var(--u-soft);color:var(--u-accent)}
+@media(max-width:640px){
+ .university-web .content .page-title {@apply pb-2 mb-3;}
+ .university-web .content .record-form {@apply p-3 gap-3;}
+ .university-web .content .record-pagination button {min-height:44px}
+}
