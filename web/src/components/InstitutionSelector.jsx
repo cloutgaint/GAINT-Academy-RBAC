@@ -28,9 +28,33 @@ function UniversityCampus() {
 
 function CampusLandscape() {
   return <svg viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 w-full opacity-80 sm:h-44 lg:h-48 os-dark:opacity-20">
-    <path d="M0 124c165-28 308 3 466-11 171-15 321-72 515-36 184 34 268-11 459-18v131H0Z" fill="#ede9fe"/><path d="M0 151c174-23 321 13 512 1 183-11 342-55 526-26 154 24 266-7 402-14v78H0Z" fill="#ddd6fe"/>
-    <g fill="#a5b4fc" opacity=".5"><path d="M70 102h137v58H70zm27-31h83v89H97zm220 33h154v56H317zm44-37h67v93h-67zm183 42h91v51h-91zm181-21h181v72H725zm50-32h79v104h-79zm261 48h122v56h-122zm43-31h61v87h-61zm170 25h126v62h-126z"/></g>
-    <g fill="#818cf8" opacity=".44"><circle cx="31" cy="115" r="25"/><path d="M27 115h8v48h-8z"/><circle cx="685" cy="112" r="22"/><path d="M681 112h8v53h-8z"/><circle cx="1398" cy="105" r="31"/><path d="M1394 105h8v60h-8z"/></g>
+    <path d="M0 122c159-30 299 1 452-12 191-16 339-68 532-34 175 31 280-12 456-20v134H0Z" fill="#ede9fe"/><path d="M0 151c174-23 321 13 512 1 183-11 342-55 526-26 154 24 266-7 402-14v78H0Z" fill="#ddd6fe"/>
+
+    {/* K-12 school: pitched roof, flag, clock and classroom wings. */}
+    <g opacity=".56">
+      <path d="M78 112h235v50H78z" fill="#a5b4fc"/><path d="M52 114 195 65l145 49Z" fill="#8b8ff0"/><path d="M150 88h90v74h-90z" fill="#c7d2fe"/><path d="m195 64 52 26H143z" fill="#7c83e8"/>
+      <circle cx="195" cy="111" r="12" fill="#eef2ff"/><path d="M195 104v8l6 3" fill="none" stroke="#818cf8" strokeWidth="3" strokeLinecap="round"/><path d="M184 134h22v28h-22z" fill="#818cf8"/>
+      <g fill="#e0e7ff"><path d="M94 126h18v15H94zm31 0h18v15h-18zm122 0h18v15h-18zm31 0h18v15h-18z"/></g><path d="M192 64V46h4v18" stroke="#7377da" strokeWidth="3"/><path d="M196 47h25l-6 8 6 8h-25z" fill="#a78bfa"/>
+    </g>
+
+    {/* Central college: long academic wings and a recognisable clock tower. */}
+    <g opacity=".62">
+      <path d="M470 116h204v48H470zm296 0h204v48H766z" fill="#a5b4fc"/><path d="M454 116h236l-18-13H473zm296 0h236l-18-13H769z" fill="#8b8ff0"/>
+      <path d="M665 84h110v80H665z" fill="#c7d2fe"/><path d="M680 56h80v108h-80z" fill="#afbaf8"/><path d="m720 35 49 24h-98z" fill="#7c83e8"/><path d="M711 35V21h18v14" fill="#9298ed"/>
+      <circle cx="720" cy="78" r="15" fill="#eef2ff"/><path d="M720 69v10l7 4" fill="none" stroke="#818cf8" strokeWidth="3" strokeLinecap="round"/><path d="M705 128h30v36h-30z" fill="#7c83e8"/>
+      <g fill="#e0e7ff"><path d="M490 129h18v15h-18zm30 0h18v15h-18zm30 0h18v15h-18zm44 0h18v15h-18zm30 0h18v15h-18zm174 0h18v15h-18zm30 0h18v15h-18zm44 0h18v15h-18zm30 0h18v15h-18zm30 0h18v15h-18z"/></g>
+    </g>
+
+    {/* University: domed library with columned façade and separate research hall. */}
+    <g opacity=".58">
+      <path d="M1060 110h190v54h-190z" fill="#a5b4fc"/><path d="M1038 112h234l-117-38z" fill="#858be8"/><path d="M1081 114h148v50h-148z" fill="#c7d2fe"/>
+      <path d="M1112 78c0-28 19-47 43-47s43 19 43 47" fill="#9da8f4"/><path d="M1151 31V17h8v14" stroke="#7377da" strokeWidth="4"/><circle cx="1155" cy="15" r="5" fill="#818cf8"/>
+      <g fill="#eef2ff"><path d="M1095 117h14v43h-14zm27 0h14v43h-14zm54 0h14v43h-14zm27 0h14v43h-14z"/></g><path d="M1142 132h26v32h-26z" fill="#7c83e8"/>
+      <path d="M1288 105h92v59h-92z" fill="#a5b4fc"/><path d="m1278 106 56-27 56 27z" fill="#8b8ff0"/><g fill="#e0e7ff"><path d="M1302 120h15v16h-15zm34 0h15v16h-15zm-34 22h15v16h-15zm34 0h15v16h-15z"/></g>
+    </g>
+
+    {/* Varied landscaping: round, conical and clustered trees. */}
+    <g opacity=".55"><g fill="#818cf8"><circle cx="30" cy="121" r="24"/><circle cx="386" cy="133" r="17"/><circle cx="1010" cy="130" r="20"/><circle cx="1410" cy="111" r="28"/></g><g fill="#a78bfa"><path d="m353 155 22-51 22 51zm633 4 18-44 18 44z"/><circle cx="414" cy="144" r="13"/><circle cx="984" cy="144" r="13"/></g><g stroke="#818cf8" strokeWidth="6"><path d="M30 120v46M386 133v33M1010 130v36M1410 111v55"/></g></g>
     <path d="M0 165c197-6 311 25 491 19 176-6 295-34 463-20 170 14 285 5 486-1v27H0Z" fill="#8b5cf6" opacity=".88"/><path d="M0 176c170-9 307-8 477 14H0Z" fill="#6d28d9"/><path d="M1440 172c-154-10-291-3-458 18h458Z" fill="#7c3aed"/>
     <path d="m645 190 74-35 78 35" fill="#f8fafc" opacity=".92"/>
   </svg>;
