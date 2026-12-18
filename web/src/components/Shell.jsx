@@ -2261,7 +2261,26 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           {active === "Dashboard" && <Notices user={user} />}
           {active === "Dashboard" && <NativeTools />}
         </main>
-        <nav className="mobile-tabbar" aria-label={t("Mobile shortcuts")}>
+        <style>{`
+          @media(max-width:720px){
+            .shell:is(.school-web,.college-web,.university-web) #main-content{
+              padding-bottom:calc(max(88px, var(--mobile-nav-height, 88px)) + 24px) !important;
+              scroll-padding-bottom:calc(max(88px, var(--mobile-nav-height, 88px)) + 24px);
+            }
+            .shell:is(.school-web,.college-web,.university-web) .mobile-tabbar{
+              padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+              gap:6px;box-shadow:0 -4px 16px rgb(15 23 42 / .08);
+            }
+            .shell:is(.school-web,.college-web,.university-web) .mobile-tabbar button{
+              flex:1 1 0;min-width:0;min-height:48px;padding:5px 4px;line-height:1.3;
+            }
+          }
+        `}</style>
+        <nav ref={(node) => {
+          if (!node) return;
+          const shell = node.closest(".shell");
+          if (shell) shell.style.setProperty("--mobile-nav-height", Math.ceil(node.getBoundingClientRect().height) + "px");
+        }} className="mobile-tabbar" aria-label={t("Mobile shortcuts")}>
           <button
             aria-current={active === "Dashboard" ? "page" : undefined}
             onClick={() => {
