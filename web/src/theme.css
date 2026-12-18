@@ -761,3 +761,44 @@ th{color:#4a5d72}
   :is(.school-web,.college-web,.university-web) .mobile-tabbar button svg {width:18px;height:18px}
   :is(.school-web,.college-web,.university-web) dialog {max-height:calc(100dvh - 16px)}
 }
+
+/* Premium edition design foundation. Existing institution branding and dark surfaces remain authoritative. */
+.school-web {
+  --premium-accent:#2563eb;--premium-secondary:#047857;--premium-highlight:#f59e0b;
+  --premium-radius:16px;--premium-shadow:0 4px 18px rgb(30 64 175 / .06);
+}
+.college-web {
+  --premium-accent:#6c5ce7;--premium-secondary:#007f78;--premium-highlight:#fdcb6e;
+  --premium-radius:16px;--premium-shadow:0 5px 22px rgb(76 29 149 / .07);
+}
+.university-web {
+  --premium-accent:#142d52;--premium-secondary:#2563eb;--premium-highlight:#c9a227;
+  --premium-radius:12px;--premium-shadow:0 3px 16px rgb(15 23 42 / .07);
+}
+.school-web.school-dark {--premium-accent:#93c5fd;--premium-secondary:#6ee7b7}
+.college-web.college-dark {--premium-accent:#c4b5fd;--premium-secondary:#5eead4}
+.university-web.university-dark {--premium-accent:#93c5fd;--premium-secondary:#bfdbfe}
+:is(.school-dark,.college-dark,.university-dark) {--premium-shadow:0 4px 18px rgb(0 0 0 / .18)}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card) {
+  border-radius:var(--premium-radius);box-shadow:var(--premium-shadow);
+}
+:is(.school-web,.college-web,.university-web) .content .page-title h1 {
+  @apply font-bold tracking-tight;
+  font-size:clamp(1.4rem,2.2vw,2rem);line-height:1.25;
+}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.record-form) :is(h2,h3) {
+  @apply font-semibold tracking-tight;
+}
+:is(.school-web,.college-web,.university-web) .topbar .workspace-heading b {
+  @apply font-semibold tracking-tight;
+}
+:is(.school-web,.college-web,.university-web) .content :is(input,select,textarea):focus-visible {
+  outline-color:var(--premium-accent);
+}
+:is(.school-web,.college-web,.university-web) .content .primary {
+  @apply font-semibold transition-colors;
+  border-radius:10px;
+}
+@media print {
+  :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card){box-shadow:none}
+}
