@@ -1,8 +1,9 @@
 import React from "react";
+import { t } from "../i18n.js";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
 function AcademyMark() {
-  return <img src={import.meta.env.BASE_URL + "gaint-academy-logo.svg"} alt="" width="96" height="96" className="size-20 object-contain sm:size-28"/>;
+  return <img src={import.meta.env.BASE_URL + "gaint-academy-logo.svg"} alt="" width="96" height="96" className="size-16 object-contain sm:size-20"/>;
 }
 
 function SchoolIllustration() {
@@ -24,30 +25,30 @@ function CollegeIllustration() {
 }
 
 const institutions = [
-  { id:"school", name:"Schools", Illustration:SchoolIllustration },
-  { id:"university", name:"University", Illustration:UniversityIllustration },
-  { id:"college", name:"College", Illustration:CollegeIllustration },
+  { id:"school", name:"Schools", Illustration:SchoolIllustration, description:"Learn, play and grow together.", surface:"bg-sky-50", action:"bg-emerald-700 group-hover:bg-emerald-800", edge:"hover:border-emerald-400" },
+  { id:"university", name:"University", Illustration:UniversityIllustration, description:"Discover knowledge. Create impact.", surface:"bg-blue-50", action:"bg-[#142d52] group-hover:bg-[#203e68]", edge:"hover:border-blue-400" },
+  { id:"college", name:"College", Illustration:CollegeIllustration, description:"Build skills. Shape your future.", surface:"bg-violet-50", action:"bg-violet-700 group-hover:bg-violet-800", edge:"hover:border-violet-400" },
 ];
 
 function InstitutionCard({ institution, onSelect }) {
-  const { id, name, Illustration } = institution;
-  return <button type="button" onClick={() => onSelect(id)} className="group flex min-w-0 flex-row items-center rounded-[24px] border border-[#e3e1f6] bg-white/90 p-3 text-[#11183e] shadow-[0_15px_36px_rgba(52,44,132,.08)] backdrop-blur transition duration-200 hover:-translate-y-1.5 hover:border-[#b7abef] hover:shadow-[0_22px_46px_rgba(55,40,151,.15)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-violet-300 sm:min-h-[310px] sm:flex-col sm:justify-end sm:px-7 sm:pb-7 sm:pt-4 os-dark:border-slate-700 os-dark:bg-slate-900/90 os-dark:text-white">
-    <span className="h-24 w-28 shrink-0 sm:h-[145px] sm:w-[260px] sm:max-w-full"><Illustration/></span>
-    <span className="min-w-0 flex-1 px-3 sm:flex sm:w-full sm:flex-none sm:flex-col sm:items-center sm:px-0">
-      <strong className="block text-left text-xl font-extrabold tracking-tight sm:mt-1 sm:text-center sm:text-[29px]">{name}</strong>
-      <span className="mt-3 flex min-h-10 w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(105deg,#ece9ff,#ded8ff)] px-4 text-base font-semibold text-[#4820c6] transition group-hover:bg-[linear-gradient(105deg,#e0d9ff,#cfc5ff)] sm:mt-5 sm:min-h-12 sm:w-[205px] sm:text-xl os-dark:bg-violet-950 os-dark:text-violet-200">Login <ArrowRight size={23} aria-hidden="true"/></span>
+  const { id, name, Illustration, description, surface, action, edge } = institution;
+  return <button type="button" onClick={() => onSelect(id)} className={`group flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm transition duration-200 hover:shadow-lg motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 md:flex-col md:items-stretch md:p-4 os-dark:border-slate-700 os-dark:bg-slate-900 os-dark:text-white ${edge}`}>
+    <span className={`flex h-24 w-28 shrink-0 items-center justify-center rounded-xl md:h-44 md:w-full ${surface}`}><Illustration/></span>
+    <span className="flex min-w-0 flex-1 flex-col items-start text-left md:px-2 md:pb-2">
+      <strong className="text-xl font-bold tracking-tight md:text-2xl">{t(name)}</strong>
+      <span className="mt-1 text-sm leading-relaxed text-slate-600 os-dark:text-slate-300">{t(description)}</span>
+      <span className={`mt-3 flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-3 text-sm font-semibold text-white transition-colors md:mt-5 md:min-h-12 ${action}`}>{t("Login")} <ArrowRight size={19} aria-hidden="true"/></span>
     </span>
   </button>;
 }
 
 export default function InstitutionSelector({ onSelect }) {
   return <main className="relative isolate min-h-screen min-h-dvh overflow-hidden bg-[radial-gradient(circle_at_50%_18%,#ffffff_0_18%,transparent_48%),linear-gradient(145deg,#fbfbff_0%,#ffffff_52%,#f2f0ff_100%)] px-4 pb-6 pt-5 text-[#11183e] sm:px-6 sm:pb-8 sm:pt-8 os-dark:bg-[linear-gradient(145deg,#080d1b,#111327_52%,#081827)] os-dark:text-white">
-    <div aria-hidden="true" className="absolute -left-24 -top-52 h-[330px] w-[430px] rotate-[-16deg] rounded-full bg-[linear-gradient(135deg,rgba(129,111,244,.5),rgba(223,202,255,.5))]"/><div aria-hidden="true" className="absolute -left-3 -top-28 h-[210px] w-[410px] rotate-[-14deg] rounded-full bg-[#d7c4ff61]"/>
 
     <div className="relative z-10 mx-auto w-full max-w-[1120px] text-center">
-      <header className="flex flex-col items-center" aria-label="GAINT Academy"><AcademyMark/><p className="-mt-1 bg-linear-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-[39px] font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-[58px]">GAINT <span className="text-orange-600">Academy</span></p></header>
-      <section className="mt-9 sm:mt-12" aria-labelledby="welcome-heading"><h1 id="welcome-heading" className="m-0 text-[clamp(24px,6vw,30px)] font-extrabold tracking-[-.035em] sm:text-[47px]">Welcome to GAINT Academy</h1><p className="mt-2 text-base text-[#3d4563] sm:text-[27px] os-dark:text-slate-300">Select your institution type to log in</p></section>
-      <section className="mt-8 grid grid-cols-1 gap-3 sm:mt-12 md:grid-cols-3 md:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
+      <header className="flex flex-col items-center" aria-label="GAINT Academy"><AcademyMark/><p className="-mt-1 bg-linear-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-3xl font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-4xl">GAINT <span className="text-orange-600">Academy</span></p></header>
+      <section className="mt-6 sm:mt-9" aria-labelledby="welcome-heading"><h1 id="welcome-heading" className="m-0 text-[clamp(24px,6vw,30px)] font-extrabold tracking-[-.035em] sm:text-4xl">Welcome to GAINT Academy</h1><p className="mt-2 text-base text-[#3d4563] sm:text-lg os-dark:text-slate-300">Select your institution type to log in</p></section>
+      <section className="mt-8 grid grid-cols-1 gap-3 sm:mt-8 md:grid-cols-3 md:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
       <footer className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-violet-200/60 pt-5 text-sm text-slate-600 sm:mt-12 os-dark:border-slate-700 os-dark:text-slate-300"><ShieldCheck size={18} className="text-violet-600" aria-hidden="true"/><span>Secure institution access</span><span aria-hidden="true">·</span><span>One platform. Every institution.</span></footer>
     </div>
   </main>;
