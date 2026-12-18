@@ -473,7 +473,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               "K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys",
               "Extra Curricular", "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
             ]).has(item))
-          : schoolWeb && user.role === "Parent / Guardian"
+          : (schoolWeb || collegeWeb) && user.role === "Parent / Guardian"
           ? authorizedItems.filter(item => !new Set([
               "Parent-Teacher Meetings", "Notifications", "Identity & Documents",
               "K-Links", "Webinars", "Campus Tube", "Photo Gallery", "Feedback Surveys",
