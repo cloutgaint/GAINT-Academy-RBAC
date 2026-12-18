@@ -814,7 +814,7 @@ export default function Dashboard({
         ? "college-dashboard"
         : "university-dashboard";
   const collegeDashboard = edition === "College";
-  const universityPrimary = edition === "University" && ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(user.role);
+  const universityDashboard = edition === "University";
   const schoolOperations = edition === "School" && ["Accounts", "HR", "Campus Admin", "Auditor"].includes(user.role);
   const content = useMemo(
     () =>
@@ -874,7 +874,7 @@ export default function Dashboard({
     edition === "School"
       ? ({ "Institution Admin":"from-blue-950 via-blue-800 to-teal-700", Teacher:"from-blue-900 via-blue-700 to-cyan-700", Student:"from-emerald-900 via-teal-700 to-blue-700", "Parent / Guardian":"from-blue-950 via-indigo-800 to-blue-700", Parent:"from-blue-950 via-indigo-800 to-blue-700", Accounts:"from-emerald-950 via-emerald-800 to-teal-700", HR:"from-indigo-950 via-indigo-800 to-violet-700", "Campus Admin":"from-slate-900 via-blue-900 to-cyan-700", Auditor:"from-slate-950 via-slate-800 to-indigo-800" }[user.role] || "from-blue-950 via-blue-800 to-teal-700") + " rounded-2xl"
       : edition === "University"
-        ? ({ "Institution Admin":"from-slate-950 via-[#142d52] to-blue-800", Teacher:"from-[#142d52] via-blue-900 to-indigo-800", Student:"from-blue-950 via-blue-800 to-indigo-700", "Parent / Guardian":"from-slate-950 via-[#142d52] to-blue-800" }[user.role] || "from-slate-950 via-teal-950 to-amber-800") + " rounded-xl border-t-4 border-amber-400"
+        ? ({ "Institution Admin":"from-slate-950 via-[#142d52] to-blue-800", Teacher:"from-[#142d52] via-blue-900 to-indigo-800", Student:"from-blue-950 via-blue-800 to-indigo-700", "Parent / Guardian":"from-slate-950 via-[#142d52] to-blue-800", Accounts:"from-slate-950 via-[#142d52] to-emerald-800", HR:"from-[#142d52] via-indigo-900 to-indigo-700", "Campus Admin":"from-slate-950 via-blue-900 to-cyan-800", Auditor:"from-slate-950 via-slate-800 to-[#142d52]" }[user.role] || "from-slate-950 via-teal-950 to-amber-800") + " rounded-xl border-t-4 border-amber-400"
         : ({ "Institution Admin":"from-violet-950 via-violet-800 to-indigo-700", Teacher:"from-indigo-950 via-violet-800 to-teal-700", Student:"from-violet-900 via-violet-700 to-teal-700", "Parent / Guardian":"from-indigo-950 via-indigo-800 to-violet-700", Accounts:"from-teal-950 via-teal-800 to-emerald-700", HR:"from-violet-950 via-purple-800 to-indigo-700", "Campus Admin":"from-indigo-950 via-blue-800 to-teal-700", Auditor:"from-slate-950 via-indigo-950 to-violet-800" }[user.role] || "from-indigo-950 via-indigo-800 to-cyan-700") + " rounded-2xl";
   return (
     <div
@@ -931,7 +931,7 @@ export default function Dashboard({
               : t(dashboard.subtitle)}
           </small>
         </div>
-        <div className={`grid min-w-0 ${edition === "School" || collegeDashboard || universityPrimary ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
+        <div className={`grid min-w-0 ${edition === "School" || collegeDashboard || universityDashboard ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
           {content.cards.slice(0, 6).map((card) => (
             <MetricCard
               key={card.label}
@@ -949,7 +949,7 @@ export default function Dashboard({
         )}
       </section>
 
-      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegeDashboard || universityPrimary ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
+      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegeDashboard || universityDashboard ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
