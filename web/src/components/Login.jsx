@@ -12,9 +12,11 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
+  ArrowLeft,
 } from "lucide-react";
 import { api } from "../api";
 import { session } from "../session.js";
+import InstitutionSelector from "./InstitutionSelector.jsx";
 const features = [
   { icon: BookOpen, name: "Academics", color: "bg-blue-50" },
   { icon: School, name: "Campus", color: "bg-violet-50" },
@@ -25,6 +27,15 @@ const features = [
 ];
 
 export default function Login({ onLogin }) {
+  const [institutionType, setInstitutionType] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("institution");
+    return ["school", "college", "university"].includes(requested)
+      ? requested
+      : params.get("token")
+        ? "school"
+        : "";
+  });
   const [language,setLocalLanguage]=useState(getLanguage);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -134,6 +145,18 @@ export default function Login({ onLogin }) {
           : submit;
   // The native Capacitor webview keeps the roomier mobile layout; the mobile web page uses a compact one.
   const native = Boolean(globalThis.Capacitor?.isNativePlatform?.());
+  const selectInstitution = (type) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("institution", type);
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    setInstitutionType(type);
+  };
+  const clearInstitution = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("institution");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    setInstitutionType("");
+  };
   const pick = (nativeCls, webCls) => (native ? nativeCls : webCls);
   const phoneText = "max-phone:text-[#2d2d2d] max-phone:os-dark:text-[#f5f5f5]";
   const labelCls = `mb-1.5 block text-xs font-semibold text-black max-phone:text-[15px] ${phoneText}`;
@@ -143,6 +166,9 @@ export default function Login({ onLogin }) {
   const groupInputCls = `min-w-0 w-full flex-1 border-0 bg-transparent py-3 text-black outline-none ${pick("", "focus:outline-none! focus-visible:outline-none!")} ${inputPhone}`;
   const plainInputCls = `w-full rounded-lg border border-gray-200 px-3 py-3 text-black outline-none ${inputPhone}`;
   const linkBtnCls = `mt-3 border-0 bg-transparent text-gray-600 max-phone:min-h-11 max-phone:text-[15px]! ${pick("", "max-md:mt-1")}`;
+  if (!institutionType && !native) {
+    return <InstitutionSelector onSelect={selectInstitution} />;
+  }
   return (
     <main className={`flex min-h-screen items-center justify-center bg-slate-50 p-4 text-black max-phone:min-h-dvh max-phone:bg-[#fff8f3] ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
       <div className={`grid w-full max-w-212.5 grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-2 max-md:min-w-0 max-phone:max-w-110 max-phone:rounded-3xl max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-110")}`}>
@@ -191,6 +217,15 @@ export default function Login({ onLogin }) {
           onSubmit={formHandler}
           className={`flex min-w-0 flex-col justify-center bg-white p-6 md:p-8 ${phoneText} max-phone:os-dark:bg-[#1e1e1e] ${pick("max-phone:px-5.5 max-phone:pt-6 max-phone:pb-7 max-xs:px-4 max-xs:pt-5 max-xs:pb-6", "max-md:p-4 max-md:[@media(max-height:600px)]:px-3.5 max-md:[@media(max-height:600px)]:py-2.5")}`}
         >
+          {!native && !recoveryMode && !challenge && (
+            <button
+              type="button"
+              onClick={clearInstitution}
+              className="mb-5 flex w-fit items-center gap-1.5 border-0 bg-transparent p-0 text-sm font-semibold text-violet-700 hover:text-violet-900 max-md:mb-3"
+            >
+              <ArrowLeft size={17} /> Change institution
+            </button>
+          )}
           <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 ${pick("", "max-md:hidden")}`}>
             <LockKeyhole size={22} className="text-orange-500" />
           </div>
