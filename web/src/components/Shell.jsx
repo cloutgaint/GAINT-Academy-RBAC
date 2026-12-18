@@ -491,7 +491,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
               "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
             ]).has(item))
-          : schoolWeb && user.role === "Campus Admin"
+          : (schoolWeb || collegeWeb) && user.role === "Campus Admin"
           ? authorizedItems.filter(item => !new Set([
               "Hostel", "Health", "Online Exams", "Learning Materials",
               "Notifications", "Identity & Documents", "K-Links", "Webinars",
