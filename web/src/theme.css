@@ -11,7 +11,7 @@
 .mini-mark{background:linear-gradient(135deg,var(--brand-primary),var(--brand-accent));color:var(--brand-on-primary)}
 .text-btn{color:var(--brand-primary)}
 .mobile-tabbar button[aria-current]{background:color-mix(in srgb,var(--brand-primary) 14%,#fff)}
-.brand-logo{width:34px;height:34px;border-radius:10px;object-fit:contain;background:#fff;flex-shrink:0}
+.brand-logo{width:34px;height:34px;border-radius:10px;object-fit:contain;background:#fff;@apply shrink-0;}
 
 /* Visible keyboard focus everywhere (WCAG 2.4.7) */
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
@@ -33,7 +33,7 @@ th{color:#4a5d72}
 .content button:disabled{opacity:.55;cursor:not-allowed}
 .content .panel h3{margin:18px 0 8px;font-size:16px;@apply font-bold;}
 .content .panel label{@apply grid;gap:6px;font-size:13px;font-weight:650;margin:8px 0}
-.content .panel :where(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea){border:1px solid #d6e0ea;border-radius:8px;padding:9px 10px;background:#fff;color:#102a43;font:inherit;max-width:100%}
+.content .panel :where(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea){border:1px solid #d6e0ea;border-radius:8px;padding:9px 10px;background:#fff;color:#102a43;font:inherit;@apply max-w-full;}
 .content .panel form:not(.record-form){@apply flex;@apply flex-wrap;gap:4px 12px;align-items:end;margin:8px 0}
 .content .panel table{margin-top:0}
 
@@ -50,7 +50,7 @@ th{color:#4a5d72}
 .settings-section p{margin:0}
 .form-grid{@apply grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;margin:0}
 .form-grid label,.settings-section>label,.panel>label{@apply grid;gap:6px;font-size:13px;font-weight:650}
-.settings-section>label select,.panel>label select{min-height:44px;border:1px solid #d6e0ea;border-radius:8px;padding:8px 10px;background:#fff;font:inherit;max-width:100%}
+.settings-section>label select,.panel>label select{min-height:44px;border:1px solid #d6e0ea;border-radius:8px;padding:8px 10px;background:#fff;font:inherit;@apply max-w-full;}
 .form-actions{@apply flex;gap:8px;@apply flex-wrap;grid-column:1/-1}
 .form-actions button,.row-form button{min-height:44px}
 .success-message{background:#ecfdf3;color:#05603a;padding:10px;border-radius:8px}
@@ -79,7 +79,7 @@ th{color:#4a5d72}
 .preview-mark{background:linear-gradient(135deg,var(--preview-primary),var(--preview-accent))}
 .preview-button{margin-left:auto;background:var(--preview-primary);color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;mix-blend-mode:normal}
 .panel h1{font-size:22px;margin:0 0 8px}
-.panel table caption{text-align:left}
+.panel table caption{@apply text-left;}
 
 /* Phase 05: mobile refinement */
 @media (max-width:720px){
@@ -101,7 +101,7 @@ th{color:#4a5d72}
   .content table[data-cards] thead{position:absolute;width:1px;height:1px;@apply overflow-hidden;clip:rect(0,0,0,0)}
   .content table[data-cards],.content table[data-cards] tbody,.content table[data-cards] tr,.content table[data-cards] td,.content table[data-cards] tbody th{@apply block;@apply w-full;}
   .content table[data-cards] tr{border:1px solid #e2e8f0;border-radius:12px;padding:6px 10px;margin-bottom:10px;background:#fff}
-  .content table[data-cards] td,.content table[data-cards] tbody th{@apply grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr);gap:8px;border:0;border-bottom:1px solid #f1f5f9;padding:8px 0;overflow-wrap:anywhere;text-align:left}
+  .content table[data-cards] td,.content table[data-cards] tbody th{@apply grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr);gap:8px;border:0;border-bottom:1px solid #f1f5f9;padding:8px 0;overflow-wrap:anywhere;@apply text-left;}
   .content table[data-cards] tr>:last-child{border-bottom:0}
   .content table[data-cards] td::before,.content table[data-cards] tbody th::before{content:attr(data-label);@apply font-bold;color:#52606d;font-size:12px}
   .content table[data-cards] td[data-label=""]::before{content:none}
@@ -169,8 +169,8 @@ th{color:#4a5d72}
   .school-dashboard-shortcuts { margin-top:16px; }
   .school-dashboard-shortcuts h3 { @apply flex; @apply items-center; gap:10px; font-size:19px; color:var(--school-text); }
   .school-dashboard-actions { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px!important; }
-  .school-dashboard-actions button { @apply flex; @apply items-center; @apply justify-between; gap:7px; @apply w-full; min-height:62px; padding:12px; border-radius:16px; background:var(--school-bg); border:1px solid var(--school-border); font-size:14px; color:var(--school-text); white-space:normal; text-align:left; overflow-wrap:anywhere; }
-  .school-dashboard-actions button svg { flex-shrink:0; color:#a63b12; }
+  .school-dashboard-actions button { @apply flex; @apply items-center; @apply justify-between; gap:7px; @apply w-full; min-height:62px; padding:12px; border-radius:16px; background:var(--school-bg); border:1px solid var(--school-border); font-size:14px; color:var(--school-text); white-space:normal; @apply text-left; overflow-wrap:anywhere; }
+  .school-dashboard-actions button svg { @apply shrink-0; color:#a63b12; }
   .mobile-tabbar { position:fixed; bottom:0; left:0; right:0; z-index:30; min-height:calc(70px + env(safe-area-inset-bottom,0px)); padding:7px max(12px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); box-shadow:0 -6px 22px #3a241614; border-top:1px solid var(--school-border); }
   .mobile-tabbar button { border-radius:18px; gap:4px; font-size:12px; @apply font-bold; }
   .mobile-tabbar button[aria-current=page] { background:var(--school-yellow); }
@@ -253,7 +253,7 @@ th{color:#4a5d72}
 }
 :is(.school-web,.college-web,.university-web) .content .exam-question-card legend{@apply px-2 text-sm font-semibold;}
 :is(.school-web,.college-web,.university-web) .content .exam-option-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;}
-:is(.school-web,.college-web,.university-web) .content .exam-option-row .exam-correct-answer{display:flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap;}
+:is(.school-web,.college-web,.university-web) .content .exam-option-row .exam-correct-answer{display:flex;@apply items-center;gap:8px;min-height:44px;white-space:nowrap;}
 :is(.school-web,.college-web,.university-web) .content .exam-correct-answer input[type=radio]{width:16px!important;height:16px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;flex:none;accent-color:var(--academic-accent);}
 :is(.school-web,.college-web,.university-web) .content :is(.exam-question-card,.exam-question-editor)>button{width:auto!important;justify-self:start;}
 :is(.school-web,.college-web,.university-web) .content .college-workflow .record-form{align-items:end;gap:12px;}
@@ -264,12 +264,12 @@ th{color:#4a5d72}
 :is(.school-web,.college-web,.university-web) .content :is(.college-results,.college-communication)>h1{@apply m-0 pb-3 text-xl font-semibold;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);}
 :is(.school-web,.college-web,.university-web) .content .college-results>label{@apply grid w-full max-w-md gap-2;}
 :is(.school-web,.college-web,.university-web) .content .college-communication>h2{@apply m-0 text-base font-semibold;}
-:is(.school-web,.college-web,.university-web) .content .college-communication label:has(>input[type=checkbox]){display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:36px;margin:0;}
+:is(.school-web,.college-web,.university-web) .content .college-communication label:has(>input[type=checkbox]){display:flex;@apply items-center;justify-content:flex-start;gap:10px;min-height:36px;margin:0;}
 :is(.school-web,.college-web,.university-web) .content .college-communication input[type=checkbox]{width:16px!important;height:16px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;flex:none;accent-color:var(--academic-accent,#2563eb);}
 :is(.school-web,.college-web,.university-web) .content .college-communication>button{width:auto!important;justify-self:start;}
 :is(.school-web,.college-web,.university-web) .content .college-communication .record-form{@apply grid gap-3 rounded-xl p-4;grid-template-columns:minmax(0,1fr);}
 :is(.school-web,.college-web,.university-web) .content .college-communication .record-form>label:not(:has(>input[type=checkbox])){@apply grid w-full min-w-0 gap-2;}
-:is(.school-web,.college-web,.university-web) .content .college-communication .record-form :is(input:not([type=checkbox]),textarea,select){width:100%;max-width:100%;}
+:is(.school-web,.college-web,.university-web) .content .college-communication .record-form :is(input:not([type=checkbox]),textarea,select){@apply w-full;@apply max-w-full;}
 :is(.school-web,.college-web,.university-web) .content .college-workflow .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;gap:16px;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;background:color-mix(in srgb,var(--academic-accent,#2563eb) 3%,transparent);}
 :is(.school-web,.college-web,.university-web) .content .college-workflow .record-form>label{@apply grid min-w-0 gap-2;}
 :is(.school-web,.college-web,.university-web) .content .college-workflow .record-form>button{grid-column:1/-1;justify-self:start;width:auto!important;background:var(--academic-accent,#2563eb);color:white;border-color:transparent;}
@@ -282,22 +282,22 @@ th{color:#4a5d72}
 :is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) .record-form{@apply grid min-w-0 gap-3 rounded-xl border p-4; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;border-color:color-mix(in srgb,currentColor 15%,transparent);}
 :is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) .record-form> :is(h2,h3){grid-column:1/-1; @apply m-0 text-base font-semibold;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) .record-form>button{width:auto!important;justify-self:start;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:8px;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) label:has(>input:is([type=checkbox],[type=radio])){display:flex;@apply items-center;gap:8px;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) input:is([type=checkbox],[type=radio]){width:16px!important;height:16px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;flex:none;}
 :is(.school-web,.college-web,.university-web) .content .college-communityworkspace article.panel{@apply grid min-w-0 gap-3 rounded-xl p-4;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-communityworkspace,.college-identitydocuments,.college-roleworkflows-detail) p[role=status]:empty{display:none;}
 
 /* Consistent workflow and community form alignment across editions. */
 :is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start;gap:16px;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label{display:grid;align-content:start;gap:6px;min-width:0;margin:0;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label{display:grid;align-content:start;gap:6px;@apply min-w-0;margin:0;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label:has(>textarea){grid-column:1/-1;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;max-width:none;min-width:0;box-sizing:border-box;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form textarea{min-height:80px;resize:vertical;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>:is(section,fieldset,h2,h3,p){grid-column:1/-1;min-width:0;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>button[type=submit]{grid-column:1/-1;justify-self:end;width:auto!important;max-width:100%;white-space:normal;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:8px;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){@apply w-full;max-width:none;@apply min-w-0;@apply box-border;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form textarea{min-height:80px;@apply resize-y;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>:is(section,fieldset,h2,h3,p){grid-column:1/-1;@apply min-w-0;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form>button[type=submit]{grid-column:1/-1;justify-self:end;width:auto!important;@apply max-w-full;white-space:normal;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form label:has(>input:is([type=checkbox],[type=radio])){display:flex;@apply items-center;gap:8px;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form input:is([type=checkbox],[type=radio]){width:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none;}
-:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .table-scroll{min-width:0;max-width:100%;overflow-x:auto;}
+:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .table-scroll{@apply min-w-0;@apply max-w-full;@apply overflow-x-auto;}
 :is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .table-scroll td[colspan]{padding:24px 12px;text-align:center;}
 @media(max-width:640px){:is(.school-web,.college-web,.university-web) .content :is(.college-workflow,.college-communityworkspace,.college-roleworkflows-detail) .record-form{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px;}}
 
@@ -305,31 +305,31 @@ th{color:#4a5d72}
 .school-web{--edition-surface:var(--s-surface,#fff);--edition-bg:var(--s-bg,#f4f7fc);--edition-text:var(--s-text,#172b46);--edition-muted:var(--s-muted,#52647a);--edition-border:var(--s-border,#e2e8f0);--edition-tab-selected:var(--school-yellow,#ffc53d);--edition-tab-text:#2d2d2d}
 .college-web{--edition-surface:var(--c-surface,#fff);--edition-bg:var(--c-bg,#f7f7fc);--edition-text:var(--c-text,#0f172a);--edition-muted:var(--c-muted,#64748b);--edition-border:var(--c-border,#e2e8f0);--edition-tab-selected:var(--c-soft,#efedff);--edition-tab-text:var(--c-text,#0f172a)}
 .university-web{--edition-surface:var(--u-surface,#fff);--edition-bg:var(--u-bg,#f4f7fb);--edition-text:var(--u-text,#172b46);--edition-muted:var(--u-muted,#52657b);--edition-border:var(--u-border,#dce5ee);--edition-tab-selected:var(--u-soft,#e6f5f4);--edition-tab-text:var(--u-text,#172b46)}
-:is(.school-web,.college-web,.university-web) .content{min-width:0;max-width:100%;padding:24px clamp(16px,2.4vw,32px);color:var(--edition-text)}
-:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card,.record-form,.record-toolbar,.record-pagination){min-width:0;border-color:var(--edition-border)}
+:is(.school-web,.college-web,.university-web) .content{@apply min-w-0;@apply max-w-full;padding:24px clamp(16px,2.4vw,32px);color:var(--edition-text)}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card,.record-form,.record-toolbar,.record-pagination){@apply min-w-0;border-color:var(--edition-border)}
 :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card){background:var(--edition-surface);color:var(--edition-text)}
 :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi){padding:16px}
 :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi) :is(h1,h2,h3,h4,label,legend){color:var(--edition-text)}
 :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi) :is(p,small,.muted,.helper-text){color:var(--edition-muted)}
 :is(.school-web,.college-web,.university-web) .content :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600){color:var(--edition-muted)}
 :is(.school-web,.college-web,.university-web) .content :is(.record-form,.record-toolbar,.record-pagination){background:var(--edition-surface);color:var(--edition-text)}
-:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) label{min-width:0;max-width:100%;gap:6px}
-:is(.school-web,.college-web,.university-web) .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple]),textarea){box-sizing:border-box;min-width:0;max-width:100%;min-height:42px;border-color:var(--edition-border);border-radius:8px;background:var(--edition-surface);color:var(--edition-text);padding:8px 10px}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) label{@apply min-w-0;@apply max-w-full;gap:6px}
+:is(.school-web,.college-web,.university-web) .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple]),textarea){@apply box-border;@apply min-w-0;@apply max-w-full;min-height:42px;border-color:var(--edition-border);border-radius:8px;background:var(--edition-surface);color:var(--edition-text);padding:8px 10px}
 :is(.school-web,.college-web,.university-web) .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple])){width:min(100%,28rem)}
-:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple])){width:100%}
-:is(.school-web,.college-web,.university-web) .content :is(input[type=date],input[type=datetime-local],input[type=time]){width:auto;max-width:100%}
-:is(.school-web,.college-web,.university-web) .content :is(.record-search,.directory-search,.nav-search) input{width:100%;max-width:28rem;min-width:0}
-:is(.school-web,.college-web,.university-web) .content textarea{width:100%;max-width:100%;min-height:5rem;resize:vertical}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid,.inline-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select:not([multiple])){@apply w-full;}
+:is(.school-web,.college-web,.university-web) .content :is(input[type=date],input[type=datetime-local],input[type=time]){width:auto;@apply max-w-full;}
+:is(.school-web,.college-web,.university-web) .content :is(.record-search,.directory-search,.nav-search) input{@apply w-full;max-width:28rem;@apply min-w-0;}
+:is(.school-web,.college-web,.university-web) .content textarea{@apply w-full;@apply max-w-full;min-height:5rem;@apply resize-y;}
 :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end;gap:12px}
-:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>button{justify-self:start;align-self:end;width:auto;max-width:100%;white-space:normal}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>button{justify-self:start;align-self:end;width:auto;@apply max-w-full;white-space:normal}
 :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(textarea){grid-column:1/-1}
-:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:8px}
+:is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid)>label:has(>input:is([type=checkbox],[type=radio])){display:flex;@apply items-center;gap:8px}
 :is(.school-web,.college-web,.university-web) .content :is(.record-form,.form-grid) input:is([type=checkbox],[type=radio]){width:16px;height:16px;min-height:0;margin:0;padding:0;flex:none}
-:is(.school-web,.college-web,.university-web) .content :is(.actions,.page-actions,.form-actions){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-:is(.school-web,.college-web,.university-web) .content :is(.panel,.page-actions,.form-actions) button{max-width:100%;white-space:normal}
+:is(.school-web,.college-web,.university-web) .content :is(.actions,.page-actions,.form-actions){display:flex;@apply flex-wrap;@apply items-center;gap:8px}
+:is(.school-web,.college-web,.university-web) .content :is(.panel,.page-actions,.form-actions) button{@apply max-w-full;white-space:normal}
 :is(.school-web,.college-web,.university-web) .content .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-:is(.school-web,.college-web,.university-web) .content .table-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
-:is(.school-web,.college-web,.university-web) .content table{max-width:100%}
+:is(.school-web,.college-web,.university-web) .content .table-scroll{@apply min-w-0;@apply max-w-full;@apply overflow-x-auto;overscroll-behavior-inline:contain}
+:is(.school-web,.college-web,.university-web) .content table{@apply max-w-full;}
 :is(.school-web,.college-web,.university-web) .content :is(th,td){overflow-wrap:anywhere}
 :is(.school-web,.college-web,.university-web) .content :is(.table-scroll,.table-wrap) table{margin-block:0}
 :is(.school-web,.college-web,.university-web) .topbar,:is(.school-web,.college-web,.university-web) .mobile-tabbar{background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border)}
@@ -360,60 +360,60 @@ th{color:#4a5d72}
 @media(max-width:380px){:is(.school-web,.college-web,.university-web) .content .cards{grid-template-columns:minmax(0,1fr)}}
 
 /* Shared form control sizing across institution editions. */
-:is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>button:not([type="reset"]):not([type="button"]){min-inline-size:min(112px,100%);min-block-size:44px;padding:10px 16px;line-height:1.35;box-sizing:border-box;}
-:is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>label> :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]),select){box-sizing:border-box;min-inline-size:0;max-inline-size:100%;min-block-size:42px;}
+:is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>button:not([type="reset"]):not([type="button"]){min-inline-size:min(112px,100%);min-block-size:44px;padding:10px 16px;line-height:1.35;@apply box-border;}
+:is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>label> :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]),select){@apply box-border;min-inline-size:0;max-inline-size:100%;min-block-size:42px;}
 :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid)>label{overflow-wrap:anywhere;}
-:is(.school-web,.college-web,.university-web) .content .record-pagination{flex-wrap:wrap;gap:8px;}
+:is(.school-web,.college-web,.university-web) .content .record-pagination{@apply flex-wrap;gap:8px;}
 
 /* HR workspaces: shared responsive layout, independent of edition palette. */
-.hr-aligned{min-width:0;display:grid;gap:16px;}
+.hr-aligned{@apply min-w-0;display:grid;gap:16px;}
 .hr-aligned .hr-kpis,.hr-aligned .hr-report-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))!important;gap:16px!important;}
-.hr-aligned :is(.hr-kpis>article,.hr-report-grid>div){min-width:0;border:1px solid var(--edition-border,currentColor);border-radius:12px;padding:18px;display:grid;gap:8px;background:var(--edition-surface,transparent);color:var(--edition-text,inherit);}
-.hr-aligned :is(.hr-kpis,.hr-report-grid) strong{font-size:clamp(20px,2vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-.hr-aligned .hr-toolbar{display:flex!important;flex-wrap:wrap;align-items:center;gap:12px;padding-block:12px;}
-.hr-aligned .hr-toolbar>input{flex:1 1 240px;max-width:360px;min-width:0;}
-.hr-aligned .hr-toolbar>select{flex:0 1 220px;min-width:0;}
+.hr-aligned :is(.hr-kpis>article,.hr-report-grid>div){@apply min-w-0;border:1px solid var(--edition-border,currentColor);border-radius:12px;padding:18px;display:grid;gap:8px;background:var(--edition-surface,transparent);color:var(--edition-text,inherit);}
+.hr-aligned :is(.hr-kpis,.hr-report-grid) strong{font-size:clamp(20px,2vw,28px);@apply tabular-nums;overflow-wrap:anywhere;}
+.hr-aligned .hr-toolbar{display:flex!important;@apply flex-wrap;@apply items-center;gap:12px;padding-block:12px;}
+.hr-aligned .hr-toolbar>input{flex:1 1 240px;max-width:360px;@apply min-w-0;}
+.hr-aligned .hr-toolbar>select{flex:0 1 220px;@apply min-w-0;}
 :is(.school-web,.college-web,.university-web) .content .hr-aligned form.hr-form{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;align-items:end!important;gap:16px!important;padding:16px;border:1px solid var(--edition-border,currentColor);border-radius:12px;}
-.hr-aligned .hr-form>label{display:grid!important;gap:8px;min-width:0;margin:0;}
+.hr-aligned .hr-form>label{display:grid!important;gap:8px;@apply min-w-0;margin:0;}
 .hr-aligned .hr-form> :is(h2,h3,p),.hr-aligned .hr-form>label:has(textarea){grid-column:1/-1;}
-.hr-aligned .hr-form>label>:is(input,select,textarea){width:100%!important;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;}
-.hr-aligned .hr-form textarea{min-height:84px;resize:vertical;}
+.hr-aligned .hr-form>label>:is(input,select,textarea){width:100%!important;@apply max-w-full;@apply min-w-0;min-height:44px;@apply box-border;}
+.hr-aligned .hr-form textarea{min-height:84px;@apply resize-y;}
 :is(.school-web,.college-web,.university-web) .content .hr-aligned .hr-form>button{grid-column:1/-1;justify-self:end!important;width:auto!important;min-width:min(128px,100%)!important;min-height:44px;padding:10px 18px!important;white-space:normal;}
-.hr-aligned .hr-review{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:180px;}
-.hr-aligned .hr-review>input{flex:1 1 100%;width:100%;min-width:0;}
+.hr-aligned .hr-review{display:flex;@apply flex-wrap;@apply items-center;gap:8px;min-width:180px;}
+.hr-aligned .hr-review>input{flex:1 1 100%;@apply w-full;@apply min-w-0;}
 .hr-aligned .hr-review>button{flex:1 1 auto;min-height:36px;width:auto!important;padding:8px 12px;}
-.hr-aligned .table-scroll{max-width:100%;min-width:0;overflow-x:auto;}
+.hr-aligned .table-scroll{@apply max-w-full;@apply min-w-0;@apply overflow-x-auto;}
 .hr-aligned .table-scroll :is(th,td){padding:12px;vertical-align:middle;}
 .hr-aligned .table-scroll td button{width:auto!important;min-height:36px;padding:8px 12px;margin:3px;}
 .hr-aligned .hr-empty{display:grid;place-items:center;min-height:100px;border:1px dashed var(--edition-border,currentColor);border-radius:12px;padding:20px;text-align:center;}
 @media(max-width:640px){.hr-aligned .hr-toolbar> :is(input,select){flex:1 1 100%;max-width:none;} .hr-aligned .hr-form>button{justify-self:stretch!important;}}
 
 /* Dedicated HR action rows prevent legacy grid/button sizing conflicts. */
-.hr-aligned .hr-form>.hr-form-actions{grid-column:1/-1!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:12px!important;min-width:0;width:100%;}
-.hr-aligned .hr-form .hr-form-actions>button.hr-submit{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:min(144px,100%)!important;max-width:100%;min-height:44px!important;padding:10px 20px!important;margin:0!important;box-sizing:border-box;line-height:1.4;white-space:normal;text-align:center;}
-.hr-aligned .hr-row-actions{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;}
-.hr-aligned .hr-row-actions>button{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px!important;min-width:88px;width:auto!important;padding:8px 12px!important;margin:0!important;line-height:1.4;box-sizing:border-box;white-space:normal;}
+.hr-aligned .hr-form>.hr-form-actions{grid-column:1/-1!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:12px!important;@apply min-w-0;@apply w-full;}
+.hr-aligned .hr-form .hr-form-actions>button.hr-submit{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:min(144px,100%)!important;@apply max-w-full;min-height:44px!important;padding:10px 20px!important;margin:0!important;@apply box-border;line-height:1.4;white-space:normal;text-align:center;}
+.hr-aligned .hr-row-actions{display:flex!important;@apply flex-wrap;@apply items-center;gap:8px;}
+.hr-aligned .hr-row-actions>button{display:inline-flex!important;@apply items-center;justify-content:center;min-height:38px!important;min-width:88px;width:auto!important;padding:8px 12px!important;margin:0!important;line-height:1.4;@apply box-border;white-space:normal;}
 .hr-aligned .hr-review>.hr-row-actions{flex:1 1 100%;}
 .hr-aligned .hr-review .hr-row-actions>button{flex:1 1 88px;}
 @media(max-width:640px){.hr-aligned .hr-form>.hr-form-actions>button.hr-submit{width:100%!important;}}
 
 /* School campus operations */
-.school-web :is(.transport-workspace,.live-safety-map-workspace,.school-campus-operations){display:grid;gap:18px;min-width:0}
-.school-web :is(.school-transport-summary,.school-safety-summary){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:center}
+.school-web :is(.transport-workspace,.live-safety-map-workspace,.school-campus-operations){display:grid;gap:18px;@apply min-w-0;}
+.school-web :is(.school-transport-summary,.school-safety-summary){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;@apply items-center;}
 .school-web :is(.school-transport-summary,.school-safety-summary)>div{display:grid;gap:8px;padding:18px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 3%,transparent)}
-.school-web :is(.school-transport-summary,.school-safety-summary) strong{font-size:28px;font-variant-numeric:tabular-nums}
+.school-web :is(.school-transport-summary,.school-safety-summary) strong{font-size:28px;@apply tabular-nums;}
 .school-web :is(.transport-workspace form,.school-campus-operations .record-form){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:16px!important;align-items:end!important;padding:18px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px}
-.school-web :is(.transport-workspace,.school-campus-operations) form label{display:grid;gap:8px;min-width:0}
-.school-web :is(.transport-workspace,.school-campus-operations) form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+.school-web :is(.transport-workspace,.school-campus-operations) form label{display:grid;gap:8px;@apply min-w-0;}
+.school-web :is(.transport-workspace,.school-campus-operations) form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){@apply w-full;@apply min-w-0;min-height:44px;@apply box-border;}
 .school-web .school-operation-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
-.school-web :is(.school-operation-actions,.school-safety-summary)>button,.school-web .school-campus-operations form>button{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;width:auto!important;min-width:min(128px,100%);min-height:44px;padding:10px 18px!important;white-space:normal}
+.school-web :is(.school-operation-actions,.school-safety-summary)>button,.school-web .school-campus-operations form>button{display:inline-flex!important;@apply items-center;justify-content:center;gap:8px;width:auto!important;min-width:min(128px,100%);min-height:44px;padding:10px 18px!important;white-space:normal}
 .school-web .school-campus-operations form>button{grid-column:1/-1;justify-self:end}
-.school-web :is(.transport-workspace,.live-safety-map-workspace,.school-campus-operations) .table-scroll{overflow-x:auto;min-width:0;max-width:100%}
+.school-web :is(.transport-workspace,.live-safety-map-workspace,.school-campus-operations) .table-scroll{@apply overflow-x-auto;@apply min-w-0;@apply max-w-full;}
 .school-web :is(.live-safety-map-workspace,.school-campus-operations) :is(th,td){padding:12px;vertical-align:middle}
 .school-web .school-campus-operations td button{width:auto!important;min-height:38px;padding:8px 12px;margin:3px}
 .school-web .school-operation-empty{padding:24px;text-align:center;border:1px dashed currentColor;border-radius:12px}
 .school-web .transport-workspace :is(.bus-tracking,article){padding:16px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px}
-.school-web .transport-workspace .bus-tracking label{display:flex;align-items:center;gap:8px}
+.school-web .transport-workspace .bus-tracking label{display:flex;@apply items-center;gap:8px}
 .school-web .transport-workspace .bus-tracking input[type=checkbox]{width:16px;height:16px;flex:none}
 .school-web .live-safety-map-workspace .map-placeholder{min-height:240px;display:grid;place-items:center;border:1px dashed currentColor;border-radius:12px;text-align:center;padding:20px}
 @media(max-width:640px){.school-web .school-operation-actions>button{width:100%!important}.school-web :is(.transport-workspace,.school-campus-operations) form{grid-template-columns:minmax(0,1fr)!important}}
