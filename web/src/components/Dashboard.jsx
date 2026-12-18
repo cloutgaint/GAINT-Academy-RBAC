@@ -272,7 +272,7 @@ function deriveRoleContent(user, dashboard, details, canonicalOnly = false) {
         secondaryTitle: "At a glance",
         secondary: [],
       };
-  if (!details) return output;
+  if (!details && !["HR", "Auditor"].includes(user.role)) return output;
 
   if (user.role === "Student") {
     const sessions = asArray(details[0]);
@@ -663,7 +663,7 @@ function MetricCard({ card, onNavigate, edition }) {
   const Icon = iconFor(card.label);
   const percent = /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(String(card.value || ""));
   const ac = ACCENT[edition] || ACCENT.College;
-  const accent = edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
+  const accent = edition === "School" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
   const shape =
     edition === "School"
       ? "rounded-2xl border-t-2 border-t-blue-400"
@@ -813,6 +813,7 @@ export default function Dashboard({
       : edition === "College"
         ? "college-dashboard"
         : "university-dashboard";
+  const schoolOperations = edition === "School" && ["Accounts", "HR", "Campus Admin", "Auditor"].includes(user.role);
   const content = useMemo(
     () =>
       dashboard
@@ -869,7 +870,7 @@ export default function Dashboard({
   const ac = ACCENT[edition] || ACCENT.College;
   const hero =
     edition === "School"
-      ? ({ "Institution Admin":"from-blue-950 via-blue-800 to-teal-700", Teacher:"from-blue-900 via-blue-700 to-cyan-700", Student:"from-emerald-900 via-teal-700 to-blue-700", "Parent / Guardian":"from-blue-950 via-indigo-800 to-blue-700", Parent:"from-blue-950 via-indigo-800 to-blue-700" }[user.role] || "from-blue-950 via-blue-800 to-teal-700") + " rounded-2xl"
+      ? ({ "Institution Admin":"from-blue-950 via-blue-800 to-teal-700", Teacher:"from-blue-900 via-blue-700 to-cyan-700", Student:"from-emerald-900 via-teal-700 to-blue-700", "Parent / Guardian":"from-blue-950 via-indigo-800 to-blue-700", Parent:"from-blue-950 via-indigo-800 to-blue-700", Accounts:"from-emerald-950 via-emerald-800 to-teal-700", HR:"from-indigo-950 via-indigo-800 to-violet-700", "Campus Admin":"from-slate-900 via-blue-900 to-cyan-700", Auditor:"from-slate-950 via-slate-800 to-indigo-800" }[user.role] || "from-blue-950 via-blue-800 to-teal-700") + " rounded-2xl"
       : edition === "University"
         ? "from-slate-950 via-teal-950 to-amber-800 rounded-2xl border-t-4 border-amber-400"
         : "from-indigo-950 via-indigo-800 to-cyan-700 rounded-3xl";
@@ -946,8 +947,8 @@ export default function Dashboard({
         )}
       </section>
 
-      <div className="grid min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)] items-start gap-4 max-xl:grid-cols-1">
-        <section className="row-span-2 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
+      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
