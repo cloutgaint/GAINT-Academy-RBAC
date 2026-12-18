@@ -483,6 +483,12 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
               "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
             ]).has(item))
+          : schoolWeb && user.role === "HR"
+          ? authorizedItems.filter(item => !new Set([
+              "Payroll", "Notifications", "Identity & Documents", "K-Links", "Webinars",
+              "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
+              "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
+            ]).has(item))
           : universityWeb && user.role === "Institution Admin"
           ? authorizedItems.filter(item => !excludedUniversityAdminItems.has(item))
           : universityWeb && user.role === "Teacher"
