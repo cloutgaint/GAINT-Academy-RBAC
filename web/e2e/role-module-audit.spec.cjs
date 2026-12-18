@@ -40,6 +40,25 @@ for (const edition of ['school','college','university']) {
             await page.setViewportSize({width,height:900});
             try {
               await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),{timeout:2500}).toBe(true);
+              // Read-only audit: do not submit forms or change seeded records.
+              const controls = await main.locator('form input:not([type=hidden]), form select, form textarea').evaluateAll(elements => elements.filter(el => {
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+              }).map(el => {
+                const rect = el.getBoundingClientRect();
+                const container = el.closest('.table-scroll,.table-wrap');
+                return {
+                  tag: el.tagName.toLowerCase(), type: el.type, name: el.name || el.id || '',
+                  required: el.required, disabled: el.disabled,
+                  labelled: Boolean(el.labels?.length || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')),
+                  outsideViewport: !container && (rect.left < -1 || rect.right > innerWidth + 1),
+                };
+              }));
+              result.controls = Math.max(result.controls, controls.length);
+              result.formAudit ||= [];
+              result.formAudit.push({width, controls});
+              const overflowing = controls.filter(c=>c.outsideViewport);
+              expect(overflowing, 'Form controls outside viewport').toEqual([]);
               result.widths.push(width);
             } catch(error) {
               result.failures.push('Viewport '+width+': '+error.message);
