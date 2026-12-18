@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 
 function AcademyMark() {
   return <svg viewBox="0 0 190 115" aria-hidden="true" className="h-[76px] w-[126px] sm:h-[104px] sm:w-[172px]">
@@ -29,15 +29,6 @@ function CollegeIllustration() {
   </svg>;
 }
 
-function SoftCampusLandscape() {
-  return <svg viewBox="0 0 1680 190" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full sm:h-40 os-dark:opacity-20">
-    <path d="M0 133c182-8 290 16 470 7 187-9 313-52 506-25 178 25 342 1 704-12v87H0Z" fill="#eef0ff"/>
-    <g fill="#dce1fa" opacity=".68"><path d="M70 105h155v58H70zm20-28h110v86H90zm245 40h118v46H335zm31-34h57v80h-57zm175 27h130v53H541zm45-33h40v86h-40zm154 29h200v57H740zm60-44h80v101h-80zm250 50h145v51h-145zm31-30h83v81h-83zm222 23h150v58h-150zm42-32h66v90h-66z"/></g>
-    <g fill="#b7c0ef" opacity=".64"><circle cx="35" cy="105" r="34"/><circle cx="278" cy="137" r="18"/><circle cx="510" cy="124" r="28"/><circle cx="1126" cy="123" r="27"/><circle cx="1650" cy="101" r="39"/></g><g stroke="#aeb8ea" strokeWidth="6" opacity=".65"><path d="M35 105v64M278 137v34M510 124v47M1126 123v48M1650 101v70"/></g>
-    <path d="M0 165c210-5 353 25 570 18 202-7 376-25 562-10 188 15 350 1 548-4v21H0Z" fill="#9d8cf0"/><path d="M0 176c170-7 340-2 520 14H0Zm1680-2c-166-8-322 0-490 16h490Z" fill="#7864df"/>
-  </svg>;
-}
-
 const institutions = [
   { id:"school", name:"Schools", Illustration:SchoolIllustration },
   { id:"university", name:"University", Illustration:UniversityIllustration },
@@ -56,13 +47,14 @@ function InstitutionCard({ institution, onSelect }) {
 }
 
 export default function InstitutionSelector({ onSelect }) {
-  return <main className="relative isolate min-h-screen min-h-dvh overflow-hidden bg-[radial-gradient(circle_at_50%_18%,#ffffff_0_18%,transparent_48%),linear-gradient(145deg,#fbfbff_0%,#ffffff_52%,#f2f0ff_100%)] px-4 pb-28 pt-5 text-[#11183e] sm:px-6 sm:pb-40 sm:pt-8 os-dark:bg-[linear-gradient(145deg,#080d1b,#111327_52%,#081827)] os-dark:text-white">
-    <div aria-hidden="true" className="absolute -left-24 -top-52 h-[330px] w-[430px] rotate-[-16deg] rounded-full bg-[linear-gradient(135deg,rgba(129,111,244,.5),rgba(223,202,255,.5))]"/><div aria-hidden="true" className="absolute -left-3 -top-28 h-[210px] w-[410px] rotate-[-14deg] rounded-full bg-[#d7c4ff61]"/><div aria-hidden="true" className="absolute -bottom-32 -right-28 h-[340px] w-[430px] rounded-full bg-violet-200/45"/>
-    <SoftCampusLandscape/>
+  return <main className="relative isolate min-h-screen min-h-dvh overflow-hidden bg-[radial-gradient(circle_at_50%_18%,#ffffff_0_18%,transparent_48%),linear-gradient(145deg,#fbfbff_0%,#ffffff_52%,#f2f0ff_100%)] px-4 pb-6 pt-5 text-[#11183e] sm:px-6 sm:pb-8 sm:pt-8 os-dark:bg-[linear-gradient(145deg,#080d1b,#111327_52%,#081827)] os-dark:text-white">
+    <div aria-hidden="true" className="absolute -left-24 -top-52 h-[330px] w-[430px] rotate-[-16deg] rounded-full bg-[linear-gradient(135deg,rgba(129,111,244,.5),rgba(223,202,255,.5))]"/><div aria-hidden="true" className="absolute -left-3 -top-28 h-[210px] w-[410px] rotate-[-14deg] rounded-full bg-[#d7c4ff61]"/>
+
     <div className="relative z-10 mx-auto w-full max-w-[1120px] text-center">
-      <header className="flex flex-col items-center" aria-label="Gaint Academy"><AcademyMark/><p className="-mt-1 bg-gradient-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-[39px] font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-[58px]">GaintAcademy</p></header>
+      <header className="flex flex-col items-center" aria-label="Gaint Academy"><AcademyMark/><p className="-mt-1 bg-linear-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-[39px] font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-[58px]">GaintAcademy</p></header>
       <section className="mt-9 sm:mt-12" aria-labelledby="welcome-heading"><h1 id="welcome-heading" className="m-0 text-[30px] font-extrabold tracking-[-.035em] sm:text-[47px]">Welcome to GaintAcademy</h1><p className="mt-2 text-lg text-[#3d4563] sm:text-[27px] os-dark:text-slate-300">Select your institution type to log in</p></section>
       <section className="mt-8 grid grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
+      <footer className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-violet-200/60 pt-5 text-sm text-slate-600 sm:mt-12 os-dark:border-slate-700 os-dark:text-slate-300"><ShieldCheck size={18} className="text-violet-600" aria-hidden="true"/><span>Secure institution access</span><span aria-hidden="true">·</span><span>One platform. Every institution.</span></footer>
     </div>
   </main>;
 }
