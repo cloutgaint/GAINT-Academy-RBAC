@@ -88,8 +88,17 @@ for (const edition of ['school', 'college', 'university']) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.reload();
       await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-      const logout = edition === 'university' ? page.locator('.topbar .text-btn') : page.locator('.' + edition + '-sidebar-footer button');
-      await logout.click();
+      if (edition === 'university') {
+        const profile = page.locator('.topbar .college-profile-menu');
+        await profile.locator('summary').click({ timeout: 10000 });
+        const logout = profile.getByRole('button', { name: /log\s*out/i });
+        await expect(logout).toBeVisible();
+        await logout.click({ timeout: 10000 });
+      } else {
+        const logout = page.locator('.' + edition + '-sidebar-footer button');
+        await expect(logout).toBeVisible();
+        await logout.click({ timeout: 10000 });
+      }
       await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
     });
   }
