@@ -958,3 +958,33 @@ th{color:#4a5d72}
  .university-web .content .record-form {@apply p-3 gap-3;}
  .university-web .content .record-pagination button {min-height:44px}
 }
+
+/* University component finishing: preserve existing dialog and form behavior. */
+.university-web dialog.college-delete-dialog {
+  @apply rounded-xl border p-5 shadow-xl;
+  background:var(--edition-surface);color:var(--edition-text);border-color:var(--edition-border);
+}
+.university-web dialog::backdrop {background:rgb(20 45 82 / .58)}
+.university-web .college-profile-popover {
+  @apply rounded-xl border p-3 shadow-lg;
+  background:var(--edition-surface);border-color:var(--edition-border);color:var(--edition-text);
+}
+.university-web .college-profile-popover button {@apply rounded-lg transition-colors;}
+.university-web .college-profile-popover button:hover {background:var(--u-soft)}
+.university-web .content :is(.page-actions,.form-actions,.record-toolbar,.college-delete-dialog-actions) button {
+  @apply rounded-lg font-semibold transition-colors;
+}
+.university-web .content :is(.record-form,.form-grid) select {
+  @apply rounded-lg;
+  color:var(--edition-text);background-color:var(--edition-surface);
+}
+.university-web .content :is(.record-form,.form-grid) :is(input,select,textarea):disabled {
+  @apply cursor-not-allowed opacity-70;
+}
+.university-web .content [role=alert]:not(:empty) {@apply rounded-xl wrap-break-word;}
+.university-web .content .error {@apply border border-red-200 bg-red-50 text-red-800;}
+.university-web.university-dark .content .error {@apply border-red-900 bg-red-950 text-red-200;}
+@media(max-width:640px){
+ .university-web dialog.college-delete-dialog {@apply p-4;}
+ .university-web .content :is(.page-actions,.form-actions) button {min-height:44px}
+}
