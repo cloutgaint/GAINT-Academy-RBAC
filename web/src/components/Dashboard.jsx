@@ -644,11 +644,11 @@ const ACCENT = {
       "hover:border-blue-500 hover:bg-blue-50 dark:hover:border-blue-400 dark:hover:bg-slate-700",
   },
   College: {
-    text: "text-indigo-700 dark:text-indigo-300",
-    chip: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
-    dot: "bg-indigo-600 ring-indigo-100 dark:bg-indigo-300 dark:ring-indigo-950",
+    text: "text-violet-700 dark:text-violet-300",
+    chip: "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
+    dot: "bg-violet-600 ring-violet-100 dark:bg-violet-300 dark:ring-violet-950",
     hover:
-      "hover:border-indigo-500 hover:bg-indigo-50 dark:hover:border-indigo-400 dark:hover:bg-slate-700",
+      "hover:border-violet-500 hover:bg-violet-50 dark:hover:border-violet-400 dark:hover:bg-slate-700",
   },
   University: {
     text: "text-teal-700 dark:text-teal-300",
@@ -663,13 +663,13 @@ function MetricCard({ card, onNavigate, edition }) {
   const Icon = iconFor(card.label);
   const percent = /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(String(card.value || ""));
   const ac = ACCENT[edition] || ACCENT.College;
-  const accent = edition === "School" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
+  const accent = edition === "College" && /attendance|collected|active|safety/i.test(card.label) ? "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300" : edition === "School" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
   const shape =
     edition === "School"
       ? "rounded-2xl border-t-2 border-t-blue-400"
       : edition === "University"
         ? "rounded-xl"
-        : "rounded-2xl border-t-[3px] border-t-indigo-400";
+        : "rounded-2xl border-t-2 border-t-violet-400";
   return (
     <article
       className={`relative flex min-h-40 min-w-0 flex-col overflow-hidden border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ${shape}`}
@@ -813,6 +813,7 @@ export default function Dashboard({
       : edition === "College"
         ? "college-dashboard"
         : "university-dashboard";
+  const collegePrimary = edition === "College" && ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(user.role);
   const schoolOperations = edition === "School" && ["Accounts", "HR", "Campus Admin", "Auditor"].includes(user.role);
   const content = useMemo(
     () =>
@@ -873,7 +874,7 @@ export default function Dashboard({
       ? ({ "Institution Admin":"from-blue-950 via-blue-800 to-teal-700", Teacher:"from-blue-900 via-blue-700 to-cyan-700", Student:"from-emerald-900 via-teal-700 to-blue-700", "Parent / Guardian":"from-blue-950 via-indigo-800 to-blue-700", Parent:"from-blue-950 via-indigo-800 to-blue-700", Accounts:"from-emerald-950 via-emerald-800 to-teal-700", HR:"from-indigo-950 via-indigo-800 to-violet-700", "Campus Admin":"from-slate-900 via-blue-900 to-cyan-700", Auditor:"from-slate-950 via-slate-800 to-indigo-800" }[user.role] || "from-blue-950 via-blue-800 to-teal-700") + " rounded-2xl"
       : edition === "University"
         ? "from-slate-950 via-teal-950 to-amber-800 rounded-2xl border-t-4 border-amber-400"
-        : "from-indigo-950 via-indigo-800 to-cyan-700 rounded-3xl";
+        : ({ "Institution Admin":"from-violet-950 via-violet-800 to-indigo-700", Teacher:"from-indigo-950 via-violet-800 to-teal-700", Student:"from-violet-900 via-violet-700 to-teal-700", "Parent / Guardian":"from-indigo-950 via-indigo-800 to-violet-700" }[user.role] || "from-indigo-950 via-indigo-800 to-cyan-700") + " rounded-2xl";
   return (
     <div
       className={`premium-role-dashboard ${rootClass} grid min-w-0 gap-5 max-sm:gap-3`}
@@ -929,7 +930,7 @@ export default function Dashboard({
               : t(dashboard.subtitle)}
           </small>
         </div>
-        <div className={`grid min-w-0 ${edition === "School" ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
+        <div className={`grid min-w-0 ${edition === "School" || collegePrimary ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
           {content.cards.slice(0, 6).map((card) => (
             <MetricCard
               key={card.label}
@@ -947,7 +948,7 @@ export default function Dashboard({
         )}
       </section>
 
-      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
+      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegePrimary ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
