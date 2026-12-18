@@ -651,11 +651,11 @@ const ACCENT = {
       "hover:border-violet-500 hover:bg-violet-50 dark:hover:border-violet-400 dark:hover:bg-slate-700",
   },
   University: {
-    text: "text-teal-700 dark:text-teal-300",
-    chip: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
-    dot: "bg-teal-600 ring-teal-100 dark:bg-teal-300 dark:ring-teal-950",
+    text: "text-blue-700 dark:text-blue-300",
+    chip: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+    dot: "bg-blue-600 ring-blue-100 dark:bg-blue-300 dark:ring-blue-950",
     hover:
-      "hover:border-teal-500 hover:bg-teal-50 dark:hover:border-teal-400 dark:hover:bg-slate-700",
+      "hover:border-blue-500 hover:bg-blue-50 dark:hover:border-blue-400 dark:hover:bg-slate-700",
   },
 };
 
@@ -663,12 +663,12 @@ function MetricCard({ card, onNavigate, edition }) {
   const Icon = iconFor(card.label);
   const percent = /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(String(card.value || ""));
   const ac = ACCENT[edition] || ACCENT.College;
-  const accent = edition === "College" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "College" && /attendance|collected|active|safety/i.test(card.label) ? "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300" : edition === "School" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
+  const accent = edition === "University" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "College" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "College" && /attendance|collected|active|safety/i.test(card.label) ? "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300" : edition === "School" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
   const shape =
     edition === "School"
       ? "rounded-2xl border-t-2 border-t-blue-400"
       : edition === "University"
-        ? "rounded-xl"
+        ? "rounded-xl border-t-2 border-t-amber-400"
         : "rounded-2xl border-t-2 border-t-violet-400";
   return (
     <article
@@ -814,6 +814,7 @@ export default function Dashboard({
         ? "college-dashboard"
         : "university-dashboard";
   const collegeDashboard = edition === "College";
+  const universityPrimary = edition === "University" && ["Institution Admin", "Teacher", "Student", "Parent / Guardian"].includes(user.role);
   const schoolOperations = edition === "School" && ["Accounts", "HR", "Campus Admin", "Auditor"].includes(user.role);
   const content = useMemo(
     () =>
@@ -873,7 +874,7 @@ export default function Dashboard({
     edition === "School"
       ? ({ "Institution Admin":"from-blue-950 via-blue-800 to-teal-700", Teacher:"from-blue-900 via-blue-700 to-cyan-700", Student:"from-emerald-900 via-teal-700 to-blue-700", "Parent / Guardian":"from-blue-950 via-indigo-800 to-blue-700", Parent:"from-blue-950 via-indigo-800 to-blue-700", Accounts:"from-emerald-950 via-emerald-800 to-teal-700", HR:"from-indigo-950 via-indigo-800 to-violet-700", "Campus Admin":"from-slate-900 via-blue-900 to-cyan-700", Auditor:"from-slate-950 via-slate-800 to-indigo-800" }[user.role] || "from-blue-950 via-blue-800 to-teal-700") + " rounded-2xl"
       : edition === "University"
-        ? "from-slate-950 via-teal-950 to-amber-800 rounded-2xl border-t-4 border-amber-400"
+        ? ({ "Institution Admin":"from-slate-950 via-[#142d52] to-blue-800", Teacher:"from-[#142d52] via-blue-900 to-indigo-800", Student:"from-blue-950 via-blue-800 to-indigo-700", "Parent / Guardian":"from-slate-950 via-[#142d52] to-blue-800" }[user.role] || "from-slate-950 via-teal-950 to-amber-800") + " rounded-xl border-t-4 border-amber-400"
         : ({ "Institution Admin":"from-violet-950 via-violet-800 to-indigo-700", Teacher:"from-indigo-950 via-violet-800 to-teal-700", Student:"from-violet-900 via-violet-700 to-teal-700", "Parent / Guardian":"from-indigo-950 via-indigo-800 to-violet-700", Accounts:"from-teal-950 via-teal-800 to-emerald-700", HR:"from-violet-950 via-purple-800 to-indigo-700", "Campus Admin":"from-indigo-950 via-blue-800 to-teal-700", Auditor:"from-slate-950 via-indigo-950 to-violet-800" }[user.role] || "from-indigo-950 via-indigo-800 to-cyan-700") + " rounded-2xl";
   return (
     <div
@@ -930,7 +931,7 @@ export default function Dashboard({
               : t(dashboard.subtitle)}
           </small>
         </div>
-        <div className={`grid min-w-0 ${edition === "School" || collegeDashboard ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
+        <div className={`grid min-w-0 ${edition === "School" || collegeDashboard || universityPrimary ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
           {content.cards.slice(0, 6).map((card) => (
             <MetricCard
               key={card.label}
@@ -948,7 +949,7 @@ export default function Dashboard({
         )}
       </section>
 
-      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegeDashboard ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
+      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegeDashboard || universityPrimary ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
