@@ -1277,6 +1277,33 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .school-web .school-profile-menu summary{border-radius:12px;padding:5px 8px}
 .school-web .school-profile-menu summary:hover{background:var(--s-soft)}
 .school-web .mobile-tabbar button[aria-current=page]{background:var(--s-soft);color:var(--s-accent)}
+
+/* School module workspaces: consistent record surfaces, actions and readable tables. */
+.school-web .content :is(.academic-group-workspace,.college-academic-items,.college-results,.college-attendance-workspace,.finance-workspace,.finance-ledger-workspace,.transport-workspace,.college-communication,.college-communityworkspace,.college-notices,.college-hrworkspace,.audit-workspace) {
+  border-radius:16px;gap:16px;
+}
+.school-web .content .page-title{padding-block:4px 12px;border-bottom:1px solid var(--s-border);margin-bottom:16px}
+.school-web .content .page-title h1{font-size:clamp(22px,2.3vw,30px);font-weight:700;letter-spacing:-.025em}
+.school-web .content :is(.record-form,.form-grid){border-radius:14px;gap:16px}
+.school-web .content .record-form{background:var(--s-bg);border:1px solid var(--s-border);padding:clamp(12px,2vw,20px)}
+.school-web .content .record-form-heading{font-size:17px;font-weight:650;color:var(--s-text)}
+.school-web .content .record-toolbar{border:1px solid var(--s-border);border-radius:14px;padding:12px 14px;background:var(--s-surface)}
+.school-web .content .record-toolbar h2{font-size:17px;font-weight:650;margin:0}
+.school-web .content .record-toolbar small{color:var(--s-muted)}
+.school-web .content .record-search{border-radius:10px;background:var(--s-bg)}
+.school-web .content .table-scroll{border:1px solid var(--s-border);border-radius:12px;background:var(--s-surface)}
+.school-web .content .table-scroll th{font-size:12px;letter-spacing:.01em;text-transform:none;padding-block:12px}
+.school-web .content .table-scroll td{font-size:13px;border-bottom:1px solid var(--s-border)}
+.school-web .content .table-scroll tbody tr:last-child td{border-bottom:0}
+.school-web .content .record-pagination{padding-block:10px}
+.school-web .content .record-pagination button{border-radius:9px;min-height:40px}
+.school-web .content .record-pagination button:hover:not(:disabled){background:var(--s-soft);color:var(--s-accent)}
+@media(max-width:640px){
+ .school-web .content .page-title{padding-bottom:8px;margin-bottom:12px}
+ .school-web .content .record-toolbar{padding:10px}
+ .school-web .content .record-form{gap:12px}
+ .school-web .content .record-pagination button{min-height:44px}
+}
 `}</style>}
       {universityWeb && <style>{`
 .university-web{--u-bg:#f4f7fb;--u-text:#172b46;--u-accent:#087f83;--u-border:#dce5ee;background:var(--u-bg);color:var(--u-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
