@@ -702,3 +702,27 @@ th{color:#4a5d72}
   :is(.school-web,.college-web,.university-web) .content :is(.community-editor,.exam-question-card,.school-report-card) {padding:12px;min-width:0}
   :is(.school-web,.college-web,.university-web) .content input[type=file] {width:100%;max-width:100%;overflow:hidden}
 }
+
+/* Responsive dialog and menu containment. Native dialog focus management is retained. */
+:is(.school-web,.college-web,.university-web) dialog {
+  box-sizing:border-box;
+  max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  overflow-wrap:anywhere;
+}
+:is(.school-web,.college-web,.university-web) dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  min-width:0;max-width:100%;box-sizing:border-box;
+}
+:is(.school-web,.college-web,.university-web) :is(.college-delete-dialog-actions,.school-profile-popover,.college-profile-popover) button {
+  max-width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+:is(.school-web,.college-web,.university-web) :is(.school-profile-popover,.college-profile-popover) {
+  max-height:min(65dvh,420px);overflow-y:auto;overscroll-behavior:contain;
+}
+@media(max-width:640px){
+  :is(.school-web,.college-web,.university-web) dialog.college-delete-dialog {width:min(420px,calc(100vw - 24px));padding:16px}
+  :is(.school-web,.college-web,.university-web) .college-delete-dialog-actions {display:flex;flex-wrap:wrap;gap:8px}
+  :is(.school-web,.college-web,.university-web) .college-delete-dialog-actions button {flex:1 1 110px;min-height:44px}
+}
