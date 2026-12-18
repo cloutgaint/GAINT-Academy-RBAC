@@ -1505,6 +1505,27 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
 .university-web .language-choice select{font-family:inherit}
 .university-web .content :is(.record-pagination,.academic-record-pagination,.academic-roster-pagination,.directory-pagination) button{white-space:normal;overflow-wrap:break-word}
 @media(max-width:600px){.university-web .directory-search button{width:100%}.university-web .content :is(.directory-pagination,.record-pagination,.academic-record-pagination,.academic-roster-pagination) button{min-height:44px}.university-web .content .page-title>*{min-width:0;max-width:100%}.university-web .school-dashboard-actions{grid-template-columns:minmax(0,1fr)}}
+
+/* University institutional navigation: navy, blue and restrained gold accents. */
+.university-web{--u-bg:#f4f6fa;--u-accent:#2563eb;--u-soft:#eaf0fa}
+.university-web.university-dark{--u-bg:#111827;--u-accent:#93c5fd;--u-soft:#23334b}
+.university-web .sidebar{background:#142d52;color:#f8fafc;border-inline-end:1px solid #28466d}
+.university-web .sidebar .institution{background:#203b60;border:1px solid #395477;border-radius:12px;color:#fff}
+.university-web .sidebar .nav-search{border-radius:10px;background:#203b60;color:#fff;border:1px solid #395477}
+.university-web .sidebar .nav-search input{color:#fff}
+.university-web .sidebar .nav-search input::placeholder{color:#cbd5e1}
+.university-web .sidebar .menu{gap:5px;padding-inline:10px}
+.university-web .sidebar .menu button{border-radius:9px;color:#e2e8f0;font-weight:500;transition:background-color .15s,color .15s}
+.university-web .sidebar .menu button:hover{background:#28466d;color:#fff}
+.university-web .sidebar .menu button.active{background:#28466d;color:#fff;font-weight:700;box-shadow:inset 3px 0 #e2bd53}
+.university-web .sidebar .menu button.active svg{color:#f3d47b;stroke-width:2.4}
+.university-web .sidebar :is(button,input,summary):focus-visible{outline:2px solid #f3d47b;outline-offset:2px}
+.university-web .topbar{box-shadow:0 2px 12px rgb(20 45 82 / .06)}
+.university-web .workspace-heading small{font-size:clamp(14px,1.4vw,18px);font-weight:700;letter-spacing:-.02em}
+.university-web .college-profile-menu summary{border-radius:10px;padding:5px 8px}
+.university-web .college-profile-menu summary:hover{background:var(--u-soft)}
+.university-web .mobile-tabbar button[aria-current=page]{background:var(--u-soft);color:var(--u-accent)}
+@media(prefers-reduced-motion:reduce){.university-web .sidebar .menu button{transition:none}}
 `}</style>}
       {collegeWeb && <style>{`
 .college-web{--c-bg:#f7f7fc;--c-surface:#fff;--c-text:#0f172a;--c-muted:#64748b;--c-border:#e2e8f0;--c-accent:#6c5ce7;--c-soft:#efedff;background:var(--c-bg);color:var(--c-text);font-family:Inter,"Noto Sans Telugu",system-ui,sans-serif}
