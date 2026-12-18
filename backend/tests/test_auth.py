@@ -47,3 +47,27 @@ def test_parent_cannot_fetch_random_student():
     token=r.json()["access_token"]
     d=client.get("/api/v1/parents/children/999999/location",headers={"Authorization":f"Bearer {token}"})
     assert d.status_code==403
+
+
+@pytest.mark.parametrize("home,prefix", [("school","school."), ("college","college."), ("university","")])
+@pytest.mark.parametrize("role", ["admin","teacher","student","parent","accounts","hr","campus","auditor"])
+@pytest.mark.parametrize("selected", ["school","college","university"])
+def test_edition_login_matrix(home, prefix, role, selected):
+    response = client.post("/api/v1/auth/login", json={
+        "email": f"{prefix}{role}@gaintacademy.com",
+        "password": "Password@123",
+        "institution_type": selected,
+    })
+    assert response.status_code == (200 if home == selected else 403), response.text
+    body = response.json()
+    if home == selected:
+        assert body["access_token"]
+        assert body["user"]["institution"]["institution_type"] == home.upper()
+    else:
+        assert not {"access_token", "refresh_token", "challenge_token"}.intersection(body)
+
+
+def test_invalid_edition_and_invalid_credentials():
+    payload = {"email": "school.teacher@gaintacademy.com", "password": "Password@123"}
+    assert client.post("/api/v1/auth/login", json={**payload, "institution_type": "other"}).status_code == 422
+    assert client.post("/api/v1/auth/login", json={**payload, "password": "wrong", "institution_type": "college"}).status_code == 401
