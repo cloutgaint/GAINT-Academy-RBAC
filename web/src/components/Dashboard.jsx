@@ -691,7 +691,7 @@ function MetricCard({ card, onNavigate, edition }) {
       <small className="text-xs font-bold text-slate-500 dark:text-slate-300">
         {t(card.label)}
       </small>
-      <strong className="my-1 wrap-break-word text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+      <strong className="my-1 min-w-0 wrap-break-word text-2xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white">
         {card.value ?? "—"}
       </strong>
       <span className="relative z-10 text-xs leading-5 text-slate-500 dark:text-slate-300">
@@ -733,7 +733,7 @@ function ActivityRows({ rows, onNavigate, edition }) {
               <small className="mb-1 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {t(row.eyebrow || "Update")}
               </small>
-              <b className="block text-sm text-slate-900 dark:text-white">
+              <b className="block wrap-break-word text-sm text-slate-900 dark:text-white">
                 {t(row.title || "Untitled")}
               </b>
               <em className="mt-1 block text-xs not-italic text-slate-500 dark:text-slate-300">
@@ -928,7 +928,7 @@ export default function Dashboard({
               : t(dashboard.subtitle)}
           </small>
         </div>
-        <div className="grid grid-cols-2 gap-3 min-[1100px]:grid-cols-4 max-[340px]:grid-cols-1">
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] items-stretch gap-3">
           {content.cards.slice(0, 6).map((card) => (
             <MetricCard
               key={card.label}
@@ -946,8 +946,8 @@ export default function Dashboard({
         )}
       </section>
 
-      <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(260px,.65fr)] items-start gap-4 max-md:grid-cols-1">
-        <section className="row-span-2 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:row-auto max-md:p-4 dark:border-slate-700 dark:bg-slate-900">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)] items-start gap-4 max-lg:grid-cols-1">
+        <section className="row-span-2 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-lg:row-auto max-md:p-4 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
@@ -991,7 +991,7 @@ export default function Dashboard({
                   <span className="min-w-0 wrap-break-word text-sm text-slate-500 dark:text-slate-300">
                     {t(item.label)}
                   </span>
-                  <strong className="text-right text-sm text-slate-900 dark:text-white">
+                  <strong className="min-w-0 wrap-break-word text-right text-sm tabular-nums text-slate-900 dark:text-white">
                     {item.value}
                   </strong>
                 </div>
@@ -1018,7 +1018,7 @@ export default function Dashboard({
             </div>
             <Sparkles className={ac.text} size={20} aria-hidden="true" />
           </div>
-          <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-3.5 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-2">
             {actions.map((page) => {
               const Icon = iconFor(page);
               return (
