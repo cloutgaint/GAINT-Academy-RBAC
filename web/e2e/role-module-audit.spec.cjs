@@ -105,6 +105,32 @@ for (const edition of ['school','college','university']) {
               await expect(main).toHaveAttribute('aria-label',name);
               await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),{timeout:2500}).toBe(true);
               await capture(page,info,'module-'+String(index+1).padStart(2,'0')+'-'+name.replace(/[^a-z0-9]+/gi,'-').slice(0,60)+'-'+width+'-'+(dark?'dark':'light'));
+              if (visual) {
+                const contrast = await main.evaluate(root => {
+                  const rgb = value => {const m=value.match(/^rgba?\(([^)]+)\)$/);if(!m)return null;const v=m[1].split(',').map(Number);return v.length>=3&&v.every(Number.isFinite)?v:null};
+                  const lum = c => c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+                  const findings=[];
+                  for(const el of root.querySelectorAll('h1,h2,h3,p,label,button,small,th,td')){
+                    if(!el.getClientRects().length||!el.textContent.trim()||el.children.length||el.disabled||el.closest('[aria-disabled="true"]'))continue;
+                    const style=getComputedStyle(el),fg=rgb(style.color);
+                    if(!fg||(fg[3]??1)!==1)continue;
+                    let bg=null,unsupported=false;
+                    for(let node=el;node;node=node.parentElement){
+                      const cs=getComputedStyle(node),c=rgb(cs.backgroundColor);
+                      if(cs.backgroundImage!=='none'||Number(cs.opacity)!==1){unsupported=true;break}
+                      if(c&&(c[3]??1)===1){bg=c;break}
+                      if(c&&(c[3]??1)>0){unsupported=true;break}
+                    }
+                    if(unsupported||!bg)continue;
+                    const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                    const size=parseFloat(style.fontSize),large=size>=24||(size>=18.67&&Number(style.fontWeight)>=700);
+                    if(ratio<(large?3:4.5))findings.push({tag:el.tagName.toLowerCase(),ratio:Number(ratio.toFixed(2)),required:large?3:4.5,color:style.color,background:bg.slice(0,3)});
+                  }
+                  return findings;
+                });
+                result.contrast ||= [];
+                result.contrast.push({width,dark,findings:contrast});
+              }
               result.themes.push({width,dark});
             }
           }
