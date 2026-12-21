@@ -1193,3 +1193,45 @@ th{color:#4a5d72}
     grid-column: 1 / -1 !important;
   }
 }
+
+/* Academic workspace hierarchy: edition-aware, including dark mode. */
+#root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) {
+ background:color-mix(in srgb,var(--edition-surface) 94%,var(--premium-accent)) !important;
+}
+#root :is(.school-web,.college-web,.university-web) .content .academic-master-card {
+ background:var(--edition-surface) !important;
+ border-color:var(--edition-border) !important;
+ @apply gap-3 rounded-xl shadow-sm;
+}
+#root :is(.school-web,.college-web,.university-web) .content .academic-master-card h3 {
+ background:color-mix(in srgb,var(--edition-surface) 90%,var(--premium-accent));
+ color:var(--edition-text);
+ @apply rounded-lg px-3 py-2;
+ padding:10px 12px !important;
+}
+#root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form {
+ background:color-mix(in srgb,var(--edition-surface) 94%,var(--premium-accent)) !important;
+ border-color:var(--edition-border) !important;
+}
+#root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form :is(input,select,textarea) {
+ background:var(--edition-surface) !important;
+ color:var(--edition-text) !important;
+ border-color:var(--edition-border) !important;
+}
+#root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {
+ background:#2563eb !important;color:white !important;border-color:transparent !important;
+ min-height:44px;margin:0 !important;align-self:end !important;
+}
+#root .college-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#5945c6 !important}
+#root .university-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#234779 !important}
+#root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:disabled {opacity:.55;cursor:not-allowed}
+#root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) :is(.record-empty,.academic-group-hint,.empty-cell) {
+ background:color-mix(in srgb,var(--edition-surface) 95%,var(--premium-accent)) !important;
+ color:var(--edition-muted) !important;
+}
+@media(min-width:721px){
+ #root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),min(100%,240px))) !important;
+ }
+ #root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form > label:has(input[type="number"]) {max-width:128px !important}
+}
