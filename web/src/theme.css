@@ -1136,7 +1136,7 @@ th{color:#4a5d72}
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  line-height: 1 !important;
+  line-height: 1.4 !important;
   vertical-align: middle;
 }
 
@@ -1305,3 +1305,23 @@ th{color:#4a5d72}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form button[type=submit] {@apply rounded-full! min-h-11! px-5! w-auto!;background:var(--premium-accent)!important;color:#fff!important}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > h3 {@apply mt-3! mb-0!}
 @media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form > label {flex-basis:100%!important;width:100%!important}}
+
+/* Shared compact data-entry layout. Keep complex custom forms and dialogs intact. */
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form):has(>label) {
+ @apply flex! flex-wrap! items-end! justify-start! gap-3! p-4! rounded-xl!;
+ background:var(--edition-bg)!important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form):has(>label)>label {
+ @apply grid! gap-1.5! min-w-0! max-w-full! m-0!;
+ flex:0 1 240px!important;width:240px!important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form)>label:has(input:is([type=number],[type=date],[type=time],[type=month])) {flex-basis:160px!important;width:160px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form)>label:has(:is(textarea,input[type=file])) {flex-basis:480px!important;width:480px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form)>label>:is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea) {@apply w-full! max-w-full! min-w-0! min-h-11!;background:var(--edition-surface)!important;color:var(--edition-text)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form)>:is(h2,h3,fieldset,section,p,[role=alert]) {flex-basis:100%!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form)>:is(.form-actions,.page-actions,.hr-form-actions,.school-operation-actions,button[type=submit],button:not([type])) {@apply w-auto! m-0! self-end!;flex:0 1 auto!important;justify-content:flex-start!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.form-actions,.page-actions,.hr-form-actions,.school-operation-actions,.record-toolbar) button {@apply rounded-full! min-h-11! px-4!;white-space:normal!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.record-empty,.hr-empty) {@apply min-h-0! py-4!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .hr-kpis {grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))!important;gap:12px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .hr-kpis>div {background:var(--edition-surface)!important;@apply p-4! rounded-xl!;}
+@media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form)>label:has(:is(input,select,textarea)){flex-basis:100%!important;width:100%!important} }
