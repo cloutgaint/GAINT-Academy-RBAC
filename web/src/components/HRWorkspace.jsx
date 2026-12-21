@@ -16,7 +16,7 @@ function Form({ title, fields, submit, busy }) {
     [reading, setReading] = useState(false);
   return (
     <form
-      className="record-form hr-form university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:w-auto! university:[&>button]:justify-self-end! university:[&>button]:col-span-full! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:w-auto! school:[&>button]:justify-self-end! school:[&>button]:col-span-full! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:w-auto! college:[&>button]:justify-self-end! college:[&>button]:col-span-full!"
+      className="record-form hr-form flex! flex-wrap! items-end! justify-start! gap-3! p-4! [&>h3]:basis-full! [&>label]:flex-[0_1_240px]! [&>label]:w-[240px]! [&>label]:max-w-full! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-1.5! [&>label:has(input[type=number])]:basis-[160px]! [&>label:has(input[type=date])]:basis-[180px]! [&>label:has(input[type=time])]:basis-[160px]! [&>label:has(input[type=file])]:basis-[360px]! max-sm:[&>label]:basis-full! max-sm:[&>label]:w-full! [&>p]:basis-full!"
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -85,7 +85,7 @@ function Form({ title, fields, submit, busy }) {
         </label>
       ))}
       {error && <p role="alert">{t(error)}</p>}
-      <div className="hr-form-actions university:flex! university:justify-end! university:col-span-full! university:gap-2! school:flex! school:justify-end! school:col-span-full! school:gap-2! college:flex! college:justify-end! college:col-span-full! college:gap-2!">
+      <div className="hr-form-actions flex! w-auto! shrink-0! justify-start! self-end! gap-2!">
         <button
           type="submit"
           className="primary hr-submit university:w-auto! university:min-h-11! university:px-5! school:w-auto! school:min-h-11! school:px-5! college:w-auto! college:min-h-11! college:px-5!"
@@ -103,7 +103,7 @@ const money = (n) =>
 function Table({ rows, actions }) {
   if (!rows.length)
     return (
-      <div className="grid justify-items-center gap-2 rounded-xl border border-dashed border-current/20 p-6 text-center">
+      <div className="grid justify-items-center gap-2 rounded-xl border border-dashed border-current/20 p-4 text-center">
         <Inbox size={24} aria-hidden="true" />
         {t("No records")}
       </div>
