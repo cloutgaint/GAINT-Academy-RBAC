@@ -58,8 +58,8 @@ export default function ParentLeave({ ui }) {
       {err && <div className="error">{err}</div>}
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid">
-        <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-          <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+        <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
             <b>New Leave Request</b>
             <span>Linked children only</span>
           </div>
@@ -107,19 +107,19 @@ export default function ParentLeave({ ui }) {
             </label>
           </div>
           <button
-            className="primary !w-auto !min-h-11 !px-5"
+            className="primary w-auto! min-h-11! px-5!"
             disabled={!child || !start || !end || !reason.trim()}
             onClick={submit}
           >
             Submit Leave Request
           </button>
         </section>
-        <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-          <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+        <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
             <b>Leave History</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+          <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
             <table>
               <thead>
                 <tr>

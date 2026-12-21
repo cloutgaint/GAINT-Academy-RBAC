@@ -334,7 +334,7 @@ function TransportContent({ user }) {
           ))}
         </select>
       </label>
-      <button className="!w-auto inline-flex items-center gap-2" disabled={busy || !selected} onClick={() => run(() => refresh())}><RefreshCw size={16} aria-hidden="true"/>
+      <button className="w-auto! inline-flex items-center gap-2" disabled={busy || !selected} onClick={() => run(() => refresh())}><RefreshCw size={16} aria-hidden="true"/>
         {t("Refresh location")}
       </button></div>}
       {admin && (

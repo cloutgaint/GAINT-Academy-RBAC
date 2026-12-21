@@ -78,12 +78,12 @@ export default function ParentStudentLinks() {
       </div>
       {error && <div className="error-banner">{error}</div>}
       {message && <div className="success-banner">{message}</div>}
-      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+      <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
         <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Add Link</b>
           <span>Required for parent academic, fee and location access</span>
         </div>
-        <form className="setup-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 [&>label]:!grid [&>label]:!gap-2" onSubmit={add}>
+        <form className="setup-form grid! grid-cols-1! md:grid-cols-2! gap-4! [&>label]:grid! [&>label]:gap-2!" onSubmit={add}>
           <label>
             Parent / Guardian
             <select
@@ -128,15 +128,15 @@ export default function ParentStudentLinks() {
               }
             />
           </label>
-          <button className="primary !w-auto !min-h-11 !px-5">Add Link</button>
+          <button className="primary w-auto! min-h-11! px-5!">Add Link</button>
         </form>
       </section>
-      <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+      <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
         <div className="panel-title flex items-center justify-between gap-2.5">
           <b>Existing Links</b>
           <span>{links.length} relationships</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>

@@ -91,7 +91,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
     }
   }
   return (
-    <section className="panel directory-workspace !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+    <section className="panel directory-workspace min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
 <style>{`
 
 .school-web .directory-workspace{display:grid;gap:16px;padding:20px;min-width:0}
@@ -192,7 +192,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </button>
         </form>
       }
-      <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3" aria-busy={enhanced ? loading : undefined}>
+      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!" aria-busy={enhanced ? loading : undefined}>
         <table>
           <thead>
             <tr>
@@ -204,7 +204,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </thead>
           <tbody>
             {enhanced && loading && <tr><td colSpan={4} role="status">{t("Loading records...")}</td></tr>}
-            {!rows.length && (!enhanced || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><div className="flex w-full flex-col items-center justify-center gap-2 py-3 text-center"><Users size={28} className="shrink-0 !m-0" aria-hidden="true"/><span className="block text-center">{t("No accounts in the current scope.")}</span></div></td></tr>}
+            {!rows.length && (!enhanced || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><div className="flex w-full flex-col items-center justify-center gap-2 py-3 text-center"><Users size={28} className="shrink-0 m-0!" aria-hidden="true"/><span className="block text-center">{t("No accounts in the current scope.")}</span></div></td></tr>}
             {(!enhanced || !loading) && rows.map((row) => (
               <tr key={row.id + ":" + (row.membership_id || "home")}>
                 <td>{row.name}</td>
@@ -249,7 +249,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
         </div>
       }
       {selected && (
-        <form className="record-form !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!min-w-0 [&>label]:!grid [&>label]:!gap-2 [&>label:has(textarea)]:!col-span-full [&>button]:!w-auto [&>button]:!col-span-full [&>button]:!justify-self-end" onSubmit={save}>
+        <form className="record-form grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!" onSubmit={save}>
           <h2>{selected.name}</h2>
           {[
             ["phone", "Phone", "tel"],

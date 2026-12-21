@@ -252,7 +252,7 @@ export default function StudentEnrollment({ ui }) {
       </div>
       {error && <div className="error-banner">{error}</div>}
       {message && <div className="success-banner">{message}</div>}
-      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+      <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
         <div className="admissions-tabs">
           {[
             ["DASHBOARD", "Dashboard"],
@@ -321,8 +321,8 @@ export default function StudentEnrollment({ ui }) {
         </section>
       )}
       {admissionView === "DASHBOARD" && (
-        <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-          <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+        <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
             <b>Admissions Overview</b>
             <span>
               Use the sections above to manage the admission lifecycle
@@ -349,7 +349,7 @@ export default function StudentEnrollment({ ui }) {
         </section>
       )}
       {admissionView === "NEW" && (
-        <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
+        <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
           <form className="setup-form" onSubmit={submit}>
             <label>
               Student Name
@@ -477,15 +477,15 @@ export default function StudentEnrollment({ ui }) {
                 }
               />
             </label>
-            <button className="primary !w-auto !min-h-11 !px-5" disabled={saving}>
+            <button className="primary w-auto! min-h-11! px-5!" disabled={saving}>
               {saving ? "Enrolling..." : "Enroll Student"}
             </button>
           </form>
         </section>
       )}
       {(admissionView === "STUDENTS" || admissionView === "EXCEPTIONS") && (
-        <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-          <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+        <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
             <b>Enrolled Students</b>
             <span>
               {filtered.length} shown · {students.length} total
@@ -508,7 +508,7 @@ export default function StudentEnrollment({ ui }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+          <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
             <table>
               <thead>
                 <tr>
@@ -635,8 +635,8 @@ export default function StudentEnrollment({ ui }) {
         </section>
       )}
       {profile && (
-        <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-          <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+        <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
             <b>Student Profile — {profile.name}</b>
             <button className="table-action" onClick={() => setProfile(null)}>
               Close
@@ -697,8 +697,8 @@ export default function StudentEnrollment({ ui }) {
         </section>
       )}
       {(admissionView === "HISTORY" || historyStudent) && historyStudent && (
-        <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-          <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+        <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
             <b>Enrollment History — {historyStudent.name}</b>
             <button
               className="table-action"
@@ -713,7 +713,7 @@ export default function StudentEnrollment({ ui }) {
           {historyLoading ? (
             <p>Loading history...</p>
           ) : history.length ? (
-            <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+            <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
               <table>
                 <thead>
                   <tr>

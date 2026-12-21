@@ -33,7 +33,7 @@ export default function StudentAssignedAcademics({ title, ui }) {
         </div>
       </div>
       {error && <div className="error">{error}</div>}
-      <div className="module-kpis min-w-0 !grid !grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] !gap-4">
+      <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4!">
         <article>
           <small>Academic Links</small>
           <strong>{units.length}</strong>
@@ -57,8 +57,8 @@ export default function StudentAssignedAcademics({ title, ui }) {
           <strong>My Enrollment</strong>
         </article>
       </div>
-      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>My Assigned Academic Structure</b>
           <span>Current</span>
         </div>
@@ -74,12 +74,12 @@ export default function StudentAssignedAcademics({ title, ui }) {
           )}
         </div>
       </section>
-      <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>{title}</b>
           <span>{rows.length} records</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>

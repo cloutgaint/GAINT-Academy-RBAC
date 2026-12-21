@@ -93,7 +93,7 @@ export default function StudentDashboard({ user, ui }) {
         <div className="hero-badge">{ui.label}</div>
       </section>
       {error && <div className="error">{error}</div>}
-      <div className="student-kpis university:!grid university:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] university:!gap-4 school:!grid school:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] school:!gap-4 college:!grid college:!grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] college:!gap-4">
+      <div className="student-kpis university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4!">
         {cards.map(([label, value, hint], index) => (
           <article className="student-kpi min-w-0 rounded-xl border border-current/10 p-4" key={label}><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5">{React.createElement([BookOpen,CalendarDays,ClipboardList,Wallet][index % 4], {size:19,"aria-hidden":true})}</span>
             <small>{label}</small>
@@ -102,9 +102,9 @@ export default function StudentDashboard({ user, ui }) {
           </article>
         ))}
       </div>
-      <div className="student-grid min-w-0 gap-4 university:!grid university:!grid-cols-1 university:xl:!grid-cols-2 university:!items-start university:!gap-4 school:!grid school:!grid-cols-1 school:xl:!grid-cols-2 school:!items-start school:!gap-4 college:!grid college:!grid-cols-1 college:xl:!grid-cols-2 college:!items-start college:!gap-4">
-        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto college:!rounded-xl college:!border college:!border-current/10 college:!p-4 college:!min-w-0 college:!h-auto">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2 school:!flex-wrap school:!gap-3 school:!pb-2 college:!flex-wrap college:!gap-3 college:!pb-2">
+      <div className="student-grid min-w-0 gap-4 university:grid! university:grid-cols-1! university:xl:grid-cols-2! university:items-start! university:gap-4! school:grid! school:grid-cols-1! school:xl:grid-cols-2! school:items-start! school:gap-4! college:grid! college:grid-cols-1! college:xl:grid-cols-2! college:items-start! college:gap-4!">
+        <section className="panel university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
             <b>Upcoming Academic Activity</b>
             <span>{timeline.length}</span>
           </div>
@@ -124,8 +124,8 @@ export default function StudentDashboard({ user, ui }) {
             )}
           </div>
         </section>
-        <section className="panel university:!rounded-xl university:!border university:!border-current/10 university:!p-4 university:!min-w-0 university:!h-auto school:!rounded-xl school:!border school:!border-current/10 school:!p-4 school:!min-w-0 school:!h-auto college:!rounded-xl college:!border college:!border-current/10 college:!p-4 college:!min-w-0 college:!h-auto">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:!flex-wrap university:!gap-3 university:!pb-2 school:!flex-wrap school:!gap-3 school:!pb-2 college:!flex-wrap college:!gap-3 college:!pb-2">
+        <section className="panel university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
             <b>My Academic Snapshot</b>
             <span>Live</span>
           </div>

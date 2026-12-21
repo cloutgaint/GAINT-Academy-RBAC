@@ -61,11 +61,11 @@ function Profile({ institution, onChange }) {
       });
   }, [institution]);
   return (
-    <section className="panel settings-section min-w-0 !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-5 !grid !content-start !gap-4" aria-labelledby="inst-profile">
+    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-profile">
       <h2 id="inst-profile">{t("Institution profile")}</h2>
       {messages}
       <form
-        className="record-form form-grid min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!grid [&>label]:!gap-2 [&_input]:!min-h-11 [&_select]:!min-h-11"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -113,8 +113,8 @@ function Profile({ institution, onChange }) {
             onChange={(e) => setForm({ ...form, address: e.target.value })}
           />
         </label>
-        <div className="form-actions flex flex-wrap items-center gap-2 !col-span-full !justify-end">
-          <button className="primary !w-auto !min-h-11 !px-5 !mt-3" disabled={busy}>
+        <div className="form-actions flex flex-wrap items-center gap-2 col-span-full! justify-end!">
+          <button className="primary w-auto! min-h-11! px-5! mt-3!" disabled={busy}>
             {t("Save institution")}
           </button>
         </div>
@@ -137,7 +137,7 @@ function Onboarding({ revision, onChanged }) {
   const done = data.steps.filter((s) => s.done).length;
   return (
     <section
-      className="panel settings-section min-w-0 !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-5 !grid !content-start !gap-4"
+      className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!"
       aria-labelledby="inst-onboarding"
     >
       <h2 id="inst-onboarding">
@@ -152,7 +152,7 @@ function Onboarding({ revision, onChanged }) {
       <p>
         {t("{{done}} of {{total}} steps complete.", { done, total: data.steps.length })}
       </p>
-      <ol className="checklist !grid !gap-2 [&>li]:!rounded-lg [&>li]:!p-3">
+      <ol className="checklist grid! gap-2! [&>li]:rounded-lg! [&>li]:p-3!">
         {data.steps.map((s) => (
           <li key={s.key} className={s.done ? "done" : ""}>
             <span aria-hidden="true">{s.done ? "✓" : "○"}</span>{" "}
@@ -170,7 +170,7 @@ function Onboarding({ revision, onChanged }) {
       </ol>
       {data.status !== "Active" && (
         <button
-          className="primary !w-auto !min-h-11 !px-5 !mt-3"
+          className="primary w-auto! min-h-11! px-5! mt-3!"
           disabled={busy}
           onClick={() =>
             run(async () => {
@@ -204,12 +204,12 @@ function Campuses({ revision, onChanged }) {
     load().catch(() => {});
   }, [revision]);
   return (
-    <section className="panel settings-section min-w-0 !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-5 !grid !content-start !gap-4" aria-labelledby="inst-campuses">
+    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-campuses">
       <h2 id="inst-campuses">{t("Campus master")}</h2>
       {messages}
       <ul className="plain-list">
         {rows.map((c) => (
-          <li key={c.campus_code} className="row-form !flex !flex-wrap !items-end !gap-3 [&>label]:!flex-1 [&>label]:!min-w-0 [&>button]:!w-auto">
+          <li key={c.campus_code} className="row-form flex! flex-wrap! items-end! gap-3! [&>label]:flex-1! [&>label]:min-w-0! [&>button]:w-auto!">
             <label>
               <span>{t("Campus {{number}} name", { number: c.campus_code })}</span>
               <input
@@ -241,7 +241,7 @@ function Campuses({ revision, onChanged }) {
       </ul>
       {!rows.length && <p>{t("No campuses configured yet.")}</p>}
       <form
-        className="record-form form-grid min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!grid [&>label]:!gap-2 [&_input]:!min-h-11 [&_select]:!min-h-11"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -276,8 +276,8 @@ function Campuses({ revision, onChanged }) {
             onChange={(e) => setName(e.target.value)}
           />
         </label>
-        <div className="form-actions flex flex-wrap items-center gap-2 !col-span-full !justify-end">
-          <button className="primary !w-auto !min-h-11 !px-5 !mt-3" disabled={busy}>
+        <div className="form-actions flex flex-wrap items-center gap-2 col-span-full! justify-end!">
+          <button className="primary w-auto! min-h-11! px-5! mt-3!" disabled={busy}>
             {t("Add campus")}
           </button>
         </div>
@@ -327,7 +327,7 @@ function Hierarchy({ revision, onChanged }) {
       <ul className="tree">
         {list.map((n) => (
           <li key={n.id}>
-            <span className="tree-node !flex !flex-wrap !items-center !gap-2">
+            <span className="tree-node flex! flex-wrap! items-center! gap-2!">
               <span className="tree-level">{t(n.level)}</span> <b>{n.name}</b>{" "}
               <small>{n.code}</small>
               <button
@@ -354,7 +354,7 @@ function Hierarchy({ revision, onChanged }) {
   }
   return (
     <section
-      className="panel settings-section min-w-0 !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-5 !grid !content-start !gap-4"
+      className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!"
       aria-labelledby="inst-hierarchy"
     >
       <h2 id="inst-hierarchy">{t("Academic hierarchy")}</h2>
@@ -397,7 +397,7 @@ function Hierarchy({ revision, onChanged }) {
             )}
           </div>
           <form
-            className="record-form form-grid min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!grid [&>label]:!gap-2 [&_input]:!min-h-11 [&_select]:!min-h-11"
+            className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
             onSubmit={(e) => {
               e.preventDefault();
               run(async () => {
@@ -452,8 +452,8 @@ function Hierarchy({ revision, onChanged }) {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </label>
-            <div className="form-actions flex flex-wrap items-center gap-2 !col-span-full !justify-end">
-              <button className="primary !w-auto !min-h-11 !px-5 !mt-3" disabled={busy || !level}>
+            <div className="form-actions flex flex-wrap items-center gap-2 col-span-full! justify-end!">
+              <button className="primary w-auto! min-h-11! px-5! mt-3!" disabled={busy || !level}>
                 {t("Add {{level}}", { level: t(level || "node") })}
               </button>
             </div>
@@ -516,11 +516,11 @@ function Branding({ onBrandingChange, revision, onChanged }) {
     </label>
   );
   return (
-    <section className="panel settings-section min-w-0 !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-5 !grid !content-start !gap-4" aria-labelledby="inst-branding">
+    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-branding">
       <h2 id="inst-branding">{t("Branding")}</h2>
       {messages}
       <form
-        className="record-form form-grid min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!grid [&>label]:!gap-2 [&_input]:!min-h-11 [&_select]:!min-h-11"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -584,8 +584,8 @@ function Branding({ onBrandingChange, revision, onChanged }) {
           </div>
           <span className="preview-button">{t("Primary action")}</span>
         </div>
-        <div className="form-actions flex flex-wrap items-center gap-2 !col-span-full !justify-end">
-          <button className="primary !w-auto !min-h-11 !px-5 !mt-3" disabled={busy}>
+        <div className="form-actions flex flex-wrap items-center gap-2 col-span-full! justify-end!">
+          <button className="primary w-auto! min-h-11! px-5! mt-3!" disabled={busy}>
             {t("Save branding")}
           </button>
           {form.logo_data_url && (
@@ -614,14 +614,14 @@ function NewInstitution({ onSwitch }) {
     }),
     [created, setCreated] = useState(null);
   return (
-    <section className="panel settings-section min-w-0 !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-5 !grid !content-start !gap-4" aria-labelledby="inst-new">
+    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-new">
       <h2 id="inst-new">{t("Onboard another institution")}</h2>
       {messages}
       <p>
         {t("Creates a separate institution with its own data. You become its administrator; it stays in onboarding until activated.")}
       </p>
       <form
-        className="record-form form-grid min-w-0 !grid !grid-cols-1 md:!grid-cols-2 !gap-4 !items-end [&>label]:!grid [&>label]:!gap-2 [&_input]:!min-h-11 [&_select]:!min-h-11"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -680,8 +680,8 @@ function NewInstitution({ onSwitch }) {
             onChange={(e) => setForm({ ...form, address: e.target.value })}
           />
         </label>
-        <div className="form-actions flex flex-wrap items-center gap-2 !col-span-full !justify-end">
-          <button className="primary !w-auto !min-h-11 !px-5 !mt-3" disabled={busy}>
+        <div className="form-actions flex flex-wrap items-center gap-2 col-span-full! justify-end!">
+          <button className="primary w-auto! min-h-11! px-5! mt-3!" disabled={busy}>
             {t("Create institution")}
           </button>
         </div>

@@ -60,8 +60,8 @@ const MODULES = {
 
 function EmptyTable({ columns, message }) {
   return (
-    <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-      <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+    <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
         <table>
           <thead>
             <tr>
@@ -103,7 +103,7 @@ function StudentProfile({ user, ui }) {
 
   if (error) return <div className="error">{error}</div>;
   if (!profile)
-    return <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">Loading student profile...</section>;
+    return <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">Loading student profile...</section>;
 
   const rows = [
     ["Name", profile.name || user?.name || "—"],
@@ -120,12 +120,12 @@ function StudentProfile({ user, ui }) {
 
   return (
     <>
-      <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>Student Identity</b>
           <span>Live</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -146,12 +146,12 @@ function StudentProfile({ user, ui }) {
           </table>
         </div>
       </section>
-      <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>Academic Assignments</b>
           <span>{profile.academics?.length || 0}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -184,12 +184,12 @@ function StudentProfile({ user, ui }) {
           </table>
         </div>
       </section>
-      <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>Guardians</b>
           <span>{profile.guardians?.length || 0}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -242,7 +242,7 @@ function StudentTransport() {
 
   if (error) return <div className="error">{error}</div>;
   if (!transport)
-    return <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">Loading transport allocation...</section>;
+    return <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">Loading transport allocation...</section>;
   if (!transport.allocated)
     return (
       <EmptyTable
@@ -257,12 +257,12 @@ function StudentTransport() {
         .join(" — ")
     : "—";
   return (
-    <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-      <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+    <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+      <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
         <b>Transport Allocation</b>
         <span>Live</span>
       </div>
-      <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
         <table>
           <thead>
             <tr>
@@ -308,7 +308,7 @@ function StudentLibrary() {
 
   if (error) return <div className="error">{error}</div>;
   if (!loans)
-    return <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">Loading library loans...</section>;
+    return <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">Loading library loans...</section>;
   if (!loans.length)
     return (
       <EmptyTable
@@ -320,12 +320,12 @@ function StudentLibrary() {
   const dateText = (value) =>
     value ? new Date(value).toLocaleDateString() : "—";
   return (
-    <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-      <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+    <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+      <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
         <b>My Library Loans</b>
         <span>{loans.length}</span>
       </div>
-      <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
         <table>
           <thead>
             <tr>
@@ -392,7 +392,7 @@ function StudentEvents() {
   }
 
   if (loadError && !events) return <div className="error">{loadError}</div>;
-  if (!events) return <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">Loading events...</section>;
+  if (!events) return <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">Loading events...</section>;
   if (!events.length)
     return (
       <EmptyTable
@@ -406,12 +406,12 @@ function StudentEvents() {
       {loadError && <div className="error">{loadError}</div>}
       {actionError && <div className="error">{actionError}</div>}
       {message && <div className="success">{message}</div>}
-      <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>Student Events</b>
           <span>{events.length}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -546,8 +546,8 @@ export default function StudentAcademicModule({ title, ui, user }) {
       ) : (
         <>
           {title === "Grievance" && (
-            <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-              <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+            <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+              <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
                 <b>Raise Grievance</b>
                 <span>Student Support</span>
               </div>
@@ -581,7 +581,7 @@ export default function StudentAcademicModule({ title, ui, user }) {
               />
               <div className="actions">
                 <button
-                  className="primary !w-auto !min-h-11 !px-5"
+                  className="primary w-auto! min-h-11! px-5!"
                   type="button"
                   disabled={saving || !subject.trim() || !details.trim()}
                   onClick={raiseSupport}
@@ -593,12 +593,12 @@ export default function StudentAcademicModule({ title, ui, user }) {
           )}
           {title === "Grievance" ? (
             grievances.length ? (
-              <section className="panel structure-table !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-                <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+              <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+                <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
                   <b>My Grievances</b>
                   <span>{grievances.length}</span>
                 </div>
-                <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+                <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
                   <table>
                     <thead>
                       <tr>

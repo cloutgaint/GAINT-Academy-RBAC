@@ -146,8 +146,8 @@ export default function StaffAcademicManagement({ ui }) {
           </strong>
         </div>
       </section>
-      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>Create {labels.person} Assignment</b>
           <span>Institution Admin</span>
         </div>
@@ -198,17 +198,17 @@ export default function StaffAcademicManagement({ ui }) {
               ))}
             </select>
           </label>
-          <button className="primary !w-auto !min-h-11 !px-5">Assign {labels.person}</button>
+          <button className="primary w-auto! min-h-11! px-5!">Assign {labels.person}</button>
         </form>
       </section>
-      <section className="panel !min-w-0 !h-auto !rounded-xl !border !border-current/10 !p-4">
-        <div className="panel-title flex items-center justify-between gap-2.5 !flex-wrap !gap-3">
+      <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
+        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
           <b>{labels.person} Workload</b>
           <span>
             {workload.length} {labels.plural.toLowerCase()}
           </span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto !max-w-full !overflow-x-auto !rounded-lg !border !border-current/10 [&_td]:!py-3">
+        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>

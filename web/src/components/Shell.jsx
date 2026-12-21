@@ -890,7 +890,7 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
               <button
                 key={item}
                 type="button"
-                className={`${active === item ? "active " : ""}!flex items-center! justify-start! gap-2.5! text-left! min-w-0`}
+                className={`${active === item ? "active " : ""}flex! items-center! justify-start! gap-2.5! text-left! min-w-0`}
                 aria-current={active === item ? "page" : undefined}
                 onClick={() => {
                   setActive(item);
