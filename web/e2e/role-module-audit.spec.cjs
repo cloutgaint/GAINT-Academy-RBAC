@@ -176,6 +176,7 @@ for (const edition of ['school','college','university']) {
                   required: el.required, disabled: el.disabled,
                   labelled: Boolean(el.labels?.length || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')),
                   outsideViewport: !container && (rect.left < -1 || rect.right > innerWidth + 1),
+                  ...(!container && (rect.left < -1 || rect.right > innerWidth + 1) ? { label: el.labels?.[0]?.innerText || el.getAttribute('aria-label') || '', placeholder: el.placeholder || '', bounds: {left:rect.left,right:rect.right,width:rect.width}, ancestors: Array.from((function*(){let p=el;while(p && p.id!=='main-content'){yield p;p=p.parentElement;}})()).slice(0,8).map(p=>{const b=p.getBoundingClientRect(),s=getComputedStyle(p);return {tag:p.tagName,classes:p.className,left:b.left,right:b.right,width:b.width,display:s.display,minWidth:s.minWidth,grid:s.gridTemplateColumns,flexBasis:s.flexBasis};}) } : {}),
                 };
               }));
               result.controls = Math.max(result.controls, controls.length);
