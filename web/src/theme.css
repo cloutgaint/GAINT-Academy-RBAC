@@ -1376,3 +1376,17 @@ th{color:#4a5d72}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid>select {@apply min-w-0! max-w-full! min-h-11!;flex:0 1 180px!important;width:180px!important}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid button {@apply rounded-full! min-h-11! px-4!;}
 @media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content div.setup-form:has(>label>textarea)>label,#root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid>:is(input,select){flex-basis:100%!important;width:100%!important}}
+
+/* Document upload and safety workspace controls. */
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload {@apply flex! flex-wrap! items-end! justify-start! gap-3! p-4! rounded-xl!;background:var(--edition-bg)!important;border:1px solid var(--edition-border)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload>label {@apply grid! gap-1.5! min-w-0! max-w-full! m-0!;flex:0 1 240px!important;width:240px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload>label:has(input[type=file]) {flex-basis:360px!important;width:360px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload>label:has(input[type=date]) {flex-basis:180px!important;width:180px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload>label>:is(input,select) {@apply w-full! min-w-0! min-h-11! rounded-lg!;background:var(--edition-surface)!important;color:var(--edition-text)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(form.document-upload,.hr-form) input[type=file] {@apply max-w-full!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(form.document-upload,.hr-form) input[type=file]::file-selector-button {@apply rounded-full px-3 py-2 mr-2;cursor:pointer;border:1px solid var(--edition-border);background:var(--edition-surface);color:var(--edition-text)}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload>p {flex-basis:100%!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(form.document-upload,.document-actions,.college-studentsafety) button {@apply rounded-full! min-h-11! w-auto! px-4!;white-space:normal!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .document-actions {@apply flex! flex-wrap! items-center! gap-2!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .college-studentsafety .readonly-note {@apply rounded-lg! p-3!;background:var(--edition-bg)!important;color:var(--edition-text)!important;border:1px solid var(--edition-border)!important}
+@media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload>label {flex-basis:100%!important;width:100%!important}}
