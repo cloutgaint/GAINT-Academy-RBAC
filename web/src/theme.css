@@ -1403,3 +1403,11 @@ th{color:#4a5d72}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.record-empty,.hr-empty) {@apply rounded-lg! px-4! py-4! min-h-0!;color:var(--edition-muted)!important}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.record-pagination,.directory-pagination,.college-table-pagination) button:disabled {@apply opacity-50! cursor-not-allowed!;}
 @media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content .record-toolbar :is(.record-search,.directory-search){flex-basis:100%!important;width:100%!important}#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.table-scroll,.table-wrap) :is(th,td){@apply px-2! py-2!;}}
+
+/* Keep nested academic master forms within narrow authenticated viewports. */
+@media(max-width:640px){
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) {@apply min-w-0! max-w-full!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form) {@apply grid! grid-cols-[minmax(0,1fr)]! min-w-0! w-full! max-w-full! box-border! p-2!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form)>label {@apply min-w-0! w-full! max-w-full! box-border!;grid-template-columns:minmax(0,1fr)!important;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form) :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {@apply min-w-0! w-full! max-w-full! box-border!;}
+}
