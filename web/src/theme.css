@@ -1235,3 +1235,13 @@ th{color:#4a5d72}
  }
  #root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form > label:has(input[type="number"]) {max-width:128px !important}
 }
+
+/* Neutral off-white academic backgrounds in light mode; retain dark surfaces. */
+#root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content :is(.academic-workspace,.academic-group-workspace),
+#root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content :is(.academic-workspace,.academic-group-workspace) form.record-form {
+ background:#f8f9fa !important;
+}
+#root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content .academic-master-card h3,
+#root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content :is(.academic-workspace,.academic-group-workspace) :is(.record-empty,.academic-group-hint,.empty-cell) {
+ background:#f3f4f6 !important;
+}
