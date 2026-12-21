@@ -250,7 +250,7 @@ button {
 
   height: 38px;
 
-  @apply rounded-[50%];
+  @apply rounded-full;
 
   background: #3e8bed;
 
@@ -479,7 +479,7 @@ button {
 
   height: 30px;
 
-  @apply rounded-[50%];
+  @apply rounded-full;
 
   background: #3e8bed;
 
@@ -733,7 +733,7 @@ th {
 
   color: #176b4d;
 
-  @apply rounded-[999px];
+  @apply rounded-full;
 
   padding: 6px 10px;
 
@@ -749,7 +749,7 @@ th {
 
   height: 8px;
 
-  @apply rounded-[50%];
+  @apply rounded-full;
 
   background: #20a66a;
 }
@@ -975,7 +975,7 @@ th {
   @apply items-center;
   gap: 6px;
   padding: 5px 9px;
-  @apply rounded-[999px];
+  @apply rounded-full;
   font-size: 12px;
   @apply font-extrabold;
 }
@@ -1129,7 +1129,7 @@ th {
   min-width: 90px;
   @apply text-center;
   padding: 12px 16px;
-  @apply rounded-[999px];
+  @apply rounded-full;
   background: #eef3ff;
   color: #3154c8;
   @apply font-black;
@@ -1247,7 +1247,7 @@ th {
 .fee-status {
   @apply inline-flex;
   padding: 4px 9px;
-  @apply rounded-[999px];
+  @apply rounded-full;
   font-size: 12px;
   @apply font-extrabold;
 }
@@ -1412,7 +1412,7 @@ th {
 }
 .context-chips span {
   padding: 7px 10px;
-  @apply rounded-[999px];
+  @apply rounded-full;
   background: #eef3ff;
   color: #3154c8;
   font-size: 12px;

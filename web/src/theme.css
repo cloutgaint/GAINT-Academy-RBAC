@@ -1161,6 +1161,43 @@ th{color:#4a5d72}
   transform: translateY(1px);
 }
 
+/* Forms must never make a panel wider than the viewport. */
+#root .shell .content :is(.record-form,.form-grid) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  max-inline-size: 100% !important;
+}
+
+#root .shell .content :is(.record-form,.form-grid) > label,
+#root .shell .content :is(.record-form,.form-grid) > label > :is(input,select,textarea) {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 720px) {
+  #root .shell .content :is(.panel,.academic-group-workspace,.academic-workspace) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  #root .shell .content :is(.record-form,.form-grid) {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    justify-self: stretch !important;
+  }
+
+  #root .shell .content :is(.record-form,.form-grid) > label {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
 /* Compact data-entry forms across all editions on desktop. */
 @media (min-width: 721px) {
   #root :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid):not(.hr-form) {
@@ -1407,7 +1444,7 @@ th{color:#4a5d72}
 /* Keep nested academic master forms within narrow authenticated viewports. */
 @media(max-width:640px){
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) {@apply min-w-0! max-w-full!;}
-#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form) {@apply grid! grid-cols-[minmax(0,1fr)]! min-w-0! w-full! max-w-full! box-border! p-2!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form) {@apply grid! grid-cols-1! min-w-0! w-full! max-w-full! box-border! p-2!;}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form)>label {@apply min-w-0! w-full! max-w-full! box-border!;grid-template-columns:minmax(0,1fr)!important;}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form) :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {@apply min-w-0! w-full! max-w-full! box-border!;}
 }

@@ -3,8 +3,15 @@ import universityShellCss from "../university-shell.css?raw";
 import collegeShellCss from "../college-shell.css?raw";
 import mobileShellCss from "../mobile-shell.css?raw";
 import { attachNativeLinks } from "../native-links.js";
-import {cancelNativeSync, retryNativeFailed} from "../native-sync.js";
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { cancelNativeSync, retryNativeFailed } from "../native-sync.js";
+import React, {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { observeTables } from "../responsive-tables.js";
 import {
   Menu,
@@ -17,7 +24,29 @@ import {
   Moon,
   ChevronDown,
   Sun,
-  BookOpen, Users, CalendarDays, ClipboardList, GraduationCap, Bell, FileText, MessageCircle, Link2, Video, Images, Newspaper, Mail, Gift, Bus, Wallet, ShieldCheck, Library, Building2, Settings, UserRound, Clock, HeartPulse,
+  BookOpen,
+  Users,
+  CalendarDays,
+  ClipboardList,
+  GraduationCap,
+  Bell,
+  FileText,
+  MessageCircle,
+  Link2,
+  Video,
+  Images,
+  Newspaper,
+  Mail,
+  Gift,
+  Bus,
+  Wallet,
+  ShieldCheck,
+  Library,
+  Building2,
+  Settings,
+  UserRound,
+  Clock,
+  HeartPulse,
 } from "lucide-react";
 import { api } from "../api";
 import Dashboard from "./Dashboard";
@@ -79,93 +108,123 @@ const ParentTracking = lazy(() => import("./ParentTracking"));
 
 const UNIVERSITY_NAV_LABELS = {
   "Institution Admin": {
-    "Staff": "Faculty & Staff",
-    "Admissions": "Admissions & Enrollment",
-    "Academics": "Schools, Programs & Curriculum",
+    Staff: "Faculty & Staff",
+    Admissions: "Admissions & Enrollment",
+    Academics: "Schools, Programs & Curriculum",
     "Exams & Results": "Assessment & Academic Records",
-    "Communication": "University Communication",
+    Communication: "University Communication",
     "Learning / LMS": "Digital Learning",
-    "Events": "Research & Events",
-    "Grievance": "Student Support",
+    Events: "Research & Events",
+    Grievance: "Student Support",
     "Fees & Payments": "Student Finance",
-    "Transport": "Campus Services",
-    "Hostel": "Residence / Hostel",
+    Transport: "Campus Services",
+    Hostel: "Residence / Hostel",
     "Inventory & Assets": "University Assets",
-    "Health": "Health & Wellness",
-    "Reports": "Institutional Reports",
-    "Users & Roles": "Identity & Roles"
+    Health: "Health & Wellness",
+    Reports: "Institutional Reports",
+    "Users & Roles": "Identity & Roles",
   },
-  "Teacher": {
+  Teacher: {
     "My Classes": "My Courses",
     "My Students": "Advisees",
-    "Timetable": "Courses",
-    "Homework": "Coursework",
-    "Assignments": "Assessments",
-    "Exams": "Examinations",
-    "Results": "Academic Records",
+    Timetable: "Courses",
+    Homework: "Coursework",
+    Assignments: "Assessments",
+    Exams: "Examinations",
+    Results: "Academic Records",
     "Teacher Notes": "Faculty Notes",
-    "Communication": "University Communication",
-    "Events": "Research & Events"
+    Communication: "University Communication",
+    Events: "Research & Events",
   },
-  "Student": {
+  Student: {
     "My Profile": "My Program",
-    "Homework": "Coursework",
-    "Assignments": "Assessments",
-    "Exams": "Examinations",
-    "Results": "Academic Records",
-    "Fees": "Student Finance",
-    "Transport": "Campus Services",
-    "Events": "Research & Events",
-    "Grievance": "Student Support",
-    "My Safety": "Campus Safety"
+    Homework: "Coursework",
+    Assignments: "Assessments",
+    Exams: "Examinations",
+    Results: "Academic Records",
+    Fees: "Student Finance",
+    Transport: "Campus Services",
+    Events: "Research & Events",
+    Grievance: "Student Support",
+    "My Safety": "Campus Safety",
   },
   "Parent / Guardian": {
     "My Children": "Student Overview",
-    "Homework": "Coursework",
-    "Results": "Academic Records",
-    "Fees": "Student Finance",
-    "Transport": "Campus Services",
+    Homework: "Coursework",
+    Results: "Academic Records",
+    Fees: "Student Finance",
+    Transport: "Campus Services",
     "Live Location": "Campus Services / Location",
-    "Events": "Research & Events",
-    "Grievance": "Student Support"
+    Events: "Research & Events",
+    Grievance: "Student Support",
   },
-  "Accounts": {
-    "Fees": "Student Finance",
-    "Payments": "Student Payments",
-    "Receipts": "Receipts & Statements",
-    "Concessions": "Scholarships & Financial Aid",
-    "Reconciliation": "Finance Reconciliation",
-    "Finance Reports": "Financial Analytics"
+  Accounts: {
+    Fees: "Student Finance",
+    Payments: "Student Payments",
+    Receipts: "Receipts & Statements",
+    Concessions: "Scholarships & Financial Aid",
+    Reconciliation: "Finance Reconciliation",
+    "Finance Reports": "Financial Analytics",
   },
-  "HR": {
-    "Staff": "Faculty & Staff Directory",
-    "Documents": "Faculty & Staff Records",
-    "Recruitment": "Talent Acquisition",
-    "Performance": "Faculty & Staff Performance",
-    "HR Reports": "Workforce Analytics"
+  HR: {
+    Staff: "Faculty & Staff Directory",
+    Documents: "Faculty & Staff Records",
+    Recruitment: "Talent Acquisition",
+    Performance: "Faculty & Staff Performance",
+    "HR Reports": "Workforce Analytics",
   },
   "Campus Admin": {
-    "Staff": "Faculty & Staff",
+    Staff: "Faculty & Staff",
     "Campus Attendance": "Campus Presence",
-    "Transport": "Campus Services",
+    Transport: "Campus Services",
     "Live Safety Map": "Campus Safety Operations",
-    "Assets": "Facilities & Assets",
-    "Events": "Research & Events",
-    "Grievance": "Student Support",
-    "Reports": "Institutional Reports"
+    Assets: "Facilities & Assets",
+    Events: "Research & Events",
+    Grievance: "Student Support",
+    Reports: "Institutional Reports",
   },
-  "Auditor": {
-    "Compliance": "Governance & Compliance",
+  Auditor: {
+    Compliance: "Governance & Compliance",
     "Exception Reports": "Risk & Exceptions",
-    "Evidence": "Audit Evidence",
-    "Export Reports": "Audit Reports"
-  }
+    Evidence: "Audit Evidence",
+    "Export Reports": "Audit Reports",
+  },
 };
 
 function navigationIcon(item) {
-  const exact = {"Dashboard":Home,"K-Links":Link2,"Webinars":Video,"Campus Tube":Video,"Photo Gallery":Images,"Feedback Surveys":ClipboardList,"Extra Curricular":CalendarDays,"Discussion Forum":MessageCircle,"Question Banks":BookOpen,"Campus News":Newspaper,"E-Circulars":FileText,"Mailing Groups":Mail,"Birthday Greetings":Gift};
+  const exact = {
+    Dashboard: Home,
+    "K-Links": Link2,
+    Webinars: Video,
+    "Campus Tube": Video,
+    "Photo Gallery": Images,
+    "Feedback Surveys": ClipboardList,
+    "Extra Curricular": CalendarDays,
+    "Discussion Forum": MessageCircle,
+    "Question Banks": BookOpen,
+    "Campus News": Newspaper,
+    "E-Circulars": FileText,
+    "Mailing Groups": Mail,
+    "Birthday Greetings": Gift,
+  };
   if (exact[item]) return exact[item];
-  const rules = [[/attendance|timetable|schedule|leave/i,Clock],[/exam|result|grade/i,GraduationCap],[/library/i,Library],[/transport|bus/i,Bus],[/finance|fee|payment|account/i,Wallet],[/safety|audit|compliance|permission/i,ShieldCheck],[/health/i,HeartPulse],[/notification|notice/i,Bell],[/communication|message/i,MessageCircle],[/student|parent|staff|teacher|user/i,Users],[/class|academic|homework|assignment|learning/i,BookOpen],[/event|meeting/i,CalendarDays],[/document|report|note/i,FileText],[/hostel|campus|institution/i,Building2],[/setting/i,Settings]];
+  const rules = [
+    [/attendance|timetable|schedule|leave/i, Clock],
+    [/exam|result|grade/i, GraduationCap],
+    [/library/i, Library],
+    [/transport|bus/i, Bus],
+    [/finance|fee|payment|account/i, Wallet],
+    [/safety|audit|compliance|permission/i, ShieldCheck],
+    [/health/i, HeartPulse],
+    [/notification|notice/i, Bell],
+    [/communication|message/i, MessageCircle],
+    [/student|parent|staff|teacher|user/i, Users],
+    [/class|academic|homework|assignment|learning/i, BookOpen],
+    [/event|meeting/i, CalendarDays],
+    [/document|report|note/i, FileText],
+    [/hostel|campus|institution/i, Building2],
+    [/setting/i, Settings],
+  ];
   return rules.find(([pattern]) => pattern.test(item))?.[1] || LayoutGrid;
 }
 const BRAND_VARS = {
@@ -182,7 +241,12 @@ function applyBranding(b) {
   });
 }
 
-export default function Shell({ user, onLogout, onUserChange, onDeleteAccount }) {
+export default function Shell({
+  user,
+  onLogout,
+  onUserChange,
+  onDeleteAccount,
+}) {
   const [menu, setMenu] = useState(["Dashboard"]);
   const [active, setActive] = useState("Dashboard");
   useEffect(() => {
@@ -202,10 +266,13 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           : globalThis.Capacitor?.Plugins?.AcademyLinks,
       authorized: () => !!session.getToken(),
       open: (route) => {
-        const candidates = route === "exams" ? ["Exams", "Exams & Results", "Online Exams"] : route === "documents" ? ["Identity & Documents"] : ["Notifications", "Messages", "Communication"];
-        const target = candidates.find(
-          (item) => menu.includes(item),
-        );
+        const candidates =
+          route === "exams"
+            ? ["Exams", "Exams & Results", "Online Exams"]
+            : route === "documents"
+              ? ["Identity & Documents"]
+              : ["Notifications", "Messages", "Communication"];
+        const target = candidates.find((item) => menu.includes(item));
         if (target) {
           setActive(target);
           setMobileMenu(false);
@@ -227,21 +294,69 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     user.institution?.institution_type || institution?.kind || "",
   ).toLowerCase();
 
-  const universityWeb = institutionType === "university" && !globalThis.Capacitor?.isNativePlatform?.();
-  const schoolWeb = institutionType === "school" && !globalThis.Capacitor?.isNativePlatform?.();
-  const collegeWeb = institutionType === "college" && !globalThis.Capacitor?.isNativePlatform?.();
-  const [universityDark,setUniversityDark]=useState(()=>{try{return localStorage.getItem("gaint.university.web.theme")==="dark"}catch{return false}});
-  useEffect(()=>{if(universityWeb){try{localStorage.setItem("gaint.university.web.theme",universityDark?"dark":"light")}catch{}}},[universityWeb,universityDark]);
-  const [schoolDark,setSchoolDark]=useState(()=>{try{return globalThis.localStorage?.getItem("gaint.school.web.theme")==="dark"}catch{return false}});
-  useEffect(()=>{if(schoolWeb){try{globalThis.localStorage?.setItem("gaint.school.web.theme",schoolDark?"dark":"light")}catch{}}},[schoolWeb,schoolDark]);
+  const universityWeb =
+    institutionType === "university" &&
+    !globalThis.Capacitor?.isNativePlatform?.();
+  const schoolWeb =
+    institutionType === "school" && !globalThis.Capacitor?.isNativePlatform?.();
+  const collegeWeb =
+    institutionType === "college" &&
+    !globalThis.Capacitor?.isNativePlatform?.();
+  const [universityDark, setUniversityDark] = useState(() => {
+    try {
+      return localStorage.getItem("gaint.university.web.theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (universityWeb) {
+      try {
+        localStorage.setItem(
+          "gaint.university.web.theme",
+          universityDark ? "dark" : "light",
+        );
+      } catch {}
+    }
+  }, [universityWeb, universityDark]);
+  const [schoolDark, setSchoolDark] = useState(() => {
+    try {
+      return (
+        globalThis.localStorage?.getItem("gaint.school.web.theme") === "dark"
+      );
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (schoolWeb) {
+      try {
+        globalThis.localStorage?.setItem(
+          "gaint.school.web.theme",
+          schoolDark ? "dark" : "light",
+        );
+      } catch {}
+    }
+  }, [schoolWeb, schoolDark]);
   const [collegeDark, setCollegeDark] = useState(() => {
-    try { return globalThis.localStorage?.getItem("gaint.college.web.theme") === "dark"; }
-    catch { return false; }
+    try {
+      return (
+        globalThis.localStorage?.getItem("gaint.college.web.theme") === "dark"
+      );
+    } catch {
+      return false;
+    }
   });
   useEffect(() => {
     if (!collegeWeb) return;
-    try { globalThis.localStorage?.setItem("gaint.college.web.theme", collegeDark ? "dark" : "light"); }
-    catch { /* Storage may be unavailable. */ }
+    try {
+      globalThis.localStorage?.setItem(
+        "gaint.college.web.theme",
+        collegeDark ? "dark" : "light",
+      );
+    } catch {
+      /* Storage may be unavailable. */
+    }
   }, [collegeWeb, collegeDark]);
   useEffect(() => {
     const controller = new AbortController();
@@ -266,11 +381,18 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     nativeFailed: 0,
   });
   const [language, setLanguageState] = useState(getLanguage());
-  const menuLabel = item => t(universityWeb ? (UNIVERSITY_NAV_LABELS[user.role]?.[item] || item) : item);
+  const menuLabel = (item) =>
+    t(universityWeb ? UNIVERSITY_NAV_LABELS[user.role]?.[item] || item : item);
   const collegeFilteredMenu = useMemo(() => {
     if (!collegeWeb) return null;
     const term = query.trim().toLowerCase();
-    return term ? menu.filter(item => [item,t(item),menuLabel(item)].some(label => label.toLowerCase().includes(term))) : menu;
+    return term
+      ? menu.filter((item) =>
+          [item, t(item), menuLabel(item)].some((label) =>
+            label.toLowerCase().includes(term),
+          ),
+        )
+      : menu;
   }, [collegeWeb, menu, query, language, revision]);
   useEffect(() => {
     let active = true;
@@ -455,27 +577,61 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
         const authorizedItems = response.data.items || ["Dashboard"];
         // Presentation-only exclusions; API authorization remains authoritative.
         const commonExclusions = [
-          "Notifications", "Identity & Documents", "K-Links", "Webinars",
-          "Campus Tube", "Photo Gallery", "Feedback Surveys", "Extra Curricular",
-          "Discussion Forum", "Question Banks", "Campus News", "E-Circulars",
+          "Notifications",
+          "Identity & Documents",
+          "K-Links",
+          "Webinars",
+          "Campus Tube",
+          "Photo Gallery",
+          "Feedback Surveys",
+          "Extra Curricular",
+          "Discussion Forum",
+          "Question Banks",
+          "Campus News",
+          "E-Circulars",
         ];
         const staffExtras = ["Mailing Groups", "Birthday Greetings"];
         const schoolOrCollege = schoolWeb || collegeWeb;
         const roleExclusions = new Map([
-          ["Institution Admin", ["Payroll", ...staffExtras, ...(!schoolOrCollege ? ["Timetable"] : [])]],
-          ["Teacher", [...staffExtras, ...(schoolOrCollege ? ["Learning Materials", "Parent-Teacher Meetings"] : [])]],
-          ["Student", schoolOrCollege ? ["Learning Materials", "Online Exams"] : []],
-          ["Parent / Guardian", schoolOrCollege ? ["Parent-Teacher Meetings"] : []],
+          [
+            "Institution Admin",
+            [
+              "Payroll",
+              ...staffExtras,
+              ...(!schoolOrCollege ? ["Timetable"] : []),
+            ],
+          ],
+          [
+            "Teacher",
+            [
+              ...staffExtras,
+              ...(schoolOrCollege
+                ? ["Learning Materials", "Parent-Teacher Meetings"]
+                : []),
+            ],
+          ],
+          [
+            "Student",
+            schoolOrCollege ? ["Learning Materials", "Online Exams"] : [],
+          ],
+          [
+            "Parent / Guardian",
+            schoolOrCollege ? ["Parent-Teacher Meetings"] : [],
+          ],
           ["Accounts", []],
           ["HR", ["Payroll"]],
-          ["Campus Admin", ["Hostel", "Health", "Online Exams", "Learning Materials"]],
+          [
+            "Campus Admin",
+            ["Hostel", "Health", "Online Exams", "Learning Materials"],
+          ],
           ["Auditor", []],
         ]);
-        const exclusions = (schoolOrCollege || universityWeb) && roleExclusions.has(user.role)
-          ? new Set([...commonExclusions, ...roleExclusions.get(user.role)])
-          : null;
+        const exclusions =
+          (schoolOrCollege || universityWeb) && roleExclusions.has(user.role)
+            ? new Set([...commonExclusions, ...roleExclusions.get(user.role)])
+            : null;
         const items = exclusions
-          ? authorizedItems.filter(item => !exclusions.has(item))
+          ? authorizedItems.filter((item) => !exclusions.has(item))
           : authorizedItems;
         setMenu(items);
         setActive((current) =>
@@ -494,7 +650,16 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       controller.abort();
       cancelled = true;
     };
-  }, [user.id, user.tenant_id, user.campus_id, user.role, revision, schoolWeb, collegeWeb, universityWeb]);
+  }, [
+    user.id,
+    user.tenant_id,
+    user.campus_id,
+    user.role,
+    revision,
+    schoolWeb,
+    collegeWeb,
+    universityWeb,
+  ]);
 
   let content;
 
@@ -557,7 +722,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     );
   } else if (active === "Campus Attendance" && user.role === "Campus Admin") {
     content = (
-      <Academic collegeWeb={collegeWeb || universityWeb || schoolWeb}
+      <Academic
+        collegeWeb={collegeWeb || universityWeb || schoolWeb}
         key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
         user={user}
         title={active}
@@ -590,7 +756,9 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     active === "Results" &&
     ["Teacher", "Student", "Parent / Guardian"].includes(user.role)
   ) {
-    content = <AcademicResults collegeWeb={collegeWeb || universityWeb || schoolWeb} />;
+    content = (
+      <AcademicResults collegeWeb={collegeWeb || universityWeb || schoolWeb} />
+    );
   } else if (["Communication", "Messages", "Notifications"].includes(active)) {
     content = (
       <>
@@ -604,7 +772,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           "Student",
           "Parent / Guardian",
         ].includes(user.role) && (
-          <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb}
+          <RoleWorkflows
+            collegeWeb={collegeWeb || universityWeb || schoolWeb}
             key={`${user.tenant_id}:${user.id}:${user.campus_id}:${user.role}:${active}`}
             title={active}
             user={user}
@@ -614,13 +783,17 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     );
   } else if (active === "Dashboard") {
     content = (
-      <Dashboard universityWeb={universityWeb}
+      <Dashboard
+        universityWeb={universityWeb}
         collegeWeb={collegeWeb}
         user={user}
         onNavigate={(page) => {
           if (menu.includes(page)) {
             setActive(page);
-            if (schoolWeb||collegeWeb||universityWeb) { setQuery(""); setMobileMenu(false); }
+            if (schoolWeb || collegeWeb || universityWeb) {
+              setQuery("");
+              setMobileMenu(false);
+            }
           }
         }}
       />
@@ -666,10 +839,16 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <AcademicItems collegeWeb={collegeWeb || universityWeb || schoolWeb} key={active} user={user} title={active} />
+        <AcademicItems
+          collegeWeb={collegeWeb || universityWeb || schoolWeb}
+          key={active}
+          user={user}
+          title={active}
+        />
         {["Exams", "Exams & Results"].includes(active) &&
           ["Teacher", "Institution Admin"].includes(user.role) && (
-            <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb}
+            <RoleWorkflows
+              collegeWeb={collegeWeb || universityWeb || schoolWeb}
               key={active + "-online"}
               title="Online Exams"
               user={user}
@@ -687,7 +866,12 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   ) {
     content = (
       <>
-        <Academic collegeWeb={collegeWeb || universityWeb || schoolWeb} key={active} user={user} title={active} />
+        <Academic
+          collegeWeb={collegeWeb || universityWeb || schoolWeb}
+          key={active}
+          user={user}
+          title={active}
+        />
         {user.role === "Institution Admin" && active === "Academics" && (
           <>
             <AcademicWorkflows user={user} mode="masters" />
@@ -699,7 +883,10 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
   } else if (user.role === "Institution Admin" && active === "Users & Roles") {
     content = (
       <>
-        <AccountAdmin user={user} collegeWeb={collegeWeb || universityWeb || schoolWeb} />
+        <AccountAdmin
+          user={user}
+          collegeWeb={collegeWeb || universityWeb || schoolWeb}
+        />
         <AccessControl />
       </>
     );
@@ -748,7 +935,8 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
     ].includes(active)
   ) {
     content = (
-      <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb}
+      <RoleWorkflows
+        collegeWeb={collegeWeb || universityWeb || schoolWeb}
         key={active}
         title={
           ["Inventory", "Assets"].includes(active)
@@ -782,9 +970,24 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
       user.role,
     )
   ) {
-    content = <RoleWorkflows collegeWeb={collegeWeb || universityWeb || schoolWeb} key={active} title={active} user={user} />;
+    content = (
+      <RoleWorkflows
+        collegeWeb={collegeWeb || universityWeb || schoolWeb}
+        key={active}
+        title={active}
+        user={user}
+      />
+    );
   } else {
-    content = <RoleModule universityWeb={universityWeb} key={active} title={active} user={user} collegeWeb={collegeWeb} />;
+    content = (
+      <RoleModule
+        universityWeb={universityWeb}
+        key={active}
+        title={active}
+        user={user}
+        collegeWeb={collegeWeb}
+      />
+    );
   }
 
   const initials = user.name
@@ -871,40 +1074,139 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             placeholder={t("search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={e=>{if(!(schoolWeb||collegeWeb||universityWeb))return;if(e.key==="Escape"){if(query){e.stopPropagation();setQuery("")}return}if(e.key==="Enter"&&query.trim()){const match=menu.find(item=>[item,t(item),menuLabel(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())));if(match){e.preventDefault();setActive(match);setQuery("");setMobileMenu(false)}}}}
+            onKeyDown={(e) => {
+              if (!(schoolWeb || collegeWeb || universityWeb)) return;
+              if (e.key === "Escape") {
+                if (query) {
+                  e.stopPropagation();
+                  setQuery("");
+                }
+                return;
+              }
+              if (e.key === "Enter" && query.trim()) {
+                const match = menu.find((item) =>
+                  [item, t(item), menuLabel(item)].some((label) =>
+                    label.toLowerCase().includes(query.trim().toLowerCase()),
+                  ),
+                );
+                if (match) {
+                  e.preventDefault();
+                  setActive(match);
+                  setQuery("");
+                  setMobileMenu(false);
+                }
+              }
+            }}
           />
-          {(schoolWeb||collegeWeb||universityWeb)&&query&&<button type="button" className="college-search-clear" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={16}/></button>}
+          {(schoolWeb || collegeWeb || universityWeb) && query && (
+            <button
+              type="button"
+              className="college-search-clear"
+              aria-label={t("Clear search")}
+              onClick={() => setQuery("")}
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
 
-        <nav className="menu min-w-0 [scrollbar-width:thin]" aria-label={t("Role navigation")}>
-          {collegeWeb && !query.trim() && <p className="college-menu-label">{t("modules")}</p>}
-          {(schoolWeb||collegeWeb||universityWeb)&&query.trim()&&<p className="college-search-count" role="status">{(collegeFilteredMenu ?? menu.filter(item=>[item,t(item),menuLabel(item)].some(label=>label.toLowerCase().includes(query.trim().toLowerCase())))).length} {t("matching modules")}</p>}
-          {(schoolWeb||collegeWeb||universityWeb) && query.trim() && (collegeWeb ? collegeFilteredMenu.length === 0 : !menu.some(item => [item,t(item),menuLabel(item)].some(label => label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase())))) && <p className="menu-empty" role="status">{t("No matching modules")}</p>}
-          {(collegeFilteredMenu ?? menu
-            .filter((item) =>
+        <nav
+          className="menu min-w-0 [scrollbar-width:thin]"
+          aria-label={t("Role navigation")}
+        >
+          {collegeWeb && !query.trim() && (
+            <p className="college-menu-label">{t("modules")}</p>
+          )}
+          {(schoolWeb || collegeWeb || universityWeb) && query.trim() && (
+            <p className="college-search-count" role="status">
+              {
+                (
+                  collegeFilteredMenu ??
+                  menu.filter((item) =>
+                    [item, t(item), menuLabel(item)].some((label) =>
+                      label.toLowerCase().includes(query.trim().toLowerCase()),
+                    ),
+                  )
+                ).length
+              }{" "}
+              {t("matching modules")}
+            </p>
+          )}
+          {(schoolWeb || collegeWeb || universityWeb) &&
+            query.trim() &&
+            (collegeWeb
+              ? collegeFilteredMenu.length === 0
+              : !menu.some((item) =>
+                  [item, t(item), menuLabel(item)].some((label) =>
+                    label
+                      .toLowerCase()
+                      .includes(
+                        (schoolWeb || collegeWeb || universityWeb
+                          ? query.trim()
+                          : query
+                        ).toLowerCase(),
+                      ),
+                  ),
+                )) && (
+              <p className="menu-empty" role="status">
+                {t("No matching modules")}
+              </p>
+            )}
+          {(
+            collegeFilteredMenu ??
+            menu.filter((item) =>
               [item, t(item), menuLabel(item)].some((label) =>
-                label.toLowerCase().includes(((schoolWeb||collegeWeb||universityWeb)?query.trim():query).toLowerCase()),
+                label
+                  .toLowerCase()
+                  .includes(
+                    (schoolWeb || collegeWeb || universityWeb
+                      ? query.trim()
+                      : query
+                    ).toLowerCase(),
+                  ),
               ),
-            ))
-            .map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={`${active === item ? "active " : ""}flex! items-center! justify-start! gap-2.5! text-left! min-w-0`}
-                aria-current={active === item ? "page" : undefined}
-                onClick={() => {
-                  setActive(item);
-                  if(schoolWeb||collegeWeb||universityWeb)setQuery("");
-                  setMobileMenu(false);
-                }}
-              >
-                {React.createElement(navigationIcon(item), { size: 17, className: "shrink-0", "aria-hidden": true })}
-                <span className="min-w-0 wrap-break-word">{menuLabel(item)}</span>
-              </button>
-            ))}
+            )
+          ).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`${active === item ? "active " : ""}flex! items-center! justify-start! gap-2.5! text-left! min-w-0`}
+              aria-current={active === item ? "page" : undefined}
+              onClick={() => {
+                setActive(item);
+                if (schoolWeb || collegeWeb || universityWeb) setQuery("");
+                setMobileMenu(false);
+              }}
+            >
+              {React.createElement(navigationIcon(item), {
+                size: 17,
+                className: "shrink-0",
+                "aria-hidden": true,
+              })}
+              <span className="min-w-0 wrap-break-word">{menuLabel(item)}</span>
+            </button>
+          ))}
         </nav>
-        {schoolWeb && <div className="school-sidebar-footer"><button type="button" onClick={onLogout}><LogOut size={18} aria-hidden="true"/>{t("logout")}</button></div>}
-        {collegeWeb && <div className="college-sidebar-footer"><button type="button" className="college-sidebar-logout" onClick={onLogout}><LogOut size={18} aria-hidden="true"/><span>{t("logout")}</span></button></div>}
+        {schoolWeb && (
+          <div className="school-sidebar-footer">
+            <button type="button" onClick={onLogout}>
+              <LogOut size={18} aria-hidden="true" />
+              {t("logout")}
+            </button>
+          </div>
+        )}
+        {collegeWeb && (
+          <div className="college-sidebar-footer">
+            <button
+              type="button"
+              className="college-sidebar-logout"
+              onClick={onLogout}
+            >
+              <LogOut size={18} aria-hidden="true" />
+              <span>{t("logout")}</span>
+            </button>
+          </div>
+        )}
       </aside>
 
       <div className="main min-w-0">
@@ -920,38 +1222,112 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
             {mobileMenu ? <X size={22} /> : <Menu size={22} />}
           </button>
           <div className="workspace-heading min-w-0">
-            <div className="flex min-w-0 items-center gap-2"><span className="hidden shrink-0 rounded-lg bg-current/5 p-2 sm:inline-flex">{React.createElement(navigationIcon(active), {size:18,"aria-hidden":true})}</span><div className="min-w-0"><b className="block truncate">GAINT Academy</b><small className="block truncate">{menuLabel(active)}</small></div></div>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="hidden shrink-0 rounded-lg bg-current/5 p-2 sm:inline-flex">
+                {React.createElement(navigationIcon(active), {
+                  size: 18,
+                  "aria-hidden": true,
+                })}
+              </span>
+              <div className="min-w-0">
+                <b className="block truncate">GAINT Academy</b>
+                <small className="block truncate">{menuLabel(active)}</small>
+              </div>
+            </div>
           </div>
           <div className="topuser flex min-w-0 items-center gap-2 sm:gap-2.5">
-            {universityWeb && <button type="button" className="university-theme-toggle" aria-pressed={universityDark} aria-label={t(universityDark?"Light mode":"Dark mode")} onClick={()=>setUniversityDark(v=>!v)}>{universityDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
-            {schoolWeb && <button type="button" className="school-theme-toggle" aria-pressed={schoolDark} aria-label={t(schoolDark?"Light mode":"Dark mode")} title={t(schoolDark?"Light mode":"Dark mode")} onClick={()=>setSchoolDark(v=>!v)}>{schoolDark?<Sun size={18}/>:<Moon size={18}/>}</button>}
-            {collegeWeb && <button type="button" className="college-theme-toggle" aria-pressed={collegeDark} aria-label={t(collegeDark ? "Light mode" : "Dark mode")} title={t(collegeDark ? "Light mode" : "Dark mode")} onClick={()=>setCollegeDark(v=>!v)}>{collegeDark ? <Sun size={18}/> : <Moon size={18}/>}</button>}
-            {(!(schoolWeb||collegeWeb||universityWeb) || !network.online || network.pending || network.conflicts || network.nativeFailed) ? <button
-              type="button"
-              className={`network-status ${network.online ? "online" : "offline"}`}
-              onClick={() =>
-                network.conflicts
-                  ? window.alert(t("Review conflicts in the relevant module"))
-                  : network.online && syncOffline((config) => api(config))
-              }
-              title={t("Synchronization status") + (network.lastSuccessfulSync ? " · Last successful synchronization: " + new Date(network.lastSuccessfulSync).toLocaleString() : "")}
-            >
-              {network.online ? t("online") : t("offline")}
-              {network.pending ? ` · ${network.pending} ${t("pending")}` : ""}
-              {network.conflicts
-                ? ` · ${network.conflicts} ${t("conflicts")}`
-                : ""}
-              {network.nativeFailed ? ` · ${network.nativeFailed} require attention` : ""}
-            </button> : null}
+            {universityWeb && (
+              <button
+                type="button"
+                className="university-theme-toggle"
+                aria-pressed={universityDark}
+                aria-label={t(universityDark ? "Light mode" : "Dark mode")}
+                onClick={() => setUniversityDark((v) => !v)}
+              >
+                {universityDark ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            )}
+            {schoolWeb && (
+              <button
+                type="button"
+                className="school-theme-toggle"
+                aria-pressed={schoolDark}
+                aria-label={t(schoolDark ? "Light mode" : "Dark mode")}
+                title={t(schoolDark ? "Light mode" : "Dark mode")}
+                onClick={() => setSchoolDark((v) => !v)}
+              >
+                {schoolDark ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            )}
+            {collegeWeb && (
+              <button
+                type="button"
+                className="college-theme-toggle"
+                aria-pressed={collegeDark}
+                aria-label={t(collegeDark ? "Light mode" : "Dark mode")}
+                title={t(collegeDark ? "Light mode" : "Dark mode")}
+                onClick={() => setCollegeDark((v) => !v)}
+              >
+                {collegeDark ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            )}
+            {!(schoolWeb || collegeWeb || universityWeb) ||
+            !network.online ||
+            network.pending ||
+            network.conflicts ||
+            network.nativeFailed ? (
+              <button
+                type="button"
+                className={`network-status ${network.online ? "online" : "offline"}`}
+                onClick={() =>
+                  network.conflicts
+                    ? window.alert(t("Review conflicts in the relevant module"))
+                    : network.online && syncOffline((config) => api(config))
+                }
+                title={
+                  t("Synchronization status") +
+                  (network.lastSuccessfulSync
+                    ? " · Last successful synchronization: " +
+                      new Date(network.lastSuccessfulSync).toLocaleString()
+                    : "")
+                }
+              >
+                {network.online ? t("online") : t("offline")}
+                {network.pending ? ` · ${network.pending} ${t("pending")}` : ""}
+                {network.conflicts
+                  ? ` · ${network.conflicts} ${t("conflicts")}`
+                  : ""}
+                {network.nativeFailed
+                  ? ` · ${network.nativeFailed} require attention`
+                  : ""}
+              </button>
+            ) : null}
             {network.nativeFailed > 0 && (
-              <button type="button" className="text-btn"
+              <button
+                type="button"
+                className="text-btn"
                 title="Retry failed background attendance after signing in"
-                onClick={() => retryNativeFailed().then(() => emitStatus()).catch(() => window.alert("Reconnect and authenticate before retrying background attendance."))}>
+                onClick={() =>
+                  retryNativeFailed()
+                    .then(() => emitStatus())
+                    .catch(() =>
+                      window.alert(
+                        "Reconnect and authenticate before retrying background attendance.",
+                      ),
+                    )
+                }
+              >
                 Retry background sync
               </button>
             )}
             {network.lastSuccessfulSync && (
-              <small className={collegeWeb ? "college-sync-time" : undefined} title={"Last successful background sync: "+new Date(network.lastSuccessfulSync).toLocaleString()}>
+              <small
+                className={collegeWeb ? "college-sync-time" : undefined}
+                title={
+                  "Last successful background sync: " +
+                  new Date(network.lastSuccessfulSync).toLocaleString()
+                }
+              >
                 Synced {new Date(network.lastSuccessfulSync).toLocaleString()}
               </small>
             )}
@@ -970,18 +1346,125 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
                 <option value="hi">हिन्दी</option>
               </select>
             </label>
-            {schoolWeb ? <details className="school-profile-menu" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary className="flex min-w-0 items-center gap-2"><span className="avatar shrink-0">{initials}</span><span className="school-profile-label min-w-0"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} aria-hidden="true"/></summary><div className="school-profile-popover"><b>{user.name}</b><small>{t(user.role)}</small>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div></details> : (collegeWeb || universityWeb) ? <details className="college-profile-menu relative! min-w-0! shrink-0! group" onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
-              <summary className="flex! min-w-0! items-center! gap-2! min-h-11! cursor-pointer! list-none! rounded-lg! px-2! [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-blue-500"><span className="avatar flex! size-9! shrink-0! items-center! justify-center! rounded-full!">{initials}</span><span className="college-profile-label hidden! sm:flex! min-w-0! max-w-36! flex-col! text-left! leading-tight! [&>b]:truncate! [&>small]:truncate!"><b>{user.name}</b><small>{t(user.role)}</small></span><ChevronDown size={16} className="shrink-0 group-open:rotate-180" aria-hidden="true"/></summary>
-              <div className="college-profile-popover absolute! right-0! top-full! mt-2! z-[100]! w-64! max-w-[calc(100vw-24px)]! rounded-xl! border! border-slate-200! bg-white! p-2! text-slate-900! shadow-xl! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100! [&>button]:flex! [&>button]:w-full! [&>button]:min-h-11! [&>button]:items-center! [&>button]:gap-2! [&>button]:rounded-lg! [&>button]:px-3! [&>button]:py-2! [&>button]:text-left! [&>button]:text-sm! [&>button]:hover:bg-slate-100! dark:[&>button]:hover:bg-slate-800!"><div className="college-profile-identity flex! flex-col! gap-1! border-b! border-current/10! px-3! py-2! mb-1! [&>small]:text-xs!"><b>{user.name}</b><small>{t(user.role)}</small></div>{onDeleteAccount && <button type="button" onClick={e=>{e.currentTarget.closest("details").open=false;onDeleteAccount()}}>Request account deletion</button>}<button type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true"/>{t("logout")}</button></div>
-            </details> : <><div className="avatar">{initials}</div>
-            <div className="workspace-profile">
-              <b>{user.name}</b>
-              <small>{t(user.role)}</small>
-            </div>
-            {onDeleteAccount && <button type="button" className="text-btn" onClick={onDeleteAccount}>Request account deletion</button>}
-            <button type="button" className={`text-btn${collegeWeb ? " college-logout" : ""}`} onClick={onLogout} aria-label={t("logout")}>
-              {collegeWeb && <LogOut size={17} aria-hidden="true"/>}{t("logout")}
-            </button></>}
+            {schoolWeb ? (
+              <details
+                className="school-profile-menu"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.currentTarget.open = false;
+                    e.currentTarget.querySelector("summary")?.focus();
+                  }
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget))
+                    e.currentTarget.open = false;
+                }}
+              >
+                <summary className="flex min-w-0 items-center gap-2">
+                  <span className="avatar shrink-0">{initials}</span>
+                  <span className="school-profile-label min-w-0">
+                    <b>{user.name}</b>
+                    <small>{t(user.role)}</small>
+                  </span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </summary>
+                <div className="school-profile-popover">
+                  <b>{user.name}</b>
+                  <small>{t(user.role)}</small>
+                  {onDeleteAccount && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.currentTarget.closest("details").open = false;
+                        onDeleteAccount();
+                      }}
+                    >
+                      Request account deletion
+                    </button>
+                  )}
+                  <button type="button" onClick={onLogout}>
+                    <LogOut size={17} aria-hidden="true" />
+                    {t("logout")}
+                  </button>
+                </div>
+              </details>
+            ) : collegeWeb || universityWeb ? (
+              <details
+                className="college-profile-menu relative! min-w-0! shrink-0! group"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.currentTarget.open = false;
+                    e.currentTarget.querySelector("summary")?.focus();
+                  }
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget))
+                    e.currentTarget.open = false;
+                }}
+              >
+                <summary className="flex! min-w-0! items-center! gap-2! min-h-11! cursor-pointer! list-none! rounded-lg! px-2! [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-blue-500">
+                  <span className="avatar flex! size-9! shrink-0! items-center! justify-center! rounded-full!">
+                    {initials}
+                  </span>
+                  <span className="college-profile-label hidden! sm:flex! min-w-0! max-w-36! flex-col! text-left! leading-tight! [&>b]:truncate! [&>small]:truncate!">
+                    <b>{user.name}</b>
+                    <small>{t(user.role)}</small>
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className="shrink-0 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="college-profile-popover absolute! right-0! top-full! mt-2! z-100! w-64! max-w-[calc(100vw-24px)]! rounded-xl! border! border-slate-200! bg-white! p-2! text-slate-900! shadow-xl! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100! [&>button]:flex! [&>button]:w-full! [&>button]:min-h-11! [&>button]:items-center! [&>button]:gap-2! [&>button]:rounded-lg! [&>button]:px-3! [&>button]:py-2! [&>button]:text-left! [&>button]:text-sm! [&>button]:hover:bg-slate-100! dark:[&>button]:hover:bg-slate-800!">
+                  <div className="college-profile-identity flex! flex-col! gap-1! border-b! border-current/10! px-3! py-2! mb-1! [&>small]:text-xs!">
+                    <b>{user.name}</b>
+                    <small>{t(user.role)}</small>
+                  </div>
+                  {onDeleteAccount && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.currentTarget.closest("details").open = false;
+                        onDeleteAccount();
+                      }}
+                    >
+                      Request account deletion
+                    </button>
+                  )}
+                  <button type="button" onClick={onLogout}>
+                    <LogOut size={17} aria-hidden="true" />
+                    {t("logout")}
+                  </button>
+                </div>
+              </details>
+            ) : (
+              <>
+                <div className="avatar">{initials}</div>
+                <div className="workspace-profile">
+                  <b>{user.name}</b>
+                  <small>{t(user.role)}</small>
+                </div>
+                {onDeleteAccount && (
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={onDeleteAccount}
+                  >
+                    Request account deletion
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={`text-btn${collegeWeb ? " college-logout" : ""}`}
+                  onClick={onLogout}
+                  aria-label={t("logout")}
+                >
+                  {collegeWeb && <LogOut size={17} aria-hidden="true" />}
+                  {t("logout")}
+                </button>
+              </>
+            )}
           </div>
         </header>
 
@@ -1006,29 +1489,48 @@ export default function Shell({ user, onLogout, onUserChange, onDeleteAccount })
           )}
           <Suspense
             fallback={
-              <div className={`center${collegeWeb || universityWeb ? " college-module-loading" : ""}`} role="status" aria-busy="true">
-                {collegeWeb && <span className="college-spinner" aria-hidden="true"/>}{t("Loading module...")}
+              <div
+                className={`center${collegeWeb || universityWeb ? " college-module-loading" : ""}`}
+                role="status"
+                aria-busy="true"
+              >
+                {collegeWeb && (
+                  <span className="college-spinner" aria-hidden="true" />
+                )}
+                {t("Loading module...")}
               </div>
             }
           >
-            <React.Fragment key={`${user.tenant_id}:${user.campus_id}:${user.id}:${user.role}:${active}`}>{content}</React.Fragment>
+            <React.Fragment
+              key={`${user.tenant_id}:${user.campus_id}:${user.id}:${user.role}:${active}`}
+            >
+              {content}
+            </React.Fragment>
           </Suspense>
           {active === "Dashboard" && <Notices user={user} />}
           {active === "Dashboard" && <NativeTools />}
         </main>
         <style>{mobileShellCss}</style>
-        <nav ref={(node) => {
-          mobileNavObserver.current?.disconnect();
-          mobileNavObserver.current = null;
-          if (!node) return;
-          const shell = node.closest(".shell");
-          const measure = () => shell?.style.setProperty("--mobile-nav-height", Math.ceil(node.getBoundingClientRect().height) + "px");
-          measure();
-          if (typeof ResizeObserver !== "undefined") {
-            mobileNavObserver.current = new ResizeObserver(measure);
-            mobileNavObserver.current.observe(node);
-          }
-        }} className="mobile-tabbar" aria-label={t("Mobile shortcuts")}>
+        <nav
+          ref={(node) => {
+            mobileNavObserver.current?.disconnect();
+            mobileNavObserver.current = null;
+            if (!node) return;
+            const shell = node.closest(".shell");
+            const measure = () =>
+              shell?.style.setProperty(
+                "--mobile-nav-height",
+                Math.ceil(node.getBoundingClientRect().height) + "px",
+              );
+            measure();
+            if (typeof ResizeObserver !== "undefined") {
+              mobileNavObserver.current = new ResizeObserver(measure);
+              mobileNavObserver.current.observe(node);
+            }
+          }}
+          className="mobile-tabbar"
+          aria-label={t("Mobile shortcuts")}
+        >
           <button
             aria-current={active === "Dashboard" ? "page" : undefined}
             onClick={() => {

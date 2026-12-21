@@ -16,7 +16,7 @@ function Form({ title, fields, submit, busy }) {
     [reading, setReading] = useState(false);
   return (
     <form
-      className="record-form hr-form flex! flex-wrap! items-end! justify-start! gap-3! p-4! [&>h3]:basis-full! [&>label]:flex-[0_1_240px]! [&>label]:w-[240px]! [&>label]:max-w-full! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-1.5! [&>label:has(input[type=number])]:basis-[160px]! [&>label:has(input[type=date])]:basis-[180px]! [&>label:has(input[type=time])]:basis-[160px]! [&>label:has(input[type=file])]:basis-[360px]! max-sm:[&>label]:basis-full! max-sm:[&>label]:w-full! [&>p]:basis-full!"
+      className="record-form hr-form flex! flex-wrap! items-end! justify-start! gap-3! p-4! [&>h3]:basis-full! [&>label]:grow-0! [&>label]:shrink! [&>label]:basis-60! [&>label]:w-60! [&>label]:max-w-full! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-1.5! [&>label:has(input[type=number])]:basis-40! [&>label:has(input[type=date])]:basis-45! [&>label:has(input[type=time])]:basis-40! [&>label:has(input[type=file])]:basis-90! max-sm:[&>label]:basis-full! max-sm:[&>label]:w-full! [&>p]:basis-full!"
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;

@@ -45,7 +45,7 @@ function InstitutionCard({ institution, onSelect }) {
 export default function InstitutionSelector({ onSelect }) {
   return <main className="relative isolate min-h-screen min-h-dvh overflow-hidden bg-[radial-gradient(circle_at_50%_18%,#ffffff_0_18%,transparent_48%),linear-gradient(145deg,#fbfbff_0%,#ffffff_52%,#f2f0ff_100%)] px-4 pb-6 pt-5 text-[#11183e] sm:px-6 sm:pb-8 sm:pt-8 os-dark:bg-[linear-gradient(145deg,#080d1b,#111327_52%,#081827)] os-dark:text-white">
 
-    <div className="relative z-10 mx-auto w-full max-w-[1120px] text-center">
+    <div className="relative z-10 mx-auto w-full max-w-280 text-center">
       <header className="flex flex-col items-center" aria-label="GAINT Academy"><AcademyMark/><p className="-mt-1 bg-linear-to-r from-[#182b74] to-[#5a2ed1] bg-clip-text text-3xl font-extrabold leading-none tracking-[-.055em] text-transparent sm:text-4xl">GAINT <span className="text-orange-600">Academy</span></p></header>
       <section className="mt-6 sm:mt-9" aria-labelledby="welcome-heading"><h1 id="welcome-heading" className="m-0 text-[clamp(24px,6vw,30px)] font-extrabold tracking-[-.035em] sm:text-4xl">Welcome to GAINT Academy</h1><p className="mt-2 text-base text-[#3d4563] sm:text-lg os-dark:text-slate-300">Select your institution type to log in</p></section>
       <section className="mt-8 grid grid-cols-1 gap-3 sm:mt-8 md:grid-cols-3 md:gap-6" aria-label="Institution types">{institutions.map(institution => <InstitutionCard key={institution.id} institution={institution} onSelect={onSelect}/>)}</section>
