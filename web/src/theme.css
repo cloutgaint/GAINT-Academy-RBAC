@@ -1325,3 +1325,26 @@ th{color:#4a5d72}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .hr-kpis {grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))!important;gap:12px!important}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .hr-kpis>div {background:var(--edition-surface)!important;@apply p-4! rounded-xl!;}
 @media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid,.hr-form,.finance-compact-form)>label:has(:is(input,select,textarea)){flex-basis:100%!important;width:100%!important} }
+
+/* Directory, admissions, staff and campus operations: compact direct-control forms. */
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid):has(>input,>select,>label) {
+ @apply flex! flex-wrap! items-end! justify-start! gap-3! p-4! rounded-xl!;
+ background:var(--edition-bg)!important;border:1px solid var(--edition-border)!important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>:is(label,input:not([type=hidden],[type=checkbox],[type=radio]),select) {
+ @apply min-w-0! max-w-full! m-0!;flex:0 1 240px!important;width:240px!important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>label {@apply grid! gap-1.5!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>:is(input[type=number],input[type=date],input[type=time],label:has(input:is([type=number],[type=date],[type=time]))) {flex-basis:160px!important;width:160px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>:is(textarea,label:has(textarea)) {flex:0 1 480px!important;width:480px!important;max-width:100%!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid) :is(input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea) {@apply rounded-lg! min-h-11! px-3!;background:var(--edition-surface)!important;color:var(--edition-text)!important;border-color:var(--edition-border)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>label>:is(input:not([type=checkbox],[type=radio]),select,textarea) {@apply w-full! max-w-full!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>:is(h2,h3,fieldset,p,[role=alert]) {flex-basis:100%!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>:is(button,.form-actions,.actions) {@apply w-auto! m-0! self-end!;flex:0 1 auto!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid) button {@apply rounded-full! min-h-11! px-4!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .directory-workspace .directory-search {@apply flex! flex-wrap! items-end! gap-3!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .directory-workspace .directory-search>label {@apply min-w-0! max-w-full!;flex:0 1 320px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .directory-workspace .directory-search button {@apply rounded-full! min-h-11! px-4!;}
+@media(max-width:640px){
+#root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>:is(label,input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea){flex-basis:100%!important;width:100%!important}
+}
