@@ -1390,3 +1390,16 @@ th{color:#4a5d72}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .document-actions {@apply flex! flex-wrap! items-center! gap-2!;}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .college-studentsafety .readonly-note {@apply rounded-lg! p-3!;background:var(--edition-bg)!important;color:var(--edition-text)!important;border:1px solid var(--edition-border)!important}
 @media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content form.document-upload>label {flex-basis:100%!important;width:100%!important}}
+
+/* Shared record workspace controls: preserve icon-only and map controls. */
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.record-toolbar,.record-pagination,.college-table-pagination,.directory-pagination,.academic-record-pagination,.academic-roster-pagination) {@apply flex! flex-wrap! items-center! gap-3! min-w-0!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.record-toolbar,.record-pagination,.college-table-pagination,.directory-pagination,.academic-record-pagination,.academic-roster-pagination) button:not([aria-label]):not(.icon-btn) {@apply rounded-full! min-h-11! w-auto! px-4!;white-space:normal!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .record-toolbar :is(.record-search,.directory-search) {flex:0 1 320px!important;@apply min-w-0! max-w-full!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .record-toolbar select {width:auto!important;max-width:100%!important;@apply min-h-11! rounded-lg!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.table-scroll,.table-wrap) {@apply min-w-0! max-w-full! overflow-x-auto! rounded-xl!;border:1px solid var(--edition-border)!important;background:var(--edition-surface)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.table-scroll,.table-wrap) table {@apply w-full! border-collapse!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.table-scroll,.table-wrap) :is(th,td) {@apply px-3! py-2.5! align-middle! text-start!;border-color:var(--edition-border)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.table-scroll,.table-wrap) th {background:var(--edition-bg)!important;color:var(--edition-text)!important;@apply font-semibold!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.record-empty,.hr-empty) {@apply rounded-lg! px-4! py-4! min-h-0!;color:var(--edition-muted)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.record-pagination,.directory-pagination,.college-table-pagination) button:disabled {@apply opacity-50! cursor-not-allowed!;}
+@media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content .record-toolbar :is(.record-search,.directory-search){flex-basis:100%!important;width:100%!important}#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.table-scroll,.table-wrap) :is(th,td){@apply px-2! py-2!;}}
