@@ -1363,3 +1363,16 @@ th{color:#4a5d72}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-assessment-form>button {@apply justify-self-start!;}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-record-pagination,.academic-roster-pagination,.academic-ticket-actions) {@apply flex! flex-wrap! items-center! gap-3!;}
 @media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-allocation-form>label {flex-basis:100%!important;width:100%!important}}
+
+/* Non-form communication and grievance composers, and record filter bars. */
+#root .shell:is(.school-web,.college-web,.university-web) #main-content div.setup-form:has(>label>textarea) {@apply flex! flex-wrap! items-start! justify-start! gap-3! p-3! rounded-xl!;background:var(--edition-bg)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content div.setup-form:has(>label>textarea)>label {@apply grid! gap-1.5! min-w-0! max-w-full! m-0!;flex:0 1 240px!important;width:240px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content div.setup-form:has(>label>textarea)>label:has(textarea) {flex:0 1 100%!important;width:100%!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content div.setup-form:has(>label>textarea) :is(input,select,textarea) {@apply w-full! min-h-11! rounded-lg!;background:var(--edition-surface)!important;color:var(--edition-text)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(div.setup-form,form.form-grid,form.record-form) textarea {@apply min-h-28! resize-y!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content div.setup-form:has(>label>textarea)+button {@apply rounded-full! w-auto! min-h-11! px-5! mt-3!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid:has(>input,>select) {@apply flex! flex-wrap! items-center! justify-start! gap-3!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid>input {@apply min-w-0! max-w-full! min-h-11!;flex:0 1 320px!important;width:320px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid>select {@apply min-w-0! max-w-full! min-h-11!;flex:0 1 180px!important;width:180px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid button {@apply rounded-full! min-h-11! px-4!;}
+@media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content div.setup-form:has(>label>textarea)>label,#root .shell:is(.school-web,.college-web,.university-web) #main-content .structure-table>div.form-grid>:is(input,select){flex-basis:100%!important;width:100%!important}}
