@@ -1348,3 +1348,18 @@ th{color:#4a5d72}
 @media(max-width:640px){
 #root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.setup-form,.form-grid)>:is(label,input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea){flex-basis:100%!important;width:100%!important}
 }
+
+/* Academic allocation and assessment controls; preserve question and answer layouts. */
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-allocation-form {@apply flex! flex-wrap! items-end! justify-start! gap-3! p-4! rounded-xl!;background:var(--edition-bg)!important;border:1px solid var(--edition-border)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-allocation-form>label {@apply grid! gap-1.5! min-w-0! max-w-full! m-0!;flex:0 1 320px!important;width:320px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-group-picker {@apply grid! gap-1.5! max-w-full!;width:320px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-allocation-form,.academic-group-picker) :is(input,select) {@apply w-full! min-h-11! rounded-lg!;background:var(--edition-surface)!important;color:var(--edition-text)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-allocation-form,.academic-assessment-form,.academic-ticket-actions,.academic-record-pagination,.academic-roster-pagination) button {@apply rounded-full! min-h-11! w-auto! px-4!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-assessment-form {@apply gap-3! rounded-xl! p-4!;background:var(--edition-bg)!important;border:1px solid var(--edition-border)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-assessment-form>label {@apply grid! gap-1.5! min-w-0!;max-width:320px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-assessment-form>label:has(textarea) {max-width:720px!important;width:100%!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-assessment-form :is(input,select,textarea) {@apply w-full! min-h-11! rounded-lg!;background:var(--edition-surface)!important;color:var(--edition-text)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-assessment-form textarea {@apply min-h-28! resize-y!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-assessment-form>button {@apply justify-self-start!;}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-record-pagination,.academic-roster-pagination,.academic-ticket-actions) {@apply flex! flex-wrap! items-center! gap-3!;}
+@media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content .academic-allocation-form>label {flex-basis:100%!important;width:100%!important}}
