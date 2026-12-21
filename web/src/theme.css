@@ -1255,3 +1255,23 @@ th{color:#4a5d72}
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content :is(.panel,.record-form,.form-grid,.record-toolbar,.academic-master-card) {background-color:#fff !important}
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content :is(form.record-form,form.form-grid,.record-empty,.readonly-note,.academic-group-hint) {background-color:#f3f4f6 !important}
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]),select,textarea) {background-color:#fff !important}
+
+/* Compact shared data entry: override edition-specific two-column layouts. */
+@media(min-width:721px){
+ #root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid):not(.hr-form){
+ display:flex !important;flex-wrap:wrap !important;align-items:flex-end !important;justify-content:flex-start !important;gap:12px !important;
+ }
+ #root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid):not(.hr-form)>label{
+ flex:0 1 260px !important;width:260px !important;max-width:100% !important;min-width:0 !important;margin:0 !important;
+ }
+ #root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid):not(.hr-form)>label:has(input:is([type="number"],[type="date"],[type="time"])){
+ flex-basis:180px !important;width:180px !important;
+ }
+ #root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid):not(.hr-form)>label:has(textarea){
+ flex-basis:100% !important;width:100% !important;
+ }
+ #root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid):not(.hr-form)>:is(h2,h3,fieldset,section,p[role="alert"]){flex-basis:100% !important}
+ #root .shell:is(.school-web,.college-web,.university-web) #main-content form:is(.record-form,.form-grid):not(.hr-form)>button:not([type="button"]){
+ flex:0 1 auto !important;width:fit-content !important;align-self:flex-end !important;margin:0 !important;min-height:44px;
+ }
+}
