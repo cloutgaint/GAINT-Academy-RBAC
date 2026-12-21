@@ -1289,3 +1289,19 @@ th{color:#4a5d72}
 @media(max-width:640px){
  #root .shell:is(.school-web,.college-web,.university-web) .content :is(.finance-workspace,.finance-ledger-workspace) form.finance-compact-form > label {flex-basis:100% !important;width:100% !important}
 }
+
+/* Compact transport operations across authenticated editions. */
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form {
+ @apply flex! flex-wrap! items-end! justify-start! gap-3! rounded-xl! p-4!;
+ background:var(--edition-bg)!important;border:1px solid var(--edition-border)!important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form > label {
+ @apply grid! gap-1.5! min-w-0! max-w-full! m-0!;
+ flex:0 1 240px!important;width:240px!important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form > label:has(input[type=number]) {flex-basis:160px!important;width:160px!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form > label :is(input,select) {@apply w-full! max-w-full! min-h-11!;background:var(--edition-surface)!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form > .school-operation-actions {@apply flex! w-auto! justify-start! self-end! m-0!;flex:0 1 auto!important;grid-column:auto!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form button[type=submit] {@apply rounded-full! min-h-11! px-5! w-auto!;background:var(--premium-accent)!important;color:#fff!important}
+#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > h3 {@apply mt-3! mb-0!}
+@media(max-width:640px){#root .shell:is(.school-web,.college-web,.university-web) #main-content .transport-workspace > form > label {flex-basis:100%!important;width:100%!important}}
