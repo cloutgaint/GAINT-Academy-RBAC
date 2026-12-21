@@ -1275,3 +1275,17 @@ th{color:#4a5d72}
  flex:0 1 auto !important;width:fit-content !important;align-self:flex-end !important;margin:0 !important;min-height:44px;
  }
 }
+
+/* Finance-specific form layout, independent of legacy edition grid utilities. */
+#root .shell:is(.school-web,.college-web,.university-web) .content :is(.finance-workspace,.finance-ledger-workspace) form.finance-compact-form {
+ display:flex !important;flex-wrap:wrap !important;align-items:flex-end !important;justify-content:flex-start !important;gap:12px !important;padding:14px !important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) .content :is(.finance-workspace,.finance-ledger-workspace) form.finance-compact-form > label {
+ display:grid !important;gap:6px !important;flex:0 1 240px !important;width:240px !important;max-width:100% !important;min-width:0 !important;margin:0 !important;
+}
+#root .shell:is(.school-web,.college-web,.university-web) .content :is(.finance-workspace,.finance-ledger-workspace) form.finance-compact-form > label:has(input:is([type=number],[type=date])) {flex-basis:160px !important;width:160px !important}
+#root .shell:is(.school-web,.college-web,.university-web) .content :is(.finance-workspace,.finance-ledger-workspace) form.finance-compact-form > h3 {flex-basis:100% !important;margin:0 !important}
+#root .shell:is(.school-web,.college-web,.university-web) .content :is(.finance-workspace,.finance-ledger-workspace) form.finance-compact-form > button {flex:0 1 auto !important;width:fit-content !important;margin:0 !important;align-self:flex-end !important;min-height:44px}
+@media(max-width:640px){
+ #root .shell:is(.school-web,.college-web,.university-web) .content :is(.finance-workspace,.finance-ledger-workspace) form.finance-compact-form > label {flex-basis:100% !important;width:100% !important}
+}
