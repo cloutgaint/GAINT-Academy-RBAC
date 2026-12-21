@@ -292,10 +292,10 @@ function Reports({ user }) {
       setError(t(error.message || "Unable to export report"));
     }
   }
-  const button = "inline-flex! w-auto! min-w-0! items-center! justify-center! gap-2! rounded-lg! px-4! py-2.5! text-sm! font-medium! leading-5! min-h-10! disabled:opacity-50";
-  const field = "w-full! min-w-0! rounded-lg! border! border-current/15! bg-transparent! px-3! py-2! min-h-10!";
+  const button = "inline-flex! w-auto! min-w-0! items-center! justify-center! gap-2! rounded-full! border! border-current/15! px-4! py-2.5! text-sm! font-medium! leading-5! min-h-11! disabled:opacity-50";
+  const field = "w-full! min-w-0! rounded-lg! border! border-current/15! bg-[var(--edition-surface)]! px-3! py-2! min-h-10!";
   return (
-    <section className="grid min-w-0 content-start gap-5 pt-6! pb-6!">
+    <section className="grid min-w-0 content-start gap-4 pt-2! pb-4!">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600"><ChartNoAxesCombined size={24} aria-hidden="true"/></span>
@@ -307,7 +307,7 @@ function Reports({ user }) {
           <button className={button} disabled={exporting} onClick={() => exportReport("xlsx")}>{t("Export Excel")}</button>
         </div>}
       </header>
-      <div className="grid gap-3 rounded-xl border border-current/10 bg-current/[0.02] p-4">
+      <div className="grid gap-3 rounded-xl border border-current/10 bg-[var(--edition-surface)] p-4">
         <form className="flex! flex-wrap! items-end! gap-3! m-0! p-0!" onSubmit={(e) => {
           e.preventDefault();
           if (start && end && start > end) {setError(t("Start date must not follow end date"));return;}
@@ -315,16 +315,16 @@ function Reports({ user }) {
         }}>
           <label className="grid! gap-1.5! w-full! sm:w-44! min-w-0! text-sm!">{t("From (UTC)")}<input className={field} type="date" value={start} onChange={(e)=>setStart(e.target.value)}/></label>
           <label className="grid! gap-1.5! w-full! sm:w-44! min-w-0! text-sm!">{t("To (UTC)")}<input className={field} type="date" value={end} onChange={(e)=>setEnd(e.target.value)}/></label>
-          <div className="flex flex-wrap gap-2"><button className={button+" bg-blue-600! text-white! hover:bg-blue-700!"} type="submit" disabled={loading||exporting}>{t("Apply filters")}</button><button className={button} type="button" disabled={exporting} onClick={()=>{setStart("");setEnd("");setFilter({});}}>{t("Reset filters")}</button></div>
+          <div className="flex flex-wrap gap-2"><button className={button+" bg-[var(--premium-accent)]! text-white! hover:opacity-90"} type="submit" disabled={loading||exporting}>{t("Apply filters")}</button><button className={button} type="button" disabled={exporting} onClick={()=>{setStart("");setEnd("");setFilter({});}}>{t("Reset filters")}</button></div>
         </form>
         <p className="m-0! text-xs opacity-70">{t("Dates filter workflow creation; user counts reflect current accounts.")}</p>
       </div>
       {loading && <p role="status" className="rounded-xl border border-current/10 p-5">{t("Loading report…")}</p>}
       {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-red-600">{error}</p>}
       {data && <div className="grid min-w-0 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{Object.entries(data).map(([name,values])=>(
-        <article key={name} className="grid min-w-0 gap-4 rounded-xl border border-current/10 bg-current/[0.015] p-4">
+        <article key={name} className="grid min-w-0 gap-4 rounded-xl border border-current/10 bg-[var(--edition-surface)] p-4">
           <header className="flex items-center justify-between gap-2"><h3 className="m-0! text-base! font-semibold! capitalize">{t(name.replaceAll("_"," "))}</h3><span className="rounded-lg bg-blue-500/10 px-3 py-1 text-lg font-semibold tabular-nums text-blue-600">{Object.values(values).reduce((sum,count)=>sum+Number(count),0)}</span></header>
-          {Object.keys(values).length ? <dl className="m-0! grid min-w-0 divide-y divide-current/10">{Object.entries(values).map(([k,v])=><div key={k} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3"><dt className="min-w-0 wrap-break-word text-sm">{t(k)}</dt><dd className="m-0! text-right text-sm font-semibold tabular-nums">{v}</dd></div>)}</dl> : <div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-current/15 px-4 py-8 text-center text-sm opacity-70"><Inbox size={24} aria-hidden="true"/>{t("No records available.")}</div>}
+          {Object.keys(values).length ? <dl className="m-0! grid min-w-0 divide-y divide-current/10">{Object.entries(values).map(([k,v])=><div key={k} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"><dt className="min-w-0 wrap-break-word text-sm">{t(k)}</dt><dd className="m-0! text-right text-sm font-semibold tabular-nums">{v}</dd></div>)}</dl> : <div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-current/15 px-4 py-4 text-center text-sm opacity-70"><Inbox size={24} aria-hidden="true"/>{t("No records available.")}</div>}
         </article>
       ))}</div>}
     </section>
