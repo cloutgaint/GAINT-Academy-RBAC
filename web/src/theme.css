@@ -1130,3 +1130,66 @@ th{color:#4a5d72}
 @media(max-width:640px){
  :is(.school-web,.college-web,.university-web) .mobile-tabbar button {white-space:normal;overflow-wrap:anywhere}
 }
+/* Shared button shape across every edition and workspace. */
+#root .shell :is(button, [type="button"], [type="submit"], [type="reset"], [role="button"]) {
+  border-radius: 9999px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  vertical-align: middle;
+}
+
+/* Keep compact HR action text optically centered inside pill buttons. */
+.hr-masters-page button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding-block: 0 !important;
+  line-height: 1 !important;
+  vertical-align: middle;
+}
+
+.hr-masters-page button > * {
+  line-height: 1;
+}
+
+.hr-masters-page .hr-button-label {
+  display: inline-block;
+  transform: translateY(1px);
+}
+
+/* Compact data-entry forms across all editions on desktop. */
+@media (min-width: 721px) {
+  #root :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid):not(.hr-form) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 280px)) !important;
+    justify-content: start !important;
+    align-items: end !important;
+    gap: 12px !important;
+    padding: 14px !important;
+  }
+
+  #root :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid):not(.hr-form) > label {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+
+  #root :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid):not(.hr-form) > button:not([type="button"]),
+  #root :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid):not(.hr-form) > :is(.form-actions,.page-actions) {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    align-self: end !important;
+    justify-self: start !important;
+    width: fit-content !important;
+    margin: 0 !important;
+  }
+
+  #root :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid):not(.hr-form) > label:has(textarea),
+  #root :is(.school-web,.college-web,.university-web) .content form:is(.record-form,.form-grid):not(.hr-form) > :is(h2,h3,fieldset,section,p[role="alert"]) {
+    grid-column: 1 / -1 !important;
+  }
+}
