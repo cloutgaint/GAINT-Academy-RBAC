@@ -244,7 +244,7 @@ export default function Finance({ user, title }) {
       {msg && <p role="status">{t(msg)}</p>}
       {staff && ["Fees", "Fees & Payments"].includes(title) && (
         <form
-          className="record-form grid! grid-cols-1! sm:grid-cols-2! xl:grid-cols-4! gap-4! items-end! university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:w-auto! university:[&>button]:col-span-full! university:[&>button]:justify-self-end! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:w-auto! school:[&>button]:col-span-full! school:[&>button]:justify-self-end! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:w-auto! college:[&>button]:col-span-full! college:[&>button]:justify-self-end!"
+          className="record-form finance-compact-form"
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
@@ -488,7 +488,7 @@ export default function Finance({ user, title }) {
               ))}
           </tbody>
         </table>
-      </div> : <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center"><Receipt size={28} aria-hidden="true"/>{t("No records available.")}</div>}
+      </div> : <div className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-current/20 p-5 text-center"><Receipt size={28} aria-hidden="true"/>{t("No records available.")}</div>}
       {(page>0 || rows.length>=50) && <div className="flex flex-wrap justify-end gap-2"><button className="w-auto!" disabled={busy || !page} onClick={() => setPage((p) => p - 1)}>
         {t("Previous")}
       </button>
