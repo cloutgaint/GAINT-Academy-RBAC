@@ -143,7 +143,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
       <p role="status">{t(msg)}</p>
       {admin && title === "Academics" && (
         <form
-          className="record-form grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!"
+          className="record-form grid! grid-cols-1! sm:grid-cols-[minmax(0,18rem)_minmax(0,10rem)]! xl:grid-cols-[minmax(0,18rem)_minmax(0,10rem)_minmax(0,12rem)_minmax(0,8rem)]! justify-start! gap-3! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:justify-self-start!"
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
@@ -156,7 +156,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
         >
           {Object.keys(form).map((k) => (
             <label key={k}>
-              {t(k.replaceAll("_", " "))}
+              {t(({name:"Name",code:"Code",academic_year:"Academic year",campus_id:"Campus ID"})[k] || k.replaceAll("_", " "))}
               <input
                 required
                 value={form[k]}
@@ -230,7 +230,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
       )}
       {gid && write && title === "Attendance" && (
         <form
-          className="record-form grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!"
+          className="record-form grid! grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),18rem))]! justify-start! gap-3! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:justify-self-start!"
           onSubmit={(e) => {
             e.preventDefault();
             if(!canMark)return;
@@ -346,7 +346,7 @@ function GroupPlacement({ gid }) {
   };
   return (
     <form
-      className="record-form form-grid grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!"
+      className="record-form form-grid grid! grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),18rem))]! justify-start! gap-3! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:justify-self-start!"
       onSubmit={(e) => {
         e.preventDefault();
         setBusy(true);
