@@ -930,7 +930,8 @@ export default function Dashboard({
           </small>
         </div>
         <div className={`grid min-w-0 ${edition === "School" || collegeDashboard || universityDashboard ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
-          {content.cards.slice(0, 6).map((card) => (
+          {/* Auditor receives nine live assurance metrics; the exception KPIs are the last three. */}
+          {content.cards.slice(0, user.role === "Auditor" ? 9 : 6).map((card) => (
             <MetricCard
               key={card.label}
               card={card}

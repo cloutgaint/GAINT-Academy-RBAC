@@ -1,32 +1,115 @@
-import React,{useEffect,useMemo,useState} from "react";
-import {api} from "../api";
+import React, { useState } from "react";
+import { Download, FileDown, FileSpreadsheet, FileText, Fingerprint, ShieldCheck, ShieldX } from "lucide-react";
+import { t } from "../i18n.js";
+import {
+  Alert, Button, DataTable, Kpi, KpiGrid, Loading, Notice, PageHeader, Panel, StatusBadge, Workspace,
+  downloadCsv, downloadFromApi, errorMessage, isOverdue, riskScore, today, useAuditorResources,
+} from "./auditor-ui";
 
-function csvCell(value){const s=String(value??"");return '"'+s.replaceAll('"','""')+'"'}
-function downloadCsv(report,rows){
-  const header=["Report","Category","Description","Records","Status","Generated"];
-  const values=rows.map(x=>[x.name,x.category,x.description,x.records,x.status,x.generated_at]);
-  const csv=[header,...values].map(row=>row.map(csvCell).join(",")).join("\n");
-  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=report||"gaint-academy-auditor-reports.csv";a.click();URL.revokeObjectURL(url);
-}
-export default function AuditorExportReports({ui}){
-  const[data,setData]=useState(null),[error,setError]=useState(""),[query,setQuery]=useState("");
-  useEffect(()=>{api.get("/api/v1/auditor/export-reports").then(r=>setData(r.data)).catch(e=>setError(e?.response?.data?.detail||"Unable to load export reports."))},[]);
-  const rows=useMemo(()=>{if(!data)return[];const q=query.trim().toLowerCase();return data.reports.filter(x=>!q||[x.name,x.category,x.description,x.status].some(v=>String(v||"").toLowerCase().includes(q)))},[data,query]);
-  const exportOne=x=>downloadCsv("gaint-academy-"+x.key+".csv",[x]);
-  return <div>
-    <section className="module-context"><div><span className="eyebrow">{ui.label} • Auditor • Export Only</span><h1>Export Reports</h1><p>Prepare read-only audit, compliance, exception, evidence and access summaries from the current institution scope.</p></div></section>
-    {error&&<div className="error">{error}</div>}
-    {data&&<>
-      <div className="module-kpis min-w-0 university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4!"><article><small>Reports</small><strong>{data.summary.reports}</strong></article><article><small>Ready</small><strong>{data.summary.ready}</strong></article><article><small>Audit Events</small><strong>{data.summary.audit_events}</strong></article><article><small>Exceptions</small><strong>{data.summary.exceptions}</strong></article></div>
-      <section className="panel structure-table university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-        <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!"><b>Report Centre</b><span>CSV export • tenant scoped</span></div>
-        <div className="form-grid"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search report..." /><button type="button" onClick={()=>downloadCsv("gaint-academy-auditor-report-index.csv",rows)} disabled={!rows.length}>Export visible reports</button></div>
-        <div className="table-scroll min-w-0 overflow-x-auto university:rounded-lg! university:border! university:border-current/10! university:max-w-full! university:[&_td]:py-3! school:rounded-lg! school:border! school:border-current/10! school:max-w-full! school:[&_td]:py-3! college:rounded-lg! college:border! college:border-current/10! college:max-w-full! college:[&_td]:py-3!"><table><thead><tr><th>Report</th><th>Category</th><th>Description</th><th>Records</th><th>Status</th><th>Generated</th><th>Action</th></tr></thead><tbody>
-          {rows.length?rows.map(x=><tr key={x.key}><td><b>{x.name}</b></td><td>{x.category}</td><td>{x.description}</td><td>{x.records}</td><td><b>{x.status}</b></td><td>{new Date(x.generated_at).toLocaleString()}</td><td><button type="button" onClick={()=>exportOne(x)}>Export CSV</button></td></tr>):<tr><td colSpan="7" className="empty-cell text-center">No reports match this search.</td></tr>}
-        </tbody></table></div>
-      </section>
-    </>}
-  </div>
+const ROOT = "/api/v1/compliance";
+
+export default function AuditorExportReports({ edition, scopeKey }) {
+  const { data, errors, loading, refreshing, loadedAt, reload } = useAuditorResources(
+    { controls: ROOT + "/controls", findings: ROOT + "/findings", evidence: ROOT + "/evidence", integrity: ROOT + "/integrity", audit: "/api/v1/audit" },
+    scopeKey,
+  );
+  const [busy, setBusy] = useState(null), [message, setMessage] = useState("");
+  const stamp = today();
+  const reports = [
+    {
+      key: "csv-controls", name: "Compliance checklist", format: "CSV", source: "controls",
+      description: "Every control with framework, requirement and current status.",
+      run: () => downloadCsv(`compliance-controls-${stamp}.csv`, ["ID", "Code", "Control", "Framework", "Requirement", "Status"],
+        data.controls.map((c) => [c.id, c.code, c.title, c.framework, c.requirement, c.status])),
+    },
+    {
+      key: "csv-findings", name: "Exception register", format: "CSV", source: "findings",
+      description: "Findings with risk score, owner, due date, overdue flag and corrective action.",
+      run: () => downloadCsv(`exception-register-${stamp}.csv`, ["ID", "Control ID", "Finding", "Description", "Likelihood", "Impact", "Risk score", "Owner", "Due", "Overdue", "Corrective action", "Status", "Resolution"],
+        data.findings.map((f) => [f.id, f.control_id, f.title, f.description, f.likelihood, f.impact, riskScore(f), f.owner, f.due, isOverdue(f) ? "Yes" : "No", f.corrective_action, f.status, f.resolution])),
+    },
+    {
+      key: "csv-evidence", name: "Evidence register", format: "CSV", source: "evidence",
+      description: "Evidence metadata with SHA-256 digests and review outcomes (no file contents).",
+      run: () => downloadCsv(`evidence-register-${stamp}.csv`, ["ID", "Control ID", "Document", "SHA-256", "Review status", "Review notes"],
+        data.evidence.map((e) => [e.id, e.control_id, e.name, e.digest, e.status, e.review])),
+    },
+    {
+      key: "csv-audit", name: "Audit trail extract", format: "CSV", source: "audit",
+      description: "Most recent 200 audit events for the current institution.",
+      run: () => downloadCsv(`audit-trail-${stamp}.csv`, ["ID", "Actor", "Action", "Resource", "Details", "Time"],
+        data.audit.map((a) => [a.id, a.actor, a.action, a.resource, a.details, a.created_at])),
+    },
+  ].map((r) => ({ ...r, records: data[r.source]?.length, ready: Array.isArray(data[r.source]) }));
+
+  async function run(key, action, label) {
+    if (busy) return;
+    setBusy(key); setMessage("");
+    try {
+      await action();
+      setMessage(t("{{name}} downloaded.", { name: t(label) }));
+    } catch (error) {
+      setMessage(error?.response ? errorMessage(error, "Export failed.") : error?.message || t("Export failed."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const integrity = data.integrity;
+  const ready = reports.filter((r) => r.ready).length;
+
+  return (
+    <Workspace className="auditor-export-reports">
+      <PageHeader edition={edition} icon={FileDown} title="Export Reports" description="Download formal compliance reports and registers for the current institution. Exports are read-only snapshots." onRefresh={reload} refreshing={refreshing} loadedAt={loadedAt} />
+      {loading ? <Loading /> : (
+        <>
+          <KpiGrid>
+            <Kpi label="Available exports" value={`${ready + 1}/${reports.length + 1}`} hint="Including the formal PDF report" icon={FileDown} tone="info" />
+            <Kpi label="Audit chain" value={integrity ? (integrity.valid ? t("Valid") : t("Mismatch")) : "—"} hint={integrity ? t("{{count}} mismatched events", { count: integrity.mismatched_ids?.length || 0 }) : "Integrity check unavailable"} icon={integrity && !integrity.valid ? ShieldX : ShieldCheck} tone={integrity ? (integrity.valid ? "good" : "bad") : "neutral"} />
+            <Kpi label="Sealed events" value={integrity?.sealed ?? "—"} hint="Hash-chained and sealed" icon={Fingerprint} tone="good" />
+            <Kpi label="Unsealed events" value={integrity?.unsealed ?? "—"} hint="Awaiting seal by Institution Admin" icon={Fingerprint} tone={integrity?.unsealed ? "warn" : "neutral"} />
+          </KpiGrid>
+          {errors.integrity && <Alert onRetry={reload}>{errorMessage(errors.integrity, "Unable to verify audit integrity.")}</Alert>}
+          {integrity?.head && (
+            <p className="m-0! min-w-0 text-xs text-slate-500 [overflow-wrap:anywhere] dark:text-slate-400">
+              {t("Chain head")}: <code className="font-mono">{integrity.head}</code>
+            </p>
+          )}
+          <Notice>{message}</Notice>
+          <Panel title="Formal compliance report" meta={t("Internal assessment; not a certification.")}>
+            <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700">
+              <span className="flex min-w-0 items-start gap-3">
+                <FileText size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-slate-500" />
+                <span className="grid min-w-0 gap-0.5">
+                  <b className="text-slate-900 dark:text-slate-50">{t("Compliance report (PDF)")}</b>
+                  <small className="text-slate-500 dark:text-slate-400">{t("Generated by the server from all controls and findings in this institution.")}</small>
+                </span>
+              </span>
+              <Button variant="primary" disabled={busy !== null} onClick={() => run("pdf", () => downloadFromApi(ROOT + "/report.pdf", `compliance-report-${stamp}.pdf`), "Compliance report")}>
+                <Download size={16} aria-hidden="true" />{busy === "pdf" ? t("Preparing…") : t("Download compliance PDF")}
+              </Button>
+            </div>
+          </Panel>
+          <Panel title="Registers" meta={t("CSV exports reflect the data currently loaded on this page.")}>
+            <DataTable
+              caption="Report registers"
+              rowKey={(r) => r.key}
+              rows={reports}
+              columns={[
+                { key: "name", label: "Report", className: "min-w-48", render: (r) => <span className="flex items-start gap-2"><FileSpreadsheet size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-slate-500" /><span className="grid gap-0.5"><b>{t(r.name)}</b><small className="text-slate-500 dark:text-slate-400">{t(r.description)}</small></span></span> },
+                { key: "format", label: "Format" },
+                { key: "records", label: "Records", render: (r) => <span className="tabular-nums">{r.records ?? "—"}</span> },
+                { key: "status", label: "Status", render: (r) => <StatusBadge value={r.ready ? (r.records ? "Ready" : "Empty") : "Unavailable"} tone={r.ready ? (r.records ? "good" : "neutral") : "bad"} /> },
+                { key: "action", label: "Export", render: (r) => (
+                  <Button disabled={!r.ready || !r.records || busy !== null} onClick={() => run(r.key, r.run, r.name)} aria-label={`${t("Export CSV")}: ${t(r.name)}`}>
+                    <Download size={16} aria-hidden="true" />{busy === r.key ? t("Exporting…") : t("Export CSV")}
+                  </Button>
+                ) },
+              ]}
+            />
+          </Panel>
+        </>
+      )}
+    </Workspace>
+  );
 }

@@ -16,7 +16,7 @@ for (const accountPrefix of editions) for (const role of roles) {
     });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/?institution=" + (accountPrefix.replace(".", "") || "university"));
     await page.getByLabel("Email address").fill(`${accountPrefix}${role}@gaintacademy.com`);
     await page.locator("#login-password").fill("Password@123");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();

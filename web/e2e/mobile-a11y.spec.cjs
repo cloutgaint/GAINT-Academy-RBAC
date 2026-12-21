@@ -15,7 +15,7 @@ const SHOT_WIDTHS=new Set([360,768,1440]);
 const findings=[];
 
 async function login(page,role){
-  await page.goto(base);
+  await page.goto(base+"/?institution="+(accountPrefix.replace(".","")||"university"));
   await page.locator("#login-email").fill(accountPrefix+role+"@gaintacademy.com");
   await page.locator("#login-password").fill(password);
   await page.getByRole("button",{name:"Sign in",exact:true}).click();

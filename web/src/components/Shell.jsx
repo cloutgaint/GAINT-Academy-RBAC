@@ -77,6 +77,17 @@ const AcademicWorkflows = lazy(() => import("./AcademicWorkflows"));
 const AcademicResults = lazy(() => import("./AcademicResults"));
 const LiveSafetyMap = lazy(() => import("./LiveSafetyMap"));
 const Audit = lazy(() => import("./Audit"));
+const AuditorDashboard = lazy(() => import("./AuditorDashboard"));
+const AuditorCompliance = lazy(() => import("./AuditorCompliance"));
+const AuditorExceptions = lazy(() => import("./AuditorExceptions"));
+const AuditorEvidence = lazy(() => import("./AuditorEvidence"));
+const AuditorExportReports = lazy(() => import("./AuditorExportReports"));
+const AUDITOR_PAGES = {
+  Compliance: AuditorCompliance,
+  "Exception Reports": AuditorExceptions,
+  Evidence: AuditorEvidence,
+  "Export Reports": AuditorExportReports,
+};
 const StudentSafety = lazy(() => import("./StudentSafety"));
 const NativeTools = lazy(() => import("./NativeTools"));
 const InstitutionSettings = lazy(() => import("./InstitutionSettings"));
@@ -662,6 +673,11 @@ export default function Shell({
   ]);
 
   let content;
+  const edition =
+    { school: "School", college: "College", university: "University" }[
+      institutionType
+    ] || "";
+  const auditScope = `${user.tenant_id}:${user.campus_id ?? ""}:${user.id}`;
 
   if (
     active === "Students" ||
@@ -729,16 +745,24 @@ export default function Shell({
         title={active}
       />
     );
-  } else if (
-    user.role === "Auditor" &&
-    ["Compliance", "Exception Reports", "Evidence", "Export Reports"].includes(
-      active,
-    )
-  ) {
+  } else if (user.role === "Auditor" && AUDITOR_PAGES[active]) {
+    // Dedicated read-only auditor workspaces; keyed by institution scope so a switch never shows stale data.
+    const AuditorPage = AUDITOR_PAGES[active];
     content = (
       <>
-        <ComplianceWorkspace key={active} user={user} title={active} />
-        {active === "Compliance" && <PermissionMatrix readOnly />}
+        <AuditorPage
+          key={`${auditScope}:${active}`}
+          edition={edition}
+          scopeKey={auditScope}
+        />
+        {active === "Compliance" && (
+          <section
+            aria-label={t("Permission policy review")}
+            className="mt-4 min-w-0"
+          >
+            <PermissionMatrix key={auditScope} readOnly />
+          </section>
+        )}
       </>
     );
   } else if (active === "Admissions" && user.role === "Institution Admin") {
@@ -783,6 +807,7 @@ export default function Shell({
     );
   } else if (active === "Dashboard") {
     content = (
+      <>
       <Dashboard
         universityWeb={universityWeb}
         collegeWeb={collegeWeb}
@@ -797,6 +822,21 @@ export default function Shell({
           }
         }}
       />
+      {user.role === "Auditor" && (
+        <AuditorDashboard
+          key={auditScope}
+          scopeKey={auditScope}
+          pages={menu}
+          onNavigate={(page) => {
+            if (menu.includes(page)) {
+              setActive(page);
+              setQuery("");
+              setMobileMenu(false);
+            }
+          }}
+        />
+      )}
+      </>
     );
   } else if (
     (active === "Library" &&
@@ -913,7 +953,12 @@ export default function Shell({
   ) {
     content = (
       <>
-        <Audit />
+        <Audit
+          key={auditScope}
+          edition={edition}
+          role={user.role}
+          scopeKey={auditScope}
+        />
         {user.role === "Institution Admin" && (
           <ComplianceWorkspace user={user} title="Audit" />
         )}

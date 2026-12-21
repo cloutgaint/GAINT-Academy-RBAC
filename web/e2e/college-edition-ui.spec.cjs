@@ -31,7 +31,7 @@ test.describe('College Edition UI',()=>{
   for(const width of [320,360,390,430,768,1024,1440,1920]){
     test('dashboard fits viewport '+width,async({page})=>{
       await page.setViewportSize({width,height:900});
-      await page.goto('/');
+      await page.goto('/?institution=college');
       await page.getByLabel('Email address').fill(collegeEmail);
       await page.locator('#login-password').fill(password);
       await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -56,7 +56,7 @@ for(const edition of ['school','university']){
     test.skip(!email||!secret,'Configure dedicated '+edition+' test account credentials');
     await page.setViewportSize({width:390,height:844});
     await page.addInitScript(()=>localStorage.setItem('gaint.college.web.theme','dark'));
-    await page.goto('/');
+    await page.goto('/?institution=college');
     await page.getByLabel('Email address').fill(email);
     await page.locator('#login-password').fill(secret);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -80,7 +80,7 @@ test.describe('College directory workflows',()=>{
   test.skip(!collegeEmail||!password||!moduleName,'Configure a dedicated College test account and authorized directory module');
   test.beforeEach(async({page})=>{
     await page.setViewportSize({width:390,height:844});
-    await page.goto('/');
+    await page.goto('/?institution=college');
     await page.getByLabel('Email address').fill(collegeEmail);
     await page.locator('#login-password').fill(password);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -120,7 +120,7 @@ test.describe('College navigation and accessibility',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test account credentials');
   test.beforeEach(async({page})=>{
     await page.setViewportSize({width:390,height:844});
-    await page.goto('/');
+    await page.goto('/?institution=college');
     await page.getByLabel('Email address').fill(collegeEmail);
     await page.locator('#login-password').fill(password);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -168,7 +168,7 @@ test.describe('College header and logout regression',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test account credentials');
   test.beforeEach(async({page})=>{
     await page.setViewportSize({width:1440,height:900});
-    await page.goto('/');
+    await page.goto('/?institution=college');
     await page.getByLabel('Email address').fill(collegeEmail);
     await page.locator('#login-password').fill(password);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -218,7 +218,7 @@ test.describe('College module responsive regression',()=>{
     ['DIRECTORY','.directory-workspace','ADMIN'],
     ['ACCOUNT_ADMIN','.college-accountadmin','ADMIN'],
     ['AUDIT','.audit-workspace','AUDITOR'],
-    ['COMPLIANCE','.college-complianceworkspace-detail','AUDITOR'],
+    ['COMPLIANCE','.auditor-compliance','AUDITOR'],
     ['COMMUNITY','.college-communityworkspace','ADMIN'],
     ['NOTICES','.college-notices','ADMIN'],
     ['REPORTS','.college-roleworkflows-detail','ADMIN'],
@@ -231,7 +231,7 @@ test.describe('College module responsive regression',()=>{
       const rolePassword=process.env['ACADEMY_COLLEGE_'+role+'_PASSWORD'];
       test.skip(!module||!roleEmail||!rolePassword,'Configure the module label and its authorized College role account');
       await page.setViewportSize({width:1440,height:900});
-      await page.goto('/');
+      await page.goto('/?institution=college');
       await page.getByLabel('Email address').fill(roleEmail);
       await page.locator('#login-password').fill(rolePassword);
       await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -259,7 +259,7 @@ for(const role of ['STUDENT','FACULTY','PARENT','ADMIN','ACCOUNTS','HR','CAMPUS'
     const secret=process.env['ACADEMY_COLLEGE_'+role+'_PASSWORD'];
     test.skip(!email||!secret,'Configure dedicated College role credentials');
     await page.setViewportSize({width:1440,height:900});
-    await page.goto('/');
+    await page.goto('/?institution=college');
     await page.getByLabel('Email address').fill(email);
     await page.locator('#login-password').fill(secret);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -289,7 +289,7 @@ test.describe('College academic controls and language layouts',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
   test.beforeEach(async({page})=>{
     await page.setViewportSize({width:1440,height:900});
-    await page.goto('/');
+    await page.goto('/?institution=college');
     await page.getByLabel('Email address').fill(collegeEmail);
     await page.locator('#login-password').fill(password);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -349,7 +349,7 @@ test.describe('College navigation search regression in both themes',()=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
   test('search count, empty state and clearing stay consistent',async({page})=>{
     await page.setViewportSize({width:1440,height:900});
-    await page.goto('/');
+    await page.goto('/?institution=college');
     await page.getByLabel('Email address').fill(collegeEmail);
     await page.locator('#login-password').fill(password);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -378,7 +378,7 @@ test('College parent live location uses a clean no-key fallback',async({page})=>
   const consoleErrors=[];
   page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
   await page.setViewportSize({width:1440,height:900});
-  await page.goto('/');
+  await page.goto('/?institution=college');
   await page.getByLabel('Email address').fill(process.env.ACADEMY_COLLEGE_PARENT_EMAIL);
   await page.locator('#login-password').fill(process.env.ACADEMY_COLLEGE_PARENT_PASSWORD);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();

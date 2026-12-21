@@ -1,2 +1,77 @@
-import { Users, ShieldCheck, ClipboardList, CircleCheck, Inbox } from "lucide-react";
-import React,{useEffect,useState} from "react";import {api} from "../api";export default function AuditorDashboard({ui}){const[d,setD]=useState(null),[err,setErr]=useState("");useEffect(()=>{api.get("/api/v1/auditor/dashboard").then(r=>setD(r.data)).catch(e=>setErr(e?.response?.data?.detail||"Unable to load auditor dashboard."))},[]);return <div className="grid min-w-0 gap-4"><section className="module-context"><div><span className="eyebrow">{ui.label} • Auditor</span><h1>Auditor Dashboard</h1><p>Read-only oversight of institutional activity, audit events and open issues.</p></div></section>{err&&<div className="error">{err}</div>}{d&&<><div className="module-kpis min-w-0 university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4!"><article className="min-w-0 rounded-xl border border-current/10 p-4"><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5"><Users size={19} aria-hidden="true"/></span><small>Users</small><strong>{d.users.total}</strong><span>{d.users.active} active</span></article><article className="min-w-0 rounded-xl border border-current/10 p-4"><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5"><ShieldCheck size={19} aria-hidden="true"/></span><small>Audit Events</small><strong>{d.audit.total_events}</strong><span>Tenant-wide activity</span></article><article className="min-w-0 rounded-xl border border-current/10 p-4"><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5"><ClipboardList size={19} aria-hidden="true"/></span><small>Open Grievances</small><strong>{d.grievances.open}</strong><span>Open / In Progress</span></article><article className="min-w-0 rounded-xl border border-current/10 p-4"><span className="mb-2 inline-flex size-9 items-center justify-center rounded-lg bg-current/5"><CircleCheck size={19} aria-hidden="true"/></span><small>Resolved</small><strong>{d.grievances.resolved}</strong><span>Resolved / Closed</span></article></div><section className="panel structure-table min-w-0 space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!"><div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!"><b>Recent Audit Activity</b><span>Latest 10</span></div><div className="table-scroll min-w-0 overflow-x-auto university:rounded-lg! university:border! university:border-current/10! university:max-w-full! university:[&_td]:py-3! school:rounded-lg! school:border! school:border-current/10! school:max-w-full! school:[&_td]:py-3! college:rounded-lg! college:border! college:border-current/10! college:max-w-full! college:[&_td]:py-3!"><table><thead><tr><th>Actor</th><th>Action</th><th>Resource</th><th>Details</th><th>Time</th></tr></thead><tbody>{d.audit.recent_events.length?d.audit.recent_events.map(x=><tr key={x.id}><td>{x.actor}</td><td>{x.action}</td><td>{x.resource}</td><td>{x.details||"—"}</td><td>{new Date(x.created_at).toLocaleString()}</td></tr>):<tr><td colSpan="5" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} aria-hidden="true"/><span>No audit events yet.</span></div></td></tr>}</tbody></table></div></section></>}</div>}
+import React, { useMemo } from "react";
+import { ArrowRight, FileWarning, History, ShieldCheck, ShieldX } from "lucide-react";
+import { t } from "../i18n.js";
+import { Alert, Button, Empty, Loading, Panel, StatusBadge, errorMessage, formatDate, isOverdue, riskBand, riskScore, useAuditorResources } from "./auditor-ui";
+
+// Assurance overview shown beneath the shared role dashboard; complements its KPI cards with
+// chain integrity, the riskiest open findings and the latest audit activity.
+export default function AuditorDashboard({ scopeKey, onNavigate, pages = [] }) {
+  const { data, errors, loading, reload } = useAuditorResources(
+    { integrity: "/api/v1/compliance/integrity", findings: "/api/v1/compliance/findings", audit: "/api/v1/audit" },
+    scopeKey,
+  );
+  const priorities = useMemo(() => (data.findings || [])
+    .filter((f) => f.status !== "Closed")
+    .map((f) => ({ ...f, score: riskScore(f), overdue: isOverdue(f) }))
+    .sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.score - a.score)
+    .slice(0, 5), [data.findings]);
+  const recent = (data.audit || []).slice(0, 6);
+  const go = (page) => pages.includes(page) && onNavigate ? () => onNavigate(page) : undefined;
+  const link = (page, label) => go(page) && (
+    <Button onClick={go(page)}>{t(label)}<ArrowRight size={16} aria-hidden="true" /></Button>
+  );
+  const integrity = data.integrity;
+
+  if (loading) return <Loading label="Loading assurance overview…" />;
+  return (
+    <section aria-label={t("Assurance overview")} className="auditor-assurance mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+      <div className="lg:col-span-2">
+        {errors.integrity ? <Alert onRetry={reload}>{errorMessage(errors.integrity, "Unable to verify audit integrity.")}</Alert> : integrity && (
+          <div className={`flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border p-4 ${integrity.valid ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100" : "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100"}`}>
+            {integrity.valid ? <ShieldCheck size={22} aria-hidden="true" /> : <ShieldX size={22} aria-hidden="true" />}
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <b>{integrity.valid ? t("Audit chain verified") : t("Audit chain mismatch detected")}</b>
+              <small>{t("{{sealed}} sealed · {{unsealed}} unsealed events", { sealed: integrity.sealed, unsealed: integrity.unsealed })}</small>
+            </span>
+            {link("Export Reports", "Reports")}
+          </div>
+        )}
+      </div>
+      <Panel title="Priority exceptions" meta={t("Open findings, overdue first, then by risk")} actions={link("Exception Reports", "View all")}>
+        {errors.findings ? <Alert onRetry={reload}>{errorMessage(errors.findings, "Unable to load exception reports.")}</Alert>
+          : priorities.length ? (
+            <ul className="m-0! grid list-none gap-2 p-0!">
+              {priorities.map((f) => (
+                <li key={f.id} className="flex min-w-0 flex-wrap items-start justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                  <span className="grid min-w-0 flex-1 gap-0.5">
+                    <span className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-50"><FileWarning size={16} aria-hidden="true" className="shrink-0 text-slate-500" />{f.title}</span>
+                    <small className="text-slate-500 dark:text-slate-400">{t("Owner {{owner}} · due {{due}}", { owner: f.owner, due: formatDate(f.due, false) })}</small>
+                  </span>
+                  <span className="flex flex-wrap gap-1.5">
+                    {f.overdue && <StatusBadge value="Overdue" />}
+                    <StatusBadge value={riskBand(f.score)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : <Empty title="No open exceptions" hint="All recorded findings are closed." />}
+      </Panel>
+      <Panel title="Recent audit activity" meta={t("Latest events in this institution")} actions={link("Audit Trail", "Open audit trail")}>
+        {errors.audit ? <Alert onRetry={reload}>{errorMessage(errors.audit, "Unable to load the audit trail.")}</Alert>
+          : recent.length ? (
+            <ol className="m-0! grid list-none gap-2 p-0!">
+              {recent.map((e) => (
+                <li key={e.id} className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                  <History size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-slate-500" />
+                  <span className="grid min-w-0 flex-1 gap-0.5 [overflow-wrap:anywhere]">
+                    <span className="text-sm text-slate-900 dark:text-slate-50"><code className="font-mono text-xs font-semibold">{e.action}</code> · {e.resource}</span>
+                    <small className="text-slate-500 dark:text-slate-400">{e.actor} · {formatDate(e.created_at)}</small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : <Empty title="No audit events yet" />}
+      </Panel>
+    </section>
+  );
+}

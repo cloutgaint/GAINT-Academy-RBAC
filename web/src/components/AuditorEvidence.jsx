@@ -1,27 +1,83 @@
-import React,{useEffect,useMemo,useState} from "react";
-import {api} from "../api";
+import React, { useMemo, useState } from "react";
+import { CircleCheck, Clock3, Download, FileCheck2, FileX2 } from "lucide-react";
+import { t } from "../i18n.js";
+import {
+  Alert, Button, DataTable, Filters, Kpi, KpiGrid, Loading, Notice, PageHeader, Panel, SearchField, SelectField, StatusBadge, Workspace,
+  downloadFromApi, errorMessage, useAuditorResources,
+} from "./auditor-ui";
 
-export default function AuditorEvidence({ui}){
-  const[data,setData]=useState(null),[error,setError]=useState(""),[moduleFilter,setModuleFilter]=useState("ALL"),[statusFilter,setStatusFilter]=useState("ALL"),[query,setQuery]=useState("");
-  useEffect(()=>{api.get("/api/v1/auditor/evidence").then(r=>setData(r.data)).catch(e=>setError(e?.response?.data?.detail||"Unable to load evidence."))},[]);
-  const rows=useMemo(()=>{if(!data)return[];const q=query.trim().toLowerCase();return data.evidence.filter(x=>(moduleFilter==="ALL"||x.module===moduleFilter)&&(statusFilter==="ALL"||x.status===statusFilter)&&(!q||[x.id,x.reference,x.title,x.owner,x.evidence_type,x.detail].some(v=>String(v||"").toLowerCase().includes(q))))},[data,moduleFilter,statusFilter,query]);
-  const modules=useMemo(()=>data?[...new Set(data.evidence.map(x=>x.module))].sort():[],[data]);
-  return <div>
-    <section className="module-context"><div><span className="eyebrow">{ui.label} • Auditor • Read Only</span><h1>Evidence</h1><p>Traceable evidence derived from real institutional records. Auditor access is view-only.</p></div></section>
-    {error&&<div className="error">{error}</div>}
-    {data&&<>
-      <div className="module-kpis min-w-0 university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4!"><article><small>Total Evidence</small><strong>{data.summary.total}</strong></article><article><small>Available</small><strong>{data.summary.available}</strong></article><article><small>Missing</small><strong>{data.summary.missing}</strong></article><article><small>Source Modules</small><strong>{data.summary.modules}</strong></article></div>
-      <section className="panel structure-table university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-        <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!"><b>Evidence Register</b><span>Read only • tenant scoped</span></div>
-        <div className="form-grid">
-          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search evidence, reference, owner..." />
-          <select value={moduleFilter} onChange={e=>setModuleFilter(e.target.value)}><option value="ALL">All modules</option>{modules.map(x=><option key={x}>{x}</option>)}</select>
-          <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="ALL">All statuses</option><option value="AVAILABLE">Available</option><option value="MISSING">Missing</option></select>
-        </div>
-        <div className="table-scroll min-w-0 overflow-x-auto university:rounded-lg! university:border! university:border-current/10! university:max-w-full! university:[&_td]:py-3! school:rounded-lg! school:border! school:border-current/10! school:max-w-full! school:[&_td]:py-3! college:rounded-lg! college:border! college:border-current/10! college:max-w-full! college:[&_td]:py-3!"><table><thead><tr><th>Status</th><th>Module</th><th>Evidence Type</th><th>Reference</th><th>Record</th><th>Owner</th><th>Source Status</th><th>Evidence Reference</th><th>Recorded</th></tr></thead><tbody>
-          {rows.length?rows.map(x=><tr key={x.id}><td><b>{x.status}</b></td><td>{x.module}</td><td>{x.evidence_type}</td><td>{x.reference||"—"}</td><td><b>{x.title}</b><br/><small>{x.detail}</small></td><td>{x.owner}</td><td>{x.source_status}</td><td>{x.evidence_ref||"—"}</td><td>{x.created_at?new Date(x.created_at).toLocaleString():"—"}</td></tr>):<tr><td colSpan="9" className="empty-cell text-center">No evidence matches these filters.</td></tr>}
-        </tbody></table></div>
-      </section>
-    </>}
-  </div>
+export default function AuditorEvidence({ edition, scopeKey }) {
+  const { data, errors, loading, refreshing, loadedAt, reload } = useAuditorResources(
+    { evidence: "/api/v1/compliance/evidence", controls: "/api/v1/compliance/controls" },
+    scopeKey,
+  );
+  const [query, setQuery] = useState(""), [status, setStatus] = useState("ALL"), [control, setControl] = useState("ALL");
+  const [busy, setBusy] = useState(null), [message, setMessage] = useState("");
+  const controls = data.controls || [];
+  const controlNames = useMemo(() => Object.fromEntries(controls.map((c) => [c.id, `${c.code} · ${c.title}`])), [controls]);
+  const evidence = data.evidence || [];
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return evidence.filter((e) =>
+      (status === "ALL" || e.status === status) &&
+      (control === "ALL" || String(e.control_id) === control) &&
+      (!q || [e.id, e.name, e.digest, e.review, controlNames[e.control_id]].some((v) => String(v ?? "").toLowerCase().includes(q))));
+  }, [evidence, query, status, control, controlNames]);
+  const count = (s) => evidence.filter((e) => e.status === s).length;
+
+  async function download(item) {
+    if (busy) return;
+    setBusy(item.id); setMessage("");
+    try {
+      await downloadFromApi(`/api/v1/compliance/evidence/${item.id}/download`, `evidence-${item.id}.pdf`);
+      setMessage(t("Downloaded {{name}}", { name: item.name }));
+    } catch (error) {
+      setMessage(error?.response ? errorMessage(error, "Download failed.") : error?.message || t("Download failed."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Workspace className="auditor-evidence">
+      <PageHeader edition={edition} icon={FileCheck2} title="Evidence" description="Evidence register with SHA-256 integrity digests and independent review outcomes. Files download as sealed PDFs." onRefresh={reload} refreshing={refreshing} loadedAt={loadedAt} />
+      {loading ? <Loading /> : errors.evidence ? <Alert onRetry={reload}>{errorMessage(errors.evidence, "Unable to load evidence.")}</Alert> : (
+        <>
+          <KpiGrid>
+            <Kpi label="Evidence files" value={evidence.length} hint={t("Linked to {{count}} controls", { count: new Set(evidence.map((e) => e.control_id)).size })} icon={FileCheck2} tone="info" />
+            <Kpi label="Verified" value={count("Verified")} hint="Independently reviewed" icon={CircleCheck} tone="good" />
+            <Kpi label="Pending review" value={count("Pending")} hint="Awaiting independent reviewer" icon={Clock3} tone="warn" />
+            <Kpi label="Rejected" value={count("Rejected")} hint="Failed review" icon={FileX2} tone="bad" />
+          </KpiGrid>
+          <Notice>{message}</Notice>
+          <Panel title="Evidence register" meta={t("{{count}} files shown", { count: filtered.length })}>
+            <Filters>
+              <SearchField value={query} onChange={setQuery} placeholder="Document, digest, control or review note" />
+              <SelectField label="Review status" value={status} onChange={setStatus} options={[["ALL", "All statuses"], ["Verified", "Verified"], ["Pending", "Pending"], ["Rejected", "Rejected"]]} />
+              <SelectField label="Control" value={control} onChange={setControl} options={[["ALL", "All controls"], ...controls.map((c) => [String(c.id), `${c.code} · ${c.title}`])]} />
+            </Filters>
+            <DataTable
+              caption="Evidence register"
+              rowKey={(e) => e.id}
+              rows={filtered}
+              emptyTitle={evidence.length ? "No evidence matches these filters" : "No evidence uploaded yet"}
+              emptyHint={evidence.length ? "Clear the search or filters to see all evidence." : "Evidence uploaded by the Institution Admin will appear here."}
+              columns={[
+                { key: "name", label: "Document", render: (e) => <span className="grid gap-0.5"><b>{e.name}</b><small className="text-slate-500 dark:text-slate-400">#{e.id}</small></span> },
+                { key: "control", label: "Control", render: (e) => controlNames[e.control_id] || t("Control #{{id}}", { id: e.control_id }) },
+                { key: "digest", label: "SHA-256", render: (e) => <code title={e.digest} className="font-mono text-xs">{e.digest ? `${e.digest.slice(0, 12)}…${e.digest.slice(-6)}` : "—"}</code> },
+                { key: "status", label: "Review", render: (e) => <StatusBadge value={e.status} /> },
+                { key: "review", label: "Review notes", className: "min-w-48", render: (e) => e.review || "—" },
+                { key: "action", label: "File", render: (e) => (
+                  <Button onClick={() => download(e)} disabled={busy !== null} aria-label={t("Download {{name}}", { name: e.name })}>
+                    <Download size={16} aria-hidden="true" />{busy === e.id ? t("Downloading…") : t("Download")}
+                  </Button>
+                ) },
+              ]}
+            />
+          </Panel>
+        </>
+      )}
+    </Workspace>
+  );
 }

@@ -2,7 +2,7 @@ const {test,expect}=require("@playwright/test");
 const api="http://127.0.0.1:8199/api/v1";
 async function enter(page,role,module){
  await page.setViewportSize({width:320,height:740});
- await page.goto("/");
+ await page.goto("/?institution=university");
  await page.getByLabel("Email address").fill(role+"@gaintacademy.com");
  await page.locator("#login-password").fill("Password@123");
  await page.getByRole("button",{name:"Sign in",exact:true}).click();
@@ -92,13 +92,13 @@ test("mobile functional auditor: read control, export PDF and deny mutation",asy
  const title="Mobile audit "+Date.now();
  const response=await request.post(api+"/compliance/controls",{headers:await auth(request,"admin"),data:{code:"MA-"+Date.now(),title,framework:"Institution",requirement:"Mobile read-only acceptance"}});
  expect(response.ok()).toBeTruthy();
- await enter(page,"auditor","Compliance");await expect(page.getByRole("row").filter({hasText:title})).toBeVisible();
+ await enter(page,"auditor","Governance & Compliance");await expect(page.getByRole("row").filter({hasText:title})).toBeVisible();
  await expect(page.getByRole("button",{name:"Save",exact:true})).toHaveCount(0);
  const denied=await request.post(api+"/compliance/controls",{headers:await auth(request,"auditor"),data:{code:"denied",title:"denied",framework:"Institution",requirement:"denied"}});
  expect(denied.status()).toBe(403);
  await fits(page);
  await page.getByRole("button",{name:"Open navigation",exact:true}).click();
- await page.getByRole("navigation",{name:"Role navigation"}).getByRole("button",{name:"Export Reports",exact:true}).click();
+ await page.getByRole("navigation",{name:"Role navigation"}).getByRole("button",{name:"Audit Reports",exact:true}).click();
  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download compliance PDF",exact:true}).click();expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
  await fits(page);
 });
