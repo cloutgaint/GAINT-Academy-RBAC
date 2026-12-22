@@ -1,3 +1,4 @@
+import { LoadingSpinner } from "./LoadingSpinner";
 import schoolShellCss from "../school-shell.css?raw";
 import universityShellCss from "../university-shell.css?raw";
 import collegeShellCss from "../college-shell.css?raw";
@@ -1578,9 +1579,7 @@ export default function Shell({
                 role="status"
                 aria-busy="true"
               >
-                {collegeWeb && (
-                  <span className="college-spinner" aria-hidden="true" />
-                )}
+                <LoadingSpinner large />
                 {t("Loading module...")}
               </div>
             }

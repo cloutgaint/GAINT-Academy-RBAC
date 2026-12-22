@@ -1,3 +1,4 @@
+import { LoadingSpinner } from "./components/LoadingSpinner";
 import {cancelNativeSync} from "./native-sync.js";
 import {stopPush, configurePush, initializePush} from "./push-registration.js";
 import {backgroundTracking} from "./background-tracking.js";
@@ -273,7 +274,7 @@ export default function App() {
     configurePush(user);
     if (user) return startAutomaticSync({sync: options => syncOffline(config => api(config), options), events: window, document, network: globalThis.Capacitor?.Plugins?.Network});
   }, [user?.id, user?.tenant_id, user?.campus_id, user?.role]);
-  if (loading) return <div className="center">Loading GAINT Academy...</div>;
+  if (loading) return <div className="center" role="status"><LoadingSpinner large />{t("Loading GAINT Academy...")}</div>;
   if (error)
     return (
       <div className="center">
@@ -297,7 +298,7 @@ export default function App() {
   if (!user) return <Login onLogin={setUser} />;
   return (
     <>
-    <Suspense fallback={<div className="center" role="status">{t("Loading GAINT Academy...")}</div>}>
+    <Suspense fallback={<div className="center" role="status"><LoadingSpinner large />{t("Loading GAINT Academy...")}</div>}>
     <Shell
       key={`${user.tenant_id}:${user.campus_id}:${user.role}`}
       user={user}

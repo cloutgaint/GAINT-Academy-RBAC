@@ -1,0 +1,10 @@
+/* From Uiverse.io by Li-Deheng - https://uiverse.io/Li-Deheng/bright-firefox-37
+MIT License, Copyright (c) Li-Deheng (李德恒) */
+.gaint-brand-loader { --gaint-size: 14px; gap: 5px; color: inherit; }
+.gaint-brand-loader-large { --gaint-size: 30px; gap: 16px; padding: 24px; }
+.gaint-brand-loader-circle { width: var(--gaint-size); height: var(--gaint-size); border-width: 1px; font-size: calc(var(--gaint-size) * .56); line-height: 1; animation: gaint-brand-pulse 2s ease-in-out infinite; animation-delay: var(--gaint-delay); }
+.gaint-brand-loader-large .gaint-brand-loader-circle { border-width: 2px; }
+.gaint-brand-loader-ripple { animation: gaint-brand-ripple 2s ease-in-out infinite; animation-delay: calc(var(--gaint-delay) + .9s); opacity: 0; }
+@keyframes gaint-brand-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .5; } }
+@keyframes gaint-brand-ripple { 0% { transform: scale(0); outline: solid calc(var(--gaint-size) * .67) currentColor; outline-offset: 0; opacity: 1; } 100% { transform: scale(1); outline: solid 0 transparent; outline-offset: calc(var(--gaint-size) * .67); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gaint-brand-loader-circle, .gaint-brand-loader-ripple { animation: none; } }
