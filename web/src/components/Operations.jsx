@@ -77,12 +77,12 @@ function OperationsContent({ user, title }) {
     ? ["accession", "title"]
     : ["start_day", "end_day", "reason"];
   return (
-    <section className="panel college-operations min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!"><style>{`.college-web .college-operations{display:grid;gap:12px;min-width:0}.college-web .college-operations>p[role=status]:empty{display:none}.college-web .college-operations .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-operations .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-operations .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-operations .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-operations fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-operations td button{margin:3px}.college-web .college-operations :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-operations .record-form{grid-template-columns:1fr}}`}</style>
-      <h1 className="flex items-center gap-3">{library?<Library size={24} aria-hidden="true"/>:<ClipboardList size={24} aria-hidden="true"/>}{t(title)}</h1>
+ <section className="panel college-operations min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!"><style>{`.college-web .college-operations{display:grid;gap:12px;min-width:0}.college-web .college-operations>p[role=status]:empty{display:none}.college-web .college-operations .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-operations .record-form :is(h2,h3,fieldset,textarea){grid-column:1/-1}.college-web .college-operations .record-form label{min-width:0;overflow-wrap:anywhere}.college-web .college-operations .record-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:44px;min-width:0}.college-web .college-operations fieldset{min-width:0;border-color:var(--c-border);border-radius:10px}.college-web .college-operations td button{margin:3px}.college-web .college-operations :is(h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-operations .record-form{grid-template-columns:1fr}}`}</style>
+ <h1 className="flex items-center gap-3">{library?<Library size={24} aria-hidden="true"/>:<ClipboardList size={24} aria-hidden="true"/>}{t(title)}</h1>
       {msg&&<p role="status">{t(msg)}</p>}
       {(library ? admin : !admin) && (
         <form
-          className="record-form min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!"
+          className="record-form grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!"
           onSubmit={(e) => {
             e.preventDefault();
             if (!library && form.start_day > form.end_day) {
@@ -111,9 +111,9 @@ function OperationsContent({ user, title }) {
           </button>
         </form>
       )}
-      <label className="grid w-full max-w-md gap-2">
-        {t(library?"Library":"Leave")} · {t("Search")}<span className="relative block"><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 opacity-60" aria-hidden="true"/>
-        <input className="w-full! pl-10!"
+ <label className="grid w-full max-w-md gap-2">
+ {t(library?"Library":"Leave")} · {t("Search")}<span className="relative block"><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 opacity-60" aria-hidden="true"/>
+ <input className="w-full! pl-10!"
           type="search"
           value={query}
           onChange={(e) => {
@@ -123,7 +123,7 @@ function OperationsContent({ user, title }) {
         /></span>
       </label>
       {filtered.slice(currentPage * 20, currentPage * 20 + 20).map((x) => (
-        <article key={x.id} className="rounded-xl border border-current/15 p-4">
+ <article key={x.id} className="rounded-xl border border-current/15 p-4">
           <h4>{library ? x.title : t("Leave") + " #" + x.id}</h4>
           {library ? (
             <>
@@ -205,9 +205,9 @@ function OperationsContent({ user, title }) {
           )}
         </article>
       ))}
-      {!filtered.length && <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center"><Inbox size={32} className="opacity-60" aria-hidden="true"/><p className="m-0">{t("No records available.")}</p></div>}
-      {filtered.length>20&&<div className="actions flex flex-wrap items-center justify-end gap-2">
-        <button className="w-auto!"
+ {!filtered.length && <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center"><Inbox size={32} className="opacity-60" aria-hidden="true"/><p className="m-0">{t("No records available.")}</p></div>}
+ {filtered.length>20&&<div className="actions flex flex-wrap items-center justify-end gap-2">
+ <button className="w-auto!"
           disabled={currentPage === 0}
           onClick={() => setPage(currentPage - 1)}
         >
@@ -217,7 +217,7 @@ function OperationsContent({ user, title }) {
           {currentPage + 1} / {Math.max(1, Math.ceil(filtered.length / 20))}
         </span>
         <button
-          className="w-auto!" disabled={(currentPage + 1) * 20 >= filtered.length}
+ className="w-auto!" disabled={(currentPage + 1) * 20 >= filtered.length}
           onClick={() => setPage(currentPage + 1)}
         >
           {t("Next")}

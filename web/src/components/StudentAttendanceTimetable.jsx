@@ -1,6 +1,6 @@
 import { CalendarDays, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 export default function StudentAttendanceTimetable({ title, ui }) {
   const [sessions, setSessions] = useState([]),
     [summary, setSummary] = useState(null),
@@ -8,8 +8,8 @@ export default function StudentAttendanceTimetable({ title, ui }) {
   useEffect(() => {
     const request =
       title === "Attendance"
-        ? api.get("/api/v1/my-attendance")
-        : api.get("/api/v1/class-sessions");
+        ? backend.myAttendance()
+        : backend.sessions.list();
     request
       .then((r) => {
         if (title === "Attendance") setSummary(r.data);
@@ -29,7 +29,7 @@ export default function StudentAttendanceTimetable({ title, ui }) {
       <div className="page-title flex flex-wrap items-center justify-between gap-3 university:mb-4! university:gap-3! school:mb-4! school:gap-3! college:mb-4! college:gap-3!">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
-          <h1 className="flex min-w-0 items-center gap-3"><CalendarDays size={24} className="shrink-0" aria-hidden="true"/><span>{title}</span></h1>
+ <h1 className="flex min-w-0 items-center gap-3"><CalendarDays size={24} className="shrink-0" aria-hidden="true"/><span>{title}</span></h1>
           <p>Live academic records from your enrolled classes.</p>
         </div>
       </div>
@@ -64,8 +64,8 @@ export default function StudentAttendanceTimetable({ title, ui }) {
           </article>
         </div>
       )}
-      <section className="panel structure-table min-w-0 space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-        <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+      <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+        <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
           <b>{title}</b>
           <span>{rows.length} sessions</span>
         </div>
@@ -106,7 +106,7 @@ export default function StudentAttendanceTimetable({ title, ui }) {
                   <td
                     colSpan={title === "Attendance" ? 6 : 5}
                     className="empty-cell"
-                  ><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No class sessions available.</span></div></td>
+ ><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No class sessions available.</span></div></td>
                 </tr>
               )}
             </tbody>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 const PARENT_FEE_UI = {
   School: {
     title: "School Fees",
@@ -40,8 +41,7 @@ export default function ParentChildrenFinance({ title, ui }) {
   }, []);
   useEffect(() => {
     if (title !== "Fees" || !childId) return;
-    api
-      .get("/api/v1/parents/children/" + childId + "/fees")
+    backend.finance.childFees(childId)
       .then((r) => {
         setFees(r.data);
         setErr("");
@@ -110,7 +110,7 @@ export default function ParentChildrenFinance({ title, ui }) {
     });
   async function showReceipts(id) {
     try {
-      const r = await api.get("/api/v1/fee-ledger/" + id + "/receipts");
+      const r = await backend.finance.receipts(id);
       setReceipts(r.data);
       setErr("");
     } catch (e) {

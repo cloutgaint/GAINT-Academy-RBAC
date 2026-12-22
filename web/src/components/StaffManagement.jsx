@@ -1,6 +1,6 @@
 import { Users, Inbox } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api } from "../api";import * as backend from "../backend-adapters.js";
 import StaffAcademicManagement from "./StaffAcademicManagement";
 const STAFF_ROLES = ["Teacher", "Accounts", "HR", "Campus Admin", "Auditor"];
 const STAFF_UI = {
@@ -65,7 +65,7 @@ export default function StaffManagement({ ui }) {
     e.preventDefault();
     try {
       setError("");
-      await api.post("/api/v1/users", {
+      await backend.accounts.create( {
         ...form,
         campus_id: Number(form.campus_id),
       });
@@ -87,7 +87,7 @@ export default function StaffManagement({ ui }) {
     e.preventDefault();
     try {
       setError("");
-      await api.patch("/api/v1/users/" + editing.id, {
+      await backend.accounts.update(editing.id,  {
         name: editing.name,
         role: editing.role,
         campus_id: Number(editing.campus_id),
@@ -103,7 +103,7 @@ export default function StaffManagement({ ui }) {
     if (x.is_active && !window.confirm("Deactivate this staff account?"))
       return;
     try {
-      await api.patch("/api/v1/users/" + x.id, { is_active: !x.is_active });
+      await backend.accounts.update(x.id,  { is_active: !x.is_active });
       setMessage(
         x.is_active ? "Staff account deactivated." : "Staff account activated.",
       );
@@ -117,7 +117,7 @@ export default function StaffManagement({ ui }) {
       <div className="page-heading">
         <div>
           <span className="eyebrow">Institution Administration</span>
-          <h1 className="flex items-center gap-3"><Users size={24} className="shrink-0" aria-hidden="true"/>{labels.title}</h1>
+ <h1 className="flex items-center gap-3"><Users size={24} className="shrink-0" aria-hidden="true"/>{labels.title}</h1>
           <p>{labels.description}</p>
         </div>
         <button className="primary w-auto! min-h-11! px-5!" onClick={() => setCreating(true)}>
@@ -163,7 +163,7 @@ export default function StaffManagement({ ui }) {
           </section>
           {creating && (
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
                 <b>Add Staff</b>
                 <button
                   className="table-action w-auto! min-w-0!"
@@ -237,7 +237,7 @@ export default function StaffManagement({ ui }) {
           )}
           {editing && (
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
                 <b>Edit Staff</b>
                 <button
                   className="table-action w-auto! min-w-0!"
@@ -287,7 +287,7 @@ export default function StaffManagement({ ui }) {
             </section>
           )}
           <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-            <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+            <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
               <b>Staff Directory</b>
               <span>{filtered.length} shown</span>
             </div>
@@ -305,7 +305,7 @@ export default function StaffManagement({ ui }) {
                 ))}
               </select>
             </div>
-            <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+            <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
               <table>
                 <thead>
                   <tr>
@@ -346,7 +346,7 @@ export default function StaffManagement({ ui }) {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="5" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>
+ <td colSpan="5" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>
                         No staff found.
                       </span></div></td>
                     </tr>

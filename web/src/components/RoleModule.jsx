@@ -4,7 +4,14 @@ import { api } from "../api";
 import { saveDownload } from "../downloads.js";
 import { t } from "../i18n.js";
 import { resolveInstitutionType } from "../institutionUI.js";
-import { Search, Database, ChevronLeft, ChevronRight, Plus, Pencil } from "lucide-react";
+import {
+  Search,
+  Database,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Pencil,
+} from "lucide-react";
 
 const recordActionClass = "primary w-auto! min-h-11! px-5!";
 
@@ -65,13 +72,25 @@ function demoRows(title) {
 
 function csvEscape(value) {
   const raw = String(value ?? "");
-  const text = /^[\s]*[=+\-@\t\r]/.test(raw) ? "'"+raw : raw;
+  const text = /^[\s]*[=+\-@\t\r]/.test(raw) ? "'" + raw : raw;
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-export default function RoleModule({ title, user, collegeWeb, universityWeb=false }) {
-  const school = String(resolveInstitutionType(user)).toLowerCase() === "school" && !globalThis.Capacitor?.isNativePlatform?.();
-  const college = school || universityWeb || (collegeWeb ?? (resolveInstitutionType(user) === "COLLEGE" && !globalThis.Capacitor?.isNativePlatform?.()));
+export default function RoleModule({
+  title,
+  user,
+  collegeWeb,
+  universityWeb = false,
+}) {
+  const school =
+    String(resolveInstitutionType(user)).toLowerCase() === "school" &&
+    !globalThis.Capacitor?.isNativePlatform?.();
+  const college =
+    school ||
+    universityWeb ||
+    (collegeWeb ??
+      (resolveInstitutionType(user) === "COLLEGE" &&
+        !globalThis.Capacitor?.isNativePlatform?.()));
   const separateSearch = school || universityWeb;
   const [access, setAccess] = useState(null);
   const [rows, setRows] = useState([]);
@@ -87,15 +106,20 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [query,setQuery]=useState("");
-  const [page,setPage]=useState(0);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
   const deleteDialog = useRef(null);
-  const [deleteTarget,setDeleteTarget] = useState(null);
-  useEffect(()=>{if(deleteTarget && deleteDialog.current && !deleteDialog.current.open){deleteDialog.current.showModal();deleteDialog.current.querySelector("button")?.focus();}},[deleteTarget]);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  useEffect(() => {
+    if (deleteTarget && deleteDialog.current && !deleteDialog.current.open) {
+      deleteDialog.current.showModal();
+      deleteDialog.current.querySelector("button")?.focus();
+    }
+  }, [deleteTarget]);
 
   const permissions = useMemo(
     () => new Set(access?.permissions || []),
-    [access]
+    [access],
   );
 
   const canCreate = permissions.has("create");
@@ -122,7 +146,8 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
 
   async function fetchRows(accessData, isCurrent = () => true) {
     const perms = new Set(accessData?.permissions || []);
-    const mutatingPage = perms.has("create") || perms.has("update") || perms.has("delete");
+    const mutatingPage =
+      perms.has("create") || perms.has("update") || perms.has("delete");
 
     if (!college && !mutatingPage && DEMO[title]) {
       if (isCurrent()) setRows(demoRows(title));
@@ -130,7 +155,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
     }
 
     const response = await api.get("/api/v1/records", {
-      params: { module: title,q:query,offset:page*50,limit:50 },
+      params: { module: title, q: query, offset: page * 50, limit: 50 },
     });
     if (isCurrent()) setRows(response.data);
   }
@@ -145,17 +170,17 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       resetForm();
 
       const accessResponse = await api.get(
-        `/api/v1/module-access/${encodeURIComponent(title)}`
+        `/api/v1/module-access/${encodeURIComponent(title)}`,
       );
       if (!isCurrent()) return;
       setAccess(accessResponse.data);
-      if (!separateSearch) await fetchRows(accessResponse.data,isCurrent);
+      if (!separateSearch) await fetchRows(accessResponse.data, isCurrent);
     } catch (err) {
       if (!isCurrent()) return;
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          t("Unable to load module.")
+          t("Unable to load module."),
       );
     } finally {
       if (isCurrent()) setLoading(false);
@@ -163,17 +188,38 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
   }
 
   useEffect(() => {
-    let current=true;
-    initialize(()=>current);
-    return ()=>{current=false};
-  }, [title,user.role,separateSearch,separateSearch?0:page,separateSearch?"":query]);
-  useEffect(()=>{
-    if(!separateSearch||!access)return;
-    let current=true;
+    let current = true;
+    initialize(() => current);
+    return () => {
+      current = false;
+    };
+  }, [
+    title,
+    user.role,
+    separateSearch,
+    separateSearch ? 0 : page,
+    separateSearch ? "" : query,
+  ]);
+  useEffect(() => {
+    if (!separateSearch || !access) return;
+    let current = true;
     setLoading(true);
-    fetchRows(access,()=>current).catch(err=>{if(current)setError(err?.response?.data?.detail||err.message||t("Unable to load module."));}).finally(()=>{if(current)setLoading(false)});
-    return ()=>{current=false};
-  },[separateSearch,access,title,page,query]);
+    fetchRows(access, () => current)
+      .catch((err) => {
+        if (current)
+          setError(
+            err?.response?.data?.detail ||
+              err.message ||
+              t("Unable to load module."),
+          );
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, [separateSearch, access, title, page, query]);
 
   function setField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -207,13 +253,17 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
 
       if (editingId !== null) {
         if (!canUpdate) {
-          throw new Error(t("You do not have permission to update this record."));
+          throw new Error(
+            t("You do not have permission to update this record."),
+          );
         }
         await api.put(`/api/v1/records/${editingId}`, payload);
         setSuccess(t("Record updated successfully."));
       } else {
         if (!canCreate) {
-          throw new Error(t("You do not have permission to create records in this module."));
+          throw new Error(
+            t("You do not have permission to create records in this module."),
+          );
         }
         await api.post("/api/v1/records", payload);
         setSuccess(t("Record added successfully."));
@@ -228,7 +278,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          t("Unable to save record.")
+          t("Unable to save record."),
       );
     } finally {
       setSaving(false);
@@ -240,7 +290,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       setError(
         record.isDemo
           ? t("Demo rows are read-only.")
-          : t("You do not have permission to update this record.")
+          : t("You do not have permission to update this record."),
       );
       return;
     }
@@ -263,14 +313,18 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       setError(
         record.isDemo
           ? t("Demo rows cannot be deleted.")
-          : t("You do not have permission to delete this record.")
+          : t("You do not have permission to delete this record."),
       );
       return;
     }
 
     if (!confirmed) {
-      if (college && typeof deleteDialog.current?.showModal === "function") {setDeleteTarget(record);return;}
-      if (!window.confirm(t('Delete "{{name}}"?', { name: record.name }))) return;
+      if (college && typeof deleteDialog.current?.showModal === "function") {
+        setDeleteTarget(record);
+        return;
+      }
+      if (!window.confirm(t('Delete "{{name}}"?', { name: record.name })))
+        return;
     }
 
     try {
@@ -284,7 +338,7 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          t("Unable to delete record.")
+          t("Unable to delete record."),
       );
     }
   }
@@ -292,7 +346,13 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
   async function handleExport() {
     if (!canExport) return;
 
-    const headers = ["Name / Item", "Code / Value", "Category", "Status", "Notes"];
+    const headers = [
+      "Name / Item",
+      "Code / Value",
+      "Category",
+      "Status",
+      "Notes",
+    ];
     const body = rows.map((row) => [
       row.name,
       row.code,
@@ -306,7 +366,10 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     try {
-      await saveDownload(blob, `${title.replaceAll(/[^a-zA-Z0-9]+/g, "_")}.csv`);
+      await saveDownload(
+        blob,
+        `${title.replaceAll(/[^a-zA-Z0-9]+/g, "_")}.csv`,
+      );
       setSuccess(t("Current page CSV export generated."));
     } catch (error) {
       setError(error.message || t("Unable to export CSV."));
@@ -329,34 +392,88 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
         details = entered.trim();
       }
 
-      const { data } = await api.post(
-        `/api/v1/module-actions/${action}`,
-        { page: title, details }
+      const { data } = await api.post(`/api/v1/module-actions/${action}`, {
+        page: title,
+        details,
+      });
+      setSuccess(
+        data.message || t("{{action}} completed.", { action: t(label) }),
       );
-      setSuccess(data.message || t("{{action}} completed.", { action: t(label) }));
     } catch (err) {
       setError(
         err?.response?.data?.detail ||
           err.message ||
-          t("{{action}} failed.", { action: t(label) })
+          t("{{action}} failed.", { action: t(label) }),
       );
     }
   }
 
-  if (!access && error) return <div className="error" role="alert">{error}</div>;
-  if (!access) return <div role="status" className="flex min-h-32 items-center justify-center gap-3 rounded-xl border border-current/10 p-4 text-sm"><LoadingSpinner />{t("Loading module...")}</div>;
+  if (!access && error)
+    return (
+      <div className="error" role="alert">
+        {error}
+      </div>
+    );
+  if (!access)
+    return (
+      <div
+        role="status"
+        className="flex min-h-32 items-center justify-center gap-3 rounded-xl border border-current/10 p-4 text-sm"
+      >
+        <LoadingSpinner />
+        {t("Loading module...")}
+      </div>
+    );
 
   return (
     <div className={college ? "college-records" : undefined}>
-      {college && <dialog ref={deleteDialog} className="college-delete-dialog" aria-labelledby="college-delete-title" onClose={()=>setDeleteTarget(null)}>
-        <style>{`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`.replaceAll(".college-web",school?".school-web":universityWeb?".university-web":".college-web").replaceAll("var(--c-",school?"var(--s-":universityWeb?"var(--u-":"var(--c-")}</style>
-        <h2 id="college-delete-title">{t('Delete "{{name}}"?',{name:deleteTarget?.name || ""})}</h2>
-        <div className="college-delete-dialog-actions">
-          <button type="button" onClick={()=>deleteDialog.current.close()}>{t("Cancel")}</button>
-          <button type="button" className="danger" onClick={()=>{const target=deleteTarget;deleteDialog.current.close();setDeleteTarget(null);if(target)handleDelete(target,true);}}>{t("Delete")}</button>
-        </div>
-      </dialog>}
-      {college && <style>{`
+      {college && (
+        <dialog
+          ref={deleteDialog}
+          className="college-delete-dialog"
+          aria-labelledby="college-delete-title"
+          onClose={() => setDeleteTarget(null)}
+        >
+          <style>
+            {`.college-web .college-delete-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--c-border);border-radius:16px;padding:24px;background:var(--c-surface);color:var(--c-text);box-shadow:0 16px 48px #0003}.college-web .college-delete-dialog::backdrop{background:#0f172a88}.college-web .college-delete-dialog h2{font-size:18px;margin:0 0 20px;overflow-wrap:anywhere;color:var(--c-text)}.college-web .college-delete-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.college-web .college-delete-dialog-actions button{min-height:44px;padding:8px 16px;border-radius:9px}.college-web .college-delete-dialog-actions .danger{background:#b91c1c;color:white;border:1px solid #b91c1c}`
+              .replaceAll(
+                ".college-web",
+                school
+                  ? ".school-web"
+                  : universityWeb
+                    ? ".university-web"
+                    : ".college-web",
+              )
+              .replaceAll(
+                "var(--c-",
+                school ? "var(--s-" : universityWeb ? "var(--u-" : "var(--c-",
+              )}
+          </style>
+          <h2 id="college-delete-title">
+            {t('Delete "{{name}}"?', { name: deleteTarget?.name || "" })}
+          </h2>
+          <div className="college-delete-dialog-actions">
+            <button type="button" onClick={() => deleteDialog.current.close()}>
+              {t("Cancel")}
+            </button>
+            <button
+              type="button"
+              className="danger"
+              onClick={() => {
+                const target = deleteTarget;
+                deleteDialog.current.close();
+                setDeleteTarget(null);
+                if (target) handleDelete(target, true);
+              }}
+            >
+              {t("Delete")}
+            </button>
+          </div>
+        </dialog>
+      )}
+      {college && (
+        <style>
+          {`
         .college-web .college-records{display:grid;gap:18px}
         ${school ? `.school-web .college-records .record-form{grid-template-columns:1fr}.school-web .college-records .record-search input{background:transparent;border:0;box-shadow:none}.school-web .college-records .record-search:focus-within{outline:2px solid var(--s-accent)}.school-web .college-records .record-search svg{flex-shrink:0}` : ""}
         .college-web .college-records .page-title{margin:0;align-items:flex-start}
@@ -385,7 +502,21 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
         .college-web .college-records .readonly-note,.college-web .college-records .error,.college-web .college-records .success-message{margin:12px 20px}
         .college-web .college-records .readonly-note{background:var(--c-soft);color:var(--c-text);border-color:var(--c-border)}
         @media(max-width:600px){.college-web .college-records .record-toolbar,.college-web .college-records .record-form{padding:14px}.college-web .college-records .record-search{flex-basis:100%}.college-web .college-records .table-scroll{overflow-x:auto}.college-web .college-records table{min-width:540px}.college-web .college-records .record-pagination{padding:10px 14px}}
-      `.replaceAll(".college-web",school?".school-web":universityWeb?".university-web":".college-web").replaceAll("var(--c-",school?"var(--s-":universityWeb?"var(--u-":"var(--c-")}</style>}
+      `
+            .replaceAll(
+              ".college-web",
+              school
+                ? ".school-web"
+                : universityWeb
+                  ? ".university-web"
+                  : ".college-web",
+            )
+            .replaceAll(
+              "var(--c-",
+              school ? "var(--s-" : universityWeb ? "var(--u-" : "var(--c-",
+            )}
+        </style>
+      )}
       <div className="page-title">
         <div>
           <h1>{t(title)}</h1>
@@ -433,7 +564,9 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
             <button
               type="button"
               className={recordActionClass}
-              onClick={() => runModuleAction("create_grievance", "Raise Grievance")}
+              onClick={() =>
+                runModuleAction("create_grievance", "Raise Grievance")
+              }
             >
               {t("Raise Grievance")}
             </button>
@@ -460,14 +593,20 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
       </div>
 
       <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        {(canCreate || (canUpdate && editingId !== null)) ? (
+        {canCreate || (canUpdate && editingId !== null) ? (
           <div className="record-form grid! grid-cols-1! md:grid-cols-2! gap-4! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!">
-            {college && <h2 className="record-form-heading col-span-full!">{editingId !== null ? <Pencil size={18}/> : <Plus size={18}/>} {t(editingId !== null ? "Edit record" : "Add record")}</h2>}
+            {college && (
+              <h2 className="record-form-heading col-span-full!">
+                {editingId !== null ? <Pencil size={18} /> : <Plus size={18} />}{" "}
+                {t(editingId !== null ? "Edit record" : "Add record")}
+              </h2>
+            )}
             <div className="inline-form">
               <input
                 type="text"
                 value={form.name}
-                placeholder={t("Enter a record name")} aria-label={t("Record name")}
+                placeholder={t("Enter a record name")}
+                aria-label={t("Record name")}
                 onChange={(e) => setField("name", e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -479,13 +618,15 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
               <input
                 type="text"
                 value={form.code}
-                placeholder={t("Code / Value")} aria-label={t("Code or value")}
+                placeholder={t("Code / Value")}
+                aria-label={t("Code or value")}
                 onChange={(e) => setField("code", e.target.value)}
               />
               <input
                 type="text"
                 value={form.category}
-                placeholder={t("Category")} aria-label={t("Category")}
+                placeholder={t("Category")}
+                aria-label={t("Category")}
                 onChange={(e) => setField("category", e.target.value)}
               />
               <select
@@ -505,7 +646,11 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
                 onClick={handleSave}
                 disabled={saving || loading}
               >
-                {saving ? t("Saving...") : editingId !== null ? t("Update") : t("Add")}
+                {saving
+                  ? t("Saving...")
+                  : editingId !== null
+                    ? t("Update")
+                    : t("Add")}
               </button>
               {editingId !== null && (
                 <button type="button" className="secondary" onClick={resetForm}>
@@ -515,26 +660,97 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
             </div>
             <textarea
               value={form.notes}
-              placeholder={t("Notes (optional)")} aria-label={t("Notes")}
+              placeholder={t("Notes (optional)")}
+              aria-label={t("Notes")}
               onChange={(e) => setField("notes", e.target.value)}
               rows={3}
             />
           </div>
         ) : (
           <div className="readonly-note">
-            {t("No record create/edit controls are available for {{role}} on this page.", { role: t(user.role) })}
+            {t(
+              "No record create/edit controls are available for {{role}} on this page.",
+              { role: t(user.role) },
+            )}
           </div>
         )}
 
-        {error && <div className="error" role="alert">{error}</div>}
+        {error && (
+          <div className="error" role="alert">
+            {error}
+          </div>
+        )}
         {success && <div className="success-message">{success}</div>}
 
-        {college ? <div className="record-toolbar flex! flex-wrap! items-center! gap-3!"><div><h2>{t("Records")}</h2><small>{rows.length} {t("records on this page")}</small></div><label className="record-search"><Search size={18} aria-hidden="true"/><input placeholder={t("Search records")} aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label></div> : <label className="grid w-full max-w-md gap-2">{t("Search records")}<span className="relative block"><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 opacity-60" aria-hidden="true"/><input className="w-full! pl-10!" aria-label={t("Search records")} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></span></label>}
-        {!college && (page>0||rows.length>=50) && <div className="page-actions flex flex-wrap justify-end gap-2"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}>{t("Previous")}</button><span>{t("Page {{number}}", { number: page+1 })}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}</button></div>}
-        {loading ? (
-          <div role="status" className="readonly-note flex min-h-24 items-center justify-center gap-3"><LoadingSpinner />{t("Loading records...")}</div>
+        {college ? (
+          <div className="record-toolbar flex! flex-wrap! items-center! gap-3!">
+            <div>
+              <h2>{t("Records")}</h2>
+              <small>
+                {rows.length} {t("records on this page")}
+              </small>
+            </div>
+            <label className="record-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                placeholder={t("Search records")}
+                aria-label={t("Search records")}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(0);
+                }}
+              />
+            </label>
+          </div>
         ) : (
-          <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+          <label className="grid w-full max-w-md gap-2">
+            {t("Search records")}
+            <span className="relative block">
+              <Search
+                size={17}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 opacity-60"
+                aria-hidden="true"
+              />
+              <input
+                className="w-full! pl-10!"
+                aria-label={t("Search records")}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(0);
+                }}
+              />
+            </span>
+          </label>
+        )}
+        {!college && (page > 0 || rows.length >= 50) && (
+          <div className="page-actions flex flex-wrap justify-end gap-2">
+            <button
+              disabled={page === 0 || loading}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              {t("Previous")}
+            </button>
+            <span>{t("Page {{number}}", { number: page + 1 })}</span>
+            <button
+              disabled={rows.length < 50 || loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              {t("Next")}
+            </button>
+          </div>
+        )}
+        {loading ? (
+          <div
+            role="status"
+            className="readonly-note flex min-h-24 items-center justify-center gap-3"
+          >
+            <LoadingSpinner />
+            {t("Loading records...")}
+          </div>
+        ) : (
+          <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
             <table>
               <thead>
                 <tr>
@@ -552,7 +768,14 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
                       colSpan={canUpdate || canDelete ? 5 : 4}
                       className="empty-cell"
                     >
-                      <div className="record-empty flex min-h-28 flex-col items-center justify-center gap-3 px-4 py-6 text-center"><Database size={32} className="shrink-0 opacity-60" aria-hidden="true"/><strong>{t("No records available.")}</strong></div>
+                      <div className="record-empty flex min-h-28 flex-col items-center justify-center gap-3 px-4 py-6 text-center">
+                        <Database
+                          size={32}
+                          className="shrink-0 opacity-60"
+                          aria-hidden="true"
+                        />
+                        <strong>{t("No records available.")}</strong>
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -561,7 +784,30 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
                       <td>{record.name}</td>
                       <td>{record.code || "—"}</td>
                       <td>{record.category || "—"}</td>
-                      <td>{college ? <span className="record-status" data-tone={/^(active|approved|completed|paid|present|success)$/i.test(record.status)?"good":/^(pending|in review)$/i.test(record.status)?"warn":/^(inactive|absent|failed|rejected)$/i.test(record.status)?"bad":"neutral"}>{record.status || "—"}</span> : record.status || "—"}</td>
+                      <td>
+                        {college ? (
+                          <span
+                            className="record-status"
+                            data-tone={
+                              /^(active|approved|completed|paid|present|success)$/i.test(
+                                record.status,
+                              )
+                                ? "good"
+                                : /^(pending|in review)$/i.test(record.status)
+                                  ? "warn"
+                                  : /^(inactive|absent|failed|rejected)$/i.test(
+                                        record.status,
+                                      )
+                                    ? "bad"
+                                    : "neutral"
+                            }
+                          >
+                            {record.status || "—"}
+                          </span>
+                        ) : (
+                          record.status || "—"
+                        )}
+                      </td>
                       {(canUpdate || canDelete) && (
                         <td>
                           {canUpdate && !record.isDemo && (
@@ -591,7 +837,25 @@ export default function RoleModule({ title, user, collegeWeb, universityWeb=fals
             </table>
           </div>
         )}
-        {college && (page>0||rows.length>=50) && <div className="record-pagination flex! flex-wrap! justify-end! gap-2! [&>button]:w-auto!"><button disabled={page===0||loading} onClick={()=>setPage(p=>p-1)}><ChevronLeft size={16}/>{t("Previous")}</button><span>{t("Page {{number}}", {number:page+1})}</span><button disabled={rows.length<50||loading} onClick={()=>setPage(p=>p+1)}>{t("Next")}<ChevronRight size={16}/></button></div>}
+        {college && (page > 0 || rows.length >= 50) && (
+          <div className="record-pagination flex! flex-wrap! justify-end! gap-2! [&>button]:w-auto!">
+            <button
+              disabled={page === 0 || loading}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              <ChevronLeft size={16} />
+              {t("Previous")}
+            </button>
+            <span>{t("Page {{number}}", { number: page + 1 })}</span>
+            <button
+              disabled={rows.length < 50 || loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              {t("Next")}
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

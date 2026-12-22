@@ -300,7 +300,7 @@ export function DataTable({ caption, columns, rows, rowKey, pageSize = 10, empty
             {visible.map((row, index) => (
               <tr key={rowKey(row, index)} className="align-top">
                 {columns.map((c) => (
-                  <td key={c.key} className={`px-3! py-3! [overflow-wrap:anywhere] ${c.className || ""}`}>{c.render ? c.render(row) : (row[c.key] ?? "—")}</td>
+                  <td key={c.key} className={`px-3! py-3! wrap-anywhere ${c.className || ""}`}>{c.render ? c.render(row) : (row[c.key] ?? "—")}</td>
                 ))}
               </tr>
             ))}

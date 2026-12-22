@@ -167,7 +167,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
           <button disabled={busy}>{t("Create academic group")}</button>
         </form>
       )}
-      <label className="academic-group-picker">
+ <label className="academic-group-picker">
         {t("Academic group")}
         <select value={gid} onChange={(e) => setGid(e.target.value)}>
           <option value="">{t("Select group")}</option>
@@ -178,10 +178,10 @@ export default function Academic({ user, title , collegeWeb=false}) {
           ))}
         </select>
       </label>
-      {!gid && <p className="academic-group-hint">{t("Select an academic group to view records.")}</p>}
+ {!gid && <p className="academic-group-hint">{t("Select an academic group to view records.")}</p>}
       {gid && admin && title === "Academics" && (
         <form
-          className="academic-allocation-form"
+ className="academic-allocation-form"
           onSubmit={(e) => {
             e.preventDefault();
             run(() =>
@@ -216,7 +216,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
       {gid && admin && title === "Academics" && <GroupPlacement gid={gid} />}
       {gid && roster && (
         <>
-          <h3>{t("Enrolled students")}</h3>{collegeWeb&&<label className="academic-group-picker">{t("Search students")}<input value={rosterQuery} onChange={e=>setRosterQuery(e.target.value)} type="search"/></label>}
+ <h3>{t("Enrolled students")}</h3>{collegeWeb&&<label className="academic-group-picker">{t("Search students")}<input value={rosterQuery} onChange={e=>setRosterQuery(e.target.value)} type="search"/></label>}
           {students.length ? (
             <ul className="plain-list">
               {visibleRoster.map((s) => (
@@ -225,7 +225,7 @@ export default function Academic({ user, title , collegeWeb=false}) {
             </ul>
           ) : (
             <p>{t("No students enrolled.")}</p>
-          )}{collegeWeb&&students.length>0&&<div className="academic-roster-pagination" style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}><span>{filteredRoster.length?t("Showing")+" "+(rosterIndex*rosterSize+1)+"–"+Math.min((rosterIndex+1)*rosterSize,filteredRoster.length)+" / "+filteredRoster.length:t("No matching students")}</span><label>{t("Rows per page")}<select value={rosterSize} onChange={e=>setRosterSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!rosterIndex} onClick={()=>setRosterPage(rosterIndex-1)}>{t("Previous")}</button><span aria-live="polite">{rosterIndex+1} / {rosterPages}</span><button type="button" disabled={rosterIndex+1>=rosterPages} onClick={()=>setRosterPage(rosterIndex+1)}>{t("Next")}</button></div>}
+ )}{collegeWeb&&students.length>0&&<div className="academic-roster-pagination" style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}><span>{filteredRoster.length?t("Showing")+" "+(rosterIndex*rosterSize+1)+"–"+Math.min((rosterIndex+1)*rosterSize,filteredRoster.length)+" / "+filteredRoster.length:t("No matching students")}</span><label>{t("Rows per page")}<select value={rosterSize} onChange={e=>setRosterSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!rosterIndex} onClick={()=>setRosterPage(rosterIndex-1)}>{t("Previous")}</button><span aria-live="polite">{rosterIndex+1} / {rosterPages}</span><button type="button" disabled={rosterIndex+1>=rosterPages} onClick={()=>setRosterPage(rosterIndex+1)}>{t("Next")}</button></div>}
         </>
       )}
       {gid && write && title === "Attendance" && (
@@ -284,9 +284,9 @@ export default function Academic({ user, title , collegeWeb=false}) {
       )}
       {gid && pending.length > 0 && <section aria-label={t("Pending attendance")}><h3>{t("Attendance awaiting synchronization")}</h3><p>{t("These marks are stored on this device and are not yet confirmed by the server. Conflicts require reviewing the latest server record. Removing a local copy does not undo a mark that may already have reached the server.")}</p><ul>{pending.map(item => <li key={item.id}>{students.find(s => s.id === item.student_id)?.name || `${t("Student")} ${item.student_id}`} · {item.day} · {t(item.status)} — {t(item.sync_status)}{item.sync_status==="Conflict"&&<button disabled={busy} onClick={()=>reviewConflict(item)}>{t("Review server record")}</button>}<button disabled={busy} onClick={async()=>{if(!window.confirm(t("Remove local copy")+"?"))return;try{await discardOfflineEntry(item.id);setReview(null);setPending(await pendingAttendance(gid));}catch(e){setMsg(e.message);}}}>{t("Remove local copy")}</button></li>)}</ul>{review&&<div role="group"><p>{t("Server status")}: {t(review.expected??"Not recorded")} · {t(review.item.status)}</p><button disabled={busy} onClick={submitReview}>{t("Submit reviewed change")}</button><button disabled={busy} onClick={async()=>{try{await discardOfflineEntry(review.item.id);setReview(null);await detail(gid);}catch(e){setMsg(e.message);}}}>{t("Keep server record")}</button></div>}</section>}
       {gid && showAttendance && (
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
-            <caption className="sr-only">{t("Attendance records")}</caption>
+ <caption className="sr-only">{t("Attendance records")}</caption>
             <thead>
               <tr>
                 <th>{t("Student")}</th>
@@ -304,11 +304,11 @@ export default function Academic({ user, title , collegeWeb=false}) {
                         : t("Student") + " " + a.student_id)}
                   </td>
                   <td>{a.day}</td>
-                  <td><span className="attendance-state" data-state={a.status}>{t(a.status)}</span></td>
+ <td><span className="attendance-state" data-state={a.status}>{t(a.status)}</span></td>
                 </tr>
               ))}
             </tbody>
-          </table>{collegeWeb&&rows.length>0&&<div className="academic-record-pagination" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,padding:12}}><span>{recordIndex*recordSize+1}–{Math.min((recordIndex+1)*recordSize,rows.length)} / {rows.length}</span><label>{t("Rows per page")}<select value={recordSize} onChange={e=>setRecordSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!recordIndex} onClick={()=>setRecordPage(recordIndex-1)}>{t("Previous")}</button><span aria-live="polite">{recordIndex+1} / {recordPages}</span><button type="button" disabled={recordIndex+1>=recordPages} onClick={()=>setRecordPage(recordIndex+1)}>{t("Next")}</button></div>}{!rows.length && <p>{t("No attendance recorded yet.")}</p>}
+ </table>{collegeWeb&&rows.length>0&&<div className="academic-record-pagination" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,padding:12}}><span>{recordIndex*recordSize+1}–{Math.min((recordIndex+1)*recordSize,rows.length)} / {rows.length}</span><label>{t("Rows per page")}<select value={recordSize} onChange={e=>setRecordSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={!recordIndex} onClick={()=>setRecordPage(recordIndex-1)}>{t("Previous")}</button><span aria-live="polite">{recordIndex+1} / {recordPages}</span><button type="button" disabled={recordIndex+1>=recordPages} onClick={()=>setRecordPage(recordIndex+1)}>{t("Next")}</button></div>}{!rows.length && <p>{t("No attendance recorded yet.")}</p>}
         </div>
       )}
     </section>

@@ -61,7 +61,7 @@ function Profile({ institution, onChange }) {
       });
   }, [institution]);
   return (
-    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-profile">
+    <section className="panel settings-section min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-profile">
       <h2 id="inst-profile">{t("Institution profile")}</h2>
       {messages}
       <form
@@ -137,7 +137,7 @@ function Onboarding({ revision, onChanged }) {
   const done = data.steps.filter((s) => s.done).length;
   return (
     <section
-      className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!"
+      className="panel settings-section min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!"
       aria-labelledby="inst-onboarding"
     >
       <h2 id="inst-onboarding">
@@ -204,7 +204,7 @@ function Campuses({ revision, onChanged }) {
     load().catch(() => {});
   }, [revision]);
   return (
-    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-campuses">
+    <section className="panel settings-section min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-campuses">
       <h2 id="inst-campuses">{t("Campus master")}</h2>
       {messages}
       <ul className="plain-list">
@@ -328,7 +328,7 @@ function Hierarchy({ revision, onChanged }) {
         {list.map((n) => (
           <li key={n.id}>
             <span className="tree-node flex! flex-wrap! items-center! gap-2!">
-              <span className="tree-level">{t(n.level)}</span> <b>{n.name}</b>{" "}
+ <span className="tree-level">{t(n.level)}</span> <b>{n.name}</b>{" "}
               <small>{n.code}</small>
               <button
                 className="table-action danger"
@@ -354,7 +354,7 @@ function Hierarchy({ revision, onChanged }) {
   }
   return (
     <section
-      className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!"
+      className="panel settings-section min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!"
       aria-labelledby="inst-hierarchy"
     >
       <h2 id="inst-hierarchy">{t("Academic hierarchy")}</h2>
@@ -516,7 +516,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
     </label>
   );
   return (
-    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-branding">
+    <section className="panel settings-section min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-branding">
       <h2 id="inst-branding">{t("Branding")}</h2>
       {messages}
       <form
@@ -582,7 +582,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
             <b>{form.display_name || t("Institution")}</b>
             <small>{form.tagline}</small>
           </div>
-          <span className="preview-button">{t("Primary action")}</span>
+ <span className="preview-button">{t("Primary action")}</span>
         </div>
         <div className="form-actions flex flex-wrap items-center gap-2 col-span-full! justify-end!">
           <button className="primary w-auto! min-h-11! px-5! mt-3!" disabled={busy}>
@@ -614,7 +614,7 @@ function NewInstitution({ onSwitch }) {
     }),
     [created, setCreated] = useState(null);
   return (
-    <section className="panel settings-section min-w-0 min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-new">
+    <section className="panel settings-section min-w-0! h-auto! rounded-xl! border! border-current/10! p-5! grid! content-start! gap-4!" aria-labelledby="inst-new">
       <h2 id="inst-new">{t("Onboard another institution")}</h2>
       {messages}
       <p>

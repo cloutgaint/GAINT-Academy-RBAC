@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 const RESULT_UI = {
   School: {
     actor: "Teacher",
@@ -40,8 +40,7 @@ export default function TeacherResults({ ui }) {
     [err, setErr] = useState(""),
     [msg, setMsg] = useState("");
   const loadExams = () =>
-    api
-      .get("/api/v1/academic-work", { params: { work_type: "EXAM" } })
+    backend.work.list( { params: { work_type: "EXAM" } })
       .then((r) => {
         setExams(r.data);
         if (!exam && r.data[0]) setExam(String(r.data[0].id));
@@ -54,8 +53,7 @@ export default function TeacherResults({ ui }) {
       setStudents([]);
       return;
     }
-    api
-      .get("/api/v1/exams/" + exam + "/results")
+    backend.exams.results(exam)
       .then((r) => {
         setStudents(r.data.students || []);
         setComplete(!!r.data.complete);
@@ -95,7 +93,7 @@ export default function TeacherResults({ ui }) {
         setErr("Marks must be between 0 and the exam maximum.");
         return;
       }
-      const r = await api.put("/api/v1/exams/" + exam + "/results", {
+      const r = await backend.exams.saveMarks(exam,  {
         student_user_id: s.student_id,
         marks: numeric,
         remarks: v.remarks || "",
@@ -116,7 +114,7 @@ export default function TeacherResults({ ui }) {
   }
   async function publish() {
     try {
-      const r = await api.post("/api/v1/exams/" + exam + "/publish");
+      const r = await backend.exams.publish(exam);
       setMsg(r.data.published + " results published to students.");
       setErr("");
       loadRegister();
@@ -154,7 +152,7 @@ export default function TeacherResults({ ui }) {
         {msg && <div className="success-message">{msg}</div>}
       </section>
       <section className="panel structure-table university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-        <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+        <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
           <div>
             <b>
               {current?.title || labels.assessment} — {labels.register}

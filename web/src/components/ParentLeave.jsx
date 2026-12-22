@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import { api } from "../api";import * as backend from "../backend-adapters.js";
 export default function ParentLeave({ ui }) {
   const [children, setChildren] = useState([]),
     [child, setChild] = useState(""),
@@ -13,7 +13,7 @@ export default function ParentLeave({ ui }) {
   const load = () =>
     Promise.all([
       api.get("/api/v1/parents/children"),
-      api.get("/api/v1/parents/leave"),
+      backend.leave.students(),
     ])
       .then(([a, b]) => {
         setChildren(a.data || []);
@@ -29,7 +29,7 @@ export default function ParentLeave({ ui }) {
   }, []);
   async function submit() {
     try {
-      await api.post("/api/v1/parents/leave", {
+      await backend.leave.requestForChild( {
         student_user_id: Number(child),
         leave_type: type,
         start_date: start,
@@ -59,7 +59,7 @@ export default function ParentLeave({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid">
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
             <b>New Leave Request</b>
             <span>Linked children only</span>
           </div>
@@ -115,11 +115,11 @@ export default function ParentLeave({ ui }) {
           </button>
         </section>
         <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
             <b>Leave History</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+          <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
             <table>
               <thead>
                 <tr>

@@ -8,7 +8,11 @@ test("populated auditor dashboard and compliance navigation",async({page,request
  const f=await request.post(api+"/compliance/findings",{headers,data:{control_id:id,title:"Access gap",description:"Review required",likelihood:4,impact:5,owner:"Admin",due:"2020-01-01",corrective_action:"Review access"}});expect(f.status(),await f.text()).toBe(201);
  await page.goto(base+"/?institution=university");await page.getByLabel("Email address").fill("auditor@gaintacademy.com");await page.locator("#login-password").fill("Password@123");await page.getByRole("button",{name:"Sign in",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Auditor dashboard",exact:true})).toBeVisible();
- await expect(page.locator("article").filter({has:page.getByText("High risk findings",{exact:true})}).locator("strong")).toHaveText("1");
+ // Other specs share this tenant, so compare against the live dashboard rather than a fixed count.
+ const auditor=await request.post(api+"/auth/login",{data:{email:"auditor@gaintacademy.com",password:"Password@123"}});
+ const cards=(await (await request.get(api+"/dashboard",{headers:{Authorization:"Bearer "+(await auditor.json()).access_token}})).json()).cards;
+ const highRisk=cards.find(c=>c.label==="High risk findings").value;expect(highRisk).toBeGreaterThanOrEqual(1);
+ await expect(page.locator("article").filter({has:page.getByText("High risk findings",{exact:true})}).locator("strong")).toHaveText(String(highRisk));
  await page.screenshot({path:process.env.COMPLIANCE_EVIDENCE+"/desktop.png",fullPage:true});
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:process.env.COMPLIANCE_EVIDENCE+"/mobile.png",fullPage:true});
  await page.setViewportSize({width:1280,height:900});

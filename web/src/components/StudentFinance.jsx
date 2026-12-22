@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 const money = (n) =>
   "₹" +
   Number(n || 0).toLocaleString("en-IN", {
@@ -32,8 +32,7 @@ export default function StudentFinance({ ui }) {
     [receipts, setReceipts] = useState([]),
     [err, setErr] = useState("");
   useEffect(() => {
-    api
-      .get("/api/v1/fee-ledger")
+    backend.finance.ledger()
       .then((r) => setRows(r.data))
       .catch((e) =>
         setErr(e?.response?.data?.detail || "Unable to load fees."),
@@ -44,7 +43,7 @@ export default function StudentFinance({ ui }) {
     balance = rows.reduce((s, r) => s + r.balance, 0);
   async function showReceipts(id) {
     try {
-      const r = await api.get("/api/v1/fee-ledger/" + id + "/receipts");
+      const r = await backend.finance.receipts(id);
       setReceipts(r.data);
       setErr("");
     } catch (e) {
@@ -52,7 +51,7 @@ export default function StudentFinance({ ui }) {
     }
   }
   return (
-    <div className="grid min-w-0 gap-4">
+ <div className="grid min-w-0 gap-4">
       <div className="page-title flex flex-wrap items-center justify-between gap-3 university:mb-4! university:gap-3! school:mb-4! school:gap-3! college:mb-4! college:gap-3!">
         <div>
           <span className="eyebrow">{ui.label} Student Finance</span>
@@ -75,7 +74,7 @@ export default function StudentFinance({ ui }) {
           <strong>{money(balance)}</strong>
         </article>
       </div>
-      <section className="panel structure-table min-w-0 space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+      <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
         <div className="table-scroll min-w-0 overflow-x-auto university:rounded-lg! university:border! university:border-current/10! university:max-w-full! university:[&_th]:px-3! university:[&_td]:px-3! university:[&_td]:py-3! school:rounded-lg! school:border! school:border-current/10! school:max-w-full! school:[&_th]:px-3! school:[&_td]:px-3! school:[&_td]:py-3! college:rounded-lg! college:border! college:border-current/10! college:max-w-full! college:[&_th]:px-3! college:[&_td]:px-3! college:[&_td]:py-3!">
           <table>
             <thead>
@@ -123,8 +122,8 @@ export default function StudentFinance({ ui }) {
         </div>
       </section>
       {receipts.length > 0 && (
-        <section className="panel structure-table min-w-0 space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+        <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
             <b>Receipts</b>
             <span>{receipts.length}</span>
           </div>

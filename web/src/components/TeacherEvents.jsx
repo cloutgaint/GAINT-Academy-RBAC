@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 export default function TeacherEvents({ ui }) {
   const [rows, setRows] = useState(null),
     [err, setErr] = useState(""),
     [msg, setMsg] = useState("");
   const load = () =>
-    api
-      .get("/api/v1/teacher/events")
+    backend.events.list()
       .then((r) => {
         setRows(r.data || []);
         setErr("");
@@ -19,7 +18,7 @@ export default function TeacherEvents({ ui }) {
   }, []);
   async function register(id) {
     try {
-      await api.post("/api/v1/teacher/events/" + id + "/register");
+      await backend.events.register(id);
       setMsg("Event registration completed.");
       load();
     } catch (e) {
@@ -27,7 +26,7 @@ export default function TeacherEvents({ ui }) {
     }
   }
   return (
-    <div className="grid min-w-0 gap-4">
+ <div className="grid min-w-0 gap-4">
       <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>

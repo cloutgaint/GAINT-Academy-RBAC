@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 export default function ParentMessages({ ui }) {
   const [recipients, setRecipients] = useState([]),
     [rows, setRows] = useState([]),
@@ -10,8 +10,8 @@ export default function ParentMessages({ ui }) {
     [msg, setMsg] = useState("");
   const load = () =>
     Promise.all([
-      api.get("/api/v1/parents/messages/recipients"),
-      api.get("/api/v1/parents/messages"),
+      backend.conversations.recipients(),
+      backend.conversations.list(),
     ])
       .then(([a, b]) => {
         setRecipients(a.data || []);
@@ -28,7 +28,7 @@ export default function ParentMessages({ ui }) {
   async function send() {
     if (!selected) return;
     try {
-      await api.post("/api/v1/parents/messages", {
+      await backend.conversations.send( {
         recipient_user_id: selected.user_id,
         student_user_id: selected.student_user_id,
         subject: subject.trim(),
@@ -56,7 +56,7 @@ export default function ParentMessages({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid university:grid! university:grid-cols-1! university:xl:grid-cols-2! university:items-start! university:gap-4! school:grid! school:grid-cols-1! school:xl:grid-cols-2! school:items-start! school:gap-4! college:grid! college:grid-cols-1! college:xl:grid-cols-2! college:items-start! college:gap-4!">
         <section className="panel university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!">
             <b>New Message</b>
             <span>Linked teachers only</span>
           </div>
@@ -99,7 +99,7 @@ export default function ParentMessages({ ui }) {
           </button>
         </section>
         <section className="panel structure-table university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!">
             <b>Message History</b>
             <span>{rows.length}</span>
           </div>

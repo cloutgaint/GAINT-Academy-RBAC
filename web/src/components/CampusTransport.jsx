@@ -1,1 +1,97 @@
-import React,{useEffect,useState} from "react";import {api} from "../api";export default function CampusTransport({ui}){const [d,setD]=useState(null),[err,setErr]=useState("");useEffect(()=>{api.get("/api/v1/campus/transport").then(r=>setD(r.data)).catch(e=>setErr(e?.response?.data?.detail||"Unable to load campus transport."))},[]);const s=d?.summary||{};return <div><section className="module-context"><div><span className="eyebrow">{ui.label} • Campus Admin</span><h1>Transport</h1><p>Routes, vehicles and student transport allocations for your campus.</p></div></section>{err&&<div className="error">{err}</div>}{d&&<><div className="module-kpis min-w-0 university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4!"><article><small>Routes</small><strong>{s.routes}</strong></article><article><small>Active Routes</small><strong>{s.active_routes}</strong></article><article><small>Vehicles</small><strong>{s.vehicles}</strong></article><article><small>Active Vehicles</small><strong>{s.active_vehicles}</strong></article><article><small>Students Allocated</small><strong>{s.allocations}</strong></article></div><section className="panel structure-table university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!"><div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!"><b>Student Allocations</b><span>{d.allocations.length} records</span></div><div className="table-scroll min-w-0 overflow-x-auto university:rounded-lg! university:border! university:border-current/10! university:max-w-full! university:[&_td]:py-3! school:rounded-lg! school:border! school:border-current/10! school:max-w-full! school:[&_td]:py-3! college:rounded-lg! college:border! college:border-current/10! college:max-w-full! college:[&_td]:py-3!"><table><thead><tr><th>Student</th><th>Route</th><th>Vehicle</th><th>Pickup</th><th>Drop</th><th>Status</th></tr></thead><tbody>{d.allocations.length?d.allocations.map(x=><tr key={x.id}><td><b>{x.student_name}</b></td><td>{x.route_name||"—"}</td><td>{x.vehicle_number||"—"}</td><td>{x.pickup_time||"—"}</td><td>{x.drop_time||"—"}</td><td>{x.status}</td></tr>):<tr><td colSpan="6" className="empty-cell text-center">No transport allocations for this campus.</td></tr>}</tbody></table></div></section></>}</div>}
+import React, { useEffect, useState } from "react";
+import * as backend from "../backend-adapters.js";
+export default function CampusTransport({ ui }) {
+  const [d, setD] = useState(null),
+    [err, setErr] = useState("");
+  useEffect(() => {
+    backend.campus
+      .transport()
+      .then((r) => setD(r.data))
+      .catch((e) =>
+        setErr(e?.response?.data?.detail || "Unable to load campus transport."),
+      );
+  }, []);
+  const s = d?.summary || {};
+  return (
+    <div>
+      <section className="module-context">
+        <div>
+          <span className="eyebrow">{ui.label} • Campus Admin</span>
+          <h1>Transport</h1>
+          <p>
+            Routes, vehicles and student transport allocations for your campus.
+          </p>
+        </div>
+      </section>
+      {err && <div className="error">{err}</div>}
+      {d && (
+        <>
+          <div className="module-kpis min-w-0 university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4!">
+            <article>
+              <small>Routes</small>
+              <strong>{s.routes}</strong>
+            </article>
+            <article>
+              <small>Active Routes</small>
+              <strong>{s.active_routes}</strong>
+            </article>
+            <article>
+              <small>Vehicles</small>
+              <strong>{s.vehicles}</strong>
+            </article>
+            <article>
+              <small>Active Vehicles</small>
+              <strong>{s.active_vehicles}</strong>
+            </article>
+            <article>
+              <small>Students Allocated</small>
+              <strong>{s.allocations}</strong>
+            </article>
+          </div>
+          <section className="panel structure-table university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+            <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!">
+              <b>Student Allocations</b>
+              <span>{d.allocations.length} records</span>
+            </div>
+            <div className="table-scroll min-w-0 overflow-x-auto university:rounded-lg! university:border! university:border-current/10! university:max-w-full! university:[&_td]:py-3! school:rounded-lg! school:border! school:border-current/10! school:max-w-full! school:[&_td]:py-3! college:rounded-lg! college:border! college:border-current/10! college:max-w-full! college:[&_td]:py-3!">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Route</th>
+                    <th>Vehicle</th>
+                    <th>Pickup</th>
+                    <th>Drop</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.allocations.length ? (
+                    d.allocations.map((x) => (
+                      <tr key={x.id}>
+                        <td>
+                          <b>{x.student_name}</b>
+                        </td>
+                        <td>{x.route_name || "—"}</td>
+                        <td>{x.vehicle_number || "—"}</td>
+                        <td>{x.pickup_time || "—"}</td>
+                        <td>{x.drop_time || "—"}</td>
+                        <td>{x.status}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="6" className="empty-cell text-center">
+                        No transport allocations for this campus.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

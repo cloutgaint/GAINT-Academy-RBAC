@@ -92,6 +92,9 @@ const StudentSafety = lazy(() => import("./StudentSafety"));
 const NativeTools = lazy(() => import("./NativeTools"));
 const InstitutionSettings = lazy(() => import("./InstitutionSettings"));
 const AccountAdmin = lazy(() => import("./AccountAdmin"));
+const AccountSecurity = lazy(() => import("./AccountSecurity"));
+const DocumentPolicy = lazy(() => import("./DocumentPolicy"));
+const ACCOUNT_SECURITY = "Sign-in security";
 const Academic = lazy(() => import("./Academic"));
 const AcademicItems = lazy(() => import("./AcademicItems"));
 const Notices = lazy(() => import("./Notices"));
@@ -646,7 +649,9 @@ export default function Shell({
           : authorizedItems;
         setMenu(items);
         setActive((current) =>
-          items.includes(current) ? current : "Dashboard",
+          items.includes(current) || current === ACCOUNT_SECURITY
+            ? current
+            : "Dashboard",
         );
         setMenuError("");
       })
@@ -679,7 +684,9 @@ export default function Shell({
     ] || "";
   const auditScope = `${user.tenant_id}:${user.campus_id ?? ""}:${user.id}`;
 
-  if (
+  if (active === ACCOUNT_SECURITY) {
+    content = <AccountSecurity user={user} />;
+  } else if (
     active === "Students" ||
     (user.role === "Parent / Guardian" && active === "My Children") ||
     (user.role === "Teacher" && active === "My Students")
@@ -704,15 +711,18 @@ export default function Shell({
     user.role === "Institution Admin"
   ) {
     content = (
-      <InstitutionSettings
-        institution={institution}
-        onChange={setInstitution}
-        onBrandingChange={(b) => {
-          setBranding(b);
-          applyBranding(b);
-        }}
-        onSwitch={(t) => switchScope(t)}
-      />
+      <>
+        <InstitutionSettings
+          institution={institution}
+          onChange={setInstitution}
+          onBrandingChange={(b) => {
+            setBranding(b);
+            applyBranding(b);
+          }}
+          onSwitch={(t) => switchScope(t)}
+        />
+        <DocumentPolicy key={auditScope} />
+      </>
     );
   } else if (
     (user.role === "HR" &&
@@ -808,34 +818,34 @@ export default function Shell({
   } else if (active === "Dashboard") {
     content = (
       <>
-      <Dashboard
-        universityWeb={universityWeb}
-        collegeWeb={collegeWeb}
-        user={user}
-        onNavigate={(page) => {
-          if (menu.includes(page)) {
-            setActive(page);
-            if (schoolWeb || collegeWeb || universityWeb) {
-              setQuery("");
-              setMobileMenu(false);
-            }
-          }
-        }}
-      />
-      {user.role === "Auditor" && (
-        <AuditorDashboard
-          key={auditScope}
-          scopeKey={auditScope}
-          pages={menu}
+        <Dashboard
+          universityWeb={universityWeb}
+          collegeWeb={collegeWeb}
+          user={user}
           onNavigate={(page) => {
             if (menu.includes(page)) {
               setActive(page);
-              setQuery("");
-              setMobileMenu(false);
+              if (schoolWeb || collegeWeb || universityWeb) {
+                setQuery("");
+                setMobileMenu(false);
+              }
             }
           }}
         />
-      )}
+        {user.role === "Auditor" && (
+          <AuditorDashboard
+            key={auditScope}
+            scopeKey={auditScope}
+            pages={menu}
+            onNavigate={(page) => {
+              if (menu.includes(page)) {
+                setActive(page);
+                setQuery("");
+                setMobileMenu(false);
+              }
+            }}
+          />
+        )}
       </>
     );
   } else if (
@@ -1156,7 +1166,7 @@ export default function Shell({
         </div>
 
         <nav
-          className="menu min-w-0 [scrollbar-width:thin]"
+          className="menu min-w-0 scrollbar-thin"
           aria-label={t("Role navigation")}
         >
           {collegeWeb && !query.trim() && (
@@ -1416,6 +1426,17 @@ export default function Shell({
                 <div className="school-profile-popover">
                   <b>{user.name}</b>
                   <small>{t(user.role)}</small>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.closest("details").open = false;
+                      setActive(ACCOUNT_SECURITY);
+                      setMobileMenu(false);
+                    }}
+                  >
+                    <ShieldCheck size={17} aria-hidden="true" />
+                    {t(ACCOUNT_SECURITY)}
+                  </button>
                   {onDeleteAccount && (
                     <button
                       type="button"
@@ -1466,6 +1487,17 @@ export default function Shell({
                     <b>{user.name}</b>
                     <small>{t(user.role)}</small>
                   </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.closest("details").open = false;
+                      setActive(ACCOUNT_SECURITY);
+                      setMobileMenu(false);
+                    }}
+                  >
+                    <ShieldCheck size={17} aria-hidden="true" />
+                    {t(ACCOUNT_SECURITY)}
+                  </button>
                   {onDeleteAccount && (
                     <button
                       type="button"
@@ -1490,6 +1522,13 @@ export default function Shell({
                   <b>{user.name}</b>
                   <small>{t(user.role)}</small>
                 </div>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => setActive(ACCOUNT_SECURITY)}
+                >
+                  {t(ACCOUNT_SECURITY)}
+                </button>
                 {onDeleteAccount && (
                   <button
                     type="button"

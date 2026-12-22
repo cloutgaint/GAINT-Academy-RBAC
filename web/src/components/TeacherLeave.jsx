@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 export default function TeacherLeave({ ui }) {
   const [rows, setRows] = useState(null),
     [type, setType] = useState("Casual"),
@@ -9,8 +9,7 @@ export default function TeacherLeave({ ui }) {
     [err, setErr] = useState(""),
     [msg, setMsg] = useState("");
   const load = () =>
-    api
-      .get("/api/v1/teacher/leave")
+    backend.leave.staff()
       .then((r) => {
         setRows(r.data || []);
         setErr("");
@@ -23,7 +22,7 @@ export default function TeacherLeave({ ui }) {
   }, []);
   async function submit() {
     try {
-      await api.post("/api/v1/teacher/leave", {
+      await backend.leave.requestStaff( {
         leave_type: type,
         start_date: start,
         end_date: end,
@@ -40,7 +39,7 @@ export default function TeacherLeave({ ui }) {
   }
   const date = (v) => (v ? new Date(v).toLocaleDateString() : "—");
   return (
-    <div className="grid min-w-0 gap-4">
+ <div className="grid min-w-0 gap-4">
       <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>

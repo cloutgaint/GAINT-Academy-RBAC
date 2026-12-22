@@ -37,7 +37,7 @@ export default function ParentAcademics({ title, ui }) {
         ? data?.results || []
         : data?.homework || [];
   return (
-    <div className="grid min-w-0 gap-4">
+ <div className="grid min-w-0 gap-4">
       <section className="module-context rounded-xl border p-4">
         <div>
           <span className="eyebrow">{ui.label} • Parent / Guardian</span>
@@ -79,8 +79,8 @@ export default function ParentAcademics({ title, ui }) {
           </article>
         </div>
       )}
-      <section className="panel structure-table min-w-0 space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-        <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!">
+      <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+        <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! school:flex-wrap! school:gap-3! college:flex-wrap! college:gap-3!">
           <b>{title}</b>
           <span>{rows.length} records</span>
         </div>

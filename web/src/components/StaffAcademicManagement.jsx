@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api } from "../api";import * as backend from "../backend-adapters.js";
 const STAFF_ACADEMIC_UI = {
   School: {
     person: "Teacher",
@@ -50,8 +50,8 @@ export default function StaffAcademicManagement({ ui }) {
     try {
       const [u, a, r] = await Promise.all([
         api.get("/api/v1/users"),
-        api.get("/api/v1/academic-structure"),
-        api.get("/api/v1/academic-assignments"),
+        backend.structure.list(),
+        backend.allocations.list(),
       ]);
       setUsers(u.data.filter((x) => x.role === "Teacher" && x.is_active));
       setUnits(a.data);
@@ -87,7 +87,7 @@ export default function StaffAcademicManagement({ ui }) {
     e.preventDefault();
     try {
       setError("");
-      await api.post("/api/v1/academic-assignments", {
+      await backend.allocations.create( {
         user_id: Number(teacher),
         unit_id: Number(unit),
         assignment_type: type,
@@ -105,7 +105,7 @@ export default function StaffAcademicManagement({ ui }) {
   async function remove(id) {
     if (!window.confirm("Remove this teacher assignment?")) return;
     try {
-      await api.delete("/api/v1/academic-assignments/" + id);
+      await backend.allocations.remove(id);
       setMessage("Teacher assignment removed.");
       await load();
     } catch (e) {
@@ -147,7 +147,7 @@ export default function StaffAcademicManagement({ ui }) {
         </div>
       </section>
       <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>Create {labels.person} Assignment</b>
           <span>Institution Admin</span>
         </div>
@@ -202,13 +202,13 @@ export default function StaffAcademicManagement({ ui }) {
         </form>
       </section>
       <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>{labels.person} Workload</b>
           <span>
             {workload.length} {labels.plural.toLowerCase()}
           </span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>

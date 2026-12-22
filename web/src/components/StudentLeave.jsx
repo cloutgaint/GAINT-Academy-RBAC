@@ -1,6 +1,6 @@
 import { CalendarOff, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 export default function StudentLeave({ ui }) {
   const [rows, setRows] = useState([]),
     [form, setForm] = useState({
@@ -12,8 +12,7 @@ export default function StudentLeave({ ui }) {
     [err, setErr] = useState(""),
     [msg, setMsg] = useState("");
   const load = () =>
-    api
-      .get("/api/v1/student/leave")
+    backend.leave.students()
       .then((r) => {
         setRows(r.data || []);
         setErr("");
@@ -27,7 +26,7 @@ export default function StudentLeave({ ui }) {
   async function submit(e) {
     e.preventDefault();
     try {
-      await api.post("/api/v1/student/leave", form);
+      await backend.leave.requestOwn( form);
       setForm({
         leave_type: "Casual",
         start_date: "",
@@ -47,7 +46,7 @@ export default function StudentLeave({ ui }) {
       <div className="page-title flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
-          <h1 className="flex min-w-0 items-center gap-3"><CalendarOff size={24} className="shrink-0" aria-hidden="true"/><span>Leave Request</span></h1>
+ <h1 className="flex min-w-0 items-center gap-3"><CalendarOff size={24} className="shrink-0" aria-hidden="true"/><span>Leave Request</span></h1>
           <p>Request leave and track approval status.</p>
         </div>
       </div>
@@ -90,7 +89,7 @@ export default function StudentLeave({ ui }) {
           </div>
         </form>
       </section>
-      <section className="panel structure-table min-w-0 space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+      <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
         <div className="table-scroll min-w-0 overflow-x-auto university:rounded-lg! university:border! university:border-current/10! university:max-w-full! university:[&_td]:py-3! school:rounded-lg! school:border! school:border-current/10! school:max-w-full! school:[&_td]:py-3! college:rounded-lg! college:border! college:border-current/10! college:max-w-full! college:[&_td]:py-3!">
           <table>
             <thead>
@@ -117,7 +116,7 @@ export default function StudentLeave({ ui }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No leave requests.</span></div></td>
+ <td colSpan="6" className="empty-cell"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No leave requests.</span></div></td>
                 </tr>
               )}
             </tbody>

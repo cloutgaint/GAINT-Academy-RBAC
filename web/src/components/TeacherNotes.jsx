@@ -1,6 +1,6 @@
 import { FileText, Inbox } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 
 export default function TeacherNotes({ ui }) {
   const [roster, setRoster] = useState({ classes: [], students: [] }),
@@ -14,8 +14,8 @@ export default function TeacherNotes({ ui }) {
     [msg, setMsg] = useState("");
   const load = () =>
     Promise.all([
-      api.get("/api/v1/teacher-roster"),
-      api.get("/api/v1/teacher/notes"),
+      backend.teacherRoster(),
+      backend.teacherNotes.list(),
     ])
       .then(([r, n]) => {
         setRoster(r.data);
@@ -49,7 +49,7 @@ export default function TeacherNotes({ ui }) {
     );
     if (!visibility) return;
     try {
-      await api.put("/api/v1/teacher/notes/" + x.id, {
+      await backend.teacherNotes.update(x.id,  {
         subject,
         note,
         visibility,
@@ -62,7 +62,7 @@ export default function TeacherNotes({ ui }) {
   }
   async function save() {
     try {
-      await api.post("/api/v1/teacher/notes", {
+      await backend.teacherNotes.create( {
         student_user_id: Number(student),
         unit_id: unit ? Number(unit) : null,
         subject: subject.trim(),
@@ -78,11 +78,11 @@ export default function TeacherNotes({ ui }) {
     }
   }
   return (
-    <div className="grid min-w-0 gap-4">
+ <div className="grid min-w-0 gap-4">
       <section className="module-context rounded-xl border p-4 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:mb-4! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:mb-4! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:mb-4!">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
-          <h1 className="flex min-w-0 items-center gap-3"><FileText size={24} className="shrink-0" aria-hidden="true"/><span>Teacher Notes</span></h1>
+ <h1 className="flex min-w-0 items-center gap-3"><FileText size={24} className="shrink-0" aria-hidden="true"/><span>Teacher Notes</span></h1>
           <p>
             Create student-specific notes only for students enrolled in your
             assigned classes.
@@ -93,11 +93,11 @@ export default function TeacherNotes({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid min-w-0 gap-4 university:grid! university:grid-cols-1! university:xl:grid-cols-2! university:items-start! university:gap-4! school:grid! school:grid-cols-1! school:xl:grid-cols-2! school:items-start! school:gap-4! college:grid! college:grid-cols-1! college:xl:grid-cols-2! college:items-start! college:gap-4!">
         <section className="panel university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
             <b>New Student Note</b>
             <span>Teacher scoped</span>
           </div>
-          <div className="setup-form min-w-0 gap-3 university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:items-end! university:[&>label]:grid! university:[&>label]:gap-2! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:col-span-full! university:[&>button]:justify-self-end! university:[&>button]:w-auto! university:[&>button]:px-5! university:[&>button]:min-h-11! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:items-end! school:[&>label]:grid! school:[&>label]:gap-2! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:col-span-full! school:[&>button]:justify-self-end! school:[&>button]:w-auto! school:[&>button]:px-5! school:[&>button]:min-h-11! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:items-end! college:[&>label]:grid! college:[&>label]:gap-2! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:col-span-full! college:[&>button]:justify-self-end! college:[&>button]:w-auto! college:[&>button]:px-5! college:[&>button]:min-h-11!">
+          <div className="setup-form gap-3 university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:items-end! university:[&>label]:grid! university:[&>label]:gap-2! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:col-span-full! university:[&>button]:justify-self-end! university:[&>button]:w-auto! university:[&>button]:px-5! university:[&>button]:min-h-11! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:items-end! school:[&>label]:grid! school:[&>label]:gap-2! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:col-span-full! school:[&>button]:justify-self-end! school:[&>button]:w-auto! school:[&>button]:px-5! school:[&>button]:min-h-11! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:items-end! college:[&>label]:grid! college:[&>label]:gap-2! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:col-span-full! college:[&>button]:justify-self-end! college:[&>button]:w-auto! college:[&>button]:px-5! college:[&>button]:min-h-11!">
             <label>
               Student
               <select
@@ -161,8 +161,8 @@ export default function TeacherNotes({ ui }) {
             Save Note
           </button>
         </section>
-        <section className="panel structure-table min-w-0 space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+        <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
             <b>My Notes</b>
             <span>{rows.length}</span>
           </div>
@@ -200,7 +200,7 @@ export default function TeacherNotes({ ui }) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="empty-cell text-center"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No teacher notes created yet.</span></div></td>
+ <td colSpan="7" className="empty-cell text-center"><div className="flex flex-col items-center gap-2 py-5 text-center"><Inbox size={24} className="opacity-60" aria-hidden="true"/><span>No teacher notes created yet.</span></div></td>
                   </tr>
                 )}
               </tbody>

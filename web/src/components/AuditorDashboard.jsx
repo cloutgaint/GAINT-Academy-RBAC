@@ -63,7 +63,7 @@ export default function AuditorDashboard({ scopeKey, onNavigate, pages = [] }) {
               {recent.map((e) => (
                 <li key={e.id} className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                   <History size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-slate-500" />
-                  <span className="grid min-w-0 flex-1 gap-0.5 [overflow-wrap:anywhere]">
+                  <span className="grid min-w-0 flex-1 gap-0.5 wrap-anywhere">
                     <span className="text-sm text-slate-900 dark:text-slate-50"><code className="font-mono text-xs font-semibold">{e.action}</code> · {e.resource}</span>
                     <small className="text-slate-500 dark:text-slate-400">{e.actor} · {formatDate(e.created_at)}</small>
                   </span>

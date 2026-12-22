@@ -1,4 +1,16 @@
-import { LayoutGrid, Inbox, Package, UsersRound, CalendarDays, BedDouble, HeartPulse, ClipboardList, BookOpen, MessageSquareWarning, ChartNoAxesCombined } from "lucide-react";
+import {
+  LayoutGrid,
+  Inbox,
+  Package,
+  UsersRound,
+  CalendarDays,
+  BedDouble,
+  HeartPulse,
+  ClipboardList,
+  BookOpen,
+  MessageSquareWarning,
+  ChartNoAxesCombined,
+} from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { examDeadline, examRemaining, examAnswers } from "../exam-time.js";
 import { api } from "../api";
@@ -138,7 +150,8 @@ function Profile() {
   }, []);
   if (!form)
     return (
-      <section className="panel college-roleworkflows-detail"><style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
+      <section className="panel college-roleworkflows-detail">
+        <style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
         <h1>{t("My profile")}</h1>
         <p>{message || t("Loading…")}</p>
       </section>
@@ -173,7 +186,8 @@ function Profile() {
     }
   }
   return (
-    <section className="panel college-roleworkflows-detail"><style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
+    <section className="panel college-roleworkflows-detail">
+      <style>{`.college-web .college-roleworkflows-detail{display:grid;gap:12px;min-width:0}.college-web .college-roleworkflows-detail>p[role=status]:empty{display:none}.college-web .college-roleworkflows-detail .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}.college-web .college-roleworkflows-detail .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-roleworkflows-detail label{min-width:0;overflow-wrap:anywhere}.college-web .college-roleworkflows-detail :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;min-height:44px}.college-web .college-roleworkflows-detail .table-scroll{overflow:auto;max-width:100%}.college-web .college-roleworkflows-detail td button{margin:3px}.college-web .college-roleworkflows-detail>button{justify-self:start}.college-web .college-roleworkflows-detail :is(h1,h2,h3){color:var(--c-text)}@media(max-width:600px){.college-web .college-roleworkflows-detail .record-form{grid-template-columns:1fr}}`}</style>
       <h1>{t("My profile")}</h1>
       <p>
         {form.name} · {form.email}
@@ -292,41 +306,161 @@ function Reports({ user }) {
       setError(t(error.message || "Unable to export report"));
     }
   }
-  const button = "inline-flex! w-auto! min-w-0! items-center! justify-center! gap-2! rounded-full! border! border-current/15! px-4! py-2.5! text-sm! font-medium! leading-5! min-h-11! disabled:opacity-50";
-  const field = "w-full! min-w-0! rounded-lg! border! border-current/15! bg-(--edition-surface)! px-3! py-2! min-h-10!";
+  const button =
+    "inline-flex! w-auto! min-w-0! items-center! justify-center! gap-2! rounded-full! border! border-current/15! px-4! py-2.5! text-sm! font-medium! leading-5! min-h-11! disabled:opacity-50";
+  const field =
+    "w-full! min-w-0! rounded-lg! border! border-current/15! bg-(--edition-surface)! px-3! py-2! min-h-10!";
   return (
     <section className="grid min-w-0 content-start gap-4 pt-2! pb-4!">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600"><ChartNoAxesCombined size={24} aria-hidden="true"/></span>
-          <h1 className="m-0! p-0! text-2xl! font-semibold!">{t(user.role === "Campus Admin" ? "Campus reports" : "Advanced institutional reports")}</h1>
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600">
+            <ChartNoAxesCombined size={24} aria-hidden="true" />
+          </span>
+          <h1 className="m-0! p-0! text-2xl! font-semibold!">
+            {t(
+              user.role === "Campus Admin"
+                ? "Campus reports"
+                : "Advanced institutional reports",
+            )}
+          </h1>
         </div>
-        {data && <div className="flex flex-wrap gap-2">
-          <button className={button} disabled={exporting} onClick={download}>{t("Export CSV")}</button>
-          <button className={button} disabled={exporting} onClick={() => exportReport("pdf")}>{t("Export PDF")}</button>
-          <button className={button} disabled={exporting} onClick={() => exportReport("xlsx")}>{t("Export Excel")}</button>
-        </div>}
+        {data && (
+          <div className="flex flex-wrap gap-2">
+            <button className={button} disabled={exporting} onClick={download}>
+              {t("Export CSV")}
+            </button>
+            <button
+              className={button}
+              disabled={exporting}
+              onClick={() => exportReport("pdf")}
+            >
+              {t("Export PDF")}
+            </button>
+            <button
+              className={button}
+              disabled={exporting}
+              onClick={() => exportReport("xlsx")}
+            >
+              {t("Export Excel")}
+            </button>
+          </div>
+        )}
       </header>
       <div className="grid gap-3 rounded-xl border border-current/10 bg-(--edition-surface) p-4">
-        <form className="flex! flex-wrap! items-end! gap-3! m-0! p-0!" onSubmit={(e) => {
-          e.preventDefault();
-          if (start && end && start > end) {setError(t("Start date must not follow end date"));return;}
-          setFilter({ ...(start && { start }), ...(end && { end }) });
-        }}>
-          <label className="grid! gap-1.5! w-full! sm:w-44! min-w-0! text-sm!">{t("From (UTC)")}<input className={field} type="date" value={start} onChange={(e)=>setStart(e.target.value)}/></label>
-          <label className="grid! gap-1.5! w-full! sm:w-44! min-w-0! text-sm!">{t("To (UTC)")}<input className={field} type="date" value={end} onChange={(e)=>setEnd(e.target.value)}/></label>
-          <div className="flex flex-wrap gap-2"><button className={button+" bg-(--premium-accent)! text-white! hover:opacity-90"} type="submit" disabled={loading||exporting}>{t("Apply filters")}</button><button className={button} type="button" disabled={exporting} onClick={()=>{setStart("");setEnd("");setFilter({});}}>{t("Reset filters")}</button></div>
+        <form
+          className="flex! flex-wrap! items-end! gap-3! m-0! p-0!"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (start && end && start > end) {
+              setError(t("Start date must not follow end date"));
+              return;
+            }
+            setFilter({ ...(start && { start }), ...(end && { end }) });
+          }}
+        >
+          <label className="grid! gap-1.5! w-full! sm:w-44! min-w-0! text-sm!">
+            {t("From (UTC)")}
+            <input
+              className={field}
+              type="date"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+          </label>
+          <label className="grid! gap-1.5! w-full! sm:w-44! min-w-0! text-sm!">
+            {t("To (UTC)")}
+            <input
+              className={field}
+              type="date"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className={
+                button + " bg-(--premium-accent)! text-white! hover:opacity-90"
+              }
+              type="submit"
+              disabled={loading || exporting}
+            >
+              {t("Apply filters")}
+            </button>
+            <button
+              className={button}
+              type="button"
+              disabled={exporting}
+              onClick={() => {
+                setStart("");
+                setEnd("");
+                setFilter({});
+              }}
+            >
+              {t("Reset filters")}
+            </button>
+          </div>
         </form>
-        <p className="m-0! text-xs opacity-70">{t("Dates filter workflow creation; user counts reflect current accounts.")}</p>
+        <p className="m-0! text-xs opacity-70">
+          {t(
+            "Dates filter workflow creation; user counts reflect current accounts.",
+          )}
+        </p>
       </div>
-      {loading && <p role="status" className="rounded-xl border border-current/10 p-5">{t("Loading report…")}</p>}
-      {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-red-600">{error}</p>}
-      {data && <div className="grid min-w-0 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{Object.entries(data).map(([name,values])=>(
-        <article key={name} className="grid min-w-0 gap-4 rounded-xl border border-current/10 bg-(--edition-surface) p-4">
-          <header className="flex items-center justify-between gap-2"><h3 className="m-0! text-base! font-semibold! capitalize">{t(name.replaceAll("_"," "))}</h3><span className="rounded-lg bg-blue-500/10 px-3 py-1 text-lg font-semibold tabular-nums text-blue-600">{Object.values(values).reduce((sum,count)=>sum+Number(count),0)}</span></header>
-          {Object.keys(values).length ? <dl className="m-0! grid min-w-0 divide-y divide-current/10">{Object.entries(values).map(([k,v])=><div key={k} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"><dt className="min-w-0 wrap-break-word text-sm">{t(k)}</dt><dd className="m-0! text-right text-sm font-semibold tabular-nums">{v}</dd></div>)}</dl> : <div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-current/15 px-4 py-4 text-center text-sm opacity-70"><Inbox size={24} aria-hidden="true"/>{t("No records available.")}</div>}
-        </article>
-      ))}</div>}
+      {loading && (
+        <p role="status" className="rounded-xl border border-current/10 p-5">
+          {t("Loading report…")}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-red-600">
+          {error}
+        </p>
+      )}
+      {data && (
+        <div className="grid min-w-0 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {Object.entries(data).map(([name, values]) => (
+            <article
+              key={name}
+              className="grid min-w-0 gap-4 rounded-xl border border-current/10 bg-(--edition-surface) p-4"
+            >
+              <header className="flex items-center justify-between gap-2">
+                <h3 className="m-0! text-base! font-semibold! capitalize">
+                  {t(name.replaceAll("_", " "))}
+                </h3>
+                <span className="rounded-lg bg-blue-500/10 px-3 py-1 text-lg font-semibold tabular-nums text-blue-600">
+                  {Object.values(values).reduce(
+                    (sum, count) => sum + Number(count),
+                    0,
+                  )}
+                </span>
+              </header>
+              {Object.keys(values).length ? (
+                <dl className="m-0! grid min-w-0 divide-y divide-current/10">
+                  {Object.entries(values).map(([k, v]) => (
+                    <div
+                      key={k}
+                      className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"
+                    >
+                      <dt className="min-w-0 wrap-break-word text-sm">
+                        {t(k)}
+                      </dt>
+                      <dd className="m-0! text-right text-sm font-semibold tabular-nums">
+                        {v}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-current/15 px-4 py-4 text-center text-sm opacity-70">
+                  <Inbox size={24} aria-hidden="true" />
+                  {t("No records available.")}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -685,9 +819,32 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
   }, [title, pageSize]);
   if (!cfg) return null;
   return (
-    <section className={`panel college-workflow ${["ASSET","VISITOR","EVENT","HOSTEL","HEALTH","ONLINE_EXAM","MATERIAL","GRIEVANCE"].includes(cfg.kind)?"school-campus-operations":""}`}>
+    <section
+      className={`panel college-workflow ${["ASSET", "VISITOR", "EVENT", "HOSTEL", "HEALTH", "ONLINE_EXAM", "MATERIAL", "GRIEVANCE"].includes(cfg.kind) ? "school-campus-operations" : ""}`}
+    >
       <style>{` .college-web .college-workflow{display:grid;gap:16px;padding:clamp(14px,2vw,24px);min-width:0} .college-web .college-workflow h1{font-size:26px;font-weight:700;margin:0} .college-web .college-workflow h2,.college-web .college-workflow h3{margin:0 0 10px;font-size:18px} .college-web .college-workflow>p{margin:0;color:var(--c-muted)} .college-web .college-workflow .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end;padding:16px;background:var(--c-bg);border:1px solid var(--c-border);border-radius:12px} .college-web .college-workflow .record-form>section,.college-web .college-workflow .record-form>fieldset,.college-web .college-workflow .record-form>h2,.college-web .college-workflow .record-form>p{grid-column:1/-1;min-width:0} .college-web .college-workflow label{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0} .college-web .college-workflow label:has(input[type=radio]),.college-web .college-workflow label:has(input[type=checkbox]){flex-direction:row;align-items:center} .college-web .college-workflow input:not([type=radio]):not([type=checkbox]),.college-web .college-workflow select,.college-web .college-workflow textarea{width:100%;min-width:0;min-height:44px;border-radius:9px} .college-web .college-workflow textarea{min-height:88px;resize:vertical} .college-web .college-workflow button{min-height:44px;border-radius:9px;max-width:100%;white-space:normal} .college-web .college-workflow>button{justify-self:start} .college-web .college-workflow fieldset,.college-web .college-workflow>section{min-width:0;padding:14px;border:1px solid var(--c-border);border-radius:12px} .college-web .college-workflow fieldset{margin:8px 0} .college-web .college-workflow fieldset button,.college-web .college-workflow td button,.college-web .college-workflow>section button{margin:4px} .college-web .college-workflow .table-scroll,.college-web .college-workflow>section{overflow:auto} .college-web .college-workflow .table-scroll{border:1px solid var(--c-border);border-radius:12px} .college-web .college-workflow th,.college-web .college-workflow td{padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere} .college-web .college-workflow .table-scroll>p{padding:16px;margin:0;color:var(--c-muted)} .college-web .college-workflow [role=status],.college-web .college-workflow [role=timer]{padding:12px;background:var(--c-soft);color:var(--c-text);border-radius:9px} .college-web .workflow-status{display:inline-block;padding:4px 10px;border-radius:16px;background:var(--c-soft);color:var(--c-text);font-weight:600} .college-web .workflow-status:is([data-status=Approved],[data-status=Published],[data-status=Completed],[data-status=Resolved]){background:#dcfce7;color:#166534} .college-web .workflow-status:is([data-status=Pending],[data-status=Proposed]){background:#fef3c7;color:#92400e} @media(max-width:600px){.college-web .college-workflow h1{font-size:22px}.college-web .college-workflow .record-form{grid-template-columns:minmax(0,1fr);padding:12px}} `}</style>
-      <header className="flex items-center gap-3 rounded-xl border border-current/10 bg-current/[0.025] p-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600">{cfg.kind==="ASSET"?<Package size={22} aria-hidden="true"/>:cfg.kind==="VISITOR"?<UsersRound size={22} aria-hidden="true"/>:React.createElement(({EVENT:CalendarDays,HOSTEL:BedDouble,HEALTH:HeartPulse,ONLINE_EXAM:ClipboardList,MATERIAL:BookOpen,GRIEVANCE:MessageSquareWarning})[cfg.kind]||LayoutGrid,{size:22,"aria-hidden":true})}</span><h1 className="m-0! p-0! text-xl font-semibold">{t(title)}</h1></header>
+      <header className="flex items-center gap-3 rounded-xl border border-current/10 bg-current/2.5 p-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600">
+          {cfg.kind === "ASSET" ? (
+            <Package size={22} aria-hidden="true" />
+          ) : cfg.kind === "VISITOR" ? (
+            <UsersRound size={22} aria-hidden="true" />
+          ) : (
+            React.createElement(
+              {
+                EVENT: CalendarDays,
+                HOSTEL: BedDouble,
+                HEALTH: HeartPulse,
+                ONLINE_EXAM: ClipboardList,
+                MATERIAL: BookOpen,
+                GRIEVANCE: MessageSquareWarning,
+              }[cfg.kind] || LayoutGrid,
+              { size: 22, "aria-hidden": true },
+            )
+          )}
+        </span>
+        <h1 className="m-0! p-0! text-xl font-semibold">{t(title)}</h1>
+      </header>
       <p>
         {t("Dedicated, tenant-scoped {{label}} workflow.", {
           label: t(cfg.label),
@@ -999,7 +1156,11 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
             <section className="exam-question-editor">
               <h3>{t("Exam questions")}</h3>
               {questions.map((q, i) => (
-                <fieldset className="exam-question-card" key={i} disabled={busy}>
+                <fieldset
+                  className="exam-question-card"
+                  key={i}
+                  disabled={busy}
+                >
                   <legend>{t("Question {{number}}", { number: i + 1 })}</legend>
                   <label>
                     {t("Question")}
@@ -1482,7 +1643,10 @@ function WorkflowContent({ title, user, collegeWeb = false }) {
           </div>
         )}
         {!rows.length && (
-          <div className="flex flex-col items-center gap-2 px-4 py-8 text-center"><Inbox size={28} aria-hidden="true"/><p>{t("No {{label}} records yet.", { label: t(cfg.label) })}</p></div>
+          <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
+            <Inbox size={28} aria-hidden="true" />
+            <p>{t("No {{label}} records yet.", { label: t(cfg.label) })}</p>
+          </div>
         )}
       </div>
     </section>

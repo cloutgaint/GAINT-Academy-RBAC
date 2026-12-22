@@ -1,10 +1,16 @@
 import { FolderOpen } from "lucide-react";
 import { t } from "../i18n.js";
-import { captureDocument, decodeQRFile, scanQR, pickDocument } from "../native-tools.js";
+import {
+  captureDocument,
+  decodeQRFile,
+  scanQR,
+  pickDocument,
+} from "../native-tools.js";
 import React, { useEffect, useState, useRef } from "react";
 import { api } from "../api";
 import { saveDownload, printContent } from "../downloads.js";
 import { session } from "../session.js";
+import DocumentPolicy from "./DocumentPolicy.jsx";
 export default function IdentityDocuments({ user }) {
   return (
     <IdentityContent
@@ -35,7 +41,8 @@ function IdentityContent({ user }) {
   const [renewal, setRenewal] = useState(null);
   const identityRef = useRef(null);
   const [history, setHistory] = useState(null),
-    [reminders, setReminders] = useState(null);
+    [reminders, setReminders] = useState(null),
+    [reminderDays, setReminderDays] = useState(30);
   const admin = user.role === "Institution Admin",
     verify = ["Institution Admin", "Campus Admin", "Teacher", "HR"].includes(
       user.role,
@@ -89,12 +96,14 @@ function IdentityContent({ user }) {
     return () => clearTimeout(timer);
   }, [token]);
   return (
-    <section className="panel college-identitydocuments documents-layout university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!"><style>{`.documents-layout{display:grid;gap:16px;min-width:0}.documents-layout form.document-upload,.documents-layout form.document-search{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:14px!important;align-items:end!important;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px}.documents-layout form:is(.document-upload,.document-search)>h3,.documents-layout form.document-upload>p{grid-column:1/-1;margin:0}.documents-layout form:is(.document-upload,.document-search)>label{display:grid!important;gap:8px;min-width:0}.documents-layout form:is(.document-upload,.document-search) label :is(input,select){width:100%!important;min-width:0;min-height:44px}.documents-layout form.document-upload input[type=file]{padding:8px;border:1px dashed currentColor;border-radius:8px}.documents-layout .document-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.documents-layout :is(.document-actions,form.document-upload)>button,.documents-layout>button{width:auto!important;min-width:100px;padding:10px 16px!important;min-height:42px;justify-self:start}.documents-layout form.document-upload>button[type=submit]{grid-column:1/-1;justify-self:end}.documents-layout article{min-width:0;overflow-wrap:anywhere}`}</style><style>{`.college-web .college-identitydocuments{display:grid;gap:14px;min-width:0}.college-web .college-identitydocuments>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-identitydocuments>p[role=status]:empty{display:none}.college-web .college-identitydocuments .record-form{min-width:0;align-items:end}.college-web .college-identitydocuments .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-identitydocuments :is(article,p,td){overflow-wrap:anywhere}.college-web .college-identitydocuments .table-scroll{min-width:0;max-width:100%}.college-web .college-identitydocuments .record-form button{min-height:44px}.college-web .college-identitydocuments iframe{max-width:100%;border:1px solid var(--c-border);border-radius:9px}.college-web .college-identitydocuments .flex.items-center{flex-wrap:wrap}`}</style>
+    <section className="panel college-identitydocuments documents-layout university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
+      <style>{`.documents-layout{display:grid;gap:16px;min-width:0}.documents-layout form.document-upload,.documents-layout form.document-search{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:14px!important;align-items:end!important;padding:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px}.documents-layout form:is(.document-upload,.document-search)>h3,.documents-layout form.document-upload>p{grid-column:1/-1;margin:0}.documents-layout form:is(.document-upload,.document-search)>label{display:grid!important;gap:8px;min-width:0}.documents-layout form:is(.document-upload,.document-search) label :is(input,select){width:100%!important;min-width:0;min-height:44px}.documents-layout form.document-upload input[type=file]{padding:8px;border:1px dashed currentColor;border-radius:8px}.documents-layout .document-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.documents-layout :is(.document-actions,form.document-upload)>button,.documents-layout>button{width:auto!important;min-width:100px;padding:10px 16px!important;min-height:42px;justify-self:start}.documents-layout form.document-upload>button[type=submit]{grid-column:1/-1;justify-self:end}.documents-layout article{min-width:0;overflow-wrap:anywhere}`}</style>
+      <style>{`.college-web .college-identitydocuments{display:grid;gap:14px;min-width:0}.college-web .college-identitydocuments>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-identitydocuments>p[role=status]:empty{display:none}.college-web .college-identitydocuments .record-form{min-width:0;align-items:end}.college-web .college-identitydocuments .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-identitydocuments :is(article,p,td){overflow-wrap:anywhere}.college-web .college-identitydocuments .table-scroll{min-width:0;max-width:100%}.college-web .college-identitydocuments .record-form button{min-height:44px}.college-web .college-identitydocuments iframe{max-width:100%;border:1px solid var(--c-border);border-radius:9px}.college-web .college-identitydocuments .flex.items-center{flex-wrap:wrap}`}</style>
       <h2>{t("Identity & Documents")}</h2>
       {error && <p role="alert">{error}</p>}
       {admin && (
         <form
-          className="record-form min-w-0 document-search university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:w-auto! university:[&>button]:justify-self-end! university:[&>button]:col-span-full! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:w-auto! school:[&>button]:justify-self-end! school:[&>button]:col-span-full! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:w-auto! college:[&>button]:justify-self-end! college:[&>button]:col-span-full!"
+          className="record-form document-search university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:w-auto! university:[&>button]:justify-self-end! university:[&>button]:col-span-full! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:w-auto! school:[&>button]:justify-self-end! school:[&>button]:col-span-full! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:w-auto! college:[&>button]:justify-self-end! college:[&>button]:col-span-full!"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -160,7 +169,9 @@ function IdentityContent({ user }) {
               if (!codes.length) throw Error(t("No QR found"));
               S(codes[0]);
               R(
-                t("QR captured. Verify the identity or select an attendance group."),
+                t(
+                  "QR captured. Verify the identity or select an attendance group.",
+                ),
               );
             })
           }
@@ -292,7 +303,9 @@ function IdentityContent({ user }) {
                       group_id: Number(group),
                       token: scan,
                     });
-                    R(t("Attendance: {{status}}", { status: t(r.data.status) }));
+                    R(
+                      t("Attendance: {{status}}", { status: t(r.data.status) }),
+                    );
                   })
                 }
               >
@@ -303,13 +316,17 @@ function IdentityContent({ user }) {
         </>
       )}
       {user.role !== "Auditor" && (
-        <form className="document-upload"
+        <form
+          className="document-upload"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
             const f = new FormData(form);
             if (photo) f.set("upload", photo, photo.name || "capture.jpg");
-            if (!f.get("upload")?.size) { E(t("Select a document first")); return; }
+            if (!f.get("upload")?.size) {
+              E(t("Select a document first"));
+              return;
+            }
             if (renewal) {
               f.set("previous_id", String(renewal.id));
               f.set("category", renewal.category);
@@ -332,7 +349,10 @@ function IdentityContent({ user }) {
         >
           {renewal && (
             <p>
-              {t("Renewing document {{id}} — {{category}}", { id: renewal.id, category: t(renewal.category) })}
+              {t("Renewing document {{id}} — {{category}}", {
+                id: renewal.id,
+                category: t(renewal.category),
+              })}
               <button type="button" onClick={() => setRenewal(null)}>
                 {t("Cancel renewal")}
               </button>
@@ -340,7 +360,27 @@ function IdentityContent({ user }) {
           )}
           <label>
             {t("Document")}
-            {globalThis.Capacitor?.getPlatform?.()==="android" ? <button type="button" disabled={busy} onClick={()=>run(async()=>{const file=await pickDocument();if(file)P(file);})}>{t("Select document")}</button> : <input type="file" name="upload" accept="application/pdf,image/jpeg,image/png" required={!photo}/>}
+            {globalThis.Capacitor?.getPlatform?.() === "android" ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    const file = await pickDocument();
+                    if (file) P(file);
+                  })
+                }
+              >
+                {t("Select document")}
+              </button>
+            ) : (
+              <input
+                type="file"
+                name="upload"
+                accept="application/pdf,image/jpeg,image/png"
+                required={!photo}
+              />
+            )}
           </label>
           <label>
             {t("Category")}
@@ -378,7 +418,9 @@ function IdentityContent({ user }) {
               </button>
             </p>
           )}
-          <button type="submit" disabled={busy}>{t("Upload document")}</button>
+          <button type="submit" disabled={busy}>
+            {t("Upload document")}
+          </button>
         </form>
       )}
       {preview && (
@@ -411,11 +453,13 @@ function IdentityContent({ user }) {
             })
           }
         >
-          {t("Download selected certificates ({{number}})", { number: selectedCertificates.length })}
+          {t("Download selected certificates ({{number}})", {
+            number: selectedCertificates.length,
+          })}
         </button>
       }
       <form
-        className="record-form min-w-0 university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:w-auto! university:[&>button]:justify-self-end! university:[&>button]:col-span-full! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:w-auto! school:[&>button]:justify-self-end! school:[&>button]:col-span-full! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:w-auto! college:[&>button]:justify-self-end! college:[&>button]:col-span-full!"
+        className="record-form university:grid! university:grid-cols-1! university:md:grid-cols-2! university:gap-4! university:[&>label]:min-w-0! university:[&>label:has(textarea)]:col-span-full! university:[&>button]:w-auto! university:[&>button]:justify-self-end! university:[&>button]:col-span-full! school:grid! school:grid-cols-1! school:md:grid-cols-2! school:gap-4! school:[&>label]:min-w-0! school:[&>label:has(textarea)]:col-span-full! school:[&>button]:w-auto! school:[&>button]:justify-self-end! school:[&>button]:col-span-full! college:grid! college:grid-cols-1! college:md:grid-cols-2! college:gap-4! college:[&>label]:min-w-0! college:[&>label:has(textarea)]:col-span-full! college:[&>button]:w-auto! college:[&>button]:justify-self-end! college:[&>button]:col-span-full!"
         onSubmit={(e) => {
           e.preventDefault();
           const filters = Object.fromEntries(
@@ -457,29 +501,56 @@ function IdentityContent({ user }) {
             )}
           </select>
         </label>
-        <div className="document-actions university:flex! university:flex-wrap! university:gap-2! university:justify-end! school:flex! school:flex-wrap! school:gap-2! school:justify-end! college:flex! college:flex-wrap! college:gap-2! college:justify-end!"><button type="submit" disabled={busy}>{t("Search")}</button>
-        <button
-          type="reset"
-          disabled={busy}
-          onClick={() => run(() => load({}, 0))}
-        >
-          {t("Reset")}
-        </button></div>
+        <div className="document-actions university:flex! university:flex-wrap! university:gap-2! university:justify-end! school:flex! school:flex-wrap! school:gap-2! school:justify-end! college:flex! college:flex-wrap! college:gap-2! college:justify-end!">
+          <button type="submit" disabled={busy}>
+            {t("Search")}
+          </button>
+          <button
+            type="reset"
+            disabled={busy}
+            onClick={() => run(() => load({}, 0))}
+          >
+            {t("Reset")}
+          </button>
+        </div>
       </form>
-      {!docs.length && !busy && <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center"><FolderOpen size={30} aria-hidden="true"/>{t("No documents found")}</div>}
+      {!docs.length && !busy && (
+        <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-current/20 p-5 text-center">
+          <FolderOpen size={30} aria-hidden="true" />
+          {t("No documents found")}
+        </div>
+      )}
       <button
         disabled={busy}
         onClick={() =>
           run(async () =>
-            setReminders((await api.get(root + "/expiry-reminders")).data),
+            setReminders(
+              (
+                await api.get(root + "/expiry-reminders", {
+                  params: { days: reminderDays },
+                })
+              ).data,
+            ),
           )
         }
       >
         {t("View expiry reminders")}
       </button>
+      {admin && (
+        <DocumentPolicy
+          onLoaded={(policy) => {
+            setReminderDays(policy.reminder_days);
+            setReminders(null);
+          }}
+        />
+      )}
       {reminders && (
         <section>
-          <h3>{t("Expired or expiring within 30 days")}</h3>
+          <h3>
+            {t("Expired or expiring within {{days}} days", {
+              days: reminderDays,
+            })}
+          </h3>
           <button onClick={() => setReminders(null)}>{t("Close")}</button>
           {!reminders.length && <p>{t("No expiry reminders")}</p>}
           {reminders.map((d) => (
@@ -487,7 +558,9 @@ function IdentityContent({ user }) {
               Document {d.id} — {d.category} — {d.expires_on} — {d.lifecycle}
             </p>
           ))}
-          {reminders.length === 100 && <p>{t("Showing first 100 reminders")}</p>}
+          {reminders.length === 100 && (
+            <p>{t("Showing first 100 reminders")}</p>
+          )}
         </section>
       )}
       {history && (
@@ -567,7 +640,9 @@ function IdentityContent({ user }) {
               lifecycle: t(d.lifecycle || (d.expired ? "Expired" : "Current")),
             })}
           </p>
-          {d.previous_id && <p>{t("Replaces document {{id}}", { id: d.previous_id })}</p>}
+          {d.previous_id && (
+            <p>{t("Replaces document {{id}}", { id: d.previous_id })}</p>
+          )}
           {d.owner_id === user.id &&
             d.status === "Approved" &&
             d.category !== "Certificate" && (
@@ -588,7 +663,9 @@ function IdentityContent({ user }) {
                   "",
                 );
                 if (!expectedToken || session.getToken() !== expectedToken)
-                  throw Error(t("Session changed; request this document again"));
+                  throw Error(
+                    t("Session changed; request this document again"),
+                  );
                 if (globalThis.Capacitor?.isNativePlatform?.())
                   await saveDownload(r.data, "document-" + d.id + ".pdf", {
                     expectedToken,
@@ -724,23 +801,29 @@ function IdentityContent({ user }) {
             )}
         </article>
       ))}
-      {(documentOffset>0||documentMore)&&<div className="flex flex-wrap items-center justify-end gap-3">
-        <button
-          disabled={busy || documentOffset === 0}
-          onClick={() =>
-            run(() => load(documentFilter, Math.max(0, documentOffset - 25)))
-          }
-        >
-          {t("Previous")}
-        </button>
-        <span>{t("Page {{number}}", { number: Math.floor(documentOffset / 25) + 1 })}</span>
-        <button
-          disabled={busy || !documentMore}
-          onClick={() => run(() => load(documentFilter, documentOffset + 25))}
-        >
-          {t("Next")}
-        </button>
-      </div>}
+      {(documentOffset > 0 || documentMore) && (
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <button
+            disabled={busy || documentOffset === 0}
+            onClick={() =>
+              run(() => load(documentFilter, Math.max(0, documentOffset - 25)))
+            }
+          >
+            {t("Previous")}
+          </button>
+          <span>
+            {t("Page {{number}}", {
+              number: Math.floor(documentOffset / 25) + 1,
+            })}
+          </span>
+          <button
+            disabled={busy || !documentMore}
+            onClick={() => run(() => load(documentFilter, documentOffset + 25))}
+          >
+            {t("Next")}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

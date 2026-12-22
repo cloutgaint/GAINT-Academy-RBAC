@@ -91,7 +91,7 @@ function Form({ title, fields, submit, busy }) {
           className="primary hr-submit university:w-auto! university:min-h-11! university:px-5! school:w-auto! school:min-h-11! school:px-5! college:w-auto! college:min-h-11! college:px-5!"
           disabled={busy || reading}
         >
-          <span className="hr-button-label">{t("Save")}</span>
+ <span className="hr-button-label">{t("Save")}</span>
         </button>
       </div>
     </form>

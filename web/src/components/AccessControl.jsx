@@ -129,7 +129,7 @@ export function Memberships({ campuses }) {
         </div>
       </form>
       {rows.length > 0 && (
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <caption className="sr-only">{t("Institution members")}</caption>
             <thead>
@@ -301,7 +301,7 @@ export function CampusAssignments({ people, campuses, onChanged }) {
         </div>
       </div>
       {rows.length > 0 && (
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <caption className="sr-only">{t("Additional campus assignments")}</caption>
             <thead>
@@ -406,7 +406,7 @@ export function PermissionMatrix({ readOnly = false, people = [] }) {
           ))}
         </select>
       </label>
-      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+      <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
         <table className="perm-table">
           <caption className="sr-only">
             {t("Effective permissions for {{role}}", { role: t(role) })}

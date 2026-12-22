@@ -172,7 +172,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
         </button>
       )}
       {
-        <form className="directory-search"
+ <form className="directory-search"
           onSubmit={(e) => {
             e.preventDefault();
             setOffset(0);
@@ -188,11 +188,11 @@ function Directory({ user, title, onManageAccounts, staff }) {
             />
           </label>
           <button disabled={busy || (enhanced && loading)}>
-            <span className="school-directory-search-icon"><Search size={17} aria-hidden="true"/></span>{t(staff ? "Search staff" : "Search students")}
+ <span className="school-directory-search-icon"><Search size={17} aria-hidden="true"/></span>{t(staff ? "Search staff" : "Search students")}
           </button>
         </form>
       }
-      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!" aria-busy={enhanced ? loading : undefined}>
+ <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!" aria-busy={enhanced ? loading : undefined}>
         <table>
           <thead>
             <tr>
@@ -204,7 +204,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </thead>
           <tbody>
             {enhanced && loading && <tr><td colSpan={4} role="status">{t("Loading records...")}</td></tr>}
-            {!rows.length && (!enhanced || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><div className="flex w-full flex-col items-center justify-center gap-2 py-3 text-center"><Users size={28} className="shrink-0 m-0!" aria-hidden="true"/><span className="block text-center">{t("No accounts in the current scope.")}</span></div></td></tr>}
+ {!rows.length && (!enhanced || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><div className="flex w-full flex-col items-center justify-center gap-2 py-3 text-center"><Users size={28} className="shrink-0 m-0!" aria-hidden="true"/><span className="block text-center">{t("No accounts in the current scope.")}</span></div></td></tr>}
             {(!enhanced || !loading) && rows.map((row) => (
               <tr key={row.id + ":" + (row.membership_id || "home")}>
                 <td>{row.name}</td>
@@ -230,10 +230,10 @@ function Directory({ user, title, onManageAccounts, staff }) {
           </tbody>
         </table>
       </div>
-      {!rows.length && <p className="directory-legacy-empty">{t("No accounts in the current scope.")}</p>}
+ {!rows.length && <p className="directory-legacy-empty">{t("No accounts in the current scope.")}</p>}
       {
-        <div className="directory-pagination">
-          <span className="directory-page-info" aria-live="polite">{t("Page")} {Math.floor(offset/25)+1} · {rows.length ? `${offset+1}–${offset+rows.length}` : "0"} {t("accounts")}</span>
+ <div className="directory-pagination">
+ <span className="directory-page-info" aria-live="polite">{t("Page")} {Math.floor(offset/25)+1} · {rows.length ? `${offset+1}–${offset+rows.length}` : "0"} {t("accounts")}</span>
           <button
             disabled={busy || (enhanced && loading) || offset === 0}
             onClick={() => setOffset(Math.max(0, offset - 25))}

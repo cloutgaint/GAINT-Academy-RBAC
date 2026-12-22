@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 export default function TeacherSessions({ ui, mode }) {
   const [units, setUnits] = useState([]),
     [sessions, setSessions] = useState([]),
@@ -13,8 +13,8 @@ export default function TeacherSessions({ ui, mode }) {
     [err, setErr] = useState("");
   const load = () =>
     Promise.all([
-      api.get("/api/v1/my-academics"),
-      api.get("/api/v1/class-sessions"),
+      backend.myAcademics(),
+      backend.sessions.list(),
     ])
       .then(([u, s]) => {
         setUnits(u.data);
@@ -30,7 +30,7 @@ export default function TeacherSessions({ ui, mode }) {
   }, []);
   async function create() {
     try {
-      await api.post("/api/v1/class-sessions", {
+      await backend.sessions.create( {
         unit_id: Number(unit),
         title,
         starts_at: start,
@@ -49,7 +49,7 @@ export default function TeacherSessions({ ui, mode }) {
   async function openAttendance(id) {
     try {
       setSelected(id);
-      const r = await api.get("/api/v1/class-sessions/" + id + "/attendance");
+      const r = await backend.sessions.attendance(id);
       setStudents(r.data);
     } catch (e) {
       setErr(e?.response?.data?.detail || "Unable to load attendance.");
@@ -59,7 +59,7 @@ export default function TeacherSessions({ ui, mode }) {
     const note = prompt("Attendance note (optional)", currentNote || "");
     if (note === null) return;
     try {
-      await api.put("/api/v1/class-sessions/" + selected + "/attendance", {
+      await backend.sessions.mark(selected,  {
         student_user_id: student,
         status,
         note,
@@ -90,7 +90,7 @@ export default function TeacherSessions({ ui, mode }) {
     );
     if (!status) return;
     try {
-      await api.put("/api/v1/class-sessions/" + s.id, {
+      await backend.sessions.update(s.id,  {
         title,
         starts_at: starts,
         ends_at: ends,
@@ -103,7 +103,7 @@ export default function TeacherSessions({ ui, mode }) {
     }
   }
   return (
-    <div className="grid min-w-0 gap-4">
+ <div className="grid min-w-0 gap-4">
       <section className="module-context rounded-xl border p-4 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:mb-4! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:mb-4! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:mb-4!">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
@@ -118,7 +118,7 @@ export default function TeacherSessions({ ui, mode }) {
       <div className="setup-grid min-w-0 gap-4 university:grid! university:grid-cols-1! university:xl:grid-cols-2! university:items-start! university:gap-4! school:grid! school:grid-cols-1! school:xl:grid-cols-2! school:items-start! school:gap-4! college:grid! college:grid-cols-1! college:xl:grid-cols-2! college:items-start! college:gap-4!">
         {mode === "Timetable" && (
           <section className="panel university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-            <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+            <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
               <b>Schedule Class</b>
               <span>Timetable</span>
             </div>
@@ -171,7 +171,7 @@ export default function TeacherSessions({ ui, mode }) {
           </section>
         )}
         <section className="panel university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
             <b>Sessions</b>
             <span>{sessions.length}</span>
           </div>
@@ -205,7 +205,7 @@ export default function TeacherSessions({ ui, mode }) {
       </div>
       {selected && (
         <section className="panel structure-table university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between gap-2.5 university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2!">
             <b>Attendance Register</b>
             <span>{students.length} students</span>
           </div>

@@ -238,7 +238,7 @@ export default function Finance({ user, title }) {
   }
   const visibleRows = rows.filter(i => title !== "Receipts" || i.receipt_id || i.paid_paise > 0);
   return (
-    <section className="panel finance-workspace grid min-w-0 gap-4 university:rounded-xl! university:min-w-0! university:h-auto! school:rounded-xl! school:min-w-0! school:h-auto! college:rounded-xl! college:min-w-0! college:h-auto!">
+    <section className="panel finance-workspace grid gap-4 university:rounded-xl! university:min-w-0! university:h-auto! school:rounded-xl! school:min-w-0! school:h-auto! college:rounded-xl! college:min-w-0! college:h-auto!">
       <style>{`.college-web .finance-workspace{display:grid;gap:14px;min-width:0}.college-web .finance-workspace>p[role=status]:empty{display:none}.college-web .finance-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .finance-workspace form label{display:grid;gap:6px;min-width:0}.college-web .finance-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .finance-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .finance-workspace td{overflow-wrap:anywhere}.college-web .finance-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .finance-workspace form{grid-template-columns:1fr}}`}</style>
       <h1 className="flex items-center gap-3"><Wallet size={24} aria-hidden="true"/>{t(title)}</h1>
       {msg && <p role="status">{t(msg)}</p>}

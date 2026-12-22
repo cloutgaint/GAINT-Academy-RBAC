@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 
 export default function StudentAssignedAcademics({ title, ui }) {
   const [units, setUnits] = useState([]);
@@ -8,8 +8,7 @@ export default function StudentAssignedAcademics({ title, ui }) {
   const module = title === "Courses" ? "Courses" : title;
 
   useEffect(() => {
-    api
-      .get("/api/v1/my-academics")
+    backend.myAcademics()
       .then((u) => {
         setUnits(u.data || []);
         setRows((u.data || []).filter((x) => x.unit_type === "COURSE"));
@@ -58,7 +57,7 @@ export default function StudentAssignedAcademics({ title, ui }) {
         </article>
       </div>
       <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>My Assigned Academic Structure</b>
           <span>Current</span>
         </div>
@@ -75,11 +74,11 @@ export default function StudentAssignedAcademics({ title, ui }) {
         </div>
       </section>
       <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>{title}</b>
           <span>{rows.length} records</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>

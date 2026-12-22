@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 const ADMISSION_LABELS = {
   School: {
     program: "Grade / Academic Term",
@@ -63,18 +64,18 @@ export default function StudentEnrollment({ ui }) {
   });
   const loadStudents = () =>
     Promise.all([
-      api.get("/api/v1/admissions/students"),
-      api.get("/api/v1/admissions/summary"),
+      backend.admissions.students(),
+      backend.admissions.summary(),
     ]).then(([s, m]) => {
       setStudents(s.data);
       setSummary(m.data);
     });
   useEffect(() => {
     Promise.all([
-      api.get("/api/v1/academic-structure"),
+      backend.structure.list(),
       api.get("/api/v1/users"),
-      api.get("/api/v1/admissions/students"),
-      api.get("/api/v1/admissions/summary"),
+      backend.admissions.students(),
+      backend.admissions.summary(),
     ])
       .then(([a, u, s, m]) => {
         setUnits(a.data);
@@ -124,7 +125,7 @@ export default function StudentEnrollment({ ui }) {
           : null,
         course_unit_ids: form.course_unit_ids.map(Number),
       };
-      const r = await api.post("/api/v1/admissions/enroll-student", payload);
+      const r = await backend.admissions.enroll(payload);
       setMessage(r.data.name + " enrolled successfully.");
       loadStudents();
       setForm({
@@ -160,7 +161,7 @@ export default function StudentEnrollment({ ui }) {
   });
   async function changeSection(id, section_unit_id) {
     try {
-      await api.patch("/api/v1/admissions/students/" + id, {
+      await backend.admissions.update(id, {
         section_unit_id: Number(section_unit_id),
       });
       setMessage("Section updated.");
@@ -177,7 +178,7 @@ export default function StudentEnrollment({ ui }) {
     }
     try {
       setError("");
-      await api.post("/api/v1/admin/parent-student-links", {
+      await backend.guardians.link({
         parent_user_id: Number(parentId),
         student_user_id: studentId,
         relationship: "Guardian",
@@ -195,9 +196,7 @@ export default function StudentEnrollment({ ui }) {
     try {
       setProfileLoading(true);
       setError("");
-      const r = await api.get(
-        "/api/v1/admissions/students/" + student.id + "/profile",
-      );
+      const r = await backend.admissions.profile(student.id);
       setProfile(r.data);
     } catch (e) {
       setError(e?.response?.data?.detail || "Unable to load student profile.");
@@ -210,9 +209,7 @@ export default function StudentEnrollment({ ui }) {
       setHistoryStudent(student);
       setHistoryLoading(true);
       setError("");
-      const r = await api.get(
-        "/api/v1/admissions/students/" + student.id + "/history",
-      );
+      const r = await backend.admissions.history(student.id);
       setHistory(r.data);
     } catch (e) {
       setError(
@@ -232,7 +229,7 @@ export default function StudentEnrollment({ ui }) {
     )
       return;
     try {
-      await api.patch("/api/v1/admissions/students/" + id, { status });
+      await backend.admissions.update(id, { status });
       setMessage("Enrollment status updated.");
       loadStudents();
     } catch (e) {
@@ -322,7 +319,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {admissionView === "DASHBOARD" && (
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
             <b>Admissions Overview</b>
             <span>
               Use the sections above to manage the admission lifecycle
@@ -477,7 +474,10 @@ export default function StudentEnrollment({ ui }) {
                 }
               />
             </label>
-            <button className="primary w-auto! min-h-11! px-5!" disabled={saving}>
+            <button
+              className="primary w-auto! min-h-11! px-5!"
+              disabled={saving}
+            >
               {saving ? "Enrolling..." : "Enroll Student"}
             </button>
           </form>
@@ -485,7 +485,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {(admissionView === "STUDENTS" || admissionView === "EXCEPTIONS") && (
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
             <b>Enrolled Students</b>
             <span>
               {filtered.length} shown · {students.length} total
@@ -508,7 +508,7 @@ export default function StudentEnrollment({ ui }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+          <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
             <table>
               <thead>
                 <tr>
@@ -636,7 +636,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {profile && (
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
             <b>Student Profile — {profile.name}</b>
             <button className="table-action" onClick={() => setProfile(null)}>
               Close
@@ -698,7 +698,7 @@ export default function StudentEnrollment({ ui }) {
       )}
       {(admissionView === "HISTORY" || historyStudent) && historyStudent && (
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
             <b>Enrollment History — {historyStudent.name}</b>
             <button
               className="table-action"
@@ -713,7 +713,7 @@ export default function StudentEnrollment({ ui }) {
           {historyLoading ? (
             <p>Loading history...</p>
           ) : history.length ? (
-            <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+            <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
               <table>
                 <thead>
                   <tr>

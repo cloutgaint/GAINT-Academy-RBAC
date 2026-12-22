@@ -71,7 +71,7 @@ export default function AuditorExportReports({ edition, scopeKey }) {
           </KpiGrid>
           {errors.integrity && <Alert onRetry={reload}>{errorMessage(errors.integrity, "Unable to verify audit integrity.")}</Alert>}
           {integrity?.head && (
-            <p className="m-0! min-w-0 text-xs text-slate-500 [overflow-wrap:anywhere] dark:text-slate-400">
+            <p className="m-0! min-w-0 text-xs text-slate-500 wrap-anywhere dark:text-slate-400">
               {t("Chain head")}: <code className="font-mono">{integrity.head}</code>
             </p>
           )}

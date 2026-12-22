@@ -22,7 +22,7 @@ export default function LiveSafetyMap(){
     <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <article className="grid min-w-0 gap-3 rounded-xl border border-current/10 bg-(--edition-surface) p-4">
         <h2 className="m-0! text-base! font-semibold!">{t("Live Safety Map")}</h2>
-        <div className="grid min-h-64 content-center justify-items-center gap-3 rounded-lg border border-dashed border-current/20 bg-blue-500/[0.04] p-6 text-center"><MapPinned size={36} className="text-blue-500" aria-hidden="true"/><p className="m-0! text-sm font-medium">{t("Map unavailable")}</p><p className="m-0! max-w-xs text-xs opacity-70">{t("Geographic map integration is not configured. Authorized location records are available in the student locations panel.")}</p></div>
+        <div className="grid min-h-64 content-center justify-items-center gap-3 rounded-lg border border-dashed border-current/20 bg-blue-500/4 p-6 text-center"><MapPinned size={36} className="text-blue-500" aria-hidden="true"/><p className="m-0! text-sm font-medium">{t("Map unavailable")}</p><p className="m-0! max-w-xs text-xs opacity-70">{t("Geographic map integration is not configured. Authorized location records are available in the student locations panel.")}</p></div>
       </article>
       <article className="grid min-w-0 gap-3 rounded-xl border border-current/10 bg-(--edition-surface) p-4">
         <h2 className="m-0! text-base! font-semibold!">{t("Student locations")}</h2>

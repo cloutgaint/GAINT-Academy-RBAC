@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api } from "../api";import * as backend from "../backend-adapters.js";
 export default function ParentStudentLinks() {
   const [users, setUsers] = useState([]),
     [links, setLinks] = useState([]),
@@ -21,7 +21,7 @@ export default function ParentStudentLinks() {
   const load = () =>
     Promise.all([
       api.get("/api/v1/users"),
-      api.get("/api/v1/admin/parent-student-links"),
+      backend.guardians.list(),
     ])
       .then(([u, l]) => {
         setUsers(u.data);
@@ -39,7 +39,7 @@ export default function ParentStudentLinks() {
   async function add(e) {
     e.preventDefault();
     try {
-      await api.post("/api/v1/admin/parent-student-links", {
+      await backend.guardians.link( {
         parent_user_id: Number(form.parent_user_id),
         student_user_id: Number(form.student_user_id),
         relationship: form.relationship,
@@ -59,7 +59,7 @@ export default function ParentStudentLinks() {
   async function remove(id) {
     if (!window.confirm("Remove this parent/student link?")) return;
     try {
-      await api.delete("/api/v1/admin/parent-student-links/" + id);
+      await backend.guardians.unlink(id);
       setMessage("Link removed.");
       setError("");
       load();
@@ -136,7 +136,7 @@ export default function ParentStudentLinks() {
           <b>Existing Links</b>
           <span>{links.length} relationships</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>

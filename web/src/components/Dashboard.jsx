@@ -174,6 +174,19 @@ const asArray = (value) => (Array.isArray(value) ? value : []);
 const asObject = (value) =>
   value && typeof value === "object" && !Array.isArray(value) ? value : {};
 
+const ROLE_DETAIL_SOURCES = {
+  Student: ["/api/v1/finance/invoices", "/api/v1/academic/groups"],
+  "Parent / Guardian": ["/api/v1/parents/children", "/api/v1/finance/invoices"],
+  Teacher: ["/api/v1/academic/groups"],
+  "Institution Admin": ["/api/v1/users", "/api/v1/finance/reports/summary"],
+  "Campus Admin": ["/api/v1/users"],
+  Accounts: [
+    "/api/v1/finance/reports/summary",
+    "/api/v1/finance/payments",
+    "/api/v1/finance/invoices",
+  ],
+};
+
 function useRoleDetails(user, refresh, enabled) {
   const [state, setState] = useState({ status: "idle", data: null });
   useEffect(() => {
@@ -183,38 +196,8 @@ function useRoleDetails(user, refresh, enabled) {
       return () => controller.abort();
     }
     const config = { signal: controller.signal };
-    let requests = [];
-    switch (user.role) {
-      case "Student":
-        requests = [
-          "/api/v1/class-sessions",
-          "/api/v1/my-attendance",
-          "/api/v1/academic-work",
-          "/api/v1/fee-ledger",
-        ];
-        break;
-      case "Parent / Guardian":
-        requests = ["/api/v1/parents/dashboard"];
-        break;
-      case "Teacher":
-        requests = [
-          "/api/v1/teacher-roster",
-          "/api/v1/class-sessions",
-          "/api/v1/academic-work",
-        ];
-        break;
-      case "Institution Admin":
-        requests = ["/api/v1/admin/dashboard"];
-        break;
-      case "Campus Admin":
-        requests = ["/api/v1/campus/dashboard"];
-        break;
-      case "Accounts":
-        requests = ["/api/v1/finance/summary", "/api/v1/finance/payments"];
-        break;
-      default:
-        requests = [];
-    }
+    // Read-only endpoints that exist in the backend; every result is optional.
+    const requests = ROLE_DETAIL_SOURCES[user.role] || [];
     if (!requests.length) {
       setState({ status: "ready", data: null });
       return () => controller.abort();
@@ -227,8 +210,10 @@ function useRoleDetails(user, refresh, enabled) {
           result.status === "fulfilled" ? result.value.data : null,
         );
         setState({
-          status: values.some(Boolean) ? "ready" : "unavailable",
-          data: values,
+          status: values.some((value) => value !== null)
+            ? "ready"
+            : "unavailable",
+          data: values.some((value) => value !== null) ? values : null,
         });
       },
     );
@@ -237,7 +222,7 @@ function useRoleDetails(user, refresh, enabled) {
   return state;
 }
 
-function deriveRoleContent(user, dashboard, details, canonicalOnly = false) {
+function deriveRoleContent(user, dashboard, details) {
   const allowed = new Set(dashboard.quick_actions || []);
   const link = (page) => (allowed.has(page) ? page : undefined);
   const priority = ROLE_PRIORITY[user.role] || /./;
@@ -248,368 +233,254 @@ function deriveRoleContent(user, dashboard, details, canonicalOnly = false) {
   const prioritized = [...fallbackCards].sort(
     (a, b) => Number(priority.test(b.label)) - Number(priority.test(a.label)),
   );
-  const output = canonicalOnly
-    ? {
-        cards: fallbackCards,
-        title: "Live priorities",
-        rows: prioritized
-          .slice(0, 4)
-          .map((card) => ({
-            eyebrow: card.hint || "Live data",
-            title: card.label,
-            meta: String(card.value ?? "—"),
-            page: card.page,
-          })),
-        secondaryTitle: "At a glance",
-        secondary: prioritized
-          .slice(0, 3)
-          .map((card) => ({ label: card.label, value: card.value })),
-      }
-    : {
-        cards: fallbackCards,
-        title: "Live priorities",
-        rows: [],
-        secondaryTitle: "At a glance",
-        secondary: [],
-      };
+  const output = {
+    cards: fallbackCards,
+    title: "Live priorities",
+    rows: prioritized.slice(0, 4).map((card) => ({
+      eyebrow: card.hint || "Live data",
+      title: card.label,
+      meta: String(card.value ?? "—"),
+      page: card.page,
+    })),
+    secondaryTitle: "At a glance",
+    secondary: prioritized
+      .slice(0, 3)
+      .map((card) => ({ label: card.label, value: card.value })),
+  };
   if (!details && !["HR", "Auditor"].includes(user.role)) return output;
+  const source = (index) => (details ? details[index] : null);
+  const paise = (value) => Number(value || 0) / 100;
+  const owed = (rows) =>
+    rows.reduce((sum, row) => sum + Number(row.outstanding_paise || 0), 0);
+  // Live domain cards lead; the backend's record-count cards stay after them.
+  const lead = (cards) => {
+    const labels = new Set(cards.map((card) => card.label));
+    output.cards = [
+      ...cards,
+      ...output.cards.filter((card) => !labels.has(card.label)),
+    ];
+  };
 
   if (user.role === "Student") {
-    const sessions = asArray(details[0]);
-    const attendance = asObject(details[1]);
-    const work = asArray(details[2]);
-    const fees = asArray(details[3]);
-    const now = new Date();
-    const upcoming = sessions
-      .filter((row) => new Date(row.starts_at) >= now)
-      .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
-    const pending = work.filter(
-      (row) =>
-        ["HOMEWORK", "ASSIGNMENT"].includes(row.work_type) &&
-        !["SUBMITTED", "GRADED"].includes(row.submission?.status),
-    ).length;
-    const balance = fees.reduce(
-      (sum, row) => sum + Number(row.balance || 0),
-      0,
-    );
-    output.cards = [
-      {
-        label: "Attendance",
-        value:
-          attendance?.percentage == null ? "—" : `${attendance.percentage}%`,
-        hint: "Current attendance",
-        page: link("Attendance"),
-      },
-      {
-        label: "Pending work",
-        value: pending,
-        hint: "Homework and assignments",
-        page: link("Assignments") || link("Homework"),
-      },
-      {
-        label: "Upcoming classes",
-        value: upcoming.length,
-        hint: "Scheduled ahead",
-        page: link("Timetable"),
-      },
-      {
+    const invoices = source(0) === null ? null : asArray(source(0));
+    const groups = source(1) === null ? null : asArray(source(1));
+    const cards = [];
+    if (invoices) {
+      const due = invoices.filter((row) => Number(row.outstanding_paise) > 0);
+      cards.push({
         label: "Fee balance",
-        value: money(balance),
-        hint: "Outstanding fees",
+        value: money(paise(owed(invoices))),
+        hint: `${due.length} open invoice${due.length === 1 ? "" : "s"}`,
         page: link("Fees"),
-      },
-    ];
-    output.title = "Today & upcoming";
-    output.rows = upcoming
-      .slice(0, 4)
-      .map((row) => ({
-        eyebrow: safeDate(row.starts_at),
-        title: row.title || row.unit_name,
-        meta: row.room || "Room not assigned",
-        page: link("Timetable"),
-      }));
-    output.secondaryTitle = "Academic pulse";
-    output.secondary = [
-      { label: "Attended", value: attendance?.attended ?? 0 },
-      { label: "Absent", value: attendance?.absent ?? 0 },
-      { label: "Published work", value: work.length },
-    ];
+      });
+      output.title = "Fee schedule";
+      output.rows = due
+        .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)))
+        .slice(0, 4)
+        .map((row) => ({
+          eyebrow: row.due_date ? safeDate(row.due_date) : "No due date",
+          title: row.title,
+          meta: `${money(paise(row.outstanding_paise))} outstanding`,
+          page: link("Fees"),
+        }));
+    }
+    if (groups) {
+      cards.push({
+        label: "My classes",
+        value: groups.length,
+        hint: "Enrolled class / course groups",
+        page: link("Courses") || link("Timetable"),
+      });
+      output.secondaryTitle = "My classes";
+      output.secondary = groups
+        .slice(0, 3)
+        .map((row) => ({ label: row.name, value: row.code }));
+    }
+    lead(cards);
   } else if (user.role === "Parent / Guardian") {
-    const parent = details[0] || {};
-    const children = parent.children || [];
-    const percentages = children
-      .map((child) => Number(child.attendance_percentage))
-      .filter(Number.isFinite);
-    output.cards = [
-      {
+    const children = source(0) === null ? null : asArray(source(0));
+    const invoices = source(1) === null ? null : asArray(source(1));
+    const cards = [];
+    if (children) {
+      cards.push({
         label: "Linked children",
-        value: parent.linked_children ?? children.length,
+        value: children.length,
         hint: "Authorized student profiles",
         page: link("My Children"),
-      },
-      {
-        label: "Average attendance",
-        value: percentages.length
-          ? `${Math.round(percentages.reduce((a, b) => a + b, 0) / percentages.length)}%`
-          : "—",
-        hint: "Across linked children",
-        page: link("Attendance"),
-      },
-      {
+      });
+      output.title = "Children overview";
+      output.rows = children.slice(0, 4).map((child) => {
+        const childInvoices = invoices
+          ? invoices.filter((row) => row.student_id === child.id)
+          : null;
+        return {
+          eyebrow: child.relationship || "Student",
+          title: child.name,
+          meta: childInvoices
+            ? `${money(paise(owed(childInvoices)))} due`
+            : child.email,
+          page: link("My Children"),
+        };
+      });
+    }
+    if (invoices) {
+      cards.push({
         label: "Total fee balance",
-        value: money(parent.total_fee_balance),
-        hint: "Outstanding student fees",
+        value: money(paise(owed(invoices))),
+        hint: "Outstanding across linked children",
         page: link("Fees"),
-      },
-      {
-        label: "Safety access",
-        value: allowed.has("Live Location") ? "Live" : "—",
-        hint: "Location and transport",
-        page: link("Live Location") || link("Transport"),
-      },
-    ];
-    output.title = "Children overview";
-    output.rows = children
-      .slice(0, 4)
-      .map((child) => ({
-        eyebrow: child.relationship || "Student",
-        title: child.name,
-        meta: `${child.attendance_percentage == null ? "—" : `${child.attendance_percentage}%`} attendance · ${money(child.fee_balance)} due`,
-        page: link("My Children"),
-      }));
-    output.secondaryTitle = "Family essentials";
-    output.secondary = [
-      { label: "Messages", value: allowed.has("Messages") ? "Open" : "—" },
-      {
-        label: "Transport",
-        value: allowed.has("Transport") ? "Available" : "—",
-      },
-      { label: "Events", value: allowed.has("Events") ? "View" : "—" },
-    ];
+      });
+    }
+    lead(cards);
   } else if (user.role === "Teacher") {
-    const roster = asObject(details[0]);
-    const sessions = asArray(details[1]);
-    const work = asArray(details[2]);
-    const now = new Date();
-    const upcoming = sessions
-      .filter((row) => new Date(row.starts_at) >= now)
-      .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
-    output.cards = [
-      {
-        label: "Assigned classes",
-        value: roster.classes?.length || 0,
-        hint: "Current teaching scope",
+    const groups = source(0) === null ? null : asArray(source(0));
+    if (groups) {
+      lead([
+        {
+          label: "Assigned classes",
+          value: groups.length,
+          hint: "Current teaching scope",
+          page: link("My Classes"),
+        },
+      ]);
+      output.title = "Teaching scope";
+      output.rows = groups.slice(0, 4).map((row) => ({
+        eyebrow: row.academic_year || "Class",
+        title: row.name,
+        meta: row.code,
         page: link("My Classes"),
-      },
-      {
-        label: "My students",
-        value: roster.students?.length || 0,
-        hint: "Unique enrolled students",
-        page: link("My Students"),
-      },
-      {
-        label: "Upcoming sessions",
-        value: upcoming.length,
-        hint: "Scheduled ahead",
-        page: link("Timetable"),
-      },
-      {
-        label: "Published work",
-        value: work.length,
-        hint: "Assignments and assessments",
-        page: link("Assignments"),
-      },
-    ];
-    output.title = "Teaching schedule";
-    output.rows = upcoming
-      .slice(0, 4)
-      .map((row) => ({
-        eyebrow: safeDate(row.starts_at),
-        title: row.unit_name || row.title,
-        meta: row.room || "Room not assigned",
-        page: link("Timetable"),
       }));
-    output.secondaryTitle = "Teaching scope";
-    output.secondary = (roster.classes || [])
-      .slice(0, 3)
-      .map((row) => ({
-        label: row.name,
-        value: `${row.student_count || 0} students`,
-      }));
-  } else if (user.role === "Institution Admin") {
-    const summary = details[0]?.summary || {};
-    output.cards = [
-      {
-        label: "Students",
-        value: summary.students ?? 0,
-        hint: `${summary.active_students ?? 0} active`,
-        page: link("Students"),
-      },
-      {
-        label: "Teachers",
-        value: summary.teachers ?? 0,
-        hint: `${summary.active_teachers ?? 0} active`,
-        page: link("Staff"),
-      },
-      {
-        label: "Academic units",
-        value: summary.academic_units ?? 0,
-        hint: "Institution structure",
-        page: link("Academics"),
-      },
-      {
-        label: "Fee collected",
-        value: money(summary.fee_collected),
-        hint: `${money(summary.fee_assigned)} assigned`,
-        page: link("Fees & Payments"),
-      },
-      {
-        label: "Open grievances",
-        value: summary.open_grievances ?? 0,
-        hint: "Require oversight",
-        page: link("Grievance"),
-      },
-      {
-        label: "Visitors inside",
-        value: summary.visitors_inside ?? 0,
-        hint: "Live campus presence",
-        page: link("Visitors"),
-      },
-    ];
-    output.title = "Operational attention";
-    output.rows = [
-      {
-        eyebrow: "Operations",
-        title: "Assets requiring attention",
-        meta: String(summary.assets_attention ?? 0),
-        page: link("Inventory & Assets"),
-      },
-      {
-        eyebrow: "Inventory",
-        title: "Low-stock items",
-        meta: String(summary.low_stock ?? 0),
-        page: link("Inventory & Assets"),
-      },
-      {
-        eyebrow: "Residential",
-        title: "Hostel occupancy",
-        meta: String(summary.hostel_occupancy ?? 0),
-        page: link("Hostel"),
-      },
-    ];
-    output.secondaryTitle = "Financial position";
-    output.secondary = [
-      { label: "Assigned", value: money(summary.fee_assigned) },
-      { label: "Collected", value: money(summary.fee_collected) },
-      {
-        label: "Outstanding",
-        value: money(
-          Math.max(
-            0,
-            Number(summary.fee_assigned || 0) -
-              Number(summary.fee_collected || 0),
-          ),
+    }
+  } else if (
+    user.role === "Institution Admin" ||
+    user.role === "Campus Admin"
+  ) {
+    const people = source(0) === null ? null : asArray(source(0));
+    const summary = source(1) === null ? null : asObject(source(1));
+    const cards = [];
+    if (people) {
+      const count = (role) => people.filter((row) => row.role === role);
+      const students = count("Student");
+      const teachers = count("Teacher");
+      const staff = people.filter(
+        (row) => !["Student", "Parent / Guardian"].includes(row.role),
+      );
+      cards.push(
+        {
+          label: "Students",
+          value: students.length,
+          hint: `${students.filter((row) => row.is_active).length} active`,
+          page: link("Students"),
+        },
+        user.role === "Institution Admin"
+          ? {
+              label: "Teachers",
+              value: teachers.length,
+              hint: `${teachers.filter((row) => row.is_active).length} active`,
+              page: link("Staff") || link("Users & Roles"),
+            }
+          : {
+              label: "Staff",
+              value: staff.length,
+              hint: `${staff.filter((row) => row.is_active).length} active`,
+              page: link("Staff"),
+            },
+      );
+      output.secondaryTitle = "People by role";
+      output.secondary = Object.entries(
+        people.reduce(
+          (acc, row) => ({ ...acc, [row.role]: (acc[row.role] || 0) + 1 }),
+          {},
         ),
-      },
-    ];
-  } else if (user.role === "Campus Admin") {
-    const campus = details[0] || {};
-    output.cards = [
-      {
-        label: "Students",
-        value: campus.students?.total ?? 0,
-        hint: `${campus.students?.active ?? 0} active`,
-        page: link("Students"),
-      },
-      {
-        label: "Staff",
-        value: campus.staff?.total ?? 0,
-        hint: `${campus.staff?.active ?? 0} active`,
-        page: link("Staff"),
-      },
-      {
-        label: "Campus attendance",
-        value: allowed.has("Campus Attendance") ? "Ready" : "—",
-        hint: "Daily operations",
-        page: link("Campus Attendance"),
-      },
-      {
-        label: "Safety operations",
-        value: allowed.has("Live Safety Map") ? "Live" : "—",
-        hint: "Tracking and response",
-        page: link("Live Safety Map"),
-      },
-    ];
-    output.title = "Campus priorities";
-    output.rows = (dashboard.quick_actions || [])
-      .filter((page) =>
-        /transport|visitor|inventory|asset|hostel|health/i.test(page),
       )
-      .slice(0, 4)
-      .map((page) => ({
-        eyebrow: "Operations",
-        title: page,
-        meta: "Open workspace",
-        page,
-      }));
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([label, value]) => ({ label, value }));
+    }
+    if (summary) {
+      cards.push(
+        {
+          label: "Fee collected",
+          value: money(paise(summary.collected_paise)),
+          hint: `${money(paise(summary.billed_paise))} billed`,
+          page: link("Fees & Payments"),
+        },
+        {
+          label: "Fee outstanding",
+          value: money(
+            paise(Math.max(0, Number(summary.net_outstanding_paise || 0))),
+          ),
+          hint: `${summary.invoice_count ?? 0} invoices`,
+          page: link("Fees & Payments"),
+        },
+      );
+    }
+    lead(cards);
   } else if (user.role === "Accounts") {
-    const summary = asObject(details[0]);
-    const payments = asArray(details[1]);
-    output.cards = [
-      {
-        label: "Assigned",
-        value: money(summary.assigned),
-        hint: "Total fee assignment",
+    const summary = source(0) === null ? null : asObject(source(0));
+    const payments = source(1) === null ? null : asArray(source(1));
+    const invoices = source(2) === null ? null : asArray(source(2));
+    const cards = [];
+    if (summary) {
+      cards.push(
+        {
+          label: "Billed",
+          value: money(paise(summary.billed_paise)),
+          hint: `${summary.invoice_count ?? 0} invoices`,
+          page: link("Finance Reports") || link("Fees"),
+        },
+        {
+          label: "Collected",
+          value: money(paise(summary.collected_paise)),
+          hint: "Captured payments",
+          page: link("Payments"),
+        },
+        {
+          label: "Outstanding",
+          value: money(
+            paise(Math.max(0, Number(summary.net_outstanding_paise || 0))),
+          ),
+          hint: `${money(paise(summary.adjusted_paise))} concessions`,
+          page: link("Fees"),
+        },
+      );
+    }
+    if (invoices) {
+      const status = (value) =>
+        invoices.filter((row) => row.status === value).length;
+      cards.push({
+        label: "Due invoices",
+        value: status("Due"),
+        hint: `${status("Partial")} partially paid`,
         page: link("Fees"),
-      },
-      {
-        label: "Collected",
-        value: money(summary.collected),
-        hint: "Recorded collection",
-        page: link("Payments"),
-      },
-      {
-        label: "Outstanding",
-        value: money(summary.outstanding),
-        hint: "Pending balance",
-        page: link("Fees"),
-      },
-      {
-        label: "Due accounts",
-        value: summary.due_count ?? 0,
-        hint: `${summary.partial_count ?? 0} partially paid`,
-        page: link("Reconciliation"),
-      },
-    ];
-    output.title = "Recent payments";
-    output.rows = payments
-      .slice(0, 4)
-      .map((row) => ({
-        eyebrow: row.receipt_no || "Receipt",
-        title: row.student_name,
-        meta: `${money(row.amount)} · ${row.fee_title}`,
-        page: link("Payments"),
+      });
+      output.secondaryTitle = "Collection status";
+      output.secondary = [
+        { label: "Paid", value: status("Paid") },
+        { label: "Partial", value: status("Partial") },
+        { label: "Due", value: status("Due") },
+      ];
+    }
+    if (payments) {
+      output.title = "Recent payments";
+      output.rows = payments.slice(0, 4).map((row) => ({
+        eyebrow: row.method || "Payment",
+        title: row.reference || `Payment #${row.id}`,
+        meta: `${money(paise(row.amount_paise))} · Invoice #${row.invoice_id} · ${row.status}`,
+        page: link("Payments") || link("Receipts"),
       }));
-    output.secondaryTitle = "Collection status";
-    output.secondary = [
-      { label: "Paid", value: summary.paid_count ?? 0 },
-      { label: "Partial", value: summary.partial_count ?? 0 },
-      { label: "Due", value: summary.due_count ?? 0 },
-    ];
+    }
+    lead(cards);
   } else if (user.role === "HR" && dashboard.sections) {
     const entries = Object.entries(dashboard.sections);
     output.title = "Workforce pulse";
     output.rows = entries
       .flatMap(([section, rows]) =>
-        (rows || [])
-          .slice(0, 2)
-          .map((row) => ({
-            eyebrow: section,
-            title: row.name || row.day || row.status,
-            meta: String(
-              row.count ?? row.Present ?? row.amount_paise ?? "Live",
-            ),
-          })),
+        (rows || []).slice(0, 2).map((row) => ({
+          eyebrow: section,
+          title: row.name || row.day || row.status,
+          meta: String(row.count ?? row.Present ?? row.amount_paise ?? "Live"),
+        })),
       )
       .slice(0, 4);
     output.secondaryTitle = "People priorities";
@@ -618,14 +489,12 @@ function deriveRoleContent(user, dashboard, details, canonicalOnly = false) {
       .map((card) => ({ label: card.label, value: card.value }));
   } else if (user.role === "Auditor") {
     output.title = "Assurance priorities";
-    output.rows = (dashboard.cards || [])
-      .slice(0, 4)
-      .map((card) => ({
-        eyebrow: "Read-only oversight",
-        title: card.label,
-        meta: `${card.value} · ${card.hint}`,
-        page: link(card.page),
-      }));
+    output.rows = (dashboard.cards || []).slice(0, 4).map((card) => ({
+      eyebrow: "Read-only oversight",
+      title: card.label,
+      meta: `${card.value} · ${card.hint}`,
+      page: link(card.page),
+    }));
     output.secondaryTitle = "Control posture";
     output.secondary = (dashboard.cards || [])
       .slice(0, 3)
@@ -663,7 +532,23 @@ function MetricCard({ card, onNavigate, edition }) {
   const Icon = iconFor(card.label);
   const percent = /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(String(card.value || ""));
   const ac = ACCENT[edition] || ACCENT.College;
-  const accent = edition === "University" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "College" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "College" && /attendance|collected|active|safety/i.test(card.label) ? "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300" : edition === "School" && /outstanding|due|exception|pending|grievance/i.test(card.label) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : edition === "School" && /attendance|collected|active|safety/i.test(card.label) ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ac.chip;
+  const accent =
+    edition === "University" &&
+    /outstanding|due|exception|pending|grievance/i.test(card.label)
+      ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+      : edition === "College" &&
+          /outstanding|due|exception|pending|grievance/i.test(card.label)
+        ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+        : edition === "College" &&
+            /attendance|collected|active|safety/i.test(card.label)
+          ? "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300"
+          : edition === "School" &&
+              /outstanding|due|exception|pending|grievance/i.test(card.label)
+            ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+            : edition === "School" &&
+                /attendance|collected|active|safety/i.test(card.label)
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+              : ac.chip;
   const shape =
     edition === "School"
       ? "rounded-2xl border-t-2 border-t-blue-400"
@@ -794,7 +679,7 @@ export default function Dashboard({
     return () => controller.abort();
   }, [user.id, user.role, user.tenant_id, user.campus_id, refresh]);
 
-  const details = useRoleDetails(user, refresh, !collegeWeb);
+  const details = useRoleDetails(user, refresh, true);
   const resolved = resolveInstitutionType(user);
   const edition = universityWeb
     ? "University"
@@ -815,12 +700,11 @@ export default function Dashboard({
         : "university-dashboard";
   const collegeDashboard = edition === "College";
   const universityDashboard = edition === "University";
-  const schoolOperations = edition === "School" && ["Accounts", "HR", "Campus Admin", "Auditor"].includes(user.role);
+  const schoolOperations =
+    edition === "School" &&
+    ["Accounts", "HR", "Campus Admin", "Auditor"].includes(user.role);
   const content = useMemo(
-    () =>
-      dashboard
-        ? deriveRoleContent(user, dashboard, details.data, collegeWeb)
-        : null,
+    () => (dashboard ? deriveRoleContent(user, dashboard, details.data) : null),
     [collegeWeb, dashboard, details.data, user],
   );
   const actions = useMemo(() => {
@@ -859,7 +743,13 @@ export default function Dashboard({
         role="status"
         aria-busy="true"
       >
-        {Array.from({length:3},(_,index)=><span key={index} aria-hidden="true" className="h-36 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none dark:bg-slate-800" />)}
+        {Array.from({ length: 3 }, (_, index) => (
+          <span
+            key={index}
+            aria-hidden="true"
+            className="h-36 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none dark:bg-slate-800"
+          />
+        ))}
         <p className="col-span-full text-slate-500">
           {t("Loading dashboard...")}
         </p>
@@ -870,10 +760,41 @@ export default function Dashboard({
   const ac = ACCENT[edition] || ACCENT.College;
   const hero =
     edition === "School"
-      ? ({ "Institution Admin":"from-blue-950 via-blue-800 to-teal-700", Teacher:"from-blue-900 via-blue-700 to-cyan-700", Student:"from-emerald-900 via-teal-700 to-blue-700", "Parent / Guardian":"from-blue-950 via-indigo-800 to-blue-700", Parent:"from-blue-950 via-indigo-800 to-blue-700", Accounts:"from-emerald-950 via-emerald-800 to-teal-700", HR:"from-indigo-950 via-indigo-800 to-violet-700", "Campus Admin":"from-slate-900 via-blue-900 to-cyan-700", Auditor:"from-slate-950 via-slate-800 to-indigo-800" }[user.role] || "from-blue-950 via-blue-800 to-teal-700") + " rounded-2xl"
+      ? ({
+          "Institution Admin": "from-blue-950 via-blue-800 to-teal-700",
+          Teacher: "from-blue-900 via-blue-700 to-cyan-700",
+          Student: "from-emerald-900 via-teal-700 to-blue-700",
+          "Parent / Guardian": "from-blue-950 via-indigo-800 to-blue-700",
+          Parent: "from-blue-950 via-indigo-800 to-blue-700",
+          Accounts: "from-emerald-950 via-emerald-800 to-teal-700",
+          HR: "from-indigo-950 via-indigo-800 to-violet-700",
+          "Campus Admin": "from-slate-900 via-blue-900 to-cyan-700",
+          Auditor: "from-slate-950 via-slate-800 to-indigo-800",
+        }[user.role] || "from-blue-950 via-blue-800 to-teal-700") +
+        " rounded-2xl"
       : edition === "University"
-        ? ({ "Institution Admin":"from-slate-950 via-[#142d52] to-blue-800", Teacher:"from-[#142d52] via-blue-900 to-indigo-800", Student:"from-blue-950 via-blue-800 to-indigo-700", "Parent / Guardian":"from-slate-950 via-[#142d52] to-blue-800", Accounts:"from-slate-950 via-[#142d52] to-emerald-800", HR:"from-[#142d52] via-indigo-900 to-indigo-700", "Campus Admin":"from-slate-950 via-blue-900 to-cyan-800", Auditor:"from-slate-950 via-slate-800 to-[#142d52]" }[user.role] || "from-slate-950 via-teal-950 to-amber-800") + " rounded-xl border-t-4 border-amber-400"
-        : ({ "Institution Admin":"from-violet-950 via-violet-800 to-indigo-700", Teacher:"from-indigo-950 via-violet-800 to-teal-700", Student:"from-violet-900 via-violet-700 to-teal-700", "Parent / Guardian":"from-indigo-950 via-indigo-800 to-violet-700", Accounts:"from-teal-950 via-teal-800 to-emerald-700", HR:"from-violet-950 via-purple-800 to-indigo-700", "Campus Admin":"from-indigo-950 via-blue-800 to-teal-700", Auditor:"from-slate-950 via-indigo-950 to-violet-800" }[user.role] || "from-indigo-950 via-indigo-800 to-cyan-700") + " rounded-2xl";
+        ? ({
+            "Institution Admin": "from-slate-950 via-[#142d52] to-blue-800",
+            Teacher: "from-[#142d52] via-blue-900 to-indigo-800",
+            Student: "from-blue-950 via-blue-800 to-indigo-700",
+            "Parent / Guardian": "from-slate-950 via-[#142d52] to-blue-800",
+            Accounts: "from-slate-950 via-[#142d52] to-emerald-800",
+            HR: "from-[#142d52] via-indigo-900 to-indigo-700",
+            "Campus Admin": "from-slate-950 via-blue-900 to-cyan-800",
+            Auditor: "from-slate-950 via-slate-800 to-[#142d52]",
+          }[user.role] || "from-slate-950 via-teal-950 to-amber-800") +
+          " rounded-xl border-t-4 border-amber-400"
+        : ({
+            "Institution Admin": "from-violet-950 via-violet-800 to-indigo-700",
+            Teacher: "from-indigo-950 via-violet-800 to-teal-700",
+            Student: "from-violet-900 via-violet-700 to-teal-700",
+            "Parent / Guardian": "from-indigo-950 via-indigo-800 to-violet-700",
+            Accounts: "from-teal-950 via-teal-800 to-emerald-700",
+            HR: "from-violet-950 via-purple-800 to-indigo-700",
+            "Campus Admin": "from-indigo-950 via-blue-800 to-teal-700",
+            Auditor: "from-slate-950 via-indigo-950 to-violet-800",
+          }[user.role] || "from-indigo-950 via-indigo-800 to-cyan-700") +
+          " rounded-2xl";
   return (
     <div
       className={`premium-role-dashboard ${rootClass} grid min-w-0 gap-5 max-sm:gap-3`}
@@ -929,16 +850,20 @@ export default function Dashboard({
               : t(dashboard.subtitle)}
           </small>
         </div>
-        <div className={`grid min-w-0 ${edition === "School" || collegeDashboard || universityDashboard ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}>
+        <div
+          className={`grid min-w-0 ${edition === "School" || collegeDashboard || universityDashboard ? "grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 max-sm:grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3"} items-stretch`}
+        >
           {/* Auditor receives nine live assurance metrics; the exception KPIs are the last three. */}
-          {content.cards.slice(0, user.role === "Auditor" ? 9 : 6).map((card) => (
-            <MetricCard
-              key={card.label}
-              card={card}
-              onNavigate={onNavigate}
-              edition={edition}
-            />
-          ))}
+          {content.cards
+            .slice(0, user.role === "Auditor" ? 9 : 6)
+            .map((card) => (
+              <MetricCard
+                key={card.label}
+                card={card}
+                onNavigate={onNavigate}
+                edition={edition}
+              />
+            ))}
         </div>
         {!content.cards.length && (
           <div className="flex min-h-24 items-center justify-center gap-2 p-5 text-center text-sm text-slate-500">
@@ -948,7 +873,9 @@ export default function Dashboard({
         )}
       </section>
 
-      <div className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegeDashboard || universityDashboard ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}>
+      <div
+        className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegeDashboard || universityDashboard ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}
+      >
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>

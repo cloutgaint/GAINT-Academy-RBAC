@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import * as backend from "../backend-adapters.js";
 
 const MODULES = {
   "My Profile": {
@@ -61,7 +61,7 @@ const MODULES = {
 function EmptyTable({ columns, message }) {
   return (
     <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+      <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
         <table>
           <thead>
             <tr>
@@ -88,8 +88,7 @@ function StudentProfile({ user, ui }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api
-      .get("/api/v1/student/profile")
+    backend.student.profile()
       .then((response) => {
         setProfile(response.data);
         setError("");
@@ -121,11 +120,11 @@ function StudentProfile({ user, ui }) {
   return (
     <>
       <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>Student Identity</b>
           <span>Live</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -147,11 +146,11 @@ function StudentProfile({ user, ui }) {
         </div>
       </section>
       <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>Academic Assignments</b>
           <span>{profile.academics?.length || 0}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -185,11 +184,11 @@ function StudentProfile({ user, ui }) {
         </div>
       </section>
       <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>Guardians</b>
           <span>{profile.guardians?.length || 0}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -227,8 +226,7 @@ function StudentTransport() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api
-      .get("/api/v1/student/transport")
+    backend.student.transport()
       .then((response) => {
         setTransport(response.data);
         setError("");
@@ -258,11 +256,11 @@ function StudentTransport() {
     : "—";
   return (
     <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-      <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+      <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
         <b>Transport Allocation</b>
         <span>Live</span>
       </div>
-      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+      <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
         <table>
           <thead>
             <tr>
@@ -295,8 +293,7 @@ function StudentLibrary() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api
-      .get("/api/v1/student/library")
+    backend.student.library()
       .then((response) => {
         setLoans(response.data || []);
         setError("");
@@ -321,11 +318,11 @@ function StudentLibrary() {
     value ? new Date(value).toLocaleDateString() : "—";
   return (
     <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-      <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+      <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
         <b>My Library Loans</b>
         <span>{loans.length}</span>
       </div>
-      <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+      <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
         <table>
           <thead>
             <tr>
@@ -365,8 +362,7 @@ function StudentEvents() {
   const [actionError, setActionError] = useState("");
 
   const loadEvents = () =>
-    api
-      .get("/api/v1/student/events")
+    backend.events.list()
       .then((response) => {
         setEvents(response.data || []);
         setLoadError("");
@@ -380,7 +376,7 @@ function StudentEvents() {
   async function register(id) {
     try {
       setActionError("");
-      await api.post("/api/v1/student/events/" + id + "/register");
+      await backend.events.register(id);
       setMessage("Event registration completed.");
       loadEvents();
     } catch (e) {
@@ -407,11 +403,11 @@ function StudentEvents() {
       {actionError && <div className="error">{actionError}</div>}
       {message && <div className="success">{message}</div>}
       <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
           <b>Student Events</b>
           <span>{events.length}</span>
         </div>
-        <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
           <table>
             <thead>
               <tr>
@@ -482,8 +478,7 @@ export default function StudentAcademicModule({ title, ui, user }) {
 
   useEffect(() => {
     if (title !== "Grievance") return;
-    api
-      .get("/api/v1/student/grievances")
+    backend.grievances.list()
       .then((response) => setGrievances(response.data || []))
       .catch((e) =>
         setError(e?.response?.data?.detail || "Unable to load grievances."),
@@ -503,7 +498,7 @@ export default function StudentAcademicModule({ title, ui, user }) {
       setSaving(true);
       setError("");
       setMessage("");
-      const response = await api.post("/api/v1/student/grievances", {
+      const response = await backend.grievances.create( {
         subject: subject.trim(),
         details: value,
         category,
@@ -547,7 +542,7 @@ export default function StudentAcademicModule({ title, ui, user }) {
         <>
           {title === "Grievance" && (
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
                 <b>Raise Grievance</b>
                 <span>Student Support</span>
               </div>
@@ -594,11 +589,11 @@ export default function StudentAcademicModule({ title, ui, user }) {
           {title === "Grievance" ? (
             grievances.length ? (
               <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-                <div className="panel-title flex items-center justify-between gap-2.5 flex-wrap! gap-3!">
+                <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
                   <b>My Grievances</b>
                   <span>{grievances.length}</span>
                 </div>
-                <div className="table-scroll min-w-0 overflow-x-auto max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+                <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
                   <table>
                     <thead>
                       <tr>
