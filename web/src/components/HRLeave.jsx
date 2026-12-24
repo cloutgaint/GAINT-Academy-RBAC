@@ -34,7 +34,7 @@ export default function HRLeave({ ui }) {
   }
   return (
     <div className="hr-aligned grid min-w-0 gap-4">
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • HR</span>
           <h1 className="flex items-center gap-3">
@@ -46,7 +46,7 @@ export default function HRLeave({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       {msg && <div className="success-banner">{msg}</div>}
-      <div className="module-kpis hr-kpis min-w-0">
+      <div className="module-kpis hr-kpis min-w-0 college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm! college:[&>article]:p-4!">
         <article>
           <small>Pending</small>
           <strong>{rows.filter((x) => x.status === "PENDING").length}</strong>
