@@ -55,7 +55,7 @@ export default function ParentChildrenFinance({ title, ui }) {
   if (title === "My Children")
     return (
       <div>
-        <section className="module-context">
+        <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
           <div>
             <span className="eyebrow">{ui.label} • Parent / Guardian</span>
             <h1>My Children</h1>
@@ -119,7 +119,7 @@ export default function ParentChildrenFinance({ title, ui }) {
   }
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Parent / Guardian</span>
           <h1>{labels.title}</h1>
@@ -143,7 +143,7 @@ export default function ParentChildrenFinance({ title, ui }) {
         </label>
       </section>
       {err && <div className="error">{err}</div>}
-      <div className="finance-kpis university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4!">
+      <div className="finance-kpis university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! college:gap-4! college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm!">
         <article>
           <small>Total Fees</small>
           <strong>{money(due)}</strong>
