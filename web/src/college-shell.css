@@ -1,11 +1,11 @@
 .college-web {
-  --c-bg: #f7f7fc;
+  --c-bg: #f5f3ff;
   --c-surface: #fff;
   --c-text: #0f172a;
   --c-muted: #64748b;
   --c-border: #e2e8f0;
-  --c-accent: #6c5ce7;
-  --c-soft: #efedff;
+  --c-accent: #6d28d9;
+  --c-soft: #ede9fe;
   background: var(--c-bg);
   color: var(--c-text);
   font-family: Inter, "Noto Sans Telugu", system-ui, sans-serif;
@@ -17,7 +17,7 @@
   --c-text: #f5f5ff;
   --c-muted: #a5a5bd;
   --c-border: #303047;
-  --c-accent: #8b7cf6;
+  --c-accent: #a78bfa;
   --c-soft: #30284f;
 }
 .college-web .settings-section {
@@ -119,7 +119,7 @@
 }
 .college-web .mini-mark,
 .college-web .primary {
-  background: #6c5ce7;
+  background: #6d28d9;
   color: white;
 }
 .college-web .panel,
@@ -1729,7 +1729,7 @@
 
 /* College workspace refinement: compact surfaces and consistent accessible controls. */
 .college-web {
-  --c-accent: #5946d2;
+  --c-accent: #6d28d9;
   --c-muted: #526178;
   --c-teal: #087f83;
   --c-border: #dce2ee;
@@ -1780,7 +1780,7 @@
   line-height: 1.4;
 }
 .college-web .content .primary {
-  background: #5946d2;
+  background: #6d28d9;
   color: #fff;
   border-radius: 9px;
   min-height: 40px;
@@ -2494,7 +2494,7 @@
 }
 .college-web .academic-assessment-form > button {
   justify-self: start;
-  background: #5946d2;
+  background: #6d28d9;
   color: white;
   min-height: 44px;
   border-radius: 9px;
@@ -2537,7 +2537,7 @@
   padding: 8px 16px;
 }
 .college-web .college-reportcards-detail > button:last-child {
-  background: #5946d2;
+  background: #6d28d9;
   color: white;
 }
 @media (max-width: 600px) {
@@ -3192,9 +3192,9 @@
 
 /* Premium College navigation — violet and teal, without changing the role menu. */
 .college-web {
-  --c-bg: #fff;
-  --c-accent: #5946d2;
-  --c-soft: #efedff;
+  --c-bg: #f5f3ff;
+  --c-accent: #6d28d9;
+  --c-soft: #ede9fe;
   --c-teal: #007f78;
 }
 .college-web.college-dark {
@@ -3268,3 +3268,33 @@
     transition: none;
   }
 }
+
+/* College login palette, scoped to this edition. */
+.college-web {
+  --brand-primary: #6d28d9;
+  --brand-on-primary: #fff;
+  --brand-accent: #a78bfa;
+  --brand-on-accent: #4c1d95;
+  --college-hover-border: #a78bfa;
+  --college-button-hover: #5b21b6;
+  --focus-ring: #a78bfa;
+  --academic-accent: #6d28d9;
+}
+.college-web.college-dark { --academic-accent: #c4b5fd; }
+.college-web:not(.college-dark) .sidebar .menu button:is(.active,[aria-current="page"]) {
+  background: linear-gradient(135deg,#f5f3ff,#ede9fe);
+  color: #6d28d9;
+}
+.college-web .content button.primary:not(.danger):not(:disabled) {
+  background: linear-gradient(135deg,#6d28d9,#5b21b6);
+  color: #fff;
+  border-color: #6d28d9;
+}
+.college-web .content button.primary:not(.danger):hover:not(:disabled) {
+  background: #5b21b6;
+  border-color: #a78bfa;
+}
+.college-web :is(input,select,textarea):focus-visible { outline-color: #a78bfa; border-color: #a78bfa; }
+.college-web .content :is(input[type=checkbox],input[type=radio]) { accent-color: #6d28d9; }
+.college-web .mini-mark { background: linear-gradient(135deg,#6d28d9,#5b21b6); color: #fff; }
+.college-web:not(.college-dark) .school-dashboard-kpi { background: linear-gradient(135deg,#fff,#f5f3ff); }

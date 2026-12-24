@@ -388,3 +388,18 @@ test('College parent live location uses a clean no-key fallback',async({page})=>
   await page.screenshot({path:process.env.ACADEMY_EVIDENCE+'/screens/college-parent-live-location-fallback.png',fullPage:true});
   expect(consoleErrors).toEqual([]);
 });
+
+test('College theme uses approved login palette',async({page})=>{
+  test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
+  await page.goto('/');
+  await page.getByLabel('Email address').fill(collegeEmail);
+  await page.locator('#login-password').fill(password);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  const shell=page.locator('.college-web');
+  await expect(shell).toBeVisible();
+  const toggle=page.locator('.college-theme-toggle');
+  if(await toggle.getAttribute('aria-pressed')==='true') await toggle.click();
+  for(const [token,value] of Object.entries({'--brand-primary':'#6d28d9','--c-bg':'#f5f3ff','--college-hover-border':'#a78bfa','--college-button-hover':'#5b21b6'})){
+    await expect.poll(()=>shell.evaluate((el,key)=>getComputedStyle(el).getPropertyValue(key).trim(),token)).toBe(value);
+  }
+});

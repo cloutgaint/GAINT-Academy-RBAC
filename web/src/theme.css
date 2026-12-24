@@ -228,7 +228,7 @@ th{color:#4a5d72}
 }
 
 /* Academic workspaces: shared layout, edition-specific accent. */
-.school-web{--academic-accent:#047857}.college-web{--academic-accent:#6c5ce7}.university-web{--academic-accent:#142d52}
+.school-web{--academic-accent:#047857}.college-web{--academic-accent:#6d28d9}.university-web{--academic-accent:#142d52}
 :is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace,.college-workflow){
   @apply grid min-w-0 gap-4 rounded-xl p-5;
   border-inline-start:3px solid var(--academic-accent);
@@ -768,7 +768,7 @@ th{color:#4a5d72}
   --premium-radius:16px;--premium-shadow:0 4px 18px rgb(30 64 175 / .06);
 }
 .college-web {
-  --premium-accent:#6c5ce7;--premium-secondary:#007f78;--premium-highlight:#fdcb6e;
+  --premium-accent:#6d28d9;--premium-secondary:#5b21b6;--premium-highlight:#a78bfa;
   --premium-radius:16px;--premium-shadow:0 5px 22px rgb(76 29 149 / .07);
 }
 .university-web {
@@ -776,7 +776,7 @@ th{color:#4a5d72}
   --premium-radius:12px;--premium-shadow:0 3px 16px rgb(15 23 42 / .07);
 }
 .school-web.school-dark {--premium-accent:#34d399;--premium-secondary:#6ee7b7}
-.college-web.college-dark {--premium-accent:#c4b5fd;--premium-secondary:#5eead4}
+.college-web.college-dark {--premium-accent:#c4b5fd;--premium-secondary:#a78bfa}
 .university-web.university-dark {--premium-accent:#93c5fd;--premium-secondary:#bfdbfe}
 :is(.school-dark,.college-dark,.university-dark) {--premium-shadow:0 4px 18px rgb(0 0 0 / .18)}
 :is(.school-web,.college-web,.university-web) .content :is(.panel,.kpi,.child-card) {
@@ -1259,7 +1259,7 @@ th{color:#4a5d72}
  background:#2563eb !important;color:white !important;border-color:transparent !important;
  min-height:44px;margin:0 !important;align-self:end !important;
 }
-#root .college-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#5945c6 !important}
+#root .college-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#6d28d9 !important}
 #root .university-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#142d52 !important}
 #root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:disabled {opacity:.55;cursor:not-allowed}
 #root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) :is(.record-empty,.academic-group-hint,.empty-cell) {
@@ -1285,7 +1285,7 @@ th{color:#4a5d72}
 
 /* Shared neutral light-mode workspace palette for every authenticated edition. */
 #root .school-web:not(.school-dark){--s-bg:#f0f9ff !important;--s-surface:#fff !important;--edition-bg:#f0f9ff !important;--edition-surface:#fff !important}
-#root .college-web:not(.college-dark){--c-bg:#f8f9fa !important;--c-surface:#fff !important;--edition-bg:#f8f9fa !important;--edition-surface:#fff !important}
+#root .college-web:not(.college-dark){--c-bg:#f5f3ff !important;--c-surface:#fff !important;--edition-bg:#f5f3ff !important;--edition-surface:#fff !important}
 #root .university-web:not(.university-dark){--u-bg:#eff6ff !important;--u-surface:#fff !important;--edition-bg:#eff6ff !important;--edition-surface:#fff !important}
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)),
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) :is(.main,#main-content,.content) {background-color:#f8f9fa !important}
@@ -1470,4 +1470,26 @@ th{color:#4a5d72}
 }
 #root .university-web:not(.university-dark) .content {
   background-image: linear-gradient(135deg,#eff6ff,#fff);
+}
+
+/* College-only brand aliases; semantic status colors are not remapped. */
+.college-web {
+  --color-blue-50: #f5f3ff;
+  --color-blue-100: #ede9fe;
+  --color-blue-200: #ddd6fe;
+  --color-blue-300: #c4b5fd;
+  --color-blue-400: #a78bfa;
+  --color-blue-500: #8b5cf6;
+  --color-blue-600: #7c3aed;
+  --color-blue-700: #6d28d9;
+  --color-blue-800: #5b21b6;
+  --color-blue-900: #4c1d95;
+  --color-blue-950: #2e1065;
+  --color-violet-700: #6d28d9;
+}
+#root .college-web:not(.college-dark) :is(.main,#main-content,.content) {
+  background-color: #f5f3ff !important;
+}
+#root .college-web:not(.college-dark) .content {
+  background-image: linear-gradient(135deg,#f5f3ff,#fff);
 }

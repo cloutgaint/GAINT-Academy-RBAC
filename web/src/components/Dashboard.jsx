@@ -554,7 +554,7 @@ function MetricCard({ card, onNavigate, edition }) {
       ? "rounded-2xl border-t-2 border-t-[#34d399]"
       : edition === "University"
         ? "rounded-xl border-t-2 border-t-[#60a5fa]"
-        : "rounded-2xl border-t-2 border-t-violet-400";
+        : "rounded-2xl border-t-2 border-t-[#a78bfa]";
   return (
     <article
       className={`relative flex min-h-40 min-w-0 flex-col overflow-hidden border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ${shape}`}
@@ -763,17 +763,7 @@ export default function Dashboard({
       ? "from-[#064e3b] via-[#047857] to-[#065f46] rounded-2xl"
       : edition === "University"
         ? "from-[#0f172a] via-[#142d52] to-[#203e68] rounded-xl border-t-4 border-[#60a5fa]"
-        : ({
-            "Institution Admin": "from-violet-950 via-violet-800 to-indigo-700",
-            Teacher: "from-indigo-950 via-violet-800 to-teal-700",
-            Student: "from-violet-900 via-violet-700 to-teal-700",
-            "Parent / Guardian": "from-indigo-950 via-indigo-800 to-violet-700",
-            Accounts: "from-teal-950 via-teal-800 to-emerald-700",
-            HR: "from-violet-950 via-purple-800 to-indigo-700",
-            "Campus Admin": "from-indigo-950 via-blue-800 to-teal-700",
-            Auditor: "from-slate-950 via-indigo-950 to-violet-800",
-          }[user.role] || "from-indigo-950 via-indigo-800 to-cyan-700") +
-          " rounded-2xl";
+        : "from-[#4c1d95] via-[#6d28d9] to-[#5b21b6] rounded-2xl";
   return (
     <div
       className={`premium-role-dashboard ${rootClass} grid min-w-0 gap-5 max-sm:gap-3`}
