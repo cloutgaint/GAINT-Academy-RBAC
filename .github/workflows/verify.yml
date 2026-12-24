@@ -93,3 +93,42 @@ jobs:
         run: npx expo config --type public
       - name: Check Expo dependency compatibility
         run: npx expo install --check
+
+  browser-regression:
+    name: Browser regression and all-role visual audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    needs: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install test backend
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r backend/requirements.txt
+      - name: Install frontend and Chromium
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run full browser regression
+        working-directory: web
+        env:
+          ACADEMY_VISUAL_AUDIT: "1"
+        run: npx playwright test --workers=1 --reporter=list,html
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-regression-evidence
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 14
