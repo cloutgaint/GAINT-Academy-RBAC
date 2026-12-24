@@ -35,7 +35,7 @@ export default function AcademicWorkStudent({ title, ui }) {
   }
   return (
     <div>
-      <div className="page-title">
+      <div className="page-title college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} Student</span>
           <h1 className="flex min-w-0 items-center gap-3">
@@ -54,7 +54,7 @@ export default function AcademicWorkStudent({ title, ui }) {
               className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!"
               key={x.id}
             >
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>{x.title}</b>
                 <span>{x.status}</span>
               </div>
