@@ -48,7 +48,7 @@ export default function AccountsReconciliation({ ui }) {
   }
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Accounts</span>
           <h1>Reconciliation</h1>
@@ -65,7 +65,7 @@ export default function AccountsReconciliation({ ui }) {
         </div>
       )}
       <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="setup-form">
+        <div className="setup-form college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!">
           <label>
             Date
             <input
