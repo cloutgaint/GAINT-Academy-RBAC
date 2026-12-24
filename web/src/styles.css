@@ -1633,3 +1633,17 @@ th {
     margin-top: 20px;
   }
 }
+
+/* Shared workspace section rhythm: preserve existing grid columns and card padding. */
+.shell .content :is(div, section, main):has(> :is(.panel, .module-context, .page-title) + .panel) {
+  row-gap: var(--workspace-section-gap, 1rem);
+}
+.shell .content :is(div, section, main):not(:is(.grid, .flex, .setup-grid, .tracking-grid, .work-grid, [class*="grid-cols-"], [class*=":grid"], [class*="gap-"], [class*="space-y-"])) > :is(.panel, .module-context, .page-title) + .panel {
+  margin-block-start: 1rem !important;
+}
+@media (max-width: 767px) {
+  .shell .content { --workspace-section-gap: 0.75rem; }
+  .shell .content :is(div, section, main):not(:is(.grid, .flex, .setup-grid, .tracking-grid, .work-grid, [class*="grid-cols-"], [class*=":grid"], [class*="gap-"], [class*="space-y-"])) > :is(.panel, .module-context, .page-title) + .panel {
+    margin-block-start: 0.75rem !important;
+  }
+}
