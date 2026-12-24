@@ -18,7 +18,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
   const rows = title === "My Students" ? data.students : data.classes;
   return (
     <div>
-      <section className="module-context university:rounded-xl! university:border! university:border-current/10! university:p-4! university:mb-4! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:mb-4! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:mb-4! college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-5! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
+      <section className="module-context university:rounded-xl! university:border! university:border-current/10! university:p-4! university:mb-4! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:mb-4! college:border! college:border-current/10! college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-5! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
  <h1 className="flex min-w-0 items-center gap-3"><BookOpen size={24} className="shrink-0" aria-hidden="true"/><span>{title}</span></h1>
@@ -34,7 +34,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
       {error && <div className="error">{error}</div>}
       {title === "My Classes" ? (
         <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
             <b>Assigned Classes</b>
             <span>{data.classes.length} active assignments</span>
           </div>
@@ -73,7 +73,7 @@ export default function TeacherAcademicWorkspace({ title, ui }) {
         </section>
       ) : (
         <section className="panel structure-table space-y-3 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!">
-          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:pb-2! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
+          <div className="panel-title flex items-center justify-between university:flex-wrap! university:gap-3! university:pb-2! school:flex-wrap! school:gap-3! school:pb-2! college:flex-wrap! college:gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
             <b>My Students</b>
             <span>{data.students.length} unique enrolled students</span>
           </div>
