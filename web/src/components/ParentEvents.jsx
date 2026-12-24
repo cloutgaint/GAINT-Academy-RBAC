@@ -16,7 +16,7 @@ export default function ParentEvents({ ui }) {
   }, []);
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Parent / Guardian</span>
           <h1>Events</h1>
@@ -28,11 +28,11 @@ export default function ParentEvents({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
           <b>Upcoming Events</b>
           <span>{rows?.length || 0}</span>
         </div>
-        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+        <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3! college:[&_th]:bg-violet-500/5! college:[&_tbody_tr:hover]:bg-violet-500/5!">
           <table>
             <thead>
               <tr>
