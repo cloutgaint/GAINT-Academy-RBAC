@@ -51,7 +51,7 @@ export default function AccountsConcessions({ ui }) {
   }
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Accounts</span>
           <h1>Concessions</h1>
@@ -65,11 +65,11 @@ export default function AccountsConcessions({ ui }) {
       {msg && <div className="success">{msg}</div>}
       <div className="setup-grid">
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
             <b>Apply Concession</b>
             <span>Outstanding fees only</span>
           </div>
-          <div className="setup-form">
+          <div className="setup-form college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!">
             <label>
               Fee
               <select
@@ -118,7 +118,7 @@ export default function AccountsConcessions({ ui }) {
           </button>
         </section>
         <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
             <b>Concession History</b>
             <span>{rows.length}</span>
           </div>
