@@ -95,7 +95,7 @@ export default function AdminAttendance({ ui }) {
   }, [data, query, status]);
   return (
     <div>
-      <section className="module-context rounded-xl border p-4">
+      <section className="module-context rounded-xl border p-4 college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-5! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Institution Admin</span>
           <h1>Attendance</h1>
@@ -105,7 +105,7 @@ export default function AdminAttendance({ ui }) {
       {error && <div className="error">{error}</div>}
       {data && (
         <>
-          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4!">
+          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4! college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-violet-200! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm! college:[&>article]:p-4!">
             <article>
               <small>{labels.scope} Records</small>
               <strong>{data.summary.records}</strong>
@@ -136,7 +136,7 @@ export default function AdminAttendance({ ui }) {
             </article>
           </div>
           <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-            <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+            <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
               <b>Manage {labels.session} Attendance</b>
               <span>Institution Admin override with audit trail</span>
             </div>
@@ -209,11 +209,11 @@ export default function AdminAttendance({ ui }) {
             )}
           </section>
           <section className="panel structure-table space-y-3 min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-            <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+            <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
               <b>Attendance Register</b>
               <span>{rows.length} visible records</span>
             </div>
-            <div className="form-grid">
+            <div className="form-grid college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
