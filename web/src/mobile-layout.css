@@ -54,3 +54,11 @@
 
 /* Keep existing mobile navigation usable on narrow screens and with longer translations. */
 @media(max-width:720px){.mobile-tabbar button{flex:1 1 0;@apply min-w-0 max-w-full;overflow-wrap:anywhere;@apply whitespace-normal;}.workspace-heading{overflow-wrap:anywhere}.content iframe{@apply max-w-full;}.content .record-form>*{@apply min-w-0;}.content .table-scroll{overscroll-behavior-inline:contain}.network-status{max-width:calc(100% - 24px);@apply overflow-hidden;text-overflow:ellipsis}}
+
+/* Shared narrow-screen containment for page-level controls. */
+@media (max-width: 767px) {
+  .shell .content :is(.record-toolbar,.page-actions,.form-actions,.record-pagination,.directory-pagination,.college-table-pagination) { @apply flex-wrap min-w-0 max-w-full; }
+  .shell .content :is(.record-toolbar,.page-actions,.form-actions,.record-pagination,.directory-pagination,.college-table-pagination) > * { @apply min-w-0 max-w-full; }
+  .shell .content :is(.module-context,.role-hero,.page-title) > * { @apply min-w-0 max-w-full; overflow-wrap:anywhere; }
+  .shell .content :is(.table-scroll,.work-grid,.setup-grid) { @apply min-w-0 max-w-full; }
+}
