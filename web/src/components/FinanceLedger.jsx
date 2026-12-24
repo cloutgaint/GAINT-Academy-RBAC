@@ -28,7 +28,7 @@ function Entry({ title, fields, submit, busy }) {
   const [values, setValues] = useState({});
   return (
     <form
-      className="record-form finance-compact-form"
+      className="record-form finance-compact-form college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!"
       onSubmit={async (e) => {
         e.preventDefault();
         if (busy) return;
@@ -277,7 +277,7 @@ function LedgerContent({ user, title }) {
   return (
     <section className="panel finance-ledger-workspace grid gap-4 university:rounded-xl! university:min-w-0! university:h-auto! school:rounded-xl! school:min-w-0! school:h-auto! college:rounded-xl! college:min-w-0! college:h-auto!">
       <style>{`.finance-ledger-workspace form.record-form>button.ledger-submit{grid-column:1/-1!important;justify-self:end!important;width:auto!important;min-width:112px!important;padding:10px 20px!important;min-height:44px!important;white-space:nowrap}.finance-ledger-workspace .ledger-summary{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))!important;gap:16px!important}.finance-ledger-workspace .ledger-metric{min-width:0;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;padding:16px;display:grid;gap:8px;background:var(--edition-bg)}.finance-ledger-workspace .ledger-metric strong{font-size:clamp(20px,2vw,28px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.finance-ledger-workspace .ledger-metric p{margin:0;text-transform:capitalize} .college-web .finance-ledger-workspace{display:grid;gap:14px;min-width:0}.college-web .finance-ledger-workspace>p[role=status]:empty{display:none}.college-web .finance-ledger-workspace form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.college-web .finance-ledger-workspace form label{display:grid;gap:6px;min-width:0}.college-web .finance-ledger-workspace form :is(input,select,textarea){width:100%;min-width:0;min-height:44px}.college-web .finance-ledger-workspace :is(h2,h3){margin:8px 0;color:var(--c-text)}.college-web .finance-ledger-workspace td{overflow-wrap:anywhere}.college-web .finance-ledger-workspace td button{margin:3px;min-height:36px}@media(max-width:600px){.college-web .finance-ledger-workspace form{grid-template-columns:1fr}}.college-web .finance-ledger-workspace .bg-slate-100{background:var(--c-soft);color:var(--c-text)}@media(max-width:600px){.college-web .finance-ledger-workspace .grid-cols-2{grid-template-columns:1fr}}`}</style>
-      <h1 className="flex items-center gap-3">
+      <h1 className="flex items-center gap-3 college:rounded-xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:to-[#6d28d9]! college:p-5! college:text-white!">
         <Wallet size={24} aria-hidden="true" />
         {t(
           ["Fees", "Payments", "Receipts", "Fees & Payments"].includes(title)
@@ -557,7 +557,7 @@ function LedgerContent({ user, title }) {
         </>
       )}
       {report && data["reports/summary"] && (
-        <div className="ledger-summary university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]! college:gap-4!">
+        <div className="ledger-summary university:grid! university:grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]! university:gap-4! school:grid! school:grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]! school:gap-4! college:grid! college:grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]! college:gap-4! college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm!">
           {Object.entries(data["reports/summary"]).map(([k, v], index) => (
             <div className="ledger-metric" key={k}>
               {React.createElement(
