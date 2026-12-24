@@ -56,7 +56,7 @@ for(const edition of ['school','university']){
     test.skip(!email||!secret,'Configure dedicated '+edition+' test account credentials');
     await page.setViewportSize({width:390,height:844});
     await page.addInitScript(()=>localStorage.setItem('gaint.college.web.theme','dark'));
-    await page.goto('/?institution=college');
+    await page.goto('/?institution='+edition);
     await page.getByLabel('Email address').fill(email);
     await page.locator('#login-password').fill(secret);
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -374,7 +374,8 @@ test.describe('College navigation search regression in both themes',()=>{
   });
 });
 
-test('College parent live location uses a clean no-key fallback',async({page})=>{
+test('College parent live location uses a clean no-key fallback',async({page},info)=>{
+  test.skip(!process.env.ACADEMY_COLLEGE_PARENT_EMAIL||!process.env.ACADEMY_COLLEGE_PARENT_PASSWORD,'Configure dedicated College parent credentials');
   const consoleErrors=[];
   page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
   await page.setViewportSize({width:1440,height:900});
@@ -385,13 +386,13 @@ test('College parent live location uses a clean no-key fallback',async({page})=>
   await page.getByRole('navigation',{name:'Role navigation'}).getByRole('button',{name:'Live Location',exact:true}).click();
   await expect(page.locator('.map-placeholder')).toContainText('Map preview unavailable');
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  await page.screenshot({path:process.env.ACADEMY_EVIDENCE+'/screens/college-parent-live-location-fallback.png',fullPage:true});
+  await page.screenshot({path:info.outputPath('college-parent-live-location-fallback.png'),fullPage:true});
   expect(consoleErrors).toEqual([]);
 });
 
 test('College theme uses approved login palette',async({page})=>{
   test.skip(!collegeEmail||!password,'Configure dedicated College test credentials');
-  await page.goto('/');
+  await page.goto('/?institution=college');
   await page.getByLabel('Email address').fill(collegeEmail);
   await page.locator('#login-password').fill(password);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
