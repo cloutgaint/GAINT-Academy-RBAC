@@ -277,3 +277,15 @@ for(const role of ['STUDENT','PARENT','PRINCIPAL','ADMIN']){
     }
   });
 }
+
+test('School theme uses approved brand tokens', async ({page}) => {
+  test.skip(!email || !password, 'Configure dedicated School test account credentials');
+  await login(page,email,password);
+  const shell=page.locator('.school-web');
+  await expect(shell).toBeVisible();
+  const toggle=page.locator('.school-theme-toggle');
+  if(await toggle.getAttribute('aria-pressed')==='true') await toggle.click();
+  await expect.poll(()=>shell.evaluate(el=>getComputedStyle(el).getPropertyValue('--brand-primary').trim())).toBe('#047857');
+  await expect.poll(()=>shell.evaluate(el=>getComputedStyle(el).getPropertyValue('--s-bg').trim())).toBe('#f0f9ff');
+  await expect.poll(()=>shell.evaluate(el=>getComputedStyle(el).getPropertyValue('--school-hover-border').trim())).toBe('#34d399');
+});

@@ -506,11 +506,11 @@ function deriveRoleContent(user, dashboard, details) {
 // Full literal class strings so Tailwind's scanner picks them up; keeps each edition's accent isolated.
 const ACCENT = {
   School: {
-    text: "text-blue-700 dark:text-blue-300",
-    chip: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-    dot: "bg-blue-600 ring-blue-100 dark:bg-blue-300 dark:ring-blue-950",
+    text: "text-emerald-700 dark:text-emerald-300",
+    chip: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    dot: "bg-emerald-600 ring-emerald-100 dark:bg-emerald-300 dark:ring-emerald-950",
     hover:
-      "hover:border-blue-500 hover:bg-blue-50 dark:hover:border-blue-400 dark:hover:bg-slate-700",
+      "hover:border-emerald-500 hover:bg-emerald-50 dark:hover:border-emerald-400 dark:hover:bg-slate-700",
   },
   College: {
     text: "text-violet-700 dark:text-violet-300",
@@ -551,7 +551,7 @@ function MetricCard({ card, onNavigate, edition }) {
               : ac.chip;
   const shape =
     edition === "School"
-      ? "rounded-2xl border-t-2 border-t-blue-400"
+      ? "rounded-2xl border-t-2 border-t-[#34d399]"
       : edition === "University"
         ? "rounded-xl border-t-2 border-t-amber-400"
         : "rounded-2xl border-t-2 border-t-violet-400";
@@ -760,18 +760,7 @@ export default function Dashboard({
   const ac = ACCENT[edition] || ACCENT.College;
   const hero =
     edition === "School"
-      ? ({
-          "Institution Admin": "from-blue-950 via-blue-800 to-teal-700",
-          Teacher: "from-blue-900 via-blue-700 to-cyan-700",
-          Student: "from-emerald-900 via-teal-700 to-blue-700",
-          "Parent / Guardian": "from-blue-950 via-indigo-800 to-blue-700",
-          Parent: "from-blue-950 via-indigo-800 to-blue-700",
-          Accounts: "from-emerald-950 via-emerald-800 to-teal-700",
-          HR: "from-indigo-950 via-indigo-800 to-violet-700",
-          "Campus Admin": "from-slate-900 via-blue-900 to-cyan-700",
-          Auditor: "from-slate-950 via-slate-800 to-indigo-800",
-        }[user.role] || "from-blue-950 via-blue-800 to-teal-700") +
-        " rounded-2xl"
+      ? "from-[#064e3b] via-[#047857] to-[#065f46] rounded-2xl"
       : edition === "University"
         ? ({
             "Institution Admin": "from-slate-950 via-[#142d52] to-blue-800",

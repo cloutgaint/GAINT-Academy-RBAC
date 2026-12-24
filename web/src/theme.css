@@ -764,7 +764,7 @@ th{color:#4a5d72}
 
 /* Premium edition design foundation. Existing institution branding and dark surfaces remain authoritative. */
 .school-web {
-  --premium-accent:#2563eb;--premium-secondary:#047857;--premium-highlight:#f59e0b;
+  --premium-accent:#047857;--premium-secondary:#065f46;--premium-highlight:#34d399;
   --premium-radius:16px;--premium-shadow:0 4px 18px rgb(30 64 175 / .06);
 }
 .college-web {
@@ -775,7 +775,7 @@ th{color:#4a5d72}
   --premium-accent:#142d52;--premium-secondary:#2563eb;--premium-highlight:#c9a227;
   --premium-radius:12px;--premium-shadow:0 3px 16px rgb(15 23 42 / .07);
 }
-.school-web.school-dark {--premium-accent:#93c5fd;--premium-secondary:#6ee7b7}
+.school-web.school-dark {--premium-accent:#34d399;--premium-secondary:#6ee7b7}
 .college-web.college-dark {--premium-accent:#c4b5fd;--premium-secondary:#5eead4}
 .university-web.university-dark {--premium-accent:#93c5fd;--premium-secondary:#bfdbfe}
 :is(.school-dark,.college-dark,.university-dark) {--premium-shadow:0 4px 18px rgb(0 0 0 / .18)}
@@ -1284,7 +1284,7 @@ th{color:#4a5d72}
 }
 
 /* Shared neutral light-mode workspace palette for every authenticated edition. */
-#root .school-web:not(.school-dark){--s-bg:#f8f9fa !important;--s-surface:#fff !important;--edition-bg:#f8f9fa !important;--edition-surface:#fff !important}
+#root .school-web:not(.school-dark){--s-bg:#f0f9ff !important;--s-surface:#fff !important;--edition-bg:#f0f9ff !important;--edition-surface:#fff !important}
 #root .college-web:not(.college-dark){--c-bg:#f8f9fa !important;--c-surface:#fff !important;--edition-bg:#f8f9fa !important;--edition-surface:#fff !important}
 #root .university-web:not(.university-dark){--u-bg:#f8f9fa !important;--u-surface:#fff !important;--edition-bg:#f8f9fa !important;--edition-surface:#fff !important}
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)),

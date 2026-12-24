@@ -2827,3 +2827,30 @@
 .school-web:not(.school-dark) .school-dashboard-kpi {
   background: linear-gradient(135deg, #fff, #ecfdf5);
 }
+
+/* School-only Tailwind palette aliases: shared modules inherit the edition brand.
+   Semantic red/amber/green status utilities remain unchanged. */
+.school-web {
+  --color-blue-50: #ecfdf5;
+  --color-blue-100: #d1fae5;
+  --color-blue-200: #a7f3d0;
+  --color-blue-300: #6ee7b7;
+  --color-blue-400: #34d399;
+  --color-blue-500: #059669;
+  --color-blue-600: #047857;
+  --color-blue-700: #047857;
+  --color-blue-800: #065f46;
+  --color-blue-900: #064e3b;
+  --color-blue-950: #022c22;
+  --premium-accent: #047857;
+}
+.school-web.school-dark { --premium-accent: #34d399; }
+#root .school-web:not(.school-dark) :is(.main,#main-content,.content) {
+  background-color: #f0f9ff !important;
+}
+.school-web .content :is(input[type=checkbox],input[type=radio]) { accent-color: #047857; }
+.school-web .text-btn { color: var(--s-accent); }
+.school-web .sidebar.mobile-menu-open { background: var(--s-surface); color: var(--s-text); }
+.school-web .school-dashboard-kpi:nth-child(n) { border-top-color: #34d399; }
+.school-web .school-dashboard-kpi button { background: var(--s-soft); color: var(--s-accent); border-color: var(--s-border); }
+.school-web .school-dashboard-actions button svg { color: var(--s-accent); }
