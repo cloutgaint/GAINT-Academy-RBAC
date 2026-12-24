@@ -3113,6 +3113,7 @@
 }
 .college-web .content .directory-search {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   max-width: 100%;
@@ -3141,6 +3142,8 @@
 }
 .college-web .content .directory-pagination {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
