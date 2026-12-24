@@ -126,7 +126,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
  .college-web .directory-workspace{display:grid;gap:14px;min-width:0}.college-web .directory-workspace>p[role=status]:empty{display:none}.college-web .directory-workspace>button{justify-self:start}.college-web .directory-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.college-web .directory-search label{flex:1 1 240px;max-width:480px;display:grid;gap:6px}.college-web .directory-search button{min-height:44px}.college-web .directory-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.college-web .directory-page-info{display:inline;color:var(--c-muted);font-size:13px;margin-inline-end:auto}.college-web .directory-workspace .record-form h2{grid-column:1/-1;margin:0}.college-web .directory-workspace .record-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.college-web .directory-workspace td{overflow-wrap:anywhere}.directory-page-info{display:none}@media(max-width:600px){.college-web .directory-search label{max-width:none;flex-basis:100%}.college-web .directory-pagination button{flex:1}.college-web .directory-page-info{flex-basis:100%}} 
 .college-web .directory-search label{min-width:0}
 .college-web .directory-search input{width:100%;min-height:44px}
-.college-web .directory-search button{display:flex;align-items:center;justify-content:center;gap:8px;background:#5946d2;color:white;border-radius:9px}
+.college-web .directory-search button{display:flex;align-items:center;justify-content:center;gap:8px;background:#6d28d9;color:white;border-radius:9999px}
 .college-web .school-directory-search-icon{display:inline-flex}
 .college-web .school-directory-empty{display:table-row}
 .college-web .school-directory-empty td,.college-web .directory-workspace td[role=status]{text-align:center;padding:24px 12px;color:var(--c-muted)}
@@ -163,11 +163,11 @@ function Directory({ user, title, onManageAccounts, staff }) {
 .university-web .directory-workspace .record-form>button{justify-self:start;min-height:44px}
 @media(max-width:600px){.university-web .directory-workspace{padding:12px;gap:12px}.university-web .directory-search label{max-width:none;flex-basis:100%}.university-web .directory-search button{width:100%}.university-web .directory-page-info{flex-basis:100%}.university-web .directory-pagination button{flex:1;min-height:44px}.university-web .directory-workspace .record-form{grid-template-columns:1fr}.university-web .directory-workspace .record-form>button{width:100%}}
 `}</style>
-      <h1>{t(title)}</h1>
+      {college ? <header className="flex flex-wrap items-center gap-4 rounded-xl bg-linear-to-br from-[#4c1d95] via-[#6d28d9] to-[#5b21b6] p-5 text-white"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/15"><Users size={24} aria-hidden="true"/></span><div className="min-w-0 flex-1"><h1 className="m-0! text-xl font-bold text-white!">{t(title)}</h1><p className="mt-1 text-sm text-violet-100!">{t(staff ? "Browse staff accounts in your current scope." : "Browse student accounts and manage profiles in your current scope.")}</p></div></header> : <h1>{t(title)}</h1>}
       {error && <p role="alert">{t(error)}</p>}
       <p role="status">{t(message)}</p>
       {onManageAccounts && user.role === "Institution Admin" && (
-        <button onClick={onManageAccounts}>
+        <button className={college ? "rounded-full! bg-[#6d28d9]! px-4! text-white! hover:bg-[#5b21b6]!" : undefined} onClick={onManageAccounts}>
           {t("Manage student accounts")}
         </button>
       )}
@@ -183,6 +183,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
             {t(staff ? "Find staff" : "Find student")}
             <input
               maxLength={100}
+              placeholder={college ? t(staff ? "Search staff" : "Search students") : undefined}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -207,7 +208,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
  {!rows.length && (!enhanced || (!loading && !error)) && <tr className="school-directory-empty"><td colSpan={4}><div className="flex w-full flex-col items-center justify-center gap-2 py-3 text-center"><Users size={28} className="shrink-0 m-0!" aria-hidden="true"/><span className="block text-center">{t("No accounts in the current scope.")}</span></div></td></tr>}
             {(!enhanced || !loading) && rows.map((row) => (
               <tr key={row.id + ":" + (row.membership_id || "home")}>
-                <td>{row.name}</td>
+                <td>{college ? <div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-violet-100 text-sm font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200">{String(row.name || "?").trim().slice(0,1).toUpperCase() || "?"}</span><span className="font-semibold">{row.name}</span></div> : row.name}</td>
                 <td>{row.email}</td>
                 <td>{row.campus_id}</td>
                 {staff ? (
@@ -215,6 +216,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
                 ) : (
                   <td>
                     <button
+                      className={college ? "rounded-full! px-3! text-sm" : undefined}
                       onClick={() => {
                         setSelected(row);
                         setError("");
@@ -250,7 +252,7 @@ function Directory({ user, title, onManageAccounts, staff }) {
       }
       {selected && (
         <form className="record-form grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-2! [&>label:has(textarea)]:col-span-full! [&>button]:w-auto! [&>button]:col-span-full! [&>button]:justify-self-end!" onSubmit={save}>
-          <h2>{selected.name}</h2>
+          <h2 className={college ? "col-span-full rounded-lg bg-violet-50 p-3 font-semibold dark:bg-violet-950/40" : undefined}>{selected.name}</h2>
           {[
             ["phone", "Phone", "tel"],
             ...(selected.private_fields
