@@ -197,7 +197,7 @@ export default function Login({ onLogin }) {
     <main className={`flex min-h-screen items-center justify-center ${native ? "bg-slate-50" : design.frame} p-4 text-black max-phone:min-h-dvh ${!native && institutionType === "university" ? "max-phone:bg-(--u-bg)" : "max-phone:bg-[#fff8f3]"} ${phoneText} max-phone:os-dark:bg-[#121212] ${pick("max-phone:px-4 max-phone:pt-[calc(20px+env(safe-area-inset-top,0px))] max-phone:pb-[calc(20px+env(safe-area-inset-bottom,0px))]", "max-md:min-h-dvh max-md:pt-[calc(8px+env(safe-area-inset-top,0px))] max-md:pr-[max(10px,env(safe-area-inset-right,0px))] max-md:pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-md:pl-[max(10px,env(safe-area-inset-left,0px))]")}`}>
       <div className={`grid w-full ${native ? "max-w-212.5" : "max-w-5xl"} grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-white ${native ? "shadow-sm" : "shadow-xl shadow-slate-900/8"} md:grid-cols-2 max-md:min-w-0 max-phone:max-w-110 max-phone:rounded-3xl max-phone:border-[#e9d9ce] max-phone:shadow-[0_5px_20px_#57351d0d] max-phone:os-dark:border-[#49413c] max-phone:os-dark:bg-[#1e1e1e] max-phone:os-dark:shadow-none ${pick("", "max-md:max-w-110")}`}>
         {!native ? <section className={`flex min-w-0 flex-col justify-center p-4 md:p-10 lg:p-12 ${design.panel} os-dark:bg-slate-900`}>
-          <div className="flex items-center gap-3"><img src={import.meta.env.BASE_URL + "gaint-academy-logo.svg"} alt="" width="56" height="56" className="size-14 shrink-0 object-contain"/><div><h1 className="text-2xl font-bold text-slate-900 os-dark:text-white">GAINT <span className="text-orange-600">Academy</span></h1><p className={`text-sm font-semibold ${design.accent} os-dark:text-slate-200`}>{t(design.title)}</p></div></div>
+          <div className="flex min-w-0 items-center gap-3"><img src={import.meta.env.BASE_URL + "gaint-academy-logo.svg"} alt="" width="56" height="56" className="size-14 shrink-0 object-contain"/><div className="min-w-0 wrap-anywhere"><h1 className="text-2xl font-bold text-slate-900 os-dark:text-white">GAINT <span className="text-orange-600">Academy</span></h1><p className={`text-sm font-semibold ${design.accent} os-dark:text-slate-200`}>{t(design.title)}</p></div></div>
           <h2 className="mt-8 hidden text-4xl leading-tight font-bold tracking-tight text-slate-900 md:block os-dark:text-white">{t(design.headline)}</h2>
           <p className="mt-3 hidden text-base leading-relaxed text-slate-600 md:block os-dark:text-slate-300">{t(design.description)}</p>
           <LoginIllustration edition={institutionType}/>
@@ -253,7 +253,7 @@ export default function Login({ onLogin }) {
               type="button"
               disabled={busy}
               onClick={clearInstitution}
-              className="mb-4 inline-flex min-h-10 w-fit items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 max-md:mb-2 os-dark:border-slate-600 os-dark:bg-slate-800 os-dark:text-blue-300"
+              className="mb-4 inline-flex min-h-10 w-fit max-w-full flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 max-md:mb-2 os-dark:border-slate-600 os-dark:bg-slate-800 os-dark:text-blue-300"
             >
               <ArrowLeft size={17} aria-hidden="true" /> {t("Back to home")}
             </button>
@@ -266,7 +266,7 @@ export default function Login({ onLogin }) {
           ) : (
             <div className="mb-4 flex flex-wrap items-center justify-end gap-2 max-md:mb-2">
               <Languages size={16} aria-hidden="true" className="text-slate-500"/>
-              <div role="group" aria-label={t("Language")} className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 os-dark:border-slate-600 os-dark:bg-slate-800">
+              <div role="group" aria-label={t("Language")} className="inline-flex max-w-full min-w-0 flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 os-dark:border-slate-600 os-dark:bg-slate-800">
                 {[["en","English"],["te","తెలుగు"],["hi","हिन्दी"]].map(([value,label]) => (
                   <button key={value} type="button" aria-pressed={language===value}
                     onClick={()=>{setLanguage(value);setLocalLanguage(getLanguage());}}
@@ -418,7 +418,7 @@ export default function Login({ onLogin }) {
           <button
             type="submit"
             disabled={busy}
-            className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full ${native ? "bg-black hover:bg-gray-800" : design.button} px-4 py-3 text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${native ? "max-phone:bg-[#ff7a45] max-phone:text-[#2d2d2d] max-phone:shadow-[0_4px_12px_#ff7a4538] max-phone:enabled:hover:bg-[#ff925f]" : ""} ${pick("max-phone:min-h-13", "max-md:mt-1 max-md:min-h-11 max-md:py-2")}`}
+            className={`mt-2 flex w-full min-w-0 flex-wrap items-center justify-center gap-2 rounded-full ${native ? "bg-black hover:bg-gray-800" : design.button} px-4 py-3 text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${native ? "max-phone:bg-[#ff7a45] max-phone:text-[#2d2d2d] max-phone:shadow-[0_4px_12px_#ff7a4538] max-phone:enabled:hover:bg-[#ff925f]" : ""} ${pick("max-phone:min-h-13", "max-md:mt-1 max-md:min-h-11 max-md:py-2")}`}
           >
             {busy
               ? t("Please wait...")
@@ -471,7 +471,7 @@ export default function Login({ onLogin }) {
             </button>
           )}
 
-          <div className={`mt-5 flex items-center justify-center gap-1.5 text-[11px] text-gray-500 ${pick("", "max-md:mt-2 max-md:[@media(max-height:600px)]:mt-1")}`}>
+          <div className={`mt-5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-gray-500 ${pick("", "max-md:mt-2 max-md:[@media(max-height:600px)]:mt-1")}`}>
             <ShieldCheck size={14} />
             {t("Secure institution access")}
           </div>
