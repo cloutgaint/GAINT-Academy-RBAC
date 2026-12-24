@@ -32,7 +32,7 @@ export default function ParentTransport({ ui }) {
   }, [child]);
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Parent / Guardian</span>
           <h1>Transport</h1>
@@ -51,7 +51,7 @@ export default function ParentTransport({ ui }) {
       </section>
       {err && <div className="error">{err}</div>}
       <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
           <b>{data?.student?.name || "Child"} Transport</b>
           <span>{data?.allocated ? "Allocated" : "Not allocated"}</span>
         </div>
