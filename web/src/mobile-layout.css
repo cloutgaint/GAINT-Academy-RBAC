@@ -62,3 +62,15 @@
   .shell .content :is(.module-context,.role-hero,.page-title) > * { @apply min-w-0 max-w-full; overflow-wrap:anywhere; }
   .shell .content :is(.table-scroll,.work-grid,.setup-grid) { @apply min-w-0 max-w-full; }
 }
+
+/* Keep confirmation dialogs usable on small and landscape viewports. */
+@media (max-width: 767px), (max-height: 480px) {
+  .shell :is(dialog.college-confirm-dialog,dialog.college-delete-dialog) {
+    max-inline-size: calc(100% - 24px);
+    max-block-size: calc(100dvh - 24px);
+    @apply overflow-y-auto;
+    overscroll-behavior: contain;
+  }
+  .shell :is(.college-confirm-actions,.college-delete-dialog-actions) { @apply flex-wrap min-w-0; }
+  .shell :is(.college-confirm-actions,.college-delete-dialog-actions) button { @apply max-w-full whitespace-normal; overflow-wrap:anywhere; }
+}
