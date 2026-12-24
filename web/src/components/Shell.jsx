@@ -1283,7 +1283,7 @@ export default function Shell({
           >
             {mobileMenu ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <div className="workspace-heading min-w-0">
+          <div className="workspace-heading min-w-0 wrap-anywhere">
             <div className="flex min-w-0 items-center gap-2">
               <span className="hidden shrink-0 rounded-lg bg-current/5 p-2 sm:inline-flex">
                 {React.createElement(navigationIcon(active), {
@@ -1430,7 +1430,7 @@ export default function Shell({
                   </span>
                   <ChevronDown size={16} aria-hidden="true" />
                 </summary>
-                <div className="school-profile-popover">
+                <div className="school-profile-popover max-w-[calc(100vw-24px)]! max-h-[calc(100dvh-100px)]! overflow-y-auto! wrap-anywhere!">
                   <b>{user.name}</b>
                   <small>{t(user.role)}</small>
                   <button
@@ -1489,7 +1489,7 @@ export default function Shell({
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="college-profile-popover absolute! right-0! top-full! mt-2! z-100! w-64! max-w-[calc(100vw-24px)]! rounded-xl! border! border-slate-200! bg-white! p-2! text-slate-900! shadow-xl! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100! [&>button]:flex! [&>button]:w-full! [&>button]:min-h-11! [&>button]:items-center! [&>button]:gap-2! [&>button]:rounded-lg! [&>button]:px-3! [&>button]:py-2! [&>button]:text-left! [&>button]:text-sm! [&>button]:hover:bg-slate-100! dark:[&>button]:hover:bg-slate-800!">
+                <div className="college-profile-popover absolute! right-0! top-full! mt-2! z-100! w-64! max-w-[calc(100vw-24px)]! max-h-[calc(100dvh-100px)]! overflow-y-auto! wrap-anywhere! rounded-xl! border! border-slate-200! bg-white! p-2! text-slate-900! shadow-xl! dark:border-slate-700! dark:bg-slate-900! dark:text-slate-100! [&>button]:flex! [&>button]:w-full! [&>button]:min-h-11! [&>button]:items-center! [&>button]:gap-2! [&>button]:rounded-lg! [&>button]:px-3! [&>button]:py-2! [&>button]:text-left! [&>button]:text-sm! [&>button]:hover:bg-slate-100! dark:[&>button]:hover:bg-slate-800!">
                   <div className="college-profile-identity flex! flex-col! gap-1! border-b! border-current/10! px-3! py-2! mb-1! [&>small]:text-xs!">
                     <b>{user.name}</b>
                     <small>{t(user.role)}</small>
