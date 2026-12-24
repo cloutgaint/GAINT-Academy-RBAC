@@ -33,12 +33,12 @@ const institutions = [
 
 function InstitutionCard({ institution, onSelect }) {
   const { id, name, Illustration, description, surface, action, edge } = institution;
-  return <button type="button" onClick={() => onSelect(id)} className={`group flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm transition duration-200 hover:shadow-lg motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 md:flex-col md:items-stretch md:p-4 os-dark:border-slate-700 os-dark:bg-slate-900 os-dark:text-white ${edge}`}>
-    <span className={`flex h-24 w-28 shrink-0 items-center justify-center rounded-xl md:h-44 md:w-full ${surface}`}><Illustration/></span>
-    <span className="flex min-w-0 flex-1 flex-col items-start text-left md:px-2 md:pb-2">
+  return <button type="button" onClick={() => onSelect(id)} className={`group flex min-w-0 items-center gap-3 max-[360px]:flex-col max-[360px]:items-stretch rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm transition duration-200 hover:shadow-lg motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 md:flex-col md:items-stretch md:p-4 os-dark:border-slate-700 os-dark:bg-slate-900 os-dark:text-white ${edge}`}>
+    <span className={`flex h-24 w-28 max-[360px]:w-full shrink-0 items-center justify-center rounded-xl md:h-44 md:w-full ${surface}`}><Illustration/></span>
+    <span className="flex min-w-0 flex-1 flex-col items-start text-left wrap-anywhere md:px-2 md:pb-2">
       <strong className="text-xl font-bold tracking-tight md:text-2xl">{t(name)}</strong>
       <span className="mt-1 text-sm leading-relaxed text-slate-600 os-dark:text-slate-300">{t(description)}</span>
-      <span className={`mt-3 flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-3 text-sm font-semibold text-white transition-colors md:mt-5 md:min-h-12 ${action}`}>{t("Login")} <ArrowRight size={19} aria-hidden="true"/></span>
+      <span className={`mt-3 flex min-h-10 w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg px-3 text-sm font-semibold text-white transition-colors md:mt-5 md:min-h-12 ${action}`}>{t("Login")} <ArrowRight size={19} aria-hidden="true"/></span>
     </span>
   </button>;
 }
