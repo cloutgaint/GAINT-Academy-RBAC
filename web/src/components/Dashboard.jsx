@@ -556,7 +556,7 @@ function MetricCard({ card, onNavigate, edition }) {
         : "rounded-2xl border-t-2 border-t-[#a78bfa]";
   return (
     <article
-      className={`relative flex min-h-40 min-w-0 flex-col overflow-hidden border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ${shape}`}
+      className={`relative flex min-h-40 min-w-0 flex-col overflow-hidden wrap-anywhere border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ${shape}`}
     >
       <div className="mb-3.5 flex items-center justify-between gap-2">
         <span
@@ -583,7 +583,7 @@ function MetricCard({ card, onNavigate, edition }) {
       </span>
       {card.page && (
         <button
-          className={`relative z-10 mt-auto flex w-full items-center justify-between gap-2 border-0 bg-transparent pt-3 text-left text-xs font-bold hover:underline ${ac.text}`}
+          className={`relative z-10 mt-auto flex w-full min-w-0 flex-wrap items-center justify-between gap-2 border-0 bg-transparent pt-3 text-left text-xs font-bold hover:underline ${ac.text}`}
           type="button"
           onClick={() => onNavigate?.(card.page)}
         >
@@ -717,16 +717,16 @@ export default function Dashboard({
   if (error)
     return (
       <div
-        className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+        className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
         role="alert"
       >
         <ShieldCheck size={24} aria-hidden="true" />
-        <div className="grid flex-1">
+        <div className="grid min-w-0 flex-1 wrap-anywhere">
           <b>{t("Dashboard unavailable")}</b>
           <span className="text-sm">{t(error)}</span>
         </div>
         <button
-          className="flex min-h-10 items-center gap-2 rounded-xl border border-red-300 bg-white px-3 py-2 font-bold text-red-800"
+          className="flex min-h-10 max-w-full flex-wrap items-center gap-2 rounded-xl border border-red-300 bg-white px-3 py-2 font-bold text-red-800"
           type="button"
           onClick={() => setRefresh((value) => value + 1)}
         >
