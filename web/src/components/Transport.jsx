@@ -372,7 +372,7 @@ function TransportContent({ user }) {
         </div>
       ) : (
         <div className="flex flex-wrap items-end gap-3">
-          <label className="grid w-full max-w-md gap-2">
+          <label className="grid w-full min-w-0 max-w-md gap-2">
             {t("Vehicle")}
             <select
               disabled={busState.active || busy}
@@ -394,7 +394,7 @@ function TransportContent({ user }) {
             </select>
           </label>
           <button
-            className="w-auto! inline-flex items-center gap-2"
+            className="w-auto! max-w-full! inline-flex flex-wrap items-center gap-2"
             disabled={busy || !selected}
             onClick={() => run(() => refresh())}
           >
@@ -404,7 +404,7 @@ function TransportContent({ user }) {
         </div>
       )}
       {admin && (
-        <div className="bus-tracking min-w-0">
+        <div className="bus-tracking min-w-0 max-w-full wrap-anywhere">
           <h3>{t("Continuous school bus tracking")}</h3>
           <p>
             Use this mobile device on the selected bus. Tracking continues with
