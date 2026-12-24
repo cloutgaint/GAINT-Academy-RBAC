@@ -523,7 +523,7 @@ const ACCENT = {
     text: "text-(--u-accent)",
     chip: "bg-(--u-soft) text-(--u-accent)",
     dot: "bg-(--u-accent) ring-(--u-soft)",
-    hover: "hover:border-(--u-brass) hover:bg-(--u-soft)",
+    hover: "hover:border-(--u-highlight) hover:bg-(--u-soft)",
   },
 };
 
@@ -552,7 +552,7 @@ function MetricCard({ card, onNavigate, edition }) {
     edition === "School"
       ? "rounded-2xl border-t-2 border-t-[#34d399]"
       : edition === "University"
-        ? "rounded-xl border-t-2 border-t-(--u-brass) university:border-(--u-border) university:border-t-(--u-brass) university:bg-(--u-surface)"
+        ? "rounded-xl border-t-2 border-t-(--u-highlight) university:border-(--u-border) university:border-t-(--u-highlight) university:bg-(--u-surface)"
         : "rounded-2xl border-t-2 border-t-[#a78bfa]";
   return (
     <article
@@ -761,7 +761,7 @@ export default function Dashboard({
     edition === "School"
       ? "from-[#064e3b] via-[#047857] to-[#065f46] rounded-2xl"
       : edition === "University"
-        ? "from-(--u-deep) via-(--u-primary-hover) to-(--u-primary) rounded-xl border-t-4 border-(--u-brass)"
+        ? "from-(--u-deep) via-(--u-primary-hover) to-(--u-primary) rounded-xl border-t-4 border-(--u-highlight) university:from-(--u-surface) university:via-none university:to-(--u-soft) university:text-(--u-text) university:shadow-sm"
         : "from-[#4c1d95] via-[#6d28d9] to-[#5b21b6] rounded-2xl";
   return (
     <div
@@ -773,24 +773,24 @@ export default function Dashboard({
         className={`relative isolate flex min-h-48 items-center justify-between gap-6 overflow-hidden bg-linear-to-br p-[clamp(22px,4vw,38px)] text-white shadow-lg max-md:min-h-0 max-md:rounded-2xl max-md:p-5 max-sm:p-4 ${hero}`}
       >
         <div className="min-w-0 max-w-3xl">
-          <span className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-white">
+          <span className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-white university:text-(--u-accent)">
             <Sparkles size={15} aria-hidden="true" />
             {t(user.role)} · {t(`${edition} Edition`)}
           </span>
-          <h1 className="my-2.5 wrap-break-word text-[clamp(23px,4vw,42px)] font-black leading-tight tracking-[-.04em] text-white">
+          <h1 className="my-2.5 wrap-break-word text-[clamp(23px,4vw,42px)] font-black leading-tight tracking-[-.04em] text-white university:text-(--u-text)">
             {t(role.title[edition] || dashboard.title)}
           </h1>
-          <p className="m-0 max-w-2xl text-[clamp(14px,1.5vw,17px)] leading-6 text-white/85">
+          <p className="m-0 max-w-2xl text-[clamp(14px,1.5vw,17px)] leading-6 text-white/85 university:text-(--u-muted)">
             {t(role.subtitle)}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/80">
-            <span className="size-2 rounded-full bg-emerald-300 ring-4 ring-emerald-300/15" />
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/80 university:text-(--u-muted)">
+            <span className="size-2 rounded-full bg-emerald-300 ring-4 ring-emerald-300/15 university:bg-(--u-accent) university:ring-(--u-soft)" />
             {t("Live workspace")}
-            <b className="text-white">{user.name}</b>
+            <b className="text-white university:text-(--u-text)">{user.name}</b>
           </div>
         </div>
         <div
-          className="grid size-24 shrink-0 place-items-center rounded-3xl border border-white/20 bg-white/10 shadow-inner max-md:hidden"
+          className="grid size-24 shrink-0 place-items-center rounded-3xl border border-white/20 bg-white/10 shadow-inner max-md:hidden university:border-(--u-border) university:bg-(--u-surface) university:text-(--u-accent) university:shadow-none"
           aria-hidden="true"
         >
           <HeroIcon size={42} strokeWidth={1.45} />

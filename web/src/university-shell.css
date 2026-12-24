@@ -652,7 +652,7 @@
   box-shadow: none !important;
 }
 .university-web .nav-search:focus-within {
-  outline: 2px solid var(--u-brass-light);
+  outline: 2px solid var(--u-highlight-light);
   outline-offset: 2px;
 }
 .university-web .topbar,

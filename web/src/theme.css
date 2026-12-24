@@ -772,8 +772,8 @@ th{color:#4a5d72}
   --premium-radius:16px;--premium-shadow:0 5px 22px rgb(76 29 149 / .07);
 }
 .university-web {
-  --premium-accent:var(--u-accent);--premium-secondary:var(--u-primary-hover);--premium-highlight:var(--u-brass);
-  --premium-radius:12px;--premium-shadow:0 3px 16px rgb(54 25 35 / .07);
+  --premium-accent:var(--u-accent);--premium-secondary:var(--u-primary-hover);--premium-highlight:var(--u-highlight);
+  --premium-radius:12px;--premium-shadow:0 3px 16px rgb(23 37 46 / .07);
 }
 .school-web.school-dark {--premium-accent:#34d399;--premium-secondary:#6ee7b7}
 .college-web.college-dark {--premium-accent:#c4b5fd;--premium-secondary:#a78bfa}

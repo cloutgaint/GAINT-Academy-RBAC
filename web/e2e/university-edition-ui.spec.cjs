@@ -144,25 +144,30 @@ test('University palette follows the institution from sign-in through its module
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const card = page.getByRole('button', { name: /University/ });
-  await expect(card.getByText('Login')).toHaveCSS('background-color', 'rgb(118, 45, 70)');
+  await expect(card.getByText('Login')).toHaveCSS('background-color', 'rgb(23, 93, 109)');
   await card.click();
   const signIn = page.getByRole('button', { name: 'Sign in', exact: true });
-  await expect(signIn).toHaveCSS('background-color', 'rgb(118, 45, 70)');
+  await expect(signIn).toHaveCSS('background-color', 'rgb(23, 93, 109)');
   await page.getByLabel('Email address').fill(email);
   await page.locator('#login-password').fill(password);
   await signIn.click();
 
   const hero = page.locator('.university-dashboard > header');
-  await expect(hero).toHaveCSS('border-top-color', 'rgb(190, 153, 95)');
-  await expect(page.locator('.university-web .topbar')).toHaveCSS('background-color', 'rgb(255, 253, 249)');
-  await expect(page.locator('.university-web .sidebar .institution')).toHaveCSS('background-color', 'rgb(82, 38, 55)');
+  await expect(hero).toHaveCSS('border-top-color', 'rgb(100, 181, 196)');
+  await expect(hero.getByRole('heading')).toHaveCSS('color', 'rgb(28, 46, 54)');
+  await expect(page.locator('.university-web .topbar')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const sidebar = page.locator('.university-web .sidebar');
+  await expect(sidebar).toHaveCSS('background-color', 'rgb(240, 247, 248)');
+  await expect(sidebar.locator('.institution')).toHaveCSS('background-color', 'rgb(232, 244, 246)');
   const nav = page.getByRole('navigation', { name: 'Role navigation' });
+  await expect(nav.getByRole('button', { name: 'Dashboard', exact: true })).toHaveCSS('background-color', 'rgb(216, 237, 241)');
   const content = page.locator('#main-content');
   for (const name of ['Students', 'Attendance', 'University Communication']) {
     await nav.getByRole('button', { name, exact: true }).click();
     await expect(content).toHaveAttribute('aria-label', name);
-    await expect(content).toHaveCSS('background-color', 'rgb(248, 243, 237)');
+    await expect(content).toHaveCSS('background-color', 'rgb(247, 250, 251)');
   }
   await page.locator('.university-theme-toggle').click();
-  await expect(content).toHaveCSS('background-color', 'rgb(33, 24, 29)');
+  await expect(content).toHaveCSS('background-color', 'rgb(19, 30, 36)');
+  await expect(sidebar).toHaveCSS('background-color', 'rgb(23, 37, 46)');
 });

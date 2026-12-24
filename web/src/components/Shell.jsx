@@ -1069,7 +1069,7 @@ export default function Shell({
       {collegeWeb && <style>{collegeShellCss}</style>}
       <aside
         id="academy-navigation"
-        className={`sidebar ${mobileMenu ? "mobile-menu-open" : ""} university:bg-linear-160! university:from-(--u-sidebar-surface) university:to-(--u-deep) university:border-e-(--u-sidebar-active)! university:text-(--u-sidebar-text) university:[&_:is(button,input,summary):focus-visible]:outline-(--u-brass-light)!`}
+        className={`sidebar ${mobileMenu ? "mobile-menu-open" : ""} university:bg-(--u-sidebar-bg)! university:border-e-(--u-sidebar-border)! university:text-(--u-sidebar-text)! university:[&_:is(button,input,summary):focus-visible]:outline-(--u-focus)!`}
       >
         <div className="side-brand">
           {branding?.logo_data_url ? (
@@ -1087,7 +1087,7 @@ export default function Shell({
           </div>
         </div>
 
-        <div className="institution university:bg-(--u-sidebar-surface)! university:border-(--u-sidebar-border)! university:text-white! university:[&_small]:text-(--u-sidebar-muted)!">
+        <div className="institution university:bg-(--u-sidebar-surface)! university:border-(--u-sidebar-border)! university:text-(--u-sidebar-text)! university:[&_small]:text-(--u-sidebar-muted)!">
           <b>{institution?.name || "GAINT Academy"}</b>
           <small>
             {t(institution?.kind || "Institution")}{" "}
@@ -1128,10 +1128,10 @@ export default function Shell({
             </button>
           </div>
         )}
-        <div className="nav-search university:bg-(--u-sidebar-surface)! university:border-(--u-sidebar-border)! university:text-white!">
+        <div className="nav-search university:bg-(--u-surface)! university:border-(--u-sidebar-border)! university:text-(--u-sidebar-text)! university:focus-within:outline-(--u-focus)!">
           <Search size={16} />
           <input
-            className="university:placeholder:text-(--u-sidebar-muted)!"
+            className="university:text-(--u-sidebar-text)! university:placeholder:text-(--u-sidebar-muted)!"
             aria-label={t("Filter modules")}
             placeholder={t("search")}
             value={query}
@@ -1163,7 +1163,7 @@ export default function Shell({
           {(schoolWeb || collegeWeb || universityWeb) && query && (
             <button
               type="button"
-              className="college-search-clear"
+              className="college-search-clear university:text-(--u-sidebar-text)!"
               aria-label={t("Clear search")}
               onClick={() => setQuery("")}
             >
@@ -1232,7 +1232,7 @@ export default function Shell({
             <button
               key={item}
               type="button"
-              className={`${active === item ? "active " : ""}flex! items-center! justify-start! gap-2.5! text-left! min-w-0 university:text-(--u-sidebar-text)! university:hover:bg-(--u-sidebar-active)! university:hover:text-white! university:aria-[current=page]:bg-linear-to-br! university:aria-[current=page]:from-(--u-primary-hover) university:aria-[current=page]:to-(--u-sidebar-active) university:aria-[current=page]:text-white! university:aria-[current=page]:shadow-[inset_3px_0_var(--u-brass)]! university:aria-[current=page]:[&_svg]:text-(--u-brass-light)!`}
+              className={`${active === item ? "active " : ""}flex! items-center! justify-start! gap-2.5! text-left! min-w-0 university:text-(--u-sidebar-text)! university:hover:bg-(--u-sidebar-active)! university:aria-[current=page]:bg-(--u-sidebar-active)! university:aria-[current=page]:text-(--u-accent)! university:aria-[current=page]:shadow-[inset_3px_0_var(--u-focus)]!`}
               aria-current={active === item ? "page" : undefined}
               onClick={() => {
                 setActive(item);
@@ -1272,7 +1272,7 @@ export default function Shell({
       </aside>
 
       <div className="main min-w-0 university:bg-(--u-bg)! university:text-(--u-text)!">
-        <header className="topbar university:border-b-(--u-border)! university:bg-(--u-surface)! university:text-(--u-text)! university:shadow-[0_2px_12px_rgb(54_25_35_/_0.06)]!">
+        <header className="topbar university:border-b-(--u-border)! university:bg-(--u-surface)! university:text-(--u-text)! university:shadow-[0_2px_12px_rgb(23_37_46_/_0.06)]!">
           <button
             type="button"
             className="mobile-nav-toggle"

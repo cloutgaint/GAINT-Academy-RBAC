@@ -26,7 +26,7 @@ const editionDesign = {
 };
 function LoginIllustration({edition}) {
   const school=edition==="school", college=edition==="college";
-  const palette=school?["#d8f1ff","#8bd4a4","#f7bd55"]:college?["#e8ddff","#b6a4ee","#19a99b"]:["var(--u-soft)","var(--u-brass)","var(--u-primary)"];
+  const palette=school?["#d8f1ff","#8bd4a4","#f7bd55"]:college?["#e8ddff","#b6a4ee","#19a99b"]:["var(--u-soft)","var(--u-highlight)","var(--u-primary)"];
   const person=(x,y,shirt,skin="#bd815d",pose=false)=><g transform={`translate(${x} ${y})`}><path d="M-13 42 -18 78 M13 42 19 78" stroke="#34466b" strokeWidth="9" strokeLinecap="round"/><rect x="-22" y="0" width="44" height="48" rx="15" fill={shirt}/><path d={pose?"M-17 9 -39 -9 M17 9 39 -12":"M-17 10 -31 34 M17 10 31 34"} stroke={skin} strokeWidth="8" strokeLinecap="round"/><circle cy="-19" r="17" fill={skin}/><path d="M-17 -19a17 17 0 0 1 34 0l-8-9-26 9" fill="#26354d"/><path d="M-24 79h12m25 0h12" stroke="#26354d" strokeWidth="7" strokeLinecap="round"/></g>;
   return <svg viewBox="0 0 420 260" aria-hidden="true" className="mt-4 w-full max-w-md self-center max-md:hidden">
     <rect x="4" y="4" width="412" height="252" rx="28" fill={palette[0]}/>
