@@ -1230,7 +1230,7 @@ th {
 }
 
 .finance-kpis {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
 .finance-kpis article:nth-child(2) {
   background: #effbf4;
@@ -1378,6 +1378,8 @@ th {
   background: linear-gradient(135deg, #edf6ff, #f4f0ff);
 }
 @media (max-width: 720px) {
+  .transcript-head { @apply flex-wrap; }
+  .transcript-head > * { @apply min-w-0 max-w-full; overflow-wrap: anywhere; }
   .role-hero {
     @apply flex-col;
     @apply items-start;
@@ -1517,7 +1519,7 @@ th {
 
 .work-grid {
   @apply grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 14px;
 }
 .work-grid textarea {
