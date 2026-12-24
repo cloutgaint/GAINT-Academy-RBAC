@@ -198,7 +198,7 @@ export default function AdminTransport({ ui }) {
   const s = d?.summary || {};
   return (
     <div className="grid min-w-0 gap-4">
-      <section className="module-context rounded-xl border p-4">
+      <section className="module-context rounded-xl border p-4 college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Institution Admin</span>
           <h1>{labels.title}</h1>
@@ -208,7 +208,7 @@ export default function AdminTransport({ ui }) {
       {err && <div className="error">{err}</div>}
       {d && (
         <>
-          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4!">
+          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4! college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm!">
             <article>
               <small>{labels.route}s</small>
               <strong>{s.routes}</strong>
@@ -236,11 +236,11 @@ export default function AdminTransport({ ui }) {
           </div>
           <div className="setup-grid gap-4 min-w-0">
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>Add {labels.route}</b>
               </div>
               <form
-                className="form-grid gap-3 min-w-0"
+                className="form-grid gap-3 min-w-0 college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!"
                 onSubmit={(e) => {
                   e.preventDefault();
                   create("routes", route, () =>
@@ -278,11 +278,11 @@ export default function AdminTransport({ ui }) {
               </form>
             </section>
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>Add {labels.vehicle}</b>
               </div>
               <form
-                className="form-grid gap-3 min-w-0"
+                className="form-grid gap-3 min-w-0 college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!"
                 onSubmit={(e) => {
                   e.preventDefault();
                   create("vehicles", vehicle, () =>
@@ -329,10 +329,10 @@ export default function AdminTransport({ ui }) {
           </div>{" "}
           <div className="setup-grid gap-4 min-w-0">
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>Add {labels.stop}</b>
               </div>
-              <form className="form-grid gap-3 min-w-0" onSubmit={addStop}>
+              <form className="form-grid gap-3 min-w-0 college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!" onSubmit={addStop}>
                 <select
                   required
                   value={stop.route_id}
@@ -368,11 +368,11 @@ export default function AdminTransport({ ui }) {
               </form>
             </section>
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>{labels.allocation}</b>
               </div>
               <form
-                className="form-grid gap-3 min-w-0"
+                className="form-grid gap-3 min-w-0 college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!"
                 onSubmit={saveAllocation}
               >
                 <select
@@ -477,7 +477,7 @@ export default function AdminTransport({ ui }) {
             </section>
           </div>
           <section className="panel structure-table space-y-3 min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-            <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+            <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
               <b>{labels.allocation}s</b>
               <span>{rows.length} visible records</span>
             </div>
@@ -557,7 +557,7 @@ export default function AdminTransport({ ui }) {
           </section>
           <div className="setup-grid gap-4 min-w-0">
             <section className="panel structure-table space-y-3 min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>{labels.route}s</b>
                 <span>{(d.routes || []).length}</span>
               </div>
@@ -595,7 +595,7 @@ export default function AdminTransport({ ui }) {
               </div>
             </section>
             <section className="panel structure-table space-y-3 min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>{labels.vehicle}s</b>
                 <span>{(d.vehicles || []).length}</span>
               </div>
