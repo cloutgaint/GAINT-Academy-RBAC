@@ -5,5 +5,6 @@
   },
   "tailwindCSS.experimental.configFile": {
     "web/src/styles.css": "web/src/**"
-  }
+  },
+  "java.compile.nullAnalysis.mode": "automatic"
 }

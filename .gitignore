@@ -4,6 +4,7 @@ __pycache__/
 .env
 .env.production
 .venv/
+/backend/venv/
 node_modules/
 dist/
 .expo/
