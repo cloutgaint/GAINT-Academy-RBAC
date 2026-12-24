@@ -195,7 +195,7 @@ export default function AdminFeesPayments({ ui }) {
   }, [rows, names, query, status]);
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Institution Admin</span>
           <h1 className="flex items-center gap-3">
@@ -206,7 +206,7 @@ export default function AdminFeesPayments({ ui }) {
         </div>
       </section>
       {error && <div className="error">{error}</div>}
-      <div className="finance-kpis">
+      <div className="finance-kpis college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm!">
         <article>
           <small>Assigned</small>
           <strong>{money(summary?.assigned)}</strong>
@@ -237,13 +237,13 @@ export default function AdminFeesPayments({ ui }) {
         </article>
       </div>
       <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
           <b>{labels.assign}</b>
           <button type="button" onClick={exportCsv}>
             Export Payments CSV
           </button>
         </div>
-        <form className="form-grid min-w-0 gap-3" onSubmit={createFee}>
+        <form className="form-grid min-w-0 gap-3 college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!" onSubmit={createFee}>
           <select
             required
             value={form.student_user_id}
@@ -290,11 +290,11 @@ export default function AdminFeesPayments({ ui }) {
         </form>
       </section>
       <section className="panel structure-table space-y-3 min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
           <b>{labels.fee} Ledger</b>
           <span>{visible.length} visible entries</span>
         </div>
-        <div className="form-grid min-w-0 gap-3">
+        <div className="form-grid min-w-0 gap-3 college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -379,7 +379,7 @@ export default function AdminFeesPayments({ ui }) {
         </div>
       </section>
       <section className="panel structure-table space-y-3 min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-        <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+        <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
           <b>Recent Payments</b>
           <span>{payments.length} recorded payments</span>
         </div>
