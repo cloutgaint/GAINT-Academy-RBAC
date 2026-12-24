@@ -87,7 +87,7 @@ const EDITION_ACCENT = {
 
 export function PageHeader({ edition, role = "Auditor", icon: Icon, title, description, onRefresh, refreshing, loadedAt, children }) {
   return (
-    <header className="flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:flex-row md:items-start md:justify-between dark:border-slate-700 dark:bg-slate-900">
+    <header className="flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:flex-row md:items-start md:justify-between dark:border-slate-700 dark:bg-slate-900 college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_span[aria-live]]:text-violet-100!">
       <div className="flex min-w-0 items-start gap-3">
         {Icon && (
           <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${EDITION_ACCENT[edition] || EDITION_ACCENT.College}`}>
@@ -134,7 +134,7 @@ export function Button({ variant = "secondary", className = "", children, ...pro
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg! border px-3.5! py-2! text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-60 ${look} ${className}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg! college:rounded-full! border px-3.5! py-2! text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-60 ${look} ${className}`}
       {...props}
     >
       {children}
@@ -184,7 +184,7 @@ export function Kpi({ label, value, hint, icon: Icon, tone = "neutral", onClick,
       {hint && <span className="text-xs text-slate-500 dark:text-slate-400">{t(hint)}</span>}
     </>
   );
-  const shell = "flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900";
+  const shell = "flex min-w-0 flex-col gap-2 rounded-xl college:border-t-4! college:border-t-violet-400! border border-slate-200 bg-white p-4 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900";
   return onClick ? (
     <button type="button" onClick={onClick} className={`${shell} min-h-11 w-full! cursor-pointer items-stretch! justify-start! rounded-xl! border-slate-200! bg-white! p-4! text-left! font-normal! shadow-sm! transition-colors dark:border-slate-700! dark:bg-slate-900! hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:border-slate-500`}>
       {actionLabel && <span className="sr-only">{t(actionLabel)}: </span>}
