@@ -228,7 +228,7 @@ th{color:#4a5d72}
 }
 
 /* Academic workspaces: shared layout, edition-specific accent. */
-.school-web{--academic-accent:#2563eb}.college-web{--academic-accent:#6c5ce7}.university-web{--academic-accent:#4338ca}
+.school-web{--academic-accent:#047857}.college-web{--academic-accent:#6c5ce7}.university-web{--academic-accent:#4338ca}
 :is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace,.college-workflow){
   @apply grid min-w-0 gap-4 rounded-xl p-5;
   border-inline-start:3px solid var(--academic-accent);

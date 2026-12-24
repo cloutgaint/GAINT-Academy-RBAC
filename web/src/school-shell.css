@@ -41,9 +41,9 @@
   )
   .record-form
   > button:not([type="button"]) {
-  background: #2563eb;
+  background: #047857;
   color: #fff;
-  border: 1px solid #2563eb;
+  border: 1px solid #047857;
   border-radius: 9px;
   min-height: 44px;
 }
@@ -156,9 +156,9 @@
   :is(.college-communication, .college-communityworkspace, .college-notices)
   .record-form
   > button:not([type="button"]) {
-  background: #2563eb;
+  background: #047857;
   color: #fff;
-  border: 1px solid #2563eb;
+  border: 1px solid #047857;
   min-height: 44px;
   border-radius: 9px;
 }
@@ -216,12 +216,12 @@
   gap: 8px;
 }
 .school-web .content button.primary {
-  background: #2563eb;
+  background: #047857;
   color: #fff;
-  border-color: #2563eb;
+  border-color: #047857;
 }
 .school-web .content button.primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #065f46;
 }
 @media (max-width: 600px) {
   .school-web
@@ -285,9 +285,9 @@
   :is(.academic-group-workspace, .college-academic-items, .college-results)
   .record-form
   button[type="submit"] {
-  background: #2563eb;
+  background: #047857;
   color: #fff;
-  border: 1px solid #2563eb;
+  border: 1px solid #047857;
   min-height: 44px;
   border-radius: 9px;
 }
@@ -1147,13 +1147,13 @@
 }
 
 .school-web {
-  --s-bg: #f4f7fc;
+  --s-bg: #f0f9ff;
   --s-surface: #fff;
   --s-text: #172b46;
   --s-muted: #52647a;
   --s-border: #e2e8f0;
-  --s-accent: #2563eb;
-  --s-soft: #eff6ff;
+  --s-accent: #047857;
+  --s-soft: #ecfdf5;
   background: var(--s-bg);
   color: var(--s-text);
   font-family: Poppins, "Noto Sans Telugu", system-ui, sans-serif;
@@ -1165,8 +1165,8 @@
   --s-text: #f1f5f9;
   --s-muted: #b6c5d8;
   --s-border: #334155;
-  --s-accent: #93c5fd;
-  --s-soft: #233653;
+  --s-accent: #34d399;
+  --s-soft: #143b32;
 }
 .school-web
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
@@ -2601,12 +2601,12 @@
 
 /* Premium School navigation: keep the existing RBAC menu and mobile drawer behavior. */
 .school-web {
-  --s-bg: #fff;
-  --s-soft: #eaf3ff;
+  --s-bg: #f0f9ff;
+  --s-soft: #ecfdf5;
 }
 .school-web.school-dark {
   --s-bg: #0f172a;
-  --s-soft: #233653;
+  --s-soft: #143b32;
 }
 .school-web .sidebar {
   border-inline-end: 1px solid var(--s-border);
@@ -2650,7 +2650,7 @@
 }
 .school-web .topbar {
   border-bottom: 1px solid var(--s-border);
-  box-shadow: 0 2px 12px rgb(30 64 175 / 0.04);
+  box-shadow: 0 2px 12px rgb(4 120 87 / 0.04);
 }
 .school-web .workspace-heading small {
   font-size: clamp(15px, 1.4vw, 19px);
@@ -2774,4 +2774,56 @@
   .school-web .content .record-pagination button {
     min-height: 44px;
   }
+}
+
+/* School login palette: scoped to School, including shared components. */
+.school-web {
+  --brand-primary: #047857;
+  --brand-on-primary: #fff;
+  --brand-accent: #34d399;
+  --brand-on-accent: #064e3b;
+  --focus-ring: #047857;
+  --academic-accent: #047857;
+  --school-coral: #047857;
+  --school-yellow: #d1fae5;
+  --school-bg: var(--s-bg);
+  --school-surface: var(--s-surface);
+  --school-text: var(--s-text);
+  --school-muted: var(--s-muted);
+  --school-border: var(--s-border);
+  --edition-tab-selected: var(--s-soft);
+  --edition-tab-text: var(--s-accent);
+  --school-hover-border: #34d399;
+}
+.school-web.school-dark {
+  --focus-ring: #34d399;
+  --academic-accent: #34d399;
+  --school-yellow: #143b32;
+}
+.school-web:not(.school-dark) .content {
+  background: linear-gradient(135deg, #f0f9ff, #ecfdf5);
+}
+.school-web:not(.school-dark) .sidebar .menu button.active {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  color: #047857;
+}
+.school-web .content button.primary:not(.danger):not(:disabled) {
+  background: linear-gradient(135deg, #047857, #065f46);
+  color: #fff;
+  border-color: #047857;
+}
+.school-web .content button.primary:not(.danger):hover:not(:disabled) {
+  border-color: var(--school-hover-border);
+  background: #065f46;
+}
+.school-web :is(input, select, textarea):focus-visible {
+  outline-color: var(--focus-ring);
+  border-color: var(--school-hover-border);
+}
+.school-web .mini-mark {
+  background: linear-gradient(135deg, #064e3b, #047857);
+  color: #fff;
+}
+.school-web:not(.school-dark) .school-dashboard-kpi {
+  background: linear-gradient(135deg, #fff, #ecfdf5);
 }
