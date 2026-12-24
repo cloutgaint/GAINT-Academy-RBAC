@@ -93,7 +93,7 @@ export default function AdminVisitors({ ui }) {
   const s = d?.summary || {};
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Institution Admin</span>
           <h1>Visitors</h1>
@@ -106,7 +106,7 @@ export default function AdminVisitors({ ui }) {
       {err && <div className="error">{err}</div>}
       {d && (
         <>
-          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4!">
+          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4! college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm!">
             <article>
               <small>Visitor Records</small>
               <strong>{s.visitors}</strong>
@@ -125,10 +125,10 @@ export default function AdminVisitors({ ui }) {
             </article>
           </div>
           <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-            <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+            <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
               <b>Visitor Check-In</b>
             </div>
-            <form className="form-grid" onSubmit={submit}>
+            <form className="form-grid college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!" onSubmit={submit}>
               <input
                 type="number"
                 min="1"
@@ -166,11 +166,11 @@ export default function AdminVisitors({ ui }) {
             </form>
           </section>
           <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-            <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+            <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
               <b>Visitor Register</b>
               <span>{rows.length} visible records</span>
             </div>
-            <div className="form-grid">
+            <div className="form-grid college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!">
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
