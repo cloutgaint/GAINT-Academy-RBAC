@@ -1,5 +1,6 @@
 import React from "react";
 import { t } from "../i18n.js";
+import { universityPalette } from "../universityTheme.js";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
 function AcademyMark() {
@@ -26,7 +27,7 @@ function CollegeIllustration() {
 
 const institutions = [
   { id:"school", name:"Schools", Illustration:SchoolIllustration, description:"Learn, play and grow together.", surface:"bg-sky-50", action:"bg-emerald-700 group-hover:bg-emerald-800", edge:"hover:border-emerald-400" },
-  { id:"university", name:"University", Illustration:UniversityIllustration, description:"Discover knowledge. Create impact.", surface:"bg-blue-50", action:"bg-[#142d52] group-hover:bg-[#203e68]", edge:"hover:border-blue-400" },
+  { id:"university", name:"University", Illustration:UniversityIllustration, description:"Discover knowledge. Create impact.", surface:"bg-(--u-bg)", action:"bg-(--u-primary) group-hover:bg-(--u-primary-hover)", edge:`${universityPalette} hover:border-(--u-brass) focus-visible:outline-(--u-focus)` },
   { id:"college", name:"College", Illustration:CollegeIllustration, description:"Build skills. Shape your future.", surface:"bg-violet-50", action:"bg-violet-700 group-hover:bg-violet-800", edge:"hover:border-violet-400" },
 ];
 

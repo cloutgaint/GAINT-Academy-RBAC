@@ -520,11 +520,10 @@ const ACCENT = {
       "hover:border-violet-500 hover:bg-violet-50 dark:hover:border-violet-400 dark:hover:bg-slate-700",
   },
   University: {
-    text: "text-blue-700 dark:text-blue-300",
-    chip: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-    dot: "bg-blue-600 ring-blue-100 dark:bg-blue-300 dark:ring-blue-950",
-    hover:
-      "hover:border-blue-500 hover:bg-blue-50 dark:hover:border-blue-400 dark:hover:bg-slate-700",
+    text: "text-(--u-accent)",
+    chip: "bg-(--u-soft) text-(--u-accent)",
+    dot: "bg-(--u-accent) ring-(--u-soft)",
+    hover: "hover:border-(--u-brass) hover:bg-(--u-soft)",
   },
 };
 
@@ -553,7 +552,7 @@ function MetricCard({ card, onNavigate, edition }) {
     edition === "School"
       ? "rounded-2xl border-t-2 border-t-[#34d399]"
       : edition === "University"
-        ? "rounded-xl border-t-2 border-t-[#60a5fa]"
+        ? "rounded-xl border-t-2 border-t-(--u-brass) university:border-(--u-border) university:border-t-(--u-brass) university:bg-(--u-surface)"
         : "rounded-2xl border-t-2 border-t-[#a78bfa]";
   return (
     <article
@@ -762,7 +761,7 @@ export default function Dashboard({
     edition === "School"
       ? "from-[#064e3b] via-[#047857] to-[#065f46] rounded-2xl"
       : edition === "University"
-        ? "from-[#0f172a] via-[#142d52] to-[#203e68] rounded-xl border-t-4 border-[#60a5fa]"
+        ? "from-(--u-deep) via-(--u-primary-hover) to-(--u-primary) rounded-xl border-t-4 border-(--u-brass)"
         : "from-[#4c1d95] via-[#6d28d9] to-[#5b21b6] rounded-2xl";
   return (
     <div
@@ -845,7 +844,7 @@ export default function Dashboard({
       <div
         className={`grid min-w-0 items-start gap-4 max-xl:grid-cols-1 ${schoolOperations || collegeDashboard || universityDashboard ? "grid-cols-[minmax(0,1.1fr)_minmax(240px,.9fr)]" : "grid-cols-[minmax(0,1.35fr)_minmax(240px,.65fr)]"}`}
       >
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-xl:row-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900 university:border-(--u-border) university:bg-(--u-surface)">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
@@ -865,7 +864,7 @@ export default function Dashboard({
             edition={edition}
           />
         </section>
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900 university:border-(--u-border) university:bg-(--u-surface)">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span
@@ -902,7 +901,7 @@ export default function Dashboard({
             )}
           </div>
         </section>
-        <section className="col-span-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:col-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900">
+        <section className="col-span-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm max-md:col-auto max-md:p-4 max-sm:p-3 dark:border-slate-700 dark:bg-slate-900 university:border-(--u-border) university:bg-(--u-surface)">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div>
               <span

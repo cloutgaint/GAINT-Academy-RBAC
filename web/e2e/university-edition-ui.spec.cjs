@@ -3,7 +3,8 @@ const AxeBuilder=require('@axe-core/playwright').default;
 const email=process.env.ACADEMY_UNIVERSITY_TEST_EMAIL;
 const password=process.env.ACADEMY_UNIVERSITY_TEST_PASSWORD;
 async function login(page,email,password){
-  await page.goto('/');
+  const edition = /^(school|college)\./.exec(email)?.[1] || 'university';
+  await page.goto('/?institution=' + edition);
   await page.getByLabel('Email address').fill(email);
   await page.locator('#login-password').fill(password);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -138,14 +139,30 @@ test.describe('University directory responsive regression',()=>{
   }
 });
 
-test('University theme uses approved login palette',async({page})=>{
-  test.skip(!email||!password,'Configure dedicated University test credentials');
-  await login(page,email,password);
-  const shell=page.locator('.university-web');
-  await expect(shell).toBeVisible();
-  const toggle=page.locator('.university-theme-toggle');
-  if(await toggle.getAttribute('aria-pressed')==='true') await toggle.click();
-  for(const [token,value] of Object.entries({'--brand-primary':'#142d52','--u-bg':'#eff6ff','--university-hover-border':'#60a5fa','--university-button-hover':'#203e68'})){
-    await expect.poll(()=>shell.evaluate((el,key)=>getComputedStyle(el).getPropertyValue(key).trim(),token)).toBe(value);
+test('University palette follows the institution from sign-in through its modules', async ({ page }) => {
+  test.skip(!email || !password, 'Configure dedicated University test credentials');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const card = page.getByRole('button', { name: /University/ });
+  await expect(card.getByText('Login')).toHaveCSS('background-color', 'rgb(118, 45, 70)');
+  await card.click();
+  const signIn = page.getByRole('button', { name: 'Sign in', exact: true });
+  await expect(signIn).toHaveCSS('background-color', 'rgb(118, 45, 70)');
+  await page.getByLabel('Email address').fill(email);
+  await page.locator('#login-password').fill(password);
+  await signIn.click();
+
+  const hero = page.locator('.university-dashboard > header');
+  await expect(hero).toHaveCSS('border-top-color', 'rgb(190, 153, 95)');
+  await expect(page.locator('.university-web .topbar')).toHaveCSS('background-color', 'rgb(255, 253, 249)');
+  await expect(page.locator('.university-web .sidebar .institution')).toHaveCSS('background-color', 'rgb(82, 38, 55)');
+  const nav = page.getByRole('navigation', { name: 'Role navigation' });
+  const content = page.locator('#main-content');
+  for (const name of ['Students', 'Attendance', 'University Communication']) {
+    await nav.getByRole('button', { name, exact: true }).click();
+    await expect(content).toHaveAttribute('aria-label', name);
+    await expect(content).toHaveCSS('background-color', 'rgb(248, 243, 237)');
   }
+  await page.locator('.university-theme-toggle').click();
+  await expect(content).toHaveCSS('background-color', 'rgb(33, 24, 29)');
 });
