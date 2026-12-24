@@ -16,7 +16,7 @@ function Form({ title, fields, submit, busy }) {
     [reading, setReading] = useState(false);
   return (
     <form
-      className="record-form hr-form flex! flex-wrap! items-end! justify-start! gap-3! p-4! [&>h3]:basis-full! [&>label]:grow-0! [&>label]:shrink! [&>label]:basis-60! [&>label]:w-60! [&>label]:max-w-full! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-1.5! [&>label:has(input[type=number])]:basis-40! [&>label:has(input[type=date])]:basis-45! [&>label:has(input[type=time])]:basis-40! [&>label:has(input[type=file])]:basis-90! max-sm:[&>label]:basis-full! max-sm:[&>label]:w-full! [&>p]:basis-full!"
+      className="record-form hr-form flex! flex-wrap! items-end! justify-start! gap-3! p-4! [&>h3]:basis-full! [&>label]:grow-0! [&>label]:shrink! [&>label]:basis-60! [&>label]:w-60! [&>label]:max-w-full! [&>label]:min-w-0! [&>label]:grid! [&>label]:gap-1.5! [&>label:has(input[type=number])]:basis-40! [&>label:has(input[type=date])]:basis-45! [&>label:has(input[type=time])]:basis-40! [&>label:has(input[type=file])]:basis-90! max-sm:[&>label]:basis-full! max-sm:[&>label]:w-full! [&>p]:basis-full! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3!"
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -88,7 +88,7 @@ function Form({ title, fields, submit, busy }) {
       <div className="hr-form-actions flex! w-auto! shrink-0! justify-start! self-end! gap-2!">
         <button
           type="submit"
-          className="primary hr-submit university:w-auto! university:min-h-11! university:px-5! school:w-auto! school:min-h-11! school:px-5! college:w-auto! college:min-h-11! college:px-5!"
+          className="primary hr-submit university:w-auto! university:min-h-11! university:px-5! school:w-auto! school:min-h-11! school:px-5! college:w-auto! college:min-h-11! college:px-5! college:rounded-full!"
           disabled={busy || reading}
         >
  <span className="hr-button-label">{t("Save")}</span>
@@ -277,7 +277,7 @@ function HRContent({ user, title }) {
       className={`panel college-hrworkspace hr-aligned grid min-w-0 gap-4 university:rounded-xl! university:border! university:border-current/10! university:p-4! university:min-w-0! university:h-auto! school:rounded-xl! school:border! school:border-current/10! school:p-4! school:min-w-0! school:h-auto! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:min-w-0! college:h-auto!${title === "Staff" ? " hr-masters-page" : ""}`}
     >
       <style>{`.hr-masters-page{background:#F4F6F9!important}.hr-masters-page .hr-master-tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;border:1px solid #dbe3ed;border-radius:12px;background:#fff}.hr-masters-page .hr-master-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 14px;border:0;border-radius:9999px!important;background:transparent;color:#52647a;font-weight:600;white-space:nowrap}.hr-masters-page .hr-master-tab[aria-selected=true]{background:#2563eb;color:#fff}.hr-masters-page .hr-tab-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e8eef7;color:#334155;font-size:12px}.hr-masters-page .hr-master-tab[aria-selected=true] .hr-tab-count{background:#ffffff2e;color:#fff}.hr-masters-page .hr-master-panel{display:grid;gap:12px;min-width:0}.hr-masters-page .hr-master-panel>.hr-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 12px!important;align-items:end!important;padding:14px 16px!important;border:1px solid #dbe3ed!important;border-radius:12px!important;background:#fff!important}.hr-masters-page .hr-master-compact>.hr-form,.hr-masters-page .hr-master-compact>.hr-form:has(input[type=time]){grid-template-columns:minmax(240px,420px)!important;justify-content:start}.hr-masters-page .hr-master-panel>.hr-form h3{grid-column:1/-1!important;margin:0 0 2px;font-size:16px}.hr-masters-page .hr-master-panel>.hr-form label{display:grid;gap:4px;min-width:0;font-size:13px}.hr-masters-page .hr-master-compact>.hr-form>label{grid-column:1!important}.hr-masters-page .hr-master-panel>.hr-form :is(input,select){min-height:40px!important;height:40px}.hr-masters-page .hr-master-panel>.hr-form .hr-form-actions{grid-column:1/-1!important;margin-top:2px}.hr-masters-page .hr-master-compact>.hr-form .hr-form-actions,.hr-masters-page .hr-master-compact>.hr-form:has(input[type=time]) .hr-form-actions{grid-column:1!important;grid-row:auto!important;width:fit-content!important;margin:2px 0 0!important;justify-self:start!important;align-self:auto}.hr-masters-page .hr-master-panel>.hr-form .hr-submit{min-height:40px!important;padding:8px 22px!important;border-radius:9999px!important}.hr-masters-page .hr-master-panel>.table-scroll{background:#fff}.college-web .college-hrworkspace{display:grid;gap:14px;min-width:0}.college-web .college-hrworkspace>h1{margin:0;font-size:clamp(22px,2vw,26px)}.college-web .college-hrworkspace>p[role=status]:empty{display:none}.college-web .college-hrworkspace .record-form{min-width:0;align-items:end}.college-web .college-hrworkspace .record-form :is(h2,h3,fieldset){grid-column:1/-1}.college-web .college-hrworkspace :is(article,p,td){overflow-wrap:anywhere}.college-web .college-hrworkspace .table-scroll{min-width:0;max-width:100%}.college-web .college-hrworkspace .record-form button{min-height:44px}.college-web .college-hrworkspace .bg-slate-100{background:var(--c-bg);color:var(--c-text);border:1px solid var(--c-border)}@media(max-width:700px){.college-web .college-hrworkspace .grid-cols-2{grid-template-columns:minmax(0,1fr)}.hr-masters-page .hr-master-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.hr-masters-page .hr-master-tab{padding-inline:8px}.hr-masters-page .hr-master-panel>.hr-form,.hr-masters-page .hr-master-compact>.hr-form,.hr-masters-page .hr-master-compact>.hr-form:has(input[type=time]){grid-template-columns:1fr!important;padding:14px!important}.hr-masters-page .hr-master-panel>.hr-form>*{grid-column:1!important;grid-row:auto!important}}`}</style>
-      <h1 className="flex items-center gap-3">
+      <h1 className="flex items-center gap-3 college:rounded-xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:to-[#6d28d9]! college:p-5! college:text-white!">
         <BriefcaseBusiness size={24} aria-hidden="true" />
         {t(title === "Staff" ? "Staff and HR masters" : title)}
       </h1>
@@ -522,7 +522,7 @@ function HRContent({ user, title }) {
         </>
       )}
       {title === "HR Reports" && (
-        <div className="hr-kpis grid gap-4">
+        <div className="hr-kpis grid gap-4 college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm! college:[&>article]:p-4!">
           {Object.entries(data.reports || {}).map(([k, v]) => (
             <div key={k} className="rounded-xl border border-current/15 p-4">
               <p>{t(k.replaceAll("_", " "))}</p>
