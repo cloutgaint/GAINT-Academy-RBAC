@@ -48,7 +48,7 @@ export default function AdminHealth({ ui }) {
   const s = d?.summary || {};
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Institution Admin</span>
           <h1>Health</h1>
@@ -61,7 +61,7 @@ export default function AdminHealth({ ui }) {
       {err && <div className="error">{err}</div>}
       {d && (
         <>
-          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4!">
+          <div className="module-kpis min-w-0 grid! grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]! gap-4! college:[&>article]:rounded-xl! college:[&>article]:border! college:[&>article]:border-current/10! college:[&>article]:border-t-4! college:[&>article]:border-t-violet-400! college:[&>article]:shadow-sm!">
             <article>
               <small>Health Profiles</small>
               <strong>{s.health_profiles}</strong>
@@ -85,11 +85,11 @@ export default function AdminHealth({ ui }) {
           </div>
           <div className="setup-grid">
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>Create / Update Health Profile</b>
               </div>
               <form
-                className="form-grid"
+                className="form-grid college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3! college:[&>button]:rounded-full!"
                 onSubmit={(e) => {
                   e.preventDefault();
                   save("records", profile, () =>
@@ -208,11 +208,11 @@ export default function AdminHealth({ ui }) {
               </form>
             </section>
             <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-              <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+              <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
                 <b>Record Health Visit</b>
               </div>
               <form
-                className="form-grid"
+                className="form-grid college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3! college:[&>button]:rounded-full!"
                 onSubmit={(e) => {
                   e.preventDefault();
                   save("visits", visit, () =>
@@ -277,14 +277,14 @@ export default function AdminHealth({ ui }) {
             </section>
           </div>
           <section className="panel structure-table min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-            <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+            <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
               <b>Health Register</b>
               <select value={tab} onChange={(e) => setTab(e.target.value)}>
                 <option value="VISITS">Visits</option>
                 <option value="PROFILES">Profiles</option>
               </select>
             </div>
-            <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+            <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3! college:[&_th]:bg-violet-500/5! college:[&_tbody_tr:hover]:bg-violet-500/5!">
               {tab === "VISITS" ? (
                 <table>
                   <thead>
