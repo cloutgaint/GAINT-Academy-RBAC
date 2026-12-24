@@ -65,7 +65,7 @@ function Profile({ institution, onChange }) {
       <h2 id="inst-profile">{t("Institution profile")}</h2>
       {messages}
       <form
-        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:[&>button]:rounded-full!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -241,7 +241,7 @@ function Campuses({ revision, onChanged }) {
       </ul>
       {!rows.length && <p>{t("No campuses configured yet.")}</p>}
       <form
-        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:[&>button]:rounded-full!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -397,7 +397,7 @@ function Hierarchy({ revision, onChanged }) {
             )}
           </div>
           <form
-            className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
+            className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:[&>button]:rounded-full!"
             onSubmit={(e) => {
               e.preventDefault();
               run(async () => {
@@ -520,7 +520,7 @@ function Branding({ onBrandingChange, revision, onChanged }) {
       <h2 id="inst-branding">{t("Branding")}</h2>
       {messages}
       <form
-        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:[&>button]:rounded-full!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -621,7 +621,7 @@ function NewInstitution({ onSwitch }) {
         {t("Creates a separate institution with its own data. You become its administrator; it stays in onboarding until activated.")}
       </p>
       <form
-        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11!"
+        className="record-form form-grid min-w-0 grid! grid-cols-1! md:grid-cols-2! gap-4! items-end! [&>label]:grid! [&>label]:gap-2! [&_input]:min-h-11! [&_select]:min-h-11! college:rounded-xl! college:border! college:border-current/10! college:p-4! college:[&>button]:rounded-full!"
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
@@ -711,7 +711,7 @@ export default function InstitutionSettings({
   const bump = () => setRevision((v) => v + 1);
   return (
     <div className="settings-page min-w-0">
-      <div className="page-title">
+      <div className="page-title college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:text-white! college:[&_h1]:text-white! college:mb-4! college:[&_p]:text-violet-100!">
         <div>
           <h1>{t("Institution settings")}</h1>
           <p>{t("Profile, campuses, hierarchy, branding and onboarding.")}</p>
