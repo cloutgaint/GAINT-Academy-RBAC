@@ -16,7 +16,7 @@ export default function StudentSafety() {
   }, []);
   return (
     <>
-      <div className="page-title flex flex-wrap items-center justify-between gap-3">
+      <div className="page-title flex flex-wrap items-center justify-between gap-3 college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
  <h1 className="flex min-w-0 items-center gap-3"><ShieldCheck size={24} className="shrink-0" aria-hidden="true"/><span>My Safety</span></h1>
           <p>Your own approved safety/location status.</p>
