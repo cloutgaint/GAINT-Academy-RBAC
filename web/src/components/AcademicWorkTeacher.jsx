@@ -84,7 +84,7 @@ export default function AcademicWorkTeacher({ title, ui }) {
   }
   return (
     <div>
-      <section className="module-context">
+      <section className="module-context college:rounded-2xl! college:bg-linear-to-br! college:from-[#4c1d95]! college:via-[#6d28d9]! college:to-[#5b21b6]! college:p-5! college:mb-4! college:text-white! college:[&_h1]:text-white! college:[&_p]:text-violet-100! college:[&_.eyebrow]:text-violet-100!">
         <div>
           <span className="eyebrow">{ui.label} • Faculty</span>
           <h1 className="flex min-w-0 items-center gap-3">
@@ -96,11 +96,11 @@ export default function AcademicWorkTeacher({ title, ui }) {
       </section>
       <div className="setup-grid min-w-0 gap-4">
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
             <b>Publish {title}</b>
             <span>Real academic transaction</span>
           </div>
-          <div className="setup-form min-w-0 gap-3">
+          <div className="setup-form min-w-0 gap-3 college:rounded-xl! college:border! college:border-current/10! college:p-4! college:gap-3! college:[&>button]:rounded-full!">
             <label>
               Course / Section
               <select value={unit} onChange={(e) => setUnit(e.target.value)}>
@@ -146,11 +146,11 @@ export default function AcademicWorkTeacher({ title, ui }) {
           </button>
         </section>
         <section className="panel min-w-0! h-auto! rounded-xl! border! border-current/10! p-4!">
-          <div className="panel-title flex items-center justify-between flex-wrap! gap-3!">
+          <div className="panel-title flex items-center justify-between flex-wrap! gap-3! college:border-b! college:border-current/10! college:pb-3! college:mb-3!">
             <b>Published</b>
             <span>{rows.length}</span>
           </div>
-          <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3!">
+          <div className="table-scroll min-w-0 max-w-full! overflow-x-auto! rounded-lg! border! border-current/10! [&_td]:py-3! college:[&_th]:bg-violet-500/5! college:[&_tbody_tr:hover]:bg-violet-500/5!">
             <table>
               <thead>
                 <tr>
