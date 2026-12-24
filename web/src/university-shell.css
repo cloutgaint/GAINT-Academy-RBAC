@@ -1,7 +1,7 @@
 .university-web {
-  --u-bg: #f4f7fb;
+  --u-bg: #eff6ff;
   --u-text: #172b46;
-  --u-accent: #087f83;
+  --u-accent: #142d52;
   --u-border: #dce5ee;
   background: var(--u-bg);
   color: var(--u-text);
@@ -10,7 +10,7 @@
 .university-web {
   --u-surface: #fff;
   --u-muted: #52657b;
-  --u-soft: #e6f5f4;
+  --u-soft: #eff6ff;
 }
 .university-web.university-dark {
   color-scheme: dark;
@@ -19,8 +19,8 @@
   --u-text: #eef4fc;
   --u-muted: #b5c5d8;
   --u-border: #354b64;
-  --u-soft: #23464e;
-  --u-accent: #5eead4;
+  --u-soft: #23334b;
+  --u-accent: #93c5fd;
 }
 .university-web :is(.main, .content) {
   background: var(--u-bg);
@@ -49,7 +49,7 @@
   color: white;
 }
 .university-web .menu button[aria-current="page"] {
-  background: #087f83;
+  background: #142d52;
   color: white;
 }
 .university-web .topbar {
@@ -81,7 +81,7 @@
   overflow-wrap: anywhere;
 }
 .university-web :focus-visible {
-  outline: 2px solid #0d9488;
+  outline: 2px solid #60a5fa;
   outline-offset: 2px;
 }
 .university-web .table-scroll {
@@ -210,9 +210,9 @@
   overflow-wrap: anywhere;
 }
 .university-web .panel .primary {
-  background: #087f83;
+  background: #142d52;
   color: white;
-  border-color: #087f83;
+  border-color: #142d52;
 }
 .university-web .panel :is(.readonly-note, .empty-cell) {
   color: var(--u-muted);
@@ -494,7 +494,7 @@
   min-width: 0;
 }
 .university-web .menu button.active {
-  background: #087f83;
+  background: #142d52;
   color: white;
 }
 .university-web .record-toolbar,
@@ -642,7 +642,7 @@
     max-width: 100%;
   }
   .university-web .mobile-tabbar button[aria-current="page"] {
-    color: #087f83;
+    color: #142d52;
   }
 }
 
@@ -702,7 +702,7 @@
   box-shadow: none !important;
 }
 .university-web .nav-search:focus-within {
-  outline: 2px solid #5eead4;
+  outline: 2px solid #93c5fd;
   outline-offset: 2px;
 }
 .university-web .topbar,
@@ -722,13 +722,13 @@
   border-color: var(--u-border);
 }
 .university-web .content .primary {
-  background: #087579;
+  background: #142d52;
   color: #fff;
   border-radius: 9px;
   min-height: 40px;
 }
 .university-web .content .primary:hover:not(:disabled) {
-  background: #065f63;
+  background: #203e68;
   color: #fff;
 }
 .university-web .university-dashboard .cards {
@@ -916,7 +916,7 @@
 }
 .university-web .academic-assessment-form > button,
 .university-web .college-reportcards-detail > button:last-child {
-  background: #087579;
+  background: #142d52;
   color: white;
   border-radius: 9px;
   min-height: 44px;
@@ -1175,7 +1175,7 @@
   min-height: 44px;
 }
 .university-web .directory-search button {
-  background: #087579;
+  background: #142d52;
   color: white;
   border-radius: 9px;
   min-height: 44px;
@@ -1238,9 +1238,9 @@
 
 /* University institutional navigation: navy, blue and restrained gold accents. */
 .university-web {
-  --u-bg: #fff;
-  --u-accent: #2563eb;
-  --u-soft: #eaf0fa;
+  --u-bg: #eff6ff;
+  --u-accent: #142d52;
+  --u-soft: #eff6ff;
 }
 .university-web.university-dark {
   --u-bg: #111827;
@@ -1290,14 +1290,14 @@
   background: #28466d;
   color: #fff;
   font-weight: 700;
-  box-shadow: inset 3px 0 #e2bd53;
+  box-shadow: inset 3px 0 #60a5fa;
 }
 .university-web .sidebar .menu button.active svg {
-  color: #f3d47b;
+  color: #93c5fd;
   stroke-width: 2.4;
 }
 .university-web .sidebar :is(button, input, summary):focus-visible {
-  outline: 2px solid #f3d47b;
+  outline: 2px solid #93c5fd;
   outline-offset: 2px;
 }
 .university-web .topbar {
@@ -1324,3 +1324,34 @@
     transition: none;
   }
 }
+
+/* University login palette, scoped to this edition. */
+.university-web {
+  --brand-primary: #142d52;
+  --brand-on-primary: #fff;
+  --brand-accent: #60a5fa;
+  --brand-on-accent: #142d52;
+  --university-hover-border: #60a5fa;
+  --university-button-hover: #203e68;
+  --focus-ring: #60a5fa;
+  --academic-accent: #142d52;
+}
+.university-web.university-dark { --academic-accent: #93c5fd; }
+.university-web .sidebar { background: linear-gradient(160deg,#142d52,#0f172a); }
+.university-web .sidebar .menu button:is(.active,[aria-current="page"]) {
+  background: linear-gradient(135deg,#203e68,#28466d);
+  box-shadow: inset 3px 0 #60a5fa;
+}
+.university-web .content button.primary:not(.danger):not(:disabled) {
+  background: linear-gradient(135deg,#142d52,#203e68);
+  color: #fff;
+  border-color: #142d52;
+}
+.university-web .content button.primary:not(.danger):hover:not(:disabled) {
+  background: #203e68;
+  border-color: #60a5fa;
+}
+.university-web :is(input,select,textarea):focus-visible { outline-color: #60a5fa; border-color: #60a5fa; }
+.university-web .content :is(input[type=checkbox],input[type=radio]) { accent-color: #142d52; }
+.university-web .mini-mark { background: linear-gradient(135deg,#142d52,#203e68); color: #fff; }
+.university-web:not(.university-dark) .school-dashboard-kpi { background: linear-gradient(135deg,#fff,#eff6ff); }

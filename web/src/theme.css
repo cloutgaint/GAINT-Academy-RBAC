@@ -228,7 +228,7 @@ th{color:#4a5d72}
 }
 
 /* Academic workspaces: shared layout, edition-specific accent. */
-.school-web{--academic-accent:#047857}.college-web{--academic-accent:#6c5ce7}.university-web{--academic-accent:#4338ca}
+.school-web{--academic-accent:#047857}.college-web{--academic-accent:#6c5ce7}.university-web{--academic-accent:#142d52}
 :is(.school-web,.college-web,.university-web) .content :is(.academic-group-workspace,.college-academic-items,.academic-workspace,.college-workflow){
   @apply grid min-w-0 gap-4 rounded-xl p-5;
   border-inline-start:3px solid var(--academic-accent);
@@ -772,7 +772,7 @@ th{color:#4a5d72}
   --premium-radius:16px;--premium-shadow:0 5px 22px rgb(76 29 149 / .07);
 }
 .university-web {
-  --premium-accent:#142d52;--premium-secondary:#2563eb;--premium-highlight:#c9a227;
+  --premium-accent:#142d52;--premium-secondary:#203e68;--premium-highlight:#60a5fa;
   --premium-radius:12px;--premium-shadow:0 3px 16px rgb(15 23 42 / .07);
 }
 .school-web.school-dark {--premium-accent:#34d399;--premium-secondary:#6ee7b7}
@@ -1260,7 +1260,7 @@ th{color:#4a5d72}
  min-height:44px;margin:0 !important;align-self:end !important;
 }
 #root .college-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#5945c6 !important}
-#root .university-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#234779 !important}
+#root .university-web .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:not([type="button"]):not(.danger) {background:#142d52 !important}
 #root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) form.record-form > button:disabled {opacity:.55;cursor:not-allowed}
 #root :is(.school-web,.college-web,.university-web) .content :is(.academic-workspace,.academic-group-workspace) :is(.record-empty,.academic-group-hint,.empty-cell) {
  background:color-mix(in srgb,var(--edition-surface) 95%,var(--premium-accent)) !important;
@@ -1286,7 +1286,7 @@ th{color:#4a5d72}
 /* Shared neutral light-mode workspace palette for every authenticated edition. */
 #root .school-web:not(.school-dark){--s-bg:#f0f9ff !important;--s-surface:#fff !important;--edition-bg:#f0f9ff !important;--edition-surface:#fff !important}
 #root .college-web:not(.college-dark){--c-bg:#f8f9fa !important;--c-surface:#fff !important;--edition-bg:#f8f9fa !important;--edition-surface:#fff !important}
-#root .university-web:not(.university-dark){--u-bg:#f8f9fa !important;--u-surface:#fff !important;--edition-bg:#f8f9fa !important;--edition-surface:#fff !important}
+#root .university-web:not(.university-dark){--u-bg:#eff6ff !important;--u-surface:#fff !important;--edition-bg:#eff6ff !important;--edition-surface:#fff !important}
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)),
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) :is(.main,#main-content,.content) {background-color:#f8f9fa !important}
 #root :is(.school-web:not(.school-dark),.college-web:not(.college-dark),.university-web:not(.university-dark)) .content :is(.panel,.record-form,.form-grid,.record-toolbar,.academic-master-card) {background-color:#fff !important}
@@ -1447,4 +1447,27 @@ th{color:#4a5d72}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form) {@apply grid! grid-cols-1! min-w-0! w-full! max-w-full! box-border! p-2!;}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form)>label {@apply min-w-0! w-full! max-w-full! box-border!;grid-template-columns:minmax(0,1fr)!important;}
 #root .shell:is(.school-web,.college-web,.university-web) #main-content :is(.academic-workspace,.academic-group-workspace,.academic-master-card) :is(form.record-form,form.form-grid,.setup-form) :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {@apply min-w-0! w-full! max-w-full! box-border!;}
+}
+
+/* University-only shared brand utility aliases; preserve semantic status colors. */
+.university-web {
+  --color-blue-600: #203e68;
+  --color-blue-700: #142d52;
+  --color-indigo-50: #eff6ff;
+  --color-indigo-100: #dbeafe;
+  --color-indigo-200: #bfdbfe;
+  --color-indigo-300: #93c5fd;
+  --color-indigo-400: #60a5fa;
+  --color-indigo-500: #3b82f6;
+  --color-indigo-600: #203e68;
+  --color-indigo-700: #142d52;
+  --color-indigo-800: #142d52;
+  --color-indigo-900: #172b46;
+  --color-indigo-950: #0f172a;
+}
+#root .university-web:not(.university-dark) :is(.main,#main-content,.content) {
+  background-color: #eff6ff !important;
+}
+#root .university-web:not(.university-dark) .content {
+  background-image: linear-gradient(135deg,#eff6ff,#fff);
 }

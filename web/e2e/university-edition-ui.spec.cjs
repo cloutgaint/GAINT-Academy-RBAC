@@ -137,3 +137,15 @@ test.describe('University directory responsive regression',()=>{
     });
   }
 });
+
+test('University theme uses approved login palette',async({page})=>{
+  test.skip(!email||!password,'Configure dedicated University test credentials');
+  await login(page,email,password);
+  const shell=page.locator('.university-web');
+  await expect(shell).toBeVisible();
+  const toggle=page.locator('.university-theme-toggle');
+  if(await toggle.getAttribute('aria-pressed')==='true') await toggle.click();
+  for(const [token,value] of Object.entries({'--brand-primary':'#142d52','--u-bg':'#eff6ff','--university-hover-border':'#60a5fa','--university-button-hover':'#203e68'})){
+    await expect.poll(()=>shell.evaluate((el,key)=>getComputedStyle(el).getPropertyValue(key).trim(),token)).toBe(value);
+  }
+});
